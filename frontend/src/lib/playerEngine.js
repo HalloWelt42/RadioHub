@@ -317,9 +317,8 @@ export async function playPodcast(episode, podcast) {
   _audioEl.load();
   try {
     await _audioEl.play();
-    if (episode.resume_position > 0) {
-      _audioEl.currentTime = episode.resume_position;
-    }
+    const stelle = _startstelle(episode);
+    if (stelle > 0) _audioEl.currentTime = stelle;
   } catch (e) {
     console.warn('Podcast autoplay blocked:', e.message);
   }
@@ -1115,9 +1114,25 @@ function _stopPodcastPositionSave() {
   }
 }
 
+/** So nah am Ende gilt eine gemerkte Stelle als zu Ende gehört */
+const ENDE_REST_S = 10;
+
+/**
+ * Wo eine Folge beginnt: an der gemerkten Stelle, außer sie liegt am Ende (zu Ende gehört, auch aus der Zeit vor
+ * RAD-158), dann von vorn. Ohne Dauer der Folge zählt die des Tonelements.
+ */
+function _startstelle(episode) {
+  const stelle = Number(episode.resume_position) || 0;
+  const dauer = Number(episode.duration) || (Number.isFinite(_audioEl?.duration) ? _audioEl.duration : 0);
+  return stelle > 0 && !(dauer > 0 && stelle >= dauer - ENDE_REST_S) ? stelle : 0;
+}
+
 function _savePodcastPosition() {
   if (!_appState?.currentEpisode?.id || !_audioEl) return;
   if (_appState.playerMode !== 'podcast') return;
+  // zu Ende gehört: "gehört" hat die Stelle schon auf den Anfang gesetzt; der Wechsel zur nächsten Folge darf das Ende
+  // nicht als Stelle nachtragen, sonst springt die Folge beim nächsten Abspielen sofort weiter (RAD-158)
+  if (_audioEl.ended) return;
   const pos = Math.floor(_audioEl.currentTime || 0);
   if (pos > 0) {
     _weg.folge?.stelleMerken(_appState.currentEpisode.id, pos);
@@ -1560,9 +1575,8 @@ function _switchToHLSPodcast(gen, episode) {
     _audioEl.playbackRate = _appState?.podcastSpeed || 1.0;
     _audioEl.play().then(() => {
       if (_generation !== gen || !_audioEl) return;
-      if (episode.resume_position > 0) {
-        _audioEl.currentTime = episode.resume_position;
-      }
+      const stelle = _startstelle(episode);
+      if (stelle > 0) _audioEl.currentTime = stelle;
     }).catch(e => console.error('Podcast HLS play error:', e));
     _startPodcastPositionSave();
   });

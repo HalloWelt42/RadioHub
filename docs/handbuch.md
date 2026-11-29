@@ -86,7 +86,8 @@ Zählwerk, Suche in Titeln und Beschreibungen, Sortierung (jedes Abo merkt sich 
 gewähltes Abo zeigt seinen Kopf mit "Neue speichern", Aktualisieren, "Alle speichern" mit Fortschritt, Oben anheften
 und Abbestellen (mit Rückgängig). Je Folge: hören; Speichern legt sie in der Kellerwolke ab (Podcasts/<Abo>/),
 Herunterladen lädt sie als Datei auf das Gerät, das gerade bedient; eine gespeicherte löschen fragt vorher und nennt
-die Datei, die in den Papierkorb geht; als gehört setzen; Details. Spielt eine Folge, hat die Abspielleiste statt der
+die Datei, die in den Papierkorb geht; als gehört setzen; Details. Eine Folge hört an der gemerkten Stelle weiter; eine zu
+Ende gehörte (oder in den letzten zehn Sekunden angehaltene) beginnt wieder von vorn (RAD-158). Spielt eine Folge, hat die Abspielleiste statt der
 Bitrate eine Drehwahl für das Tempo; die Fokus-Taste folgt auch der laufenden Folge. Bei Titeln einer Aufnahme öffnet sie die
 Aufnahme und rollt zum laufenden Titel, bei einer Datei der Kellerwolke öffnet sie deren Ordner (RAD-140). Zurück geht bei
 Titeln an den Anfang, kurz nach dem Anfang zum vorherigen; Vor und Zurück folgen der Reihenfolge (rückwärts, Schleife,

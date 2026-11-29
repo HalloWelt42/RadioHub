@@ -523,6 +523,47 @@ describe('PlayerEngine', () => {
   });
 
   // ----------------------------------------------------------
+  //  Zu Ende gehörte Folge noch einmal hören (RAD-158)
+  // ----------------------------------------------------------
+  describe('Zu Ende gehörte Folge', () => {
+    const FOLGEN = [{ ...PODCAST_EPISODE, id: 'f1', duration: 600 }, { ...PODCAST_EPISODE, id: 'f2', duration: 600 }];
+
+    it('TC-E1: das Ende wird beim Wechsel zur nächsten Folge nicht als Stelle gemerkt', async () => {
+      state.podcastPlaylist = FOLGEN;
+      state.currentEpisodeIndex = 0;
+      await engine.playPodcast(FOLGEN[0], PODCAST_EPISODE.podcast);
+      api.updateEpisodePosition.mockClear();
+      audioEl.currentTime = 600;
+      audioEl.ended = true;
+      engine.handleEnded();
+      await vi.advanceTimersByTimeAsync(0);
+      const f1 = api.updateEpisodePosition.mock.calls.filter(([id]) => id === 'f1').map(([, s]) => s);
+      expect(f1).toEqual([0]);
+      expect(state.currentEpisode.id).toBe('f2');
+    });
+
+    it('TC-E2: eine Stelle am Ende spielt die Folge von vorn', async () => {
+      audioEl.currentTime = 0;
+      await engine.playPodcast({ ...FOLGEN[0], resume_position: 600 }, PODCAST_EPISODE.podcast);
+      expect(audioEl.currentTime).toBe(0);
+      await engine.playPodcast({ ...FOLGEN[0], resume_position: 595 }, PODCAST_EPISODE.podcast);
+      expect(audioEl.currentTime).toBe(0);
+    });
+
+    it('TC-E3: eine Stelle mitten in der Folge bleibt', async () => {
+      await engine.playPodcast({ ...FOLGEN[0], resume_position: 300 }, PODCAST_EPISODE.podcast);
+      expect(audioEl.currentTime).toBe(300);
+    });
+
+    it('TC-E4: ohne Dauer der Folge zählt die des Tonelements', async () => {
+      audioEl.duration = 600;
+      audioEl.currentTime = 0;
+      await engine.playPodcast({ ...PODCAST_EPISODE, resume_position: 600 }, PODCAST_EPISODE.podcast);
+      expect(audioEl.currentTime).toBe(0);
+    });
+  });
+
+  // ----------------------------------------------------------
   //  Senderwechsel (KEIN Audio-Bleed!)
   // ----------------------------------------------------------
   describe('Senderwechsel - Anti Audio-Bleed', () => {
