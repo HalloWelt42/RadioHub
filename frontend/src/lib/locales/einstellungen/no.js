@@ -52,7 +52,7 @@ export default {
     einschlafZeit: "Forhåndsvalgt tid",
     einschlafZeitHilfe: "Et trykk på knappen med stoppeklokken starter med denne tiden.",
     einschlafLeiser: "Ton ut",
-    einschlafLeiserHilfe: "Så lenge blir lyden sakte svakere før slutten. Der enheten ikke lar volumet stilles, slutter den uten uttoning.",
+    einschlafLeiserHilfe: "Så lenge blir lyden sakte svakere før slutten.",
     einschlafVonSelbst: "Automatisk om natten",
     einschlafVonSelbstHilfe: "Begynner lyttingen innenfor perioden nedenfor, starter timeren av seg selv med forhåndsvalgt tid.",
     einschlafZeitraum: "Periode",

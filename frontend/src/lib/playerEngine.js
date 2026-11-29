@@ -103,8 +103,21 @@ function _lautstaerke() {
   return Math.min(1, Math.max(0, ((_appState?.volume ?? 100) / 100) * _blende));
 }
 
-/** Ausblenden: der Ton spielt mit diesem Anteil der eingestellten Lautstärke (0 bis 1). Wo das Gerät die Lautstärke
- *  nicht stellen lässt (iOS), bleibt sie, wie sie ist. */
+let _ausblendbar = null;
+
+/** Lässt dieses Gerät die Lautstärke einer Seite stellen? Am iPhone nicht: dort bleibt sie immer voll, Ausblenden gibt es
+ *  nicht (RAD-161). Einmal an einem eigenen, stillen Tonelement gemessen; ohne Browser (Tests) ja. */
+export function ausblendbar() {
+  if (_ausblendbar === null) {
+    if (typeof Audio === 'undefined') return true;
+    const probe = new Audio();
+    probe.volume = 0.5;
+    _ausblendbar = Math.abs(probe.volume - 0.5) < 0.01;
+  }
+  return _ausblendbar;
+}
+
+/** Ausblenden: der Ton spielt mit diesem Anteil der eingestellten Lautstärke (0 bis 1); nur wo ausblendbar(). */
 export function ausblenden(anteil) {
   _blende = Math.min(1, Math.max(0, Number(anteil) || 0));
   if (_audioEl) _audioEl.volume = _lautstaerke();

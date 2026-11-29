@@ -53,7 +53,7 @@ export default {
     einschlafZeit: "Tempo preimpostato",
     einschlafZeitHilfe: "Un tocco sul tasto con il cronometro parte con questo tempo.",
     einschlafLeiser: "Abbassare il volume",
-    einschlafLeiserHilfe: "Per questo tempo il suono si abbassa lentamente prima della fine. Se il dispositivo non permette di regolare il volume, termina senza dissolvenza.",
+    einschlafLeiserHilfe: "Per questo tempo il suono si abbassa lentamente prima della fine.",
     einschlafVonSelbst: "Automatico di notte",
     einschlafVonSelbstHilfe: "Se l'ascolto inizia nel periodo qui sotto, il timer parte da solo con il tempo preimpostato.",
     einschlafZeitraum: "Periodo",

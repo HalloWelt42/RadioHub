@@ -313,10 +313,11 @@ den Timer mit der vorgewählten Zeit, läuft er, öffnet ein Tipp die Wahl: 15 M
 Minuten), am Ende der Folge oder Aufnahme, aus und am Rechner der Weg zu den Einstellungen; am Telefon und in der
 Weckeransicht als Blatt von unten, dort in den Farben der Gestaltung (nachts rot auf schwarz). Der Rest steht am
 Rechner rechts in der Statuszeile der Anzeige ("SLEEP 29:58"), am Telefon in der Taste, in der Weckeransicht als Minuten
-statt der Stoppuhr. In der letzten Zeit wird der Ton langsam leiser (wo das Gerät die Lautstärke stellen lässt), dann
+statt der Stoppuhr. In der letzten Zeit wird der Ton langsam leiser, dann
 endet das Hören wie mit Stopp, eine laufende Aufnahme läuft weiter. Das Ende des Timers und das Ende einer Folge gelten als gewollter Halt: Der Wächter der Weckeransicht verbindet dann nicht neu (RAD-160). Stopp oder ein Ende des Hörens beendet auch den
 Timer. Einstellungen je Gerät unter Wecker und Zeitansage > Sleep-Timer, am Telefon als eigene Karte: vorgewählte Zeit,
-Leiser werden (ohne bis 5 Minuten), Nachts von selbst mit Zeitraum (ab Werk aus, 22:00 bis 05:00).
+Leiser werden (ohne bis 5 Minuten; nur auf Geräten, die die Lautstärke einer Seite stellen lassen: am iPhone stoppt der
+Timer ohne Leiserwerden, die Einstellung fehlt dort, RAD-161), Nachts von selbst mit Zeitraum (ab Werk aus, 22:00 bis 05:00).
 
 Einstellungen (RAD-11): links die Bereiche Allgemein, Darstellung, Radio, Wiedergabe, Aufnahmen, Podcasts, Wecker und
 Zeitansage, Ablage, Dienste (Basic: Allgemein, Darstellung, Radio, Wecker und Zeitansage), oben Pfad und Reiter. Jede

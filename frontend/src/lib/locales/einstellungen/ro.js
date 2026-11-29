@@ -53,7 +53,7 @@ export default {
     einschlafZeit: "Timp preselectat",
     einschlafZeitHilfe: "O atingere pe butonul cu cronometru pornește cu acest timp.",
     einschlafLeiser: "Scăderea volumului",
-    einschlafLeiserHilfe: "Atât timp sunetul scade încet înainte de sfârșit. Unde dispozitivul nu permite reglarea volumului, se oprește fără estompare.",
+    einschlafLeiserHilfe: "Atât timp sunetul scade încet înainte de sfârșit.",
     einschlafVonSelbst: "Automat noaptea",
     einschlafVonSelbstHilfe: "Dacă ascultarea începe în perioada de mai jos, temporizatorul pornește singur cu timpul preselectat.",
     einschlafZeitraum: "Perioadă",

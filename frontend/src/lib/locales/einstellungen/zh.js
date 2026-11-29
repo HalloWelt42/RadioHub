@@ -52,7 +52,7 @@ export default {
     einschlafZeit: "预设时间",
     einschlafZeitHilfe: "点按秒表按钮时以此时间开始。",
     einschlafLeiser: "渐弱",
-    einschlafLeiserHilfe: "结束前在这段时间内声音逐渐变小。如果设备不允许调节音量, 则不渐弱直接结束。",
+    einschlafLeiserHilfe: "结束前在这段时间内声音逐渐变小。",
     einschlafVonSelbst: "夜间自动",
     einschlafVonSelbstHilfe: "如果在下面的时间段内开始收听, 定时器会以预设时间自动开始。",
     einschlafZeitraum: "时间段",

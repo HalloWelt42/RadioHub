@@ -53,7 +53,7 @@ export default {
     einschlafZeit: "Tiempo preseleccionado",
     einschlafZeitHilfe: "Un toque en el botón del cronómetro empieza con este tiempo.",
     einschlafLeiser: "Bajar el volumen",
-    einschlafLeiserHilfe: "Durante este tiempo el sonido baja despacio antes del final. Si el dispositivo no permite ajustar el volumen, termina sin fundido.",
+    einschlafLeiserHilfe: "Durante este tiempo el sonido baja despacio antes del final.",
     einschlafVonSelbst: "Automático de noche",
     einschlafVonSelbstHilfe: "Si la escucha empieza dentro del periodo de abajo, el temporizador se inicia solo con el tiempo preseleccionado.",
     einschlafZeitraum: "Periodo",

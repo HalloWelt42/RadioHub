@@ -12,6 +12,7 @@
   import { zeit, zeitansageSchalten, planSetzen, nachtsSetzen, stand as zeitStand } from '../../lib/telefon/zeitansage.svelte.js';
   import { ABSTAENDE_MIN, SCHLUMMER_ABSTAND_MIN, zeitraumZeiten } from '../../lib/telefon/zeitplan.js';
   import { Auswahl } from 'appkern-oberflaeche';
+  import { ausblendbar } from '../../lib/playerEngine.js';
   import { EINSCHLAF_MINUTEN, LEISER_SEKUNDEN, plan as einschlafplan, planSetzen as einschlafSetzen, zeitraumWahl } from '../../lib/einschlafen.svelte';
   import Darstellung from '../../schale/Darstellung.svelte';
   import Schalter from '../bausteine/Schalter.svelte';
@@ -122,12 +123,14 @@
         onwechsel={() => einschlafSetzen({ minuten: n })} />{/each}</div>
       <p class="tf-klein">{t('einstellungen.geraet.einschlafZeitHilfe')}</p>
     </div>
+    {#if ausblendbar()}
     <div class="rh-wahl">
       <h3>{t('einstellungen.geraet.einschlafLeiser')}</h3>
       <div class="tf-tasten tf-reihe">{#each LEISER_SEKUNDEN as s (s)}<Schalter an={einschlafplan.leiser === s} text={t(`einschlafen.leiserKurz_${s}`)} hilfe={t(`einschlafen.leiser_${s}`)}
         onwechsel={() => einschlafSetzen({ leiser: s })} />{/each}</div>
       <p class="tf-klein">{t('einstellungen.geraet.einschlafLeiserHilfe')}</p>
     </div>
+    {/if}
     <div class="rh-wahl">
       <div class="tf-tasten"><Schalter an={einschlafplan.vonSelbst} symbol="fa-wand-magic-sparkles" text={t('einstellungen.geraet.einschlafVonSelbst')}
         onwechsel={(an) => einschlafSetzen({ vonSelbst: an })} /></div>

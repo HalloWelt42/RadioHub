@@ -1,6 +1,7 @@
 // Einschlaf-Timer (RAD-157): nach der gewählten Zeit endet das Hören wie mit Stopp; eine laufende Aufnahme läuft weiter.
 // Ein Tipp auf die Taste mit der Stoppuhr startet mit der vorgewählten Zeit, ein weiterer öffnet die Wahl (verlängern, andere Zeit, Ende
-// der Folge, aus). In der letzten Zeit wird der Ton langsam leiser (wo das Gerät die Lautstärke stellen lässt). "Von
+// der Folge, aus). In der letzten Zeit wird der Ton langsam leiser, wo das Gerät die Lautstärke stellen lässt (am iPhone
+// nicht: dort stoppt er ohne Leiserwerden, und die Einstellung dazu fehlt, RAD-161). "Von
 // selbst" startet den Timer, wenn das Hören im eingestellten Zeitraum beginnt. Alles gilt für dieses Gerät und liegt im
 // Browser (Basis und Pro gleich); die Einstellungen zeigen lib/einstellungen/geraet und die Telefoneinstellungen.
 import * as engine from "./playerEngine.js";
@@ -88,7 +89,7 @@ function takt(): void {
     return;
   }
   lauf.rest = rest;
-  engine.ausblenden(plan.leiser > 0 && rest < plan.leiser ? Math.max(0, rest / plan.leiser) : 1);
+  if (engine.ausblendbar()) engine.ausblenden(plan.leiser > 0 && rest < plan.leiser ? Math.max(0, rest / plan.leiser) : 1);
   if (!lauf.folgenende && rest <= 0) ablaufen();
 }
 

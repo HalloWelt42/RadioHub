@@ -52,7 +52,7 @@ export default {
     einschlafZeit: "Předvolený čas",
     einschlafZeitHilfe: "Klepnutí na tlačítko se stopkami začne s tímto časem.",
     einschlafLeiser: "Ztišování",
-    einschlafLeiserHilfe: "Tak dlouho se zvuk před koncem pomalu ztišuje. Kde zařízení nedovolí nastavit hlasitost, skončí bez ztišení.",
+    einschlafLeiserHilfe: "Tak dlouho se zvuk před koncem pomalu ztišuje.",
     einschlafVonSelbst: "V noci samo",
     einschlafVonSelbstHilfe: "Začne-li poslech v období níže, časovač se spustí sám s předvoleným časem.",
     einschlafZeitraum: "Období",

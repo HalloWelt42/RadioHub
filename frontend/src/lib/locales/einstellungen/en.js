@@ -53,7 +53,7 @@ export default {
     einschlafZeit: "Preset time",
     einschlafZeitHilfe: "One tap on the stopwatch button starts with this time.",
     einschlafLeiser: "Fade out",
-    einschlafLeiserHilfe: "For this long the sound slowly gets quieter before the end. Where the device does not allow setting the volume, it ends without fading.",
+    einschlafLeiserHilfe: "For this long the sound slowly gets quieter before the end.",
     einschlafVonSelbst: "Automatically at night",
     einschlafVonSelbstHilfe: "If listening starts within the period below, the timer starts by itself with the preset time.",
     einschlafZeitraum: "Period",

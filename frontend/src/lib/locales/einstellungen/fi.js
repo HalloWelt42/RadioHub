@@ -53,7 +53,7 @@ export default {
     einschlafZeit: "Esivalittu aika",
     einschlafZeitHilfe: "Sekuntikellopainikkeen napautus käynnistää tällä ajalla.",
     einschlafLeiser: "Hiljeneminen",
-    einschlafLeiserHilfe: "Näin kauan ääni hiljenee hitaasti ennen loppua. Jos laite ei salli äänenvoimakkuuden säätöä, se loppuu ilman häivytystä.",
+    einschlafLeiserHilfe: "Näin kauan ääni hiljenee hitaasti ennen loppua.",
     einschlafVonSelbst: "Yöllä itsestään",
     einschlafVonSelbstHilfe: "Jos kuuntelu alkaa alla olevalla jaksolla, ajastin käynnistyy itsestään esivalitulla ajalla.",
     einschlafZeitraum: "Jakso",

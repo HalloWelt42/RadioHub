@@ -53,7 +53,7 @@ export default {
     einschlafZeit: "Előre választott idő",
     einschlafZeitHilfe: "A stopperóra gombra érintés ezzel az idővel indul.",
     einschlafLeiser: "Halkítás",
-    einschlafLeiserHilfe: "Ennyi ideig halkul lassan a hang a vége előtt. Ahol az eszköz nem engedi a hangerő állítását, halkítás nélkül ér véget.",
+    einschlafLeiserHilfe: "Ennyi ideig halkul lassan a hang a vége előtt.",
     einschlafVonSelbst: "Éjjel magától",
     einschlafVonSelbstHilfe: "Ha a hallgatás az alábbi időszakban kezdődik, az időzítő magától indul az előre választott idővel.",
     einschlafZeitraum: "Időszak",

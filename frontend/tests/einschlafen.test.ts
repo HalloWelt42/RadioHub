@@ -10,7 +10,7 @@ const h = vi.hoisted(() => {
     setItem: (k: string, v: string) => { speicher.set(k, String(v)); }, removeItem: (k: string) => { speicher.delete(k); }, clear: () => speicher.clear() };
   return {
   zustand: { isPlaying: false, playerMode: "none" } as { isPlaying: boolean; playerMode: string },
-  blende: [] as number[], stopps: 0, rest: null as number | null, halt: null as null | (() => boolean),
+  blende: [] as number[], ausblendbar: true, stopps: 0, rest: null as number | null, halt: null as null | (() => boolean),
   };
 });
 vi.mock("../src/lib/store.svelte.js", async () => {
@@ -20,6 +20,7 @@ vi.mock("../src/lib/store.svelte.js", async () => {
 });
 vi.mock("../src/lib/playerEngine.js", () => ({
   ausblenden: (a: number) => { h.blende.push(a); },
+  ausblendbar: () => h.ausblendbar,
   stop: () => { h.stopps++; h.zustand.isPlaying = false; return Promise.resolve(); },
   restDerDatei: () => h.rest,
   haltNachEndeSetzen: (f: () => boolean) => { h.halt = f; },
@@ -36,7 +37,7 @@ beforeEach(() => {
   localStorage.clear();
   planSetzen({ minuten: 30, leiser: 60, vonSelbst: false, von: "22:00", bis: "05:00" });
   aus();
-  h.blende.length = 0; h.stopps = 0; h.rest = null;
+  h.blende.length = 0; h.stopps = 0; h.rest = null; h.ausblendbar = true;
   h.zustand.isPlaying = false; h.zustand.playerMode = "radio";
   loesen = einschlafenBinden();
 });
@@ -74,6 +75,14 @@ describe("Sleep-Timer", () => {
     vi.advanceTimersByTime(15 * 60_000 + 1000);
     expect(h.stopps).toBe(1);
     expect(wunsch.spielen).toBe(false);
+  });
+
+  it("am iPhone (Lautstärke nicht stellbar): kein Ausblenden, der Timer stoppt trotzdem (RAD-161)", () => {
+    h.ausblendbar = false;
+    starten(15);
+    vi.advanceTimersByTime(15 * 60_000 + 1000);
+    expect(h.blende.filter((b) => b < 1)).toEqual([]);
+    expect(h.stopps).toBe(1);
   });
 
   it("ohne Leiserwerden bleibt die Lautstärke bis zum Ende voll", () => {

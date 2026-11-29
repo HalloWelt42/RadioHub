@@ -52,7 +52,7 @@ export default {
     einschlafZeit: "既定の時間",
     einschlafZeitHilfe: "ストップウォッチのボタンをタップするとこの時間で開始します。",
     einschlafLeiser: "フェードアウト",
-    einschlafLeiserHilfe: "終了前のこの時間、音がゆっくり小さくなります。端末が音量の変更を許さない場合はフェードなしで終わります。",
+    einschlafLeiserHilfe: "終了前のこの時間、音がゆっくり小さくなります。",
     einschlafVonSelbst: "夜は自動で",
     einschlafVonSelbstHilfe: "下の時間帯に再生を始めると、タイマーが既定の時間で自動的に始まります。",
     einschlafZeitraum: "時間帯",

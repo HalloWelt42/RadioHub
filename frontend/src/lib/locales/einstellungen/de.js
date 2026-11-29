@@ -53,7 +53,7 @@ export default {
     einschlafZeit: "Vorgewählte Zeit",
     einschlafZeitHilfe: "Mit dieser Zeit startet ein Tipp auf die Taste mit der Stoppuhr.",
     einschlafLeiser: "Leiser werden",
-    einschlafLeiserHilfe: "So lange wird der Ton vor dem Ende langsam leiser. Wo das Gerät die Lautstärke nicht stellen lässt, endet er ohne Ausblenden.",
+    einschlafLeiserHilfe: "So lange wird der Ton vor dem Ende langsam leiser.",
     einschlafVonSelbst: "Nachts von selbst",
     einschlafVonSelbstHilfe: "Beginnt das Hören im Zeitraum darunter, startet der Timer von selbst mit der vorgewählten Zeit.",
     einschlafZeitraum: "Zeitraum",

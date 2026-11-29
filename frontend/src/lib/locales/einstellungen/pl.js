@@ -52,7 +52,7 @@ export default {
     einschlafZeit: "Czas wybrany wstępnie",
     einschlafZeitHilfe: "Dotknięcie przycisku ze stoperem startuje z tym czasem.",
     einschlafLeiser: "Ściszanie",
-    einschlafLeiserHilfe: "Przez ten czas dźwięk powoli cichnie przed końcem. Gdzie urządzenie nie pozwala ustawić głośności, kończy się bez wyciszania.",
+    einschlafLeiserHilfe: "Przez ten czas dźwięk powoli cichnie przed końcem.",
     einschlafVonSelbst: "W nocy samoczynnie",
     einschlafVonSelbstHilfe: "Jeśli słuchanie zacznie się w okresie poniżej, wyłącznik włączy się sam z wybranym wstępnie czasem.",
     einschlafZeitraum: "Okres",

@@ -53,7 +53,7 @@ export default {
     einschlafZeit: "Önceden seçili süre",
     einschlafZeitHilfe: "Kronometre düğmesine bir dokunuş bu süreyle başlar.",
     einschlafLeiser: "Sesi azaltma",
-    einschlafLeiserHilfe: "Bu süre boyunca ses sona doğru yavaşça azalır. Cihaz ses düzeyinin ayarlanmasına izin vermiyorsa azaltmadan biter.",
+    einschlafLeiserHilfe: "Bu süre boyunca ses sona doğru yavaşça azalır.",
     einschlafVonSelbst: "Gece kendiliğinden",
     einschlafVonSelbstHilfe: "Dinleme aşağıdaki aralıkta başlarsa zamanlayıcı önceden seçili süreyle kendiliğinden başlar.",
     einschlafZeitraum: "Aralık",

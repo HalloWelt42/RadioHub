@@ -54,7 +54,7 @@ export default {
     einschlafZeit: "Förvald tid",
     einschlafZeitHilfe: "Ett tryck på knappen med stoppuret startar med den här tiden.",
     einschlafLeiser: "Tona ut",
-    einschlafLeiserHilfe: "Så länge blir ljudet långsamt tystare före slutet. Där enheten inte låter ställa volymen slutar det utan uttoning.",
+    einschlafLeiserHilfe: "Så länge blir ljudet långsamt tystare före slutet.",
     einschlafVonSelbst: "Automatiskt på natten",
     einschlafVonSelbstHilfe: "Börjar lyssnandet inom perioden nedan startar timern av sig själv med den förvalda tiden.",
     einschlafZeitraum: "Period",

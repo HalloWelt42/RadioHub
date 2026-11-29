@@ -9,6 +9,7 @@
   import { actions, appState } from "../../lib/store.svelte.js";
   import { senderquelle } from "../../lib/radio";
   import { server } from "../../lib/einstellungen";
+  import { ausblendbar } from "../../lib/playerEngine.js";
   import RegelnReiter from "../radio/einstellungen/RegelnReiter.svelte";
   import AusgeblendetReiter from "../radio/einstellungen/AusgeblendetReiter.svelte";
   import LaenderReiter from "../radio/einstellungen/LaenderReiter.svelte";
@@ -84,7 +85,7 @@
         ...(S ? [{ karte: "stimme", symbol: "fa-microphone-lines", felder: ["zeitstimme", "zeitstimme_tempo"], teil: BausteineTeil }] : [])]),
       r("einschlafen", "fa-stopwatch", [
         { karte: "einschlafen", symbol: "fa-stopwatch", hinweis: "einschlafen",
-          felder: ["geraet:einschlafZeit", "geraet:einschlafLeiser", "geraet:einschlafVonSelbst", "geraet:einschlafZeitraum"] }]),
+          felder: ["geraet:einschlafZeit", ...(ausblendbar() ? ["geraet:einschlafLeiser"] : []), "geraet:einschlafVonSelbst", "geraet:einschlafZeitraum"] }]),
       r("ort", "fa-location-dot", [{ teil: OrtTeil }]),
     ] },
     ...(S ? [

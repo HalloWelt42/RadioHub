@@ -52,7 +52,7 @@ export default {
     einschlafZeit: "Forvalgt tid",
     einschlafZeitHilfe: "Et tryk på knappen med stopuret starter med denne tid.",
     einschlafLeiser: "Fade ud",
-    einschlafLeiserHilfe: "Så længe bliver lyden langsomt svagere før slutningen. Hvor enheden ikke lader lydstyrken indstille, slutter den uden udtoning.",
+    einschlafLeiserHilfe: "Så længe bliver lyden langsomt svagere før slutningen.",
     einschlafVonSelbst: "Automatisk om natten",
     einschlafVonSelbstHilfe: "Begynder lytningen inden for perioden nedenfor, starter timeren af sig selv med den forvalgte tid.",
     einschlafZeitraum: "Periode",

@@ -52,7 +52,7 @@ export default {
     einschlafZeit: "Vooraf gekozen tijd",
     einschlafZeitHilfe: "Een tik op de knop met de stopwatch start met deze tijd.",
     einschlafLeiser: "Zachter worden",
-    einschlafLeiserHilfe: "Zo lang wordt het geluid voor het einde langzaam zachter. Waar het apparaat het volume niet laat instellen, stopt het zonder uitfaden.",
+    einschlafLeiserHilfe: "Zo lang wordt het geluid voor het einde langzaam zachter.",
     einschlafVonSelbst: "'s Nachts vanzelf",
     einschlafVonSelbstHilfe: "Begint het luisteren in de periode hieronder, dan start de timer vanzelf met de vooraf gekozen tijd.",
     einschlafZeitraum: "Periode",

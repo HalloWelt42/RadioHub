@@ -53,7 +53,7 @@ export default {
     einschlafZeit: "Durée présélectionnée",
     einschlafZeitHilfe: "Un appui sur le bouton chronomètre démarre avec cette durée.",
     einschlafLeiser: "Baisser le son",
-    einschlafLeiserHilfe: "Pendant ce temps, le son baisse lentement avant la fin. Si l'appareil ne permet pas de régler le volume, il s'arrête sans fondu.",
+    einschlafLeiserHilfe: "Pendant ce temps, le son baisse lentement avant la fin.",
     einschlafVonSelbst: "Automatique la nuit",
     einschlafVonSelbstHilfe: "Si l'écoute commence pendant la période ci-dessous, la minuterie démarre seule avec la durée présélectionnée.",
     einschlafZeitraum: "Période",
