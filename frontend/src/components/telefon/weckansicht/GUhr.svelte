@@ -10,7 +10,7 @@
 </script>
 
 <div class="wa-u-flaeche">
-  <div class="wa-u-uhr uhr-box" class:zucken={b.zucken} style:font-size={b.lage === "klingelt" ? "160px" : null}>{b.zeit}</div>
+  <div class="wa-u-uhr uhr-box" class:zucken={b.zucken} style:--wa-uhr={b.lage === "klingelt" ? "160px" : null}>{b.zeit}</div>
   {#if b.lage === "klingelt"}
     <div class="wa-u-klingeln"><Quellwahl {...p} />
       <button type="button" class="wa-gross-taste schlummern" onclick={p.tun.schlummern}><i class="fa-solid fa-bed"></i>{p.t("schlummern")}</button>

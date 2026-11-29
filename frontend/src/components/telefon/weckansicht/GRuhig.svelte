@@ -14,7 +14,7 @@
 
 <div class="wa-ruhig">
   <div class="wa-links">
-    <div class="wa-ziffern uhr-box" class:zucken={b.zucken} style:font-size={b.lage === "klingelt" ? "140px" : null}>{b.zeit}</div>
+    <div class="wa-ziffern uhr-box" class:zucken={b.zucken} style:--wa-uhr={b.lage === "klingelt" ? "140px" : null}>{b.zeit}</div>
     {#if b.lage === "klingelt"}
       <div class="wa-info" style:flex-direction="row" style:justify-content="center" style:gap="24px" style:font-size="20px">
         <div class="wa-w"><i class="fa-solid fa-bell fa-shake"></i>{b.klingelZeit}</div><div><i class="fa-solid fa-radio"></i><b>{b.sender}</b></div></div>

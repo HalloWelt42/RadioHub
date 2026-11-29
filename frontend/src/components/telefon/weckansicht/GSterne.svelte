@@ -46,8 +46,8 @@
 
 <div class="wa-sterne" class:klingelt={b.lage === "klingelt"}>
   <canvas class="himmel" bind:this={himmel}></canvas>
-  <div>
-    <div class="wa-zeit uhr-box" class:zucken={b.zucken} style:font-size={b.lage === "klingelt" ? "124px" : null}>{b.zeit}</div>
+  <div class="wa-sterne-mitte">
+    <div class="wa-zeit uhr-box" class:zucken={b.zucken} style:--wa-uhr={b.lage === "klingelt" ? "124px" : null}>{b.zeit}</div>
     <div class="wa-unter">
       {#if b.lage === "klingelt"}<span class="wa-w"><i class="fa-solid fa-bell fa-shake"></i> {p.t("klingelt")} {b.klingelZeit}</span>
       {:else if b.lage === "schlummert"}<span class="wa-w"><i class="fa-solid fa-bed"></i> {p.t("schlummertBis")} {b.schlummerBis}</span>

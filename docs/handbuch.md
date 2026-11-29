@@ -349,6 +349,12 @@ ohne Netz) hört man in der Bearbeitung über den Knopf daneben an. Er klingelt,
 oder das Radio nicht zu hören ist; das Radio versucht es dabei weiter. Beim Klingeln lässt sich jederzeit zwischen Radio
 und Ton wechseln. Geweckt wird nur bei offener Weckeransicht (Telefon quer, Seite offen).
 
+Wann die Weckeransicht kommt (RAD-168): Telefon quer heißt Querformat mit Fingerbedienung und kurzer Seite unter 600
+Pixeln (die Grenze, ab der Android von einem Tablet spricht), so auch bei kleiner Anzeigegröße oder verkleinerter Seite;
+ein Rechnerfenster quer erst ab 500 Pixeln Höhe und weniger (`lib/geraet.svelte.js`). Jede Gestaltung ist auf die Höhe
+gebaut, die Breite folgt dem Schirm: Wird es schmal (geteilter Bildschirm), weicht die Uhr dem Platz und wird kleiner,
+Tasten und Hinweise bleiben gleich groß und frei. Geprüft mit 13 Querformaten von 455 bis 1017 Pixeln Breite.
+
 ## Was sie braucht
 
 - Den Pi ({{rechner}}) nach [[Grundlage Pi]] mit Docker und dem gemeinsamen Netz `haus`; RadioHub läuft dort mit
