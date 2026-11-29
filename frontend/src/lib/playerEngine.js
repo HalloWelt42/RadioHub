@@ -25,6 +25,7 @@ import { stromHalten } from './stromhalter.js';
 import { nachbarstelle } from './reihenfolge.js';
 import { weiterhoerbar } from './podcasts/stelle';
 import { standMelden } from './podcasts/stand';
+import { hoerenEndet, senderSpielt, stelleMerken } from './hoerstand';
 import { bitratenwahlLesen, bitratenwahlSetzen } from './bitratenwahl.js';
 import { LIVE_ABSTAND_S, pufferEnde, RAND_S, sendewerbung, startwahl } from './radio/sendewerbung';
 
@@ -229,7 +230,7 @@ export function isInitialized() {
  * 6. HLS-Buffer im Hintergrund starten
  * 7. Bei genug Segmenten: nahtlos zu HLS wechseln
  */
-export async function playStation(station) {
+export async function playStation(station, { abPuffer = null } = {}) {
   if (!_appState) return;
 
   // Eine laufende Aufnahme hängt am Empfang ihres Senders, nicht am Puffer (RAD-46): sie läuft beim Senderwechsel
@@ -270,6 +271,7 @@ export async function playStation(station) {
   _appState.werbeStart = null;
   _userModeOverride = false;
   _lastSeekPosition = 100; // Live = rechter Rand
+  senderSpielt(station);   // dieses Gerät hört ihn jetzt (RAD-167)
 
   // --- Phase 5: Direct Stream starten ---
   if (!_audioEl) {
@@ -281,10 +283,10 @@ export async function playStation(station) {
   // RAD-33: wird angekündigte Werbung übersprungen, kommt der Ton von Anfang an aus dem Zeitversatz (eine Verbindung
   // zum Sender: die erkannte Werbung gehört zu dem Ton, der zu hören ist, und der Spot beim Verbinden wird nicht
   // gespielt); direkt nur, wenn das nicht geht
-  if (_weg.zeitversatz && await _werbungUeberspringen(station)) {
+  // RAD-167: beim Weiterspielen nach dem Öffnen kommt der Ton aus dem laufenden Puffer, an der Stelle, wo man war
+  if (_weg.zeitversatz && (abPuffer || await _werbungUeberspringen(station))) {
     if (_generation !== gen) return;
-    if (await _ueberZeitversatz(station, gen)) {
-      _weg.merken(station);
+    if (await _ueberZeitversatz(station, gen, abPuffer)) {
       return;
     }
     if (_generation !== gen) return;
@@ -296,8 +298,6 @@ export async function playStation(station) {
   // --- Phase 6: HLS-Buffer im Hintergrund starten (nur mit Zeitversatz im Weg) ---
   if (_weg.zeitversatz) _startHLSBackground(station, gen);
 
-  // --- Phase 7: Last Station speichern ---
-  _weg.merken(station);
 }
 
 // ============================================================
@@ -309,6 +309,7 @@ export async function playStation(station) {
  */
 export async function playPodcast(episode, podcast) {
   if (!_appState) return;
+  hoerenEndet();   // ein Wechsel zu Folge oder Aufnahme: der Sender spielt nach dem Öffnen nicht von selbst weiter (RAD-167)
 
   const gen = ++_generation;
   _reconnectAttempts = 0;
@@ -445,6 +446,7 @@ export async function folgenfassung(fassung) {
  */
 export async function playRecording(recording, startTime = 0) {
   if (!_appState) return;
+  hoerenEndet();   // ein Wechsel zu Folge oder Aufnahme: der Sender spielt nach dem Öffnen nicht von selbst weiter (RAD-167)
 
   const gen = ++_generation;
   _reconnectAttempts = 0;
@@ -504,6 +506,7 @@ export function pause() {
   if (!_audioEl || !_appState?.isPlaying || _appState.isPaused) return;
   _audioEl.pause();
   _appState.isPaused = true;
+  hoerenEndet();          // angehalten ist gewollt: nach dem Öffnen nicht von selbst weiter (RAD-167)
   // ein direkter Strom geht nach der Pause ab live weiter (resume): solange nicht weiterladen (RAD-84)
   if (_appState.playerMode === 'direct') _halterBeenden();
   // Podcast: Position sofort speichern
@@ -539,6 +542,7 @@ export function resume() {
     }
   });
   _appState.isPaused = false;
+  if (_appState.currentStation && !_appState.currentEpisode && !_appState.currentRecording) senderSpielt(_appState.currentStation);   // RAD-167
 }
 
 /**
@@ -559,6 +563,7 @@ export function togglePause() {
 export async function stop() {
   if (!_appState) return;
   _generation++; // Alle laufenden Operationen abbrechen
+  hoerenEndet();   // gestoppt (auch vom Sleep-Timer): nach dem Öffnen nicht von selbst weiter (RAD-167)
 
   // 0. Podcast (direkt oder HLS): Stelle speichern, solange das Tonelement sie noch kennt (danach steht sie auf 0)
   if (_appState.playerMode === 'podcast' || (_appState.playerMode === 'hls' && _appState.currentEpisode)) {
@@ -1110,6 +1115,7 @@ async function _stopRecordingInternal() {
  */
 export function handleTimeUpdate() {
   if (!_audioEl || !_appState) return null;
+  hoerstandSichern();   // die Stelle im Puffer für das Weiterhören nach dem Öffnen (RAD-167), höchstens alle paar Sekunden
 
   const currentTime = _audioEl.currentTime || 0;
   const duration = _audioEl.duration || 0;
@@ -1341,7 +1347,7 @@ async function _werbungUeberspringen(station) {
  * beim Verbinden einen Spot, beginnt die Wiedergabe nach ihm (die Restzeit steht bis dahin in appState.werbeStart).
  * Gibt false zurück, wenn der Zeitversatz nicht anläuft (dann spielt der Aufrufer direkt).
  */
-async function _ueberZeitversatz(station, gen) {
+async function _ueberZeitversatz(station, gen, abPuffer = null) {
   _vorabHoeren = false;
   _appState.playerMode = 'hls';      // die Kanzel zeigt nicht "direkt", während der Zeitversatz anläuft
   let result;
@@ -1358,6 +1364,8 @@ async function _ueberZeitversatz(station, gen) {
   _appState.hlsActive = true;
   _appState.canPlayHLS = true;
   _startHLSPolling(gen);
+  // RAD-167: läuft noch derselbe Puffer, gilt die gemerkte Stelle (falls er sie noch hat, sonst live)
+  const ab = abPuffer && result.status === 'already_active' && result.session_id === abPuffer.sitzung ? abPuffer.sekunde : null;
   // höchstens so lange auf Stücke und das Ende eines Spots warten (Spots sind selten länger als eine Minute)
   for (let i = 0; i < 240; i++) {
     await new Promise(r => setTimeout(r, 500));
@@ -1366,7 +1374,7 @@ async function _ueberZeitversatz(station, gen) {
     try { status = await api.getHLSStatus(); } catch { continue; }
     if (_generation !== gen) return true;
     _appState.hlsStatus = status;
-    const wahl = _vorabHoeren ? { art: 'start', sekunde: 0 } : startwahl(status);
+    const wahl = _vorabHoeren ? { art: 'start', sekunde: 0 } : ab !== null ? { art: 'start', sekunde: _imPuffer(ab, status) } : startwahl(status);
     if (wahl.art === 'werbung') {
       _appState.werbeStart = { stelle: wahl.stelle, rest: wahl.rest };
       continue;
@@ -1382,6 +1390,13 @@ async function _ueberZeitversatz(station, gen) {
   _appState.playerMode = 'direct';
   _destroyHLS();
   return false;
+}
+
+/** Liegt die Sekunde noch im Puffer (und nicht zu dicht an der Kante)? Dann sie, sonst null (live) */
+function _imPuffer(sekunde, status) {
+  const dauer = status?.segment_duration || 1;
+  const erstes = ((status?.last_segment ?? 0) - (status?.segment_count ?? 0) + 1) * dauer;
+  return sekunde >= erstes && sekunde <= pufferEnde(status) - LIVE_ABSTAND_S ? sekunde : null;
 }
 
 /** Den eigenen Puffer am Server beenden, genau diese Sitzung: ein verspätetes Ende trifft keine neuere (RAD-130) */
@@ -1577,7 +1592,7 @@ function _switchToHLS(gen, startSekunde = null) {
   _hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
     if (_generation !== gen) return;
     _appState.playerMode = 'hls';
-    _audioEl.play().catch(e => console.error('HLS play error:', e));
+    _audioEl.play().catch((e) => _senderAbgelehnt(e, gen));
     // Nahtloser Wechsel zu HLS-Modus
   });
 
@@ -1712,10 +1727,25 @@ function _playDirectFallback(gen) {
 /** Den direkten Live-Strom eines Senders starten: über den Stromhalter mit Vorlauf und Neuverbinden (RAD-84) */
 function _direktStarten(station) {
   _halterBeenden();
+  const gen = _generation;
   _halter = stromHalten(_audioEl, _weg.stromAdresse(station), {
     darfSpielen: () => !_appState?.isPaused,
     beiAufgabe: (grund) => _showPlayerError(grund),
+    beiAbgelehnt: (e) => _senderAbgelehnt(e, gen),
   });
+}
+
+/**
+ * Ein Sender startet nicht, weil der Browser ohne Tipp keinen Ton erlaubt (RAD-167, etwa beim Weiterspielen nach dem Öffnen
+ * am Telefon): er steht angehalten bereit, die Abspieltaste startet ihn. Andere Gründe meldet der Weg selbst.
+ */
+function _senderAbgelehnt(e, gen) {
+  if (_generation !== gen || !_appState || e?.name !== 'NotAllowedError') {
+    if (e?.name !== 'NotAllowedError' && e?.name !== 'AbortError') console.error('Abspielen:', e);
+    return;
+  }
+  _appState.isPaused = true;
+  if (_appState.playerMode === 'direct') _halterBeenden();
 }
 
 function _halterBeenden() {
@@ -1769,6 +1799,11 @@ function _destroyHLS() {
 /**
  * Für Tests: Setzt alle internen State-Variablen zurück.
  */
+/** nur für Tests: der Browser lehnt den Start ab */
+export function _senderAbgelehntFuerTest(e) {
+  _senderAbgelehnt(e, _generation);
+}
+
 export function _resetForTest() {
   _destroyHLS();
   _stopHLSPolling();
@@ -1796,4 +1831,21 @@ export function _resetForTest() {
  */
 export function _getHLSInstance() {
   return _hlsInstance;
+}
+
+// ============================================================
+//  Hörstand (RAD-167): weiterhören nach dem Öffnen
+// ============================================================
+
+/** Die Stelle im Puffer des Servers merken, während ein Sender im Zeitversatz läuft; `sofort` beim Verschwinden der Seite */
+export function hoerstandSichern(sofort = false) {
+  if (!_audioEl || !_appState?.isPlaying || _appState.isPaused || _appState.playerMode !== 'hls') return;
+  if (!_appState.currentStation || _appState.currentEpisode || !_hlsSessionId) return;
+  const sekunde = tonZuPuffer(_audioEl.currentTime || 0);
+  if (sekunde !== null) stelleMerken({ sitzung: _hlsSessionId, sekunde }, sofort);
+}
+
+/** Nach dem Öffnen: der gemerkte Sender, wo man war (mit Zeitversatz aus dem laufenden Puffer, sonst wie neu gestartet) */
+export function fortsetzen(sender, puffer) {
+  return playStation(sender, { abPuffer: _weg.zeitversatz ? puffer : null });
 }

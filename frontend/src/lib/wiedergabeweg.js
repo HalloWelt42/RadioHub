@@ -11,7 +11,6 @@ import { api } from './api.js';
  * @property {boolean} folgen       Folgen und Aufnahmen abspielen (Position, Spulen, Reihenfolge)
  * @property {boolean} uebergabe    Übergabe zwischen Geräten (Vermittler im Backend, RAD-18)
  * @property {(station: { uuid: string, url?: string, url_resolved?: string }) => string} stromAdresse
- * @property {(station: { uuid: string, name: string }) => void} merken  letzten Sender merken
  * @property {Folgenweg | null} folge  woher Folgen kommen und wohin Stelle und gehört gehen (nur mit `folgen`)
  */
 
@@ -33,9 +32,6 @@ export const ueberBackend = {
   aufnahme: true,
   folgen: true,
   stromAdresse: (station) => api.getStationStreamUrl(station.uuid),
-  merken: (station) => {
-    api.updateConfig({ last_station_uuid: station.uuid, last_station_name: station.name }).catch(() => {});
-  },
   folge: {
     puffern: true,
     adresse: (folge) => (folge.fassung || folge.is_downloaded ? api.getEpisodePlayUrl(folge.id, folge.fassung) : api.getEpisodeStreamUrl(folge.id)),
@@ -45,7 +41,6 @@ export const ueberBackend = {
   },
 };
 
-const LETZTER_SENDER = 'radiohub.web.letzter_sender';   // wie die eigenen Angaben der Webversion (radiohub.web.*)
 
 /** @type {Wiedergabeweg} */
 export const direkt = {
@@ -54,13 +49,6 @@ export const direkt = {
   aufnahme: false,
   folgen: false,
   stromAdresse: (station) => station.url_resolved || station.url || '',
-  merken: (station) => {
-    try {
-      localStorage.setItem(LETZTER_SENDER, JSON.stringify({ uuid: station.uuid, name: station.name }));
-    } catch {
-      /* ohne Speicher im Browser bleibt nur der Sender dieser Sitzung */
-    }
-  },
   // Folgen setzt das Bauziel dazu (ziel/web/wurzel.ts), sobald es eine Podcastquelle hat
   folge: null,
 };

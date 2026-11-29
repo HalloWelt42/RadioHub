@@ -2,8 +2,10 @@
 // hätte jede ihr eigenes Element, risse der Ton bei jedem Wechsel ab. Es lebt deshalb außerhalb der Ansichten, ist
 // einmal an die Engine gebunden, und die Ansichten hängen nur ihre Ereignisse an (und beim Abbau wieder ab).
 import * as engine from "../lib/playerEngine.js";
+import { hoerstand } from "../lib/hoerstand";
 import { appState } from "../lib/store.svelte.js";
 import { stummVerbinden } from "../lib/stumm";
+import { app, type AppZustand } from "./app";
 
 let element: HTMLAudioElement | null = null;
 
@@ -20,7 +22,18 @@ export function tonelement(): HTMLAudioElement {
   engine.init(neu, appState);
   stummVerbinden(neu);
   element = neu;
+  // beim Verschwinden der Seite die Stelle im Puffer sichern, beim Öffnen weiterhören (RAD-167)
+  addEventListener("pagehide", () => engine.hoerstandSichern(true));
+  queueMicrotask(wiederherstellen);
   return neu;
+}
+
+/** Einmal beim Öffnen: der zuletzt gehörte Sender steht bereit; lief er noch, spielt PRO dort weiter, wo man war (RAD-167) */
+function wiederherstellen(): void {
+  const s = hoerstand();
+  if (!s || appState.isPlaying || appState.currentStation || appState.currentEpisode || appState.currentRecording) return;
+  app.currentStation = s.sender as AppZustand["currentStation"];
+  if (s.spielt && engine.faehigkeiten().zeitversatz) void engine.fortsetzen(s.sender, s.puffer);
 }
 
 type Ereignisse = Partial<Record<keyof HTMLMediaElementEventMap, (e: Event) => void>>;

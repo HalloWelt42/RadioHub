@@ -57,7 +57,8 @@ export function stromHalten(ton, adresse, rueckrufe = {}) {
   };
   const melden = (neuVerbinden = 0) => rueckrufe.beiZustand?.({ weg: weg === 'eigen' ? 'eigen' : 'direkt', vorratS: vorrat(), neuVerbinden });
   // nie gegen den Willen des Hörers: hat er angehalten, startet der Stromhalter nicht wieder
-  const spielen = () => { if (rueckrufe.darfSpielen?.() !== false) ton.play().catch(() => {}); };
+  // lehnt der Browser das Abspielen ab (ohne Tipp, RAD-167), erfährt es die Wiedergabe über beiAbgelehnt
+  const spielen = () => { if (rueckrufe.darfSpielen?.() !== false) ton.play().catch((e) => rueckrufe.beiAbgelehnt?.(e)); };
   const hoeren = (ziel, name, f) => { ziel.addEventListener(name, f); aufraeumen.push(() => ziel.removeEventListener(name, f)); };
 
   async function eigenerWeg() {

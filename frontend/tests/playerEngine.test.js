@@ -90,6 +90,7 @@ globalThis.localStorage = {
 
 import * as engine from '../src/lib/playerEngine.js';
 import { api } from '../src/lib/api.js';
+import { hoerstand } from '../src/lib/hoerstand';
 import { direkt } from '../src/lib/wiedergabeweg.js';
 
 // === Test Fixtures ===
@@ -326,13 +327,24 @@ describe('PlayerEngine', () => {
       expect(engine.canSeek()).toBe(false);
     });
 
-    it('TC-A9: Last Station wird gespeichert', async () => {
+    it('TC-A9: der zuletzt gehörte Sender steht im Hörstand dieses Geräts (RAD-167)', async () => {
+      globalThis.localStorage.clear();
       await engine.playStation(STATION_A);
+      expect(hoerstand()).toMatchObject({ sender: { uuid: STATION_A.uuid }, spielt: true });
+      engine.pause();
+      expect(hoerstand()).toMatchObject({ sender: { uuid: STATION_A.uuid }, spielt: false });
+      engine.resume();                       // direkt: weiter heißt neu verbinden (asynchron)
+      await vi.advanceTimersByTimeAsync(10);
+      expect(hoerstand()?.spielt).toBe(true);
+      await engine.stop();
+      expect(hoerstand()).toMatchObject({ sender: { uuid: STATION_A.uuid }, spielt: false });
+    });
 
-      expect(api.updateConfig).toHaveBeenCalledWith({
-        last_station_uuid: STATION_A.uuid,
-        last_station_name: STATION_A.name
-      });
+    it('TC-A10: ohne Tipp abgelehnt: der Sender steht angehalten bereit (RAD-167)', async () => {
+      await engine.playStation(STATION_A);
+      engine._senderAbgelehntFuerTest(Object.assign(new Error('ohne Tipp'), { name: 'NotAllowedError' }));
+      expect(state.isPlaying).toBe(true);
+      expect(state.isPaused).toBe(true);
     });
   });
 

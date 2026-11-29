@@ -326,6 +326,14 @@ Timer. Einstellungen je Gerät unter Wecker und Zeitansage > Sleep-Timer, am Tel
 Leiser werden (ohne bis 5 Minuten; nur auf Geräten, die die Lautstärke einer Seite stellen lassen: am iPhone stoppt der
 Timer ohne Leiserwerden, die Einstellung fehlt dort, RAD-161), Nachts von selbst mit Zeitraum (ab Werk aus, 22:00 bis 05:00).
 
+Zuletzt gehört (RAD-167), Rechner und Telefon, Basic und PRO: Jedes Gerät merkt sich im Browser den zuletzt gehörten
+Sender (`lib/hoerstand.ts`, Schlüssel `radiohub_hoerstand`). Beim Öffnen steht er in der Leiste bereit, ein Tipp auf
+Abspielen hört ihn. Lief er beim Schließen oder Neuladen noch (nicht gestoppt, angehalten oder vom Sleep-Timer beendet),
+spielt PRO ihn sofort weiter, und zwar dort, wo man war: Hörte man im Zeitversatz und hat der Puffer des Servers die
+Stelle noch (dieselbe Sitzung), geht es dort weiter, sonst live. Lässt der Browser keinen Ton ohne Tipp zu, steht der
+Sender bereit wie in Basic. Folgen und Aufnahmen merken ihre Stelle wie bisher je Folge. Ein anderes Gerät beginnt
+nicht von selbst, es zeigt nur seinen eigenen zuletzt gehörten Sender.
+
 Einstellungen (RAD-11): links die Bereiche Allgemein, Darstellung, Radio, Wiedergabe, Aufnahmen, Podcasts, Wecker und
 Zeitansage, Ablage, Dienste (Basic: Allgemein, Darstellung, Radio, Wecker und Zeitansage), oben Pfad und Reiter. Jede
 Zeile nennt ihre Geltung: "Alle Geräte" (liegt auf dem Server, wartet mit einem Punkt in der Leiste unten, bis
