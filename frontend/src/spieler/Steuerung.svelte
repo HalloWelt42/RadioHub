@@ -19,6 +19,8 @@
   import type { Bitrate } from "./bitrate.svelte";
   import { taste } from "./taste";
   import { faehigkeiten } from "../lib/playerEngine.js";
+  import { lauf, laeuft, mondTippen, plan, restUhr } from "../lib/einschlafen.svelte";
+  import EinschlafWahl from "./EinschlafWahl.svelte";
 
   const kann = faehigkeiten();
 
@@ -29,6 +31,9 @@
     /** Bitratenwahl wirkt (frei), gesperrt, fest (Folge im Puffer, 128) oder gilt nicht (aus, gesperrt sichtbar) */
     lage: BitrateLage;
   } = $props();
+
+  // Einschlaf-Timer (RAD-157): der Mond leuchtet, solange er läuft; ohne Hören gibt es nichts auszuschalten
+  const mondHilfe = $derived(laeuft() ? t("einschlafen.mondLaeuft", { zeit: restUhr() }) : t("einschlafen.mondStart", { n: plan.minuten }));
 
   const drehFrei = $derived(lage === "frei" && !bitrate.wechselt);
   const stellung = $derived(lage === "fest" ? bitrateStellung(128) : bitrateStellung(bitrate.vorgabe));
@@ -65,6 +70,11 @@
           use:taste={{ an: false, licht: tasten.quelle.licht, lichtFarbe: tasten.quelle.varianten ? "rot" : "blau", gesperrt: tasten.quelle.gesperrt,
                        hilfe: tasten.quelle.hilfe, symbol: tasten.quelle.varianten ? "fa-layer-group" : "fa-location-crosshairs",
                        beiDruck: tasten.quelle.varianten ? andereVariante : fokusSchalten }}></ak-taster>
+      <span class="rh-mond">
+        <ak-taster art="glas" symbol="fa-moon" farbe="weiss" licht="blau"
+            use:taste={{ an: false, licht: laeuft() ? "an" : "aus", lichtFarbe: "blau", gesperrt: !app.isPlaying && !laeuft(), hilfe: mondHilfe, beiDruck: mondTippen }}></ak-taster>
+        {#if lauf.wahlOffen}<EinschlafWahl />{/if}
+      </span>
       {#if kann.zeitversatz}
       <ak-taster art="glas" symbol={tasten.modus.symbol} farbe="weiss" licht={tasten.modus.farbe}
           use:taste={{ an: false, licht: tasten.modus.licht, lichtFarbe: tasten.modus.farbe, gesperrt: tasten.modus.gesperrt, hilfe: tasten.modus.hilfe,

@@ -6,6 +6,7 @@ import podcastAnsicht from './podcastansicht/cs.js';
 import einstellungen from './einstellungen/cs.js';
 import aufnahmen from './aufnahmen/cs.js';
 import puffer from './puffer/cs.js';
+import einschlafen from './einschlafen/cs.js';
 
 export default {
   // === Radio mit Senderfilterung (RAD-7) ===
@@ -14,6 +15,7 @@ export default {
   einstellungen,
   aufnahmenAnsicht: aufnahmen,
   puffer,
+  einschlafen,
 
   // === Phone view ===
   telefon: {
@@ -280,6 +282,7 @@ export default {
 
   // === Kanzel: player bar (RAD-8). Source in 14 segments: at most 7 characters ===
   kanzel: {
+    einschlafRest: "SPANEK {zeit}",
     abspielleiste: 'Lišta přehrávání',
     anzeige: 'Displej',
     quelleUndZeit: 'Přehrávání',

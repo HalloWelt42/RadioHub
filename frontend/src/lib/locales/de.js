@@ -6,6 +6,7 @@ import podcastAnsicht from './podcastansicht/de.js';
 import einstellungen from './einstellungen/de.js';
 import aufnahmen from './aufnahmen/de.js';
 import puffer from './puffer/de.js';
+import einschlafen from './einschlafen/de.js';
 
 export default {
   // === Radio mit Senderfilterung (RAD-7) ===
@@ -14,6 +15,7 @@ export default {
   einstellungen,
   aufnahmenAnsicht: aufnahmen,
   puffer,
+  einschlafen,
 
   // === Telefonansicht ===
   telefon: {
@@ -280,6 +282,7 @@ export default {
 
   // === Kanzel: Abspielleiste am Rechner (RAD-8). Quelle in 14 Segmenten: höchstens 7 Zeichen ===
   kanzel: {
+    einschlafRest: "SLEEP {zeit}",
     abspielleiste: 'Abspielleiste',
     anzeige: 'Anzeige',
     quelleUndZeit: 'Wiedergabe',

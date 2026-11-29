@@ -6,6 +6,7 @@ import podcastAnsicht from './podcastansicht/hu.js';
 import einstellungen from './einstellungen/hu.js';
 import aufnahmen from './aufnahmen/hu.js';
 import puffer from './puffer/hu.js';
+import einschlafen from './einschlafen/hu.js';
 
 export default {
   radio,
@@ -13,6 +14,7 @@ export default {
   einstellungen,
   aufnahmenAnsicht: aufnahmen,
   puffer,
+  einschlafen,
 
   telefon: {
     fernWahl: "A gombokkal vezérelt eszköz", fernWeg: "{name} most nem érhető el", fernGestartet: "Lejátszás itt: {name}",
@@ -264,6 +266,7 @@ export default {
   },
 
   kanzel: {
+    einschlafRest: "ALVAS {zeit}",
     abspielleiste: 'Lejátszósáv',
     anzeige: 'Kijelző',
     quelleUndZeit: 'Lejátszás',

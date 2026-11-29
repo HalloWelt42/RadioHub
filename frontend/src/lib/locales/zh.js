@@ -6,6 +6,7 @@ import podcastAnsicht from './podcastansicht/zh.js';
 import einstellungen from './einstellungen/zh.js';
 import aufnahmen from './aufnahmen/zh.js';
 import puffer from './puffer/zh.js';
+import einschlafen from './einschlafen/zh.js';
 
 export default {
   radio,
@@ -13,6 +14,7 @@ export default {
   einstellungen,
   aufnahmenAnsicht: aufnahmen,
   puffer,
+  einschlafen,
 
   telefon: {
     fernWahl: "按键控制的设备", fernWeg: "{name} 目前无法连接", fernGestartet: "正在 {name} 上播放",
@@ -265,6 +267,7 @@ export default {
 
   // 点阵和 14 段显示屏只能显示拉丁字母，因此这些文字保留英文
   kanzel: {
+    einschlafRest: "SLEEP {zeit}",
     abspielleiste: '播放栏',
     anzeige: '显示屏',
     quelleUndZeit: '播放',

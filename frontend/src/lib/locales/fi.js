@@ -6,6 +6,7 @@ import podcastAnsicht from './podcastansicht/fi.js';
 import einstellungen from './einstellungen/fi.js';
 import aufnahmen from './aufnahmen/fi.js';
 import puffer from './puffer/fi.js';
+import einschlafen from './einschlafen/fi.js';
 
 export default {
   // === Radio with station filtering (RAD-7) ===
@@ -14,6 +15,7 @@ export default {
   einstellungen,
   aufnahmenAnsicht: aufnahmen,
   puffer,
+  einschlafen,
 
   // === Phone view ===
   telefon: {
@@ -280,6 +282,7 @@ export default {
 
   // === Desktop control bar (RAD-8). Source in 14 segments: at most 7 characters ===
   kanzel: {
+    einschlafRest: "UNI {zeit}",
     abspielleiste: 'Toistopalkki',
     anzeige: 'Näyttö',
     quelleUndZeit: 'Toisto',

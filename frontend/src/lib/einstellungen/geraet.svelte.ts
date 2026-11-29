@@ -1,5 +1,5 @@
-// Einstellungen nur dieses Geräts als Zeilen (RAD-11): Darstellung, Entwickleransicht, Bildschirm wach halten und die
-// Zeitansage. Gespeichert wird weiter dort, wo die Werte schon leben (lib/darstellung, lib/telefon/zeitansage,
+// Einstellungen nur dieses Geräts als Zeilen (RAD-11): Darstellung, Entwickleransicht, Bildschirm wach halten, die
+// Zeitansage und der Einschlaf-Timer (RAD-157). Gespeichert wird weiter dort, wo die Werte schon leben (lib/darstellung, lib/telefon/zeitansage,
 // lib/telefon/wachHalten, appState.devMode); hier steht nur, wie sie als Zeile aussehen und welcher Setter gilt.
 import { DARSTELLUNG } from "../darstellung-vorab";
 import { ANGEBOTENE_VORLAGEN, darstellung, darstellungSetzen } from "../darstellung.svelte";
@@ -9,6 +9,7 @@ import { actions, appState } from "../store.svelte.js";
 import { wach, wachHaltenSetzen } from "../telefon/wachHalten.svelte.js";
 import { nachtsSetzen, planSetzen, zeit, zeitansageSchalten } from "../telefon/zeitansage.svelte.js";
 import { ABSTAENDE_MIN, BEDINGUNGEN, ZEITRAUM_SCHRITT_MIN } from "../telefon/zeitplan.js";
+import { EINSCHLAF_MINUTEN, LEISER_SEKUNDEN, plan as einschlafplan, planSetzen as einschlafSetzen, ZEITRAUM_SCHRITT_MIN as EINSCHLAF_SCHRITT_MIN } from "../einschlafen.svelte";
 import { wahlArt } from "./aus-feld";
 import type { Zeile, ZeilenArt } from "./typen";
 
@@ -79,6 +80,24 @@ export const GERAET: Record<string, Geraetewert> = {
     zeile: () => geraetezeile("zeitansageNachts", "wahl", zeit.nachts,
       { optionen: NACHTS.map((n) => ({ wert: n, titel: t(`einstellungen.geraet.nachts_${n}`) })) }),
     setzen: (w) => nachtsSetzen(String(w)),
+  },
+  einschlafZeit: {
+    zeile: () => geraetezeile("einschlafZeit", "wahl", String(einschlafplan.minuten),
+      { optionen: EINSCHLAF_MINUTEN.map((m) => ({ wert: String(m), titel: t("einstellungen.minuten", { n: m }) })) }),
+    setzen: (w) => einschlafSetzen({ minuten: Number(w) }),
+  },
+  einschlafLeiser: {
+    zeile: () => geraetezeile("einschlafLeiser", "wahl", String(einschlafplan.leiser),
+      { optionen: LEISER_SEKUNDEN.map((s) => ({ wert: String(s), titel: t(`einschlafen.leiser_${s}`) })) }),
+    setzen: (w) => einschlafSetzen({ leiser: Number(w) }),
+  },
+  einschlafVonSelbst: {
+    zeile: () => geraetezeile("einschlafVonSelbst", "schalter", einschlafplan.vonSelbst),
+    setzen: (w) => einschlafSetzen({ vonSelbst: !!w }),
+  },
+  einschlafZeitraum: {
+    zeile: () => geraetezeile("einschlafZeitraum", "zeitraum", [einschlafplan.von, einschlafplan.bis], { schritt: EINSCHLAF_SCHRITT_MIN }),
+    setzen: (w) => { const [von, bis] = w as [string, string]; einschlafSetzen({ von, bis }); },
   },
 };
 

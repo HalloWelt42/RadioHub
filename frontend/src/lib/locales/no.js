@@ -6,6 +6,7 @@ import podcastAnsicht from './podcastansicht/no.js';
 import einstellungen from './einstellungen/no.js';
 import aufnahmen from './aufnahmen/no.js';
 import puffer from './puffer/no.js';
+import einschlafen from './einschlafen/no.js';
 
 export default {
   // === Radio med stasjonsfiltrering (RAD-7) ===
@@ -14,6 +15,7 @@ export default {
   einstellungen,
   aufnahmenAnsicht: aufnahmen,
   puffer,
+  einschlafen,
 
   // === Telefonvisning ===
   telefon: {
@@ -272,6 +274,7 @@ export default {
 
   // === Kanzel: avspillingslinje på datamaskinen (RAD-8). Kilde i 14 segmenter: maks 7 tegn ===
   kanzel: {
+    einschlafRest: "SOV {zeit}",
     abspielleiste: 'Avspillingslinje',
     anzeige: 'Display',
     quelleUndZeit: 'Avspilling',

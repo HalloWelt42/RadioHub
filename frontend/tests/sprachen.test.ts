@@ -30,7 +30,7 @@ describe("Sprachen (RAD-99)", () => {
   });
 
   // was in den Anzeigen (Punktmatrix, 14 Segmente) landet, darf nur deren Zeichen haben, sonst bleibt die Stelle leer
-  const ANZEIGE = /^(kanzel\.(art_\w+|quelle_\w+|kbit|pufferBitrate|pufferWechselt|bitrateOriginal|bitrateOriginalUmgewandelt|bitrateVoll|titel_werbung_verbinden|titel_werbung_stumm)|telefon\.live)$/;
+  const ANZEIGE = /^(kanzel\.(art_\w+|quelle_\w+|kbit|pufferBitrate|pufferWechselt|bitrateOriginal|bitrateOriginalUmgewandelt|bitrateVoll|titel_werbung_verbinden|titel_werbung_stumm|einschlafRest)|telefon\.live)$/;
   const DARSTELLBAR = /^[A-Z0-9\u00C4\u00D6\u00DC\u00DF .,:;\-%/+'*()!?{}\u00B7]*$/;
   for (const { code } of availableLanguages) {
     it(`${code}: Anzeigewörter nur mit Zeichen der Anzeige`, async () => {

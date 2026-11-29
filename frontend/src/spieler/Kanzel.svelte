@@ -18,6 +18,7 @@
   import { werbungLaeuft } from "./werbehinweis.svelte";
   import { modusWechseln } from "./aktionen";
   import { faehigkeiten } from "../lib/playerEngine.js";
+  import { laeuft, restUhr } from "../lib/einschlafen.svelte";
   import { kanzelForm } from "./kanzelform";
 
   /** was der Weg der Wiedergabe kann (fest für die Sitzung: volle App oder Webversion) */
@@ -78,6 +79,8 @@
   // Bitrate des Zeitversatzes: Drehwahl in der Steuerung, im Glas nur als Leuchtschrift
   const bitrate = new Bitrate();
   const bitrateHinweis = $derived(bitrateText(stand, bitrate.vorgabe, bitrate.wechselt, t));
+  // läuft der Einschlaf-Timer, steht sein Rest rechts in der Statuszeile (RAD-157)
+  const statusHinweis = $derived(laeuft() ? [t("kanzel.einschlafRest", { zeit: restUhr() }), bitrateHinweis].filter(Boolean).join("  ") : bitrateHinweis);
   const hoerbar = $derived(app.isPlaying && !app.isPaused && (anzeige.zustand !== "laedt" && anzeige.zustand !== "fehler"));
 </script>
 
@@ -85,7 +88,7 @@
   <span class="rh-urheber">© HalloWelt42</span>
   <Tonausgang {wiedergabe} />
   <div class="rh-kanzel-voll" use:kanzelForm>
-    <Anzeige {anzeige} hinweis={bitrateHinweis} aufnahme={app.isRecording} />
+    <Anzeige {anzeige} hinweis={statusHinweis} aufnahme={app.isRecording} />
     <QuelleZeit {anzeige} {stand} {wiedergabe} />
     <Lautstaerke {hoerbar} />
     <Steuerung {tasten} onmodus={() => (modusVon = modusWechseln())} {bitrate} lage={bitrateLage(stand)} />

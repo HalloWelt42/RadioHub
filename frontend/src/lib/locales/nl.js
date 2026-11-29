@@ -6,6 +6,7 @@ import podcastAnsicht from './podcastansicht/nl.js';
 import einstellungen from './einstellungen/nl.js';
 import aufnahmen from './aufnahmen/nl.js';
 import puffer from './puffer/nl.js';
+import einschlafen from './einschlafen/nl.js';
 
 export default {
   // === Radio with station filtering (RAD-7) ===
@@ -14,6 +15,7 @@ export default {
   einstellungen,
   aufnahmenAnsicht: aufnahmen,
   puffer,
+  einschlafen,
 
   // === Phone view ===
   telefon: {
@@ -272,6 +274,7 @@ export default {
 
   // === Control bar on the computer (RAD-8). Source in 14 segments: at most 7 characters ===
   kanzel: {
+    einschlafRest: "SLAAP {zeit}",
     abspielleiste: 'Afspeelbalk',
     anzeige: 'Display',
     quelleUndZeit: 'Afspelen',

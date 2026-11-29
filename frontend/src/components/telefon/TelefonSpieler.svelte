@@ -32,6 +32,8 @@
   import { geraete, geraeteTexte, geraeteZeile } from '../../spieler/geraete.svelte';
   import { fern, fernsteuerung } from '../../spieler/fern.svelte';
   import Schalter from '../bausteine/Schalter.svelte';
+  import { lauf, laeuft, mondTippen, plan, restUhr } from '../../lib/einschlafen.svelte';
+  import EinschlafWahl from '../../spieler/EinschlafWahl.svelte';
 
   let { offen = $bindable(false), zeit = 0, dauer = 0, steuerung, bedienung } = $props();
 
@@ -186,6 +188,13 @@
       <button class="kopf-knopf" onclick={() => (offen = false)} aria-label={t('telefon.spielerSchliessen')}>
         <i class="fa-solid fa-chevron-down"></i>
       </button>
+      {#if !fremd}
+        <!-- Einschlaf-Timer (RAD-157): ein Tipp startet mit der vorgewählten Zeit, läuft er, öffnet ein Tipp die Wahl -->
+        <button class="knopf tf-mond rh-mond" class:an={laeuft()} type="button" disabled={!appState.isPlaying && !laeuft()} onclick={mondTippen}
+                aria-expanded={lauf.wahlOffen}
+                title={laeuft() ? t('einschlafen.mondLaeuft', { zeit: restUhr() }) : t('einschlafen.mondStart', { n: plan.minuten })}>
+          <i class="fa-solid fa-moon"></i>{#if laeuft()}<span class="rh-zahl">{restUhr()}</span>{/if}</button>
+      {/if}
     </div>
     {#if geraete.andere.length || fern.aktiv}
       <!-- wem die Tasten gehören (RAD-96, Wahl B): dieses Gerät oder ein anderes offenes -->
@@ -338,6 +347,7 @@
         {/if}
       </div>
     {/if}
+    {#if lauf.wahlOffen && !fremd}<EinschlafWahl blatt />{/if}
   </div>
 {/if}
 
@@ -448,7 +458,7 @@
   /* das Bild nimmt, was übrig ist: höchstens wie bisher, auf kleinen Telefonen und bei großer Schrift kleiner (RAD-125) */
   .tf-cover { flex: 1 0 0; min-height: 76px; max-height: min(72vw, 320px, 26svh); inline-size: 100%; container-type: size; display: grid; place-items: center; }
   .tf-cover :global(.tf-bild) { border-radius: 22px; box-shadow: 0 18px 40px -12px rgb(0 0 0 / .55); }
-  .vollbild-kopf { display: flex; }
+  .vollbild-kopf { display: flex; align-items: center; justify-content: space-between; }
   .kopf-knopf { width: 48px; height: 48px; border: none; border-radius: 12px; background: transparent; color: var(--t-text); font-size: 22px; }
   /* nie kleiner als ihr Inhalt: reicht der Platz nicht, rollt die Ansicht, statt dass Titel und Tasten sich überdecken (RAD-125) */
   .buehne { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; }

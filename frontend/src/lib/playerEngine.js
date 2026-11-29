@@ -84,8 +84,43 @@ export function init(audioElement, appState) {
   _audioEl = audioElement;
   _appState = appState;
   if (_audioEl && _appState) {
-    _audioEl.volume = _appState.volume / 100;
+    _audioEl.volume = _lautstaerke();
   }
+}
+
+// ============================================================
+//  Einschlaf-Timer (RAD-157): Ausblenden, Rest der Folge, Halt nach dem Ende
+// ============================================================
+
+/** Anteil der eingestellten Lautstärke (1 = voll); ändert nie die gespeicherte Lautstärke */
+let _blende = 1;
+/** gefragt am Ende einer Folge oder Aufnahme: true hält an, statt die nächste zu spielen */
+let _haltNachEnde = null;
+
+function _lautstaerke() {
+  return Math.min(1, Math.max(0, ((_appState?.volume ?? 100) / 100) * _blende));
+}
+
+/** Ausblenden: der Ton spielt mit diesem Anteil der eingestellten Lautstärke (0 bis 1). Wo das Gerät die Lautstärke
+ *  nicht stellen lässt (iOS), bleibt sie, wie sie ist. */
+export function ausblenden(anteil) {
+  _blende = Math.min(1, Math.max(0, Number(anteil) || 0));
+  if (_audioEl) _audioEl.volume = _lautstaerke();
+}
+
+/** Sekunden bis zum Ende der laufenden Folge oder Aufnahme (im Tempo der Wiedergabe), sonst null */
+export function restDerDatei() {
+  if (!_audioEl || !_appState) return null;
+  const datei = _appState.playerMode === 'podcast' || _appState.playerMode === 'recording' || (_appState.playerMode === 'hls' && _appState.currentEpisode);
+  if (!datei) return null;
+  const dauer = Number(_appState.currentEpisode?.duration) || (Number.isFinite(_audioEl.duration) ? _audioEl.duration : 0);
+  if (!(dauer > 0)) return null;
+  return Math.max(0, dauer - (_audioEl.currentTime || 0)) / (_audioEl.playbackRate || 1);
+}
+
+/** Wer am Ende einer Folge oder Aufnahme gefragt wird, ob angehalten statt weitergespielt wird (null: niemand) */
+export function haltNachEndeSetzen(frage) {
+  _haltNachEnde = frage;
 }
 
 /** Die Aufnahme, an die Neues dieses Senders kommt (RAD-145), sonst null */
@@ -516,7 +551,7 @@ export async function stop() {
 export function setVolume(vol) {
   if (!_appState) return;
   _appState.volume = vol;
-  if (_audioEl) _audioEl.volume = vol / 100;
+  if (_audioEl) _audioEl.volume = _lautstaerke();
   localStorage.setItem('radiohub_volume', vol);
 }
 
@@ -1073,6 +1108,13 @@ export function handleTimeUpdate() {
  * Bei Recording-Playlist: automatisch nächsten Track abspielen.
  */
 export function handleEnded() {
+  if (_haltNachEnde?.()) {
+    if (_appState?.currentEpisode?.id && (_appState.playerMode === 'podcast' || _appState.playerMode === 'hls')) {
+      _weg.folge?.gehoert(_appState.currentEpisode.id);
+    }
+    void stop();
+    return;
+  }
   if (_appState?.playerMode === 'recording') {
     const reihe = _appState.recordingPlaylist ?? [];
     const ziel = nachbarstelle(reihe.length, reihe.findIndex(x => x.path === _appState.currentRecording?.path), 1, _appState.playMode || 'linear');
@@ -1686,6 +1728,8 @@ export function _resetForTest() {
   _appState = null;
   _generation = 0;
   _weg = ueberBackend;
+  _blende = 1;
+  _haltNachEnde = null;
   _recordingStartTime = null;
   _hlsSessionId = null;
   _lastSeekPosition = 0;

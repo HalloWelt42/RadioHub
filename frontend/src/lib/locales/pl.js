@@ -6,6 +6,7 @@ import podcastAnsicht from './podcastansicht/pl.js';
 import einstellungen from './einstellungen/pl.js';
 import aufnahmen from './aufnahmen/pl.js';
 import puffer from './puffer/pl.js';
+import einschlafen from './einschlafen/pl.js';
 
 export default {
   // === Radio z filtrowaniem stacji (RAD-7) ===
@@ -14,6 +15,7 @@ export default {
   einstellungen,
   aufnahmenAnsicht: aufnahmen,
   puffer,
+  einschlafen,
 
   // === Widok telefonu ===
   telefon: {
@@ -272,6 +274,7 @@ export default {
 
   // === Pulpit: pasek odtwarzania na komputerze (RAD-8). Źródło w 14 segmentach: maksymalnie 7 znaków ===
   kanzel: {
+    einschlafRest: "SEN {zeit}",
     abspielleiste: 'Pasek odtwarzania',
     anzeige: 'Wyświetlacz',
     quelleUndZeit: 'Odtwarzanie',

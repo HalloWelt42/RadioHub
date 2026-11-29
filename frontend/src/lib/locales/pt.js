@@ -6,6 +6,7 @@ import podcastAnsicht from './podcastansicht/pt.js';
 import einstellungen from './einstellungen/pt.js';
 import aufnahmen from './aufnahmen/pt.js';
 import puffer from './puffer/pt.js';
+import einschlafen from './einschlafen/pt.js';
 
 export default {
   // === Rádio com filtragem de estações (RAD-7) ===
@@ -14,6 +15,7 @@ export default {
   einstellungen,
   aufnahmenAnsicht: aufnahmen,
   puffer,
+  einschlafen,
 
   // === Vista no telemóvel ===
   telefon: {
@@ -280,6 +282,7 @@ export default {
 
   // === Consola: barra de reprodução no computador (RAD-8). Fonte em 14 segmentos: no máximo 7 caracteres ===
   kanzel: {
+    einschlafRest: "DESLIGA {zeit}",
     abspielleiste: 'Barra de reprodução',
     anzeige: 'Visor',
     quelleUndZeit: 'Reprodução',

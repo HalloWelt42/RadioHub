@@ -6,6 +6,7 @@ import podcastAnsicht from './podcastansicht/sk.js';
 import einstellungen from './einstellungen/sk.js';
 import aufnahmen from './aufnahmen/sk.js';
 import puffer from './puffer/sk.js';
+import einschlafen from './einschlafen/sk.js';
 
 export default {
   // === Radio mit Senderfilterung (RAD-7) ===
@@ -14,6 +15,7 @@ export default {
   einstellungen,
   aufnahmenAnsicht: aufnahmen,
   puffer,
+  einschlafen,
 
   // === Phone view ===
   telefon: {
@@ -280,6 +282,7 @@ export default {
 
   // === Kanzel: player bar (RAD-8). Source in 14 segments: at most 7 characters ===
   kanzel: {
+    einschlafRest: "SPANOK {zeit}",
     abspielleiste: 'Lišta prehrávania',
     anzeige: 'Displej',
     quelleUndZeit: 'Prehrávanie',

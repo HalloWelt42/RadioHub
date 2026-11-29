@@ -12,6 +12,7 @@
   import { zeit, zeitansageSchalten, planSetzen, nachtsSetzen, stand as zeitStand } from '../../lib/telefon/zeitansage.svelte.js';
   import { ABSTAENDE_MIN, SCHLUMMER_ABSTAND_MIN, zeitraumZeiten } from '../../lib/telefon/zeitplan.js';
   import { Auswahl } from 'appkern-oberflaeche';
+  import { EINSCHLAF_MINUTEN, LEISER_SEKUNDEN, plan as einschlafplan, planSetzen as einschlafSetzen, zeitraumWahl } from '../../lib/einschlafen.svelte';
   import Darstellung from '../../schale/Darstellung.svelte';
   import Schalter from '../bausteine/Schalter.svelte';
   import Konto from '../../schale/Konto.svelte';
@@ -22,6 +23,7 @@
 
   const ZEITEN = zeitraumZeiten();
   /** von und bis als Aufklappliste; leer heißt offen (rund um die Uhr) */
+  const einschlafZeiten = zeitraumWahl().map((z) => ({ wert: z, titel: z }));
   const zeitOptionen = [{ wert: '', titel: t('telefon.ansageOffen') }, ...ZEITEN.map((z) => ({ wert: z, titel: z }))];
   const WANN = [['wecker', 'ansageNurWecker', 'fa-bell'], ['immer', 'ansageImmer', 'fa-infinity']];
   const NACHTS = [['normal', 'nachtsNormal', 'fa-volume-high'], ['leise', 'nachtsLeise', 'fa-volume-low'], ['aus', 'nachtsAus', 'fa-volume-xmark']];
@@ -108,6 +110,38 @@
       <div class="tf-tasten"><Schalter an={wach.gewuenscht} symbol="fa-sun" text={t('telefon.wachHalten')} onwechsel={(an) => wachHaltenSetzen(an)} /></div>
     {/if}
     <p class="tf-klein">{wach.unterstuetzt ? t(angebot.wecker ? 'telefon.wachHaltenHinweis' : 'telefon.wachHaltenHinweisOhneWecker') : t('telefon.wachNichtMoeglich')}</p>
+  </div>
+
+  <!-- Sleep-Timer (RAD-157): dieselben Werte wie am Rechner unter Wecker und Zeitansage, Erklärung zuerst -->
+  <div class="karte rh-karte tf-karte">
+    <div class="rh-karte-kopf"><h2><i class="fa-solid fa-moon"></i>{t('einstellungen.karte.einschlafen')}</h2></div>
+    <p class="tf-klein">{t('einstellungen.hinweis.einschlafen')}</p>
+    <div class="rh-wahl">
+      <h3>{t('einstellungen.geraet.einschlafZeit')}</h3>
+      <div class="tf-tasten tf-reihe">{#each EINSCHLAF_MINUTEN as n (n)}<Schalter an={einschlafplan.minuten === n} text={String(n)} hilfe={t('telefon.minuten', { n })}
+        onwechsel={() => einschlafSetzen({ minuten: n })} />{/each}</div>
+      <p class="tf-klein">{t('einstellungen.geraet.einschlafZeitHilfe')}</p>
+    </div>
+    <div class="rh-wahl">
+      <h3>{t('einstellungen.geraet.einschlafLeiser')}</h3>
+      <div class="tf-tasten tf-reihe">{#each LEISER_SEKUNDEN as s (s)}<Schalter an={einschlafplan.leiser === s} text={t(`einschlafen.leiserKurz_${s}`)} hilfe={t(`einschlafen.leiser_${s}`)}
+        onwechsel={() => einschlafSetzen({ leiser: s })} />{/each}</div>
+      <p class="tf-klein">{t('einstellungen.geraet.einschlafLeiserHilfe')}</p>
+    </div>
+    <div class="rh-wahl">
+      <div class="tf-tasten"><Schalter an={einschlafplan.vonSelbst} symbol="fa-wand-magic-sparkles" text={t('einstellungen.geraet.einschlafVonSelbst')}
+        onwechsel={(an) => einschlafSetzen({ vonSelbst: an })} /></div>
+      <p class="tf-klein">{t('einstellungen.geraet.einschlafVonSelbstHilfe')}</p>
+      {#if einschlafplan.vonSelbst}
+        <div class="zwei">
+          {#each [['von', 'ansageVon'], ['bis', 'ansageBis']] as [feld, text] (feld)}
+            <div class="tf-zeitfeld"><span>{t('telefon.' + text)}</span>
+              <Auswahl wert={einschlafplan[feld]} optionen={einschlafZeiten} symbol="fa-clock" titel={t('einstellungen.geraet.einschlafZeitraum')}
+                       onwahl={(w) => einschlafSetzen({ [feld]: w })} /></div>
+          {/each}
+        </div>
+      {/if}
+    </div>
   </div>
 
   {#if angebot.wecker}
@@ -256,6 +290,9 @@
   .tf-tasten :global(ak-taster) { flex: 1 1 0; min-width: fit-content; }
   .tf-tasten :global(ak-taster .ak-taster-knopf) { inline-size: 100%; min-inline-size: 0; }
   .tf-tasten :global(ak-taster .ak-taster-beschriftung) { white-space: nowrap; }
+  /* fünf Stufen in einer Reihe, alle gleich breit (Sleep-Timer, RAD-157) */
+  .tf-reihe { flex-wrap: nowrap; }
+  .tf-reihe :global(ak-taster) { min-width: 0; }
   .tf-fundorte { display: grid; gap: 6px; margin-top: 8px; }
   .tf-fundorte .knopf { justify-content: flex-start; block-size: auto; min-block-size: 44px; text-align: left; white-space: normal; }
   .tf-speichern { align-items: center; }

@@ -6,6 +6,7 @@ import podcastAnsicht from './podcastansicht/fr.js';
 import einstellungen from './einstellungen/fr.js';
 import aufnahmen from './aufnahmen/fr.js';
 import puffer from './puffer/fr.js';
+import einschlafen from './einschlafen/fr.js';
 
 export default {
   // === Radio avec filtrage des stations (RAD-7) ===
@@ -14,6 +15,7 @@ export default {
   einstellungen,
   aufnahmenAnsicht: aufnahmen,
   puffer,
+  einschlafen,
 
   // === Vue téléphone ===
   telefon: {
@@ -280,6 +282,7 @@ export default {
 
   // === Pupitre : barre de lecture sur ordinateur (RAD-8). Source sur 14 segments : 7 caractères au plus ===
   kanzel: {
+    einschlafRest: "VEILLE {zeit}",
     abspielleiste: "Barre de lecture",
     anzeige: "Affichage",
     quelleUndZeit: "Lecture",

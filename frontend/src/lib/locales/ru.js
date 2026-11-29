@@ -6,6 +6,7 @@ import podcastAnsicht from './podcastansicht/ru.js';
 import einstellungen from './einstellungen/ru.js';
 import aufnahmen from './aufnahmen/ru.js';
 import puffer from './puffer/ru.js';
+import einschlafen from './einschlafen/ru.js';
 
 export default {
   radio,
@@ -13,6 +14,7 @@ export default {
   einstellungen,
   aufnahmenAnsicht: aufnahmen,
   puffer,
+  einschlafen,
 
   telefon: {
     fernWahl: "Устройство, которым управляют кнопки", fernWeg: "{name} сейчас недоступно", fernGestartet: "Играет на {name}",
@@ -265,6 +267,7 @@ export default {
 
   // Табло (точечная матрица и 14 сегментов) показывает только латиницу, поэтому его тексты латиницей
   kanzel: {
+    einschlafRest: "SLEEP {zeit}",
     abspielleiste: 'Панель воспроизведения',
     anzeige: 'Табло',
     quelleUndZeit: 'Воспроизведение',

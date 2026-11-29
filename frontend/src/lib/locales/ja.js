@@ -6,6 +6,7 @@ import podcastAnsicht from './podcastansicht/ja.js';
 import einstellungen from './einstellungen/ja.js';
 import aufnahmen from './aufnahmen/ja.js';
 import puffer from './puffer/ja.js';
+import einschlafen from './einschlafen/ja.js';
 
 export default {
   radio,
@@ -13,6 +14,7 @@ export default {
   einstellungen,
   aufnahmenAnsicht: aufnahmen,
   puffer,
+  einschlafen,
 
   telefon: {
     fernWahl: "ボタンで操作する機器", fernWeg: "{name} に現在接続できません", fernGestartet: "{name} で再生中",
@@ -265,6 +267,7 @@ export default {
 
   // ドットマトリクスと14セグメント表示はラテン文字のみ表示できるため、その文字列は英字のまま
   kanzel: {
+    einschlafRest: "SLEEP {zeit}",
     abspielleiste: '再生バー',
     anzeige: '表示パネル',
     quelleUndZeit: '再生',
