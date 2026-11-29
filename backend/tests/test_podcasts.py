@@ -74,6 +74,21 @@ async def test_gehoerte_downloads_loeschen(speicher):
     assert pfad in speicher.papierkorb
 
 
+async def test_gehoert_laesst_die_stelle_stehen(speicher):
+    """RAD-162: gehört ist ein Merkzeichen; die Stelle bleibt, man hört dort weiter (einzeln und für ein ganzes Abo)."""
+    episode_id = _folge("Stelle", "Halb gehört")
+    await podcast_service.update_episode_position(episode_id, 1800)
+    await podcast_service.mark_played(episode_id)
+    with db_session() as conn:
+        gehoert, stelle, podcast_id = conn.execute("SELECT is_played, resume_position, podcast_id FROM podcast_episodes WHERE id = ?",
+                                                   (episode_id,)).fetchone()
+    assert (gehoert, stelle) == (1, 1800)
+    await podcast_service.mark_unplayed(episode_id)
+    await podcast_service.mark_all_played(podcast_id)
+    with db_session() as conn:
+        assert conn.execute("SELECT resume_position FROM podcast_episodes WHERE id = ?", (episode_id,)).fetchone()[0] == 1800
+
+
 async def test_erneutes_abonnieren_behaelt_folgen(monkeypatch):
     """RAD-2: erneutes Abonnieren frischt nur die Angaben des Feeds auf und behält Folgen mit Hörstand."""
     feed_url = "https://example.invalid/rad2-" + uuid.uuid4().hex + ".xml"

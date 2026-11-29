@@ -87,7 +87,8 @@ gewähltes Abo zeigt seinen Kopf mit "Neue speichern", Aktualisieren, "Alle spei
 und Abbestellen (mit Rückgängig). Je Folge: hören; Speichern legt sie in der Kellerwolke ab (Podcasts/<Abo>/),
 Herunterladen lädt sie als Datei auf das Gerät, das gerade bedient; eine gespeicherte löschen fragt vorher und nennt
 die Datei, die in den Papierkorb geht; als gehört setzen; Details. Eine Folge hört an der gemerkten Stelle weiter; eine zu
-Ende gehörte (oder in den letzten zehn Sekunden angehaltene) beginnt wieder von vorn (RAD-158). Die Zeile einer Folge und eines
+Ende gehörte (oder in den letzten zehn Sekunden angehaltene) beginnt wieder von vorn (RAD-158). Gehört ist nur ein
+Merkzeichen: Haken setzen oder entfernen lässt die Stelle stehen, Weiter ab bleibt, Von vorn ebenso (RAD-162). Die Zeile einer Folge und eines
 Senders zeigt nur, solange sie hörbar läuft, den Lautsprecher; angehalten, gestoppt oder zu Ende wieder die
 Abspieltaste. Startet eine Folge nicht, steht sie auf Pause (Browser verlangt einen Tipp) oder es kommt eine Meldung
 (Datei fehlt, Format geht nicht), nie ein Pause, hinter dem nichts läuft (RAD-159). Spielt eine Folge, hat die Abspielleiste statt der

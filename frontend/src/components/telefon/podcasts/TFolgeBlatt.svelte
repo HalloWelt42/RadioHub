@@ -4,7 +4,7 @@
   // speichern (gespeichert: löschen fragt mit Datei und Größe), herunterladen aufs Telefon, gehört.
   import Loeschfrage from "../../podcast/Loeschfrage.svelte";
   import { t } from "../../../lib/i18n.svelte.js";
-  import { datumKurz, megabyte, minuten, restAngabe, standVon, stelleText, textAus } from "../../../lib/podcasts/anzeige";
+  import { datumKurz, megabyte, minuten, restAngabe, standVon, weiterAb, stelleText, textAus } from "../../../lib/podcasts/anzeige";
   import { untrack } from "svelte";
   import { podcastquelle, type Abo, type Folge } from "../../../lib/podcasts";
   import { Folgenwerbung } from "../../../spieler/folgenwerbung.svelte";
@@ -34,7 +34,7 @@
   let fragt = $state(false);
   let loescht = $state(false);
   const stand = $derived(standVon(f));
-  const weiter = $derived(stand.art === "laeuft");
+  const weiter = $derived(weiterAb(f));
 
   async function loeschen() {
     loescht = true;

@@ -1,5 +1,6 @@
 // Anzeigeformen der Podcasts (RAD-17), eine Stelle für Rechner und Telefon: Minuten, Datum, Stand, Megabyte, Text aus HTML.
 import type { Folge } from "./typen";
+import { amEnde, weiterhoerbar } from "./stelle";
 
 export const minuten = (sekunden: number) => Math.max(0, Math.round(sekunden / 60));
 
@@ -26,10 +27,13 @@ export function tageHer(datum: string, heute = new Date()): number | null {
 
 export type Standart = "gehoert" | "neu" | "laeuft";
 export function standVon(f: Folge): { art: Standart; anteil: number; rest: number } {
-  if (f.gehoert || (f.dauer > 0 && f.stelle >= f.dauer - 5)) return { art: "gehoert", anteil: 1, rest: 0 };
+  if (f.gehoert || amEnde(f.stelle, f.dauer)) return { art: "gehoert", anteil: 1, rest: 0 };
   if (!f.stelle) return { art: "neu", anteil: 0, rest: f.dauer };
   return { art: "laeuft", anteil: f.dauer ? Math.min(1, f.stelle / f.dauer) : 0, rest: Math.max(0, f.dauer - f.stelle) };
 }
+
+/** Gibt es eine Stelle zum Weiterhören, auch bei einer als gehört markierten Folge (RAD-162)? */
+export const weiterAb = (f: Folge): boolean => weiterhoerbar(f.stelle, f.dauer);
 
 /** Text zum angefangenen Stand: die Restzeit, ohne bekannte Länge (manche Feeds nennen keine) die gehörte Stelle;
  *  als Schlüssel und Werte für t() der Ansicht */

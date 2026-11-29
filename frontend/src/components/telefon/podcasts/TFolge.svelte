@@ -3,7 +3,7 @@
   // Stand (neu, Balken mit Rest, gehört). Tipp auf die Zeile öffnet das Blatt, der Knopf rechts hört sofort (weiter ab
   // der Stelle).
   import { t } from "../../../lib/i18n.svelte.js";
-  import { datumKurz, minuten, restAngabe, standVon, stelleText, tageHer } from "../../../lib/podcasts/anzeige";
+  import { datumKurz, minuten, restAngabe, standVon, weiterAb, stelleText, tageHer } from "../../../lib/podcasts/anzeige";
   import type { Abo, Folge } from "../../../lib/podcasts";
   import AboBild from "../../podcast/AboBild.svelte";
 
@@ -21,7 +21,7 @@
     const n = tageHer(f.datum);
     return n === 0 ? t("podcastAnsicht.heute") : n === 1 ? t("podcastAnsicht.gestern") : datumKurz(f.datum);
   });
-  const weiter = $derived(stand.art === "laeuft");
+  const weiter = $derived(weiterAb(f));
   const knopfText = $derived(weiter ? t("podcastAnsicht.telefon.weiterAb", { zeit: stelleText(f.stelle) }) : t("podcastAnsicht.telefon.hoeren"));
 </script>
 

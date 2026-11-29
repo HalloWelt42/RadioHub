@@ -564,6 +564,26 @@ describe('PlayerEngine', () => {
   });
 
   // ----------------------------------------------------------
+  //  Stelle und gehört (RAD-162): gehört allein lässt die Stelle, erst das Ende setzt sie auf den Anfang
+  // ----------------------------------------------------------
+  describe('Stelle und gehört', () => {
+    it('TC-SG1: bis zum Ende gehört: gehört und Stelle 0', async () => {
+      state.podcastPlaylist = [{ ...PODCAST_EPISODE, id: 'g1', duration: 600 }]; state.currentEpisodeIndex = 0;
+      await engine.playPodcast(state.podcastPlaylist[0], PODCAST_EPISODE.podcast);
+      api.updateEpisodePosition.mockClear(); api.markEpisodePlayed.mockClear();
+      audioEl.ended = true;
+      engine.handleEnded();
+      expect(api.markEpisodePlayed).toHaveBeenCalledWith('g1');
+      expect(api.updateEpisodePosition).toHaveBeenCalledWith('g1', 0);
+    });
+
+    it('TC-SG2: eine als gehört markierte Folge mit Stelle hört dort weiter', async () => {
+      await engine.playPodcast({ ...PODCAST_EPISODE, id: 'g2', duration: 3000, resume_position: 1800, is_played: 1 }, PODCAST_EPISODE.podcast);
+      expect(audioEl.currentTime).toBe(1800);
+    });
+  });
+
+  // ----------------------------------------------------------
   //  Ende melden (RAD-160): kein Abbruch, der Wächter der Weckeransicht verbindet nicht neu
   // ----------------------------------------------------------
   describe('Ende melden', () => {

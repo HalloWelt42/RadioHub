@@ -492,7 +492,7 @@ export class BrowserPodcastquelle implements Podcastquelle {
   }
 
   async gehoert(id: number, an: boolean): Promise<void> {
-    this.folgeAendern(id, an ? { gehoert: true, stelle: 0 } : { gehoert: false });
+    this.folgeAendern(id, { gehoert: an });   // die Stelle bleibt: man hört dort weiter (RAD-162)
   }
 
   async stelleMerken(id: number, sekunden: number): Promise<void> {

@@ -23,6 +23,7 @@ import { api } from './api.js';
 import { ueberBackend } from './wiedergabeweg.js';
 import { stromHalten } from './stromhalter.js';
 import { nachbarstelle } from './reihenfolge.js';
+import { weiterhoerbar } from './podcasts/stelle';
 import { bitratenwahlLesen, bitratenwahlSetzen } from './bitratenwahl.js';
 import { LIVE_ABSTAND_S, pufferEnde, RAND_S, sendewerbung, startwahl } from './radio/sendewerbung';
 
@@ -143,6 +144,12 @@ export function haltNachEndeSetzen(frage) {
 export function beiEnde(hoerer) {
   _endeHoerer.add(hoerer);
   return () => _endeHoerer.delete(hoerer);
+}
+
+/** Bis zum Ende gehört: gehört, und die Stelle steht wieder am Anfang (das nächste Hören beginnt von vorn) */
+function _bisZumEndeGehoert(id) {
+  _weg.folge?.gehoert(id);
+  _weg.folge?.stelleMerken(id, 0);
 }
 
 function _endeMelden() {
@@ -1158,7 +1165,7 @@ export function handleTimeUpdate() {
 export function handleEnded() {
   if (_haltNachEnde?.()) {
     if (_appState?.currentEpisode?.id && (_appState.playerMode === 'podcast' || _appState.playerMode === 'hls')) {
-      _weg.folge?.gehoert(_appState.currentEpisode.id);
+      _bisZumEndeGehoert(_appState.currentEpisode.id);
     }
     _endeMelden();
     void stop();
@@ -1170,10 +1177,7 @@ export function handleEnded() {
     if (ziel !== null) playRecording(reihe[ziel]);
     else { _endeMelden(); stop(); }
   } else if (_appState?.playerMode === 'podcast' || (_appState?.playerMode === 'hls' && _appState?.currentEpisode)) {
-    // Episode als gehört markieren
-    if (_appState.currentEpisode?.id) {
-      _weg.folge?.gehoert(_appState.currentEpisode.id);
-    }
+    if (_appState.currentEpisode?.id) _bisZumEndeGehoert(_appState.currentEpisode.id);
     _stopPodcastPositionSave();
 
     const folgen = _appState.podcastPlaylist ?? [];
@@ -1206,9 +1210,6 @@ function _stopPodcastPositionSave() {
   }
 }
 
-/** So nah am Ende gilt eine gemerkte Stelle als zu Ende gehört */
-const ENDE_REST_S = 10;
-
 /**
  * Wo eine Folge beginnt: an der gemerkten Stelle, außer sie liegt am Ende (zu Ende gehört, auch aus der Zeit vor
  * RAD-158), dann von vorn. Ohne Dauer der Folge zählt die des Tonelements.
@@ -1216,7 +1217,7 @@ const ENDE_REST_S = 10;
 function _startstelle(episode) {
   const stelle = Number(episode.resume_position) || 0;
   const dauer = Number(episode.duration) || (Number.isFinite(_audioEl?.duration) ? _audioEl.duration : 0);
-  return stelle > 0 && !(dauer > 0 && stelle >= dauer - ENDE_REST_S) ? stelle : 0;
+  return weiterhoerbar(stelle, dauer) ? stelle : 0;
 }
 
 function _savePodcastPosition() {

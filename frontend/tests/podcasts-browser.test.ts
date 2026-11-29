@@ -106,6 +106,17 @@ describe("Browserquelle", () => {
     expect(w.folge).toMatchObject({ resume_position: 600, remote_audio_url: "https://beispiel.test/f2.mp3" });
   });
 
+  it("gehört lässt die Stelle stehen, ungehört auch (RAD-162)", async () => {
+    const { q } = quelle();
+    const abo = await q.abonnieren(FEED);
+    const [f1] = (await q.folgen({ abos: [abo.id] })).folgen;
+    await q.stelleMerken(f1.id, 1800);
+    await q.gehoert(f1.id, true);
+    expect((await q.folgen({ abos: [abo.id] })).folgen.find((f) => f.id === f1.id)).toMatchObject({ stelle: 1800, gehoert: true });
+    await q.gehoert(f1.id, false);
+    expect((await q.folgen({ abos: [abo.id] })).folgen.find((f) => f.id === f1.id)).toMatchObject({ stelle: 1800, gehoert: false });
+  });
+
   it("räumt beim Abbestellen auch die Stände der Folgen ab", async () => {
     const { q, speicher } = quelle();
     const abo = await q.abonnieren(FEED);

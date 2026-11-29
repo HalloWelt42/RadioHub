@@ -3,7 +3,7 @@
   // Stand, Länge; Speichern (in der Kellerwolke), Herunterladen (als Datei auf dieses Gerät), Gehört, Details. Eine
   // gespeicherte Folge zu löschen fragt vorher und nennt die Datei (Nutzerdatei, kommt in den Papierkorb).
   import { t } from "../../lib/i18n.svelte.js";
-  import { datumKurz, megabyte, minuten, restAngabe, standVon, stelleText, tageHer, textAus } from "../../lib/podcasts/anzeige";
+  import { datumKurz, megabyte, minuten, restAngabe, standVon, stelleText, weiterAb, tageHer, textAus } from "../../lib/podcasts/anzeige";
   import { untrack } from "svelte";
   import { podcastquelle, type Abo, type Folge } from "../../lib/podcasts";
   import { Folgenwerbung } from "../../spieler/folgenwerbung.svelte";
@@ -119,8 +119,8 @@
         <!-- eine Reihe, gleich hoch und gleich breit (RAD-138); Speichern, Herunterladen und Gehört stehen schon oben in der Zeile -->
         <div class="rh-detail-knoepfe rh-folge-tasten">
           <button class="knopf primaer" type="button" onclick={onspielen}><i class="fa-solid fa-play"></i>
-            {stand.art === "laeuft" ? t("podcastAnsicht.weiterAb", { zeit: stelleText(folge.stelle) }) : t("podcastAnsicht.hoeren")}</button>
-          {#if folge.stelle && !gehoert}<button class="knopf" type="button" onclick={onvorn}><i class="fa-solid fa-backward-fast"></i>{t("podcastAnsicht.vonVorn")}</button>{/if}
+            {weiterAb(folge) ? t("podcastAnsicht.weiterAb", { zeit: stelleText(folge.stelle) }) : t("podcastAnsicht.hoeren")}</button>
+          {#if weiterAb(folge)}<button class="knopf" type="button" onclick={onvorn}><i class="fa-solid fa-backward-fast"></i>{t("podcastAnsicht.vonVorn")}</button>{/if}
           {#if kannTranskript}{@render lesetaste()}{/if}
           {#if podcastquelle.faehig.werbung}<Werbetasten {werbung} {folge} {abo} {spielt} />{/if}
           {#if aboTitel}<a class="knopf still" href="/podcasts/{folge.aboId}" onclick={(e) => { e.preventDefault(); onabo(); }}><i class="fa-solid fa-podcast"></i>{aboTitel}</a>{/if}

@@ -610,8 +610,8 @@ class PodcastService:
     async def mark_played(self, episode_id: int) -> bool:
         with db_session() as conn:
             c = conn.cursor()
-            c.execute("UPDATE podcast_episodes SET is_played = 1, resume_position = 0 WHERE id = ?",
-                      (episode_id,))
+            # gehört ist ein Merkzeichen, die Stelle bleibt: man hört dort weiter (RAD-162)
+            c.execute("UPDATE podcast_episodes SET is_played = 1 WHERE id = ?", (episode_id,))
             return c.rowcount > 0
 
     async def mark_unplayed(self, episode_id: int) -> bool:
@@ -624,8 +624,7 @@ class PodcastService:
     async def mark_all_played(self, podcast_id: int) -> int:
         with db_session() as conn:
             c = conn.cursor()
-            c.execute("UPDATE podcast_episodes SET is_played = 1, resume_position = 0 WHERE podcast_id = ?",
-                      (podcast_id,))
+            c.execute("UPDATE podcast_episodes SET is_played = 1 WHERE podcast_id = ?", (podcast_id,))   # Stellen bleiben (RAD-162)
             return c.rowcount
 
     # =========================================================================
