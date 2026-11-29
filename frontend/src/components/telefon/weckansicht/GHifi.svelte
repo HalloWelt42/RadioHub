@@ -42,6 +42,8 @@
             <i class="fa-solid {b.ansage.laeuft ? 'fa-volume-high' : b.ansage.an ? 'fa-comment-dots' : 'fa-comment-slash'}"></i></button>
           <button type="button" class="wa-taste" class:wa-licht={b.nachtWahl !== "aus"} style:--wa-l={b.modus === "nacht" ? "#ff3a28" : "#3d8bff"} onclick={p.tun.nacht} aria-label={p.t("nacht")}>
             <i class="fa-solid {b.nachtWahl === 'auto' ? 'fa-circle-half-stroke' : b.nachtWahl === 'an' ? 'fa-moon' : 'fa-sun'}"></i></button>
+          <button type="button" class="wa-taste wa-schlaf rh-schlaftimer" class:wa-licht={b.schlaf.laeuft} disabled={b.schlaf.gesperrt} onclick={p.tun.schlaf} aria-label={b.schlaf.hilfe} title={b.schlaf.hilfe}>
+            {#if b.schlaf.laeuft}<span class="wa-schlaf-min">{b.schlaf.minuten}</span>{:else}<i class="fa-solid fa-stopwatch"></i>{/if}</button>
         {/if}
       </div>
     {/if}

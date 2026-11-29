@@ -31,9 +31,11 @@
     ];
     if (b.lage === "schlummert") return [{ x: S - 15, b: 15, text: "AUS", tun: p.tun.aus, name: p.t("weckerAus") }];
     if (b.tastenSichtbar) return [
-      { x: 20, b: 8, text: b.spielt ? "II" : ">", tun: p.tun.umschalten, name: b.spielt ? p.t("pause") : p.t("abspielen") },
-      { x: 29, b: 7, text: "Z", tun: p.tun.ansage, name: p.t("zeitansage") },
-      { x: 37, b: 7, text: "N", tun: p.tun.nacht, name: p.t("nacht") },
+      // vier Felder am rechten Rand (RAD-157: Sleep-Timer, läuft er, seine Minuten)
+      { x: 16, b: 7, text: b.spielt ? "II" : ">", tun: p.tun.umschalten, name: b.spielt ? p.t("pause") : p.t("abspielen") },
+      { x: 23, b: 7, text: "Z", tun: p.tun.ansage, name: p.t("zeitansage") },
+      { x: 30, b: 7, text: "N", tun: p.tun.nacht, name: p.t("nacht") },
+      { x: 37, b: 7, text: b.schlaf.laeuft ? String(Math.min(99, b.schlaf.minuten)) : "S", tun: p.tun.schlaf, name: b.schlaf.hilfe },
     ];
     return [];
   });
@@ -70,6 +72,6 @@
 <div class="wa-matrixfeld pixelfeld uhr-box" class:zucken={b.zucken}>
   <Punktfeld spalten={S} zeilen={Z} {ebenen} {bilder} aus="#0d0d14" form="quadrat" modus={b.modus} />
   {#each felder as f (f.x)}
-    <button type="button" class="wa-feld" style:left={anteil(f.x, S)} style:width={anteil(f.b, S)} style:top={anteil(15, Z)} style:bottom="0" onclick={f.tun} aria-label={f.name}></button>
+    <button type="button" class="wa-feld" class:rh-schlaftimer={f.tun === p.tun.schlaf} style:left={anteil(f.x, S)} style:width={anteil(f.b, S)} style:top={anteil(15, Z)} style:bottom="0" onclick={f.tun} aria-label={f.name}></button>
   {/each}
 </div>

@@ -244,8 +244,8 @@
 .rh-balkentipp span { color: var(--text-3); font-family: var(--schrift-zahl); font-size: var(--marke); white-space: nowrap; }
 .rh-balkentipp.rechts { translate: calc(-100% + 16px) 0; }
 
-/* Sleep-Timer (RAD-157): der Mond reiht sich ein wie jede Taste; seine Wahl klappt über ihm auf (Flächen der Aufklappliste) */
-.rh-mond { position: relative; display: inline-flex; }
+/* Sleep-Timer (RAD-157): die Taste mit der Stoppuhr reiht sich ein wie jede Taste; seine Wahl klappt über ihm auf (Flächen der Aufklappliste) */
+.rh-schlaftimer { position: relative; display: inline-flex; }
 .rh-einschlaf-wahl { position: absolute; bottom: calc(100% + 6px); left: 50%; translate: -50% 0; z-index: 40; inline-size: max-content;
   max-inline-size: min(340px, calc(100vw - 16px)); display: flex; flex-direction: column; gap: 6px; padding: 8px;
   background: var(--flaeche); border-radius: var(--r2); box-shadow: var(--schatten), 0 10px 30px color-mix(in srgb, var(--schattenfarbe) 20%, transparent); }

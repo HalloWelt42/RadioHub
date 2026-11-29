@@ -1,8 +1,8 @@
 // Sleep-Timer (RAD-157): Mond, Wahl und Stufen des Leiserwerdens; Erklärung und Felder stehen bei den Einstellungen
 export default {
   titel: "Slaaptimer",
-  mondStart: "Slaaptimer: één tik start {n} minuten",
-  mondLaeuft: "Slaaptimer: uit over {zeit}, tik voor meer",
+  knopfStart: "Slaaptimer: één tik start {n} minuten",
+  knopfLaeuft: "Slaaptimer: uit over {zeit}, tik voor meer",
   rest: "Uit over {zeit}",
   restFolge: "Uit aan het einde van de aflevering, over {zeit}",
   restAufnahme: "Uit aan het einde van de opname, over {zeit}",

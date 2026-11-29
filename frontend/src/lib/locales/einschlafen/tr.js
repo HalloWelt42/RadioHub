@@ -1,8 +1,8 @@
 // Sleep-Timer (RAD-157): Mond, Wahl und Stufen des Leiserwerdens; Erklärung und Felder stehen bei den Einstellungen
 export default {
   titel: "Uyku zamanlayıcısı",
-  mondStart: "Uyku zamanlayıcısı: bir dokunuş {n} dakika başlatır",
-  mondLaeuft: "Uyku zamanlayıcısı: {zeit} sonra kapanır, daha fazlası için dokun",
+  knopfStart: "Uyku zamanlayıcısı: bir dokunuş {n} dakika başlatır",
+  knopfLaeuft: "Uyku zamanlayıcısı: {zeit} sonra kapanır, daha fazlası için dokun",
   rest: "{zeit} sonra kapanır",
   restFolge: "Bölüm sonunda kapanır, {zeit} sonra",
   restAufnahme: "Kayıt sonunda kapanır, {zeit} sonra",

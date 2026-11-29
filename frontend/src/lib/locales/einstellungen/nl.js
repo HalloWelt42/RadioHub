@@ -18,7 +18,7 @@ export default {
     abgleich: 'Nachtelijke synchronisatie',
   },
   hinweis: {
-    einschlafen: "De maan in de afspeelbalk stopt het luisteren na de gekozen tijd, alsof je op Stop hebt gedrukt. Eén tik start hem met de vooraf gekozen tijd, een tweede tik verlengt, kiest een andere tijd of zet hem uit. Een lopende opname gaat door. Geldt voor dit apparaat.",
+    einschlafen: "De knop met de stopwatch in de afspeelbalk en in de wekkerweergave stopt het luisteren na de gekozen tijd, alsof je op Stop hebt gedrukt. Eén tik start de timer met de vooraf gekozen tijd, een tweede tik verlengt, kiest een andere tijd of zet hem uit. Een lopende opname gaat door. Geldt voor dit apparaat.",
     aussehen: 'Dezelfde instellingen als het paneel Weergave bovenaan.',
     zeitversatz: 'De tijdverschuiving buffert de lopende zender, zodat je kunt terugspoelen en pauzeren. De grenzen gelden voor alle apparaten; de draaiknop Bitrate in de afspeelbalk kiest per apparaat een waarde binnen deze grenzen.',
     zeitansage: 'De tijdmelding geldt per apparaat, zoals op de telefoon; nu ook op de computer in te stellen.',
@@ -50,7 +50,7 @@ export default {
   laedt: 'Instellingen worden geladen',
   geraet: {
     einschlafZeit: "Vooraf gekozen tijd",
-    einschlafZeitHilfe: "Een tik op de maan start met deze tijd.",
+    einschlafZeitHilfe: "Een tik op de knop met de stopwatch start met deze tijd.",
     einschlafLeiser: "Zachter worden",
     einschlafLeiserHilfe: "Zo lang wordt het geluid voor het einde langzaam zachter. Waar het apparaat het volume niet laat instellen, stopt het zonder uitfaden.",
     einschlafVonSelbst: "'s Nachts vanzelf",

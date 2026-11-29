@@ -1,8 +1,8 @@
 // Sleep-Timer (RAD-157): Mond, Wahl und Stufen des Leiserwerdens; Erklärung und Felder stehen bei den Einstellungen
 export default {
   titel: "Elalvási időzítő",
-  mondStart: "Időzítő: egy érintés {n} percet indít",
-  mondLaeuft: "Időzítő: kikapcsol {zeit} múlva, érintsd a többihez",
+  knopfStart: "Időzítő: egy érintés {n} percet indít",
+  knopfLaeuft: "Időzítő: kikapcsol {zeit} múlva, érintsd a többihez",
   rest: "Kikapcsol {zeit} múlva",
   restFolge: "Kikapcsol az epizód végén, {zeit} múlva",
   restAufnahme: "Kikapcsol a felvétel végén, {zeit} múlva",

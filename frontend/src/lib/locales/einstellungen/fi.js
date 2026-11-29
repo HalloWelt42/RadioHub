@@ -19,7 +19,7 @@ export default {
     abgleich: 'Yöllinen vertailu',
   },
   hinweis: {
-    einschlafen: "Toistopalkin kuu lopettaa kuuntelun valitun ajan jälkeen, kuin olisit painanut Stop. Yksi napautus käynnistää sen esivalitulla ajalla, toinen napautus pidentää, valitsee toisen ajan tai sammuttaa sen. Käynnissä oleva tallennus jatkuu. Koskee tätä laitetta.",
+    einschlafen: "Toistopalkin ja herätysnäkymän sekuntikellopainike lopettaa kuuntelun valitun ajan jälkeen, kuin olisit painanut Stop. Yksi napautus käynnistää ajastimen esivalitulla ajalla, toinen napautus pidentää, valitsee toisen ajan tai sammuttaa sen. Käynnissä oleva tallennus jatkuu. Koskee tätä laitetta.",
     aussehen: 'Samat asetukset kuin yläpalkin Ulkoasu-paneelissa.',
     zeitversatz: 'Aikasiirto puskuroi soivaa asemaa, jotta voit kelata taaksepäin ja keskeyttää. Rajat koskevat kaikkia laitteita; toistopalkin Bittinopeus-säädin valitsee laitekohtaisesti arvon näiden rajojen sisältä.',
     zeitansage: 'Aikailmoitus on laitekohtainen, kuten ennenkin puhelimessa; nyt sen voi asettaa myös tietokoneella.',
@@ -51,7 +51,7 @@ export default {
   laedt: 'Ladataan asetuksia',
   geraet: {
     einschlafZeit: "Esivalittu aika",
-    einschlafZeitHilfe: "Kuun napautus käynnistää tällä ajalla.",
+    einschlafZeitHilfe: "Sekuntikellopainikkeen napautus käynnistää tällä ajalla.",
     einschlafLeiser: "Hiljeneminen",
     einschlafLeiserHilfe: "Näin kauan ääni hiljenee hitaasti ennen loppua. Jos laite ei salli äänenvoimakkuuden säätöä, se loppuu ilman häivytystä.",
     einschlafVonSelbst: "Yöllä itsestään",

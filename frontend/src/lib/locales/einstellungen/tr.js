@@ -19,7 +19,7 @@ export default {
     abgleich: 'Gece eşitlemesi',
   },
   hinweis: {
-    einschlafen: "Çalma çubuğundaki ay, seçilen sürenin ardından dinlemeyi Durdur'a basmışsın gibi bitirir. Bir dokunuş önceden seçili süreyle başlatır, ikinci dokunuş uzatır, başka süre seçer ya da kapatır. Süren bir kayıt devam eder. Bu cihaz için geçerlidir.",
+    einschlafen: "Çalma çubuğundaki ve alarm görünümündeki kronometre düğmesi, seçilen sürenin ardından dinlemeyi Durdur'a basmışsın gibi bitirir. Bir dokunuş zamanlayıcıyı önceden seçili süreyle başlatır, ikinci dokunuş uzatır, başka süre seçer ya da kapatır. Süren bir kayıt devam eder. Bu cihaz için geçerlidir.",
     aussehen: 'Başlıktaki Görünüm panelindeki ayarların aynısı.',
     zeitversatz: 'Zaman kaydırma, geri sarıp duraklatabilmen için çalan istasyonu tampona alır. Sınırlar tüm cihazlar için geçerlidir; oynatma çubuğundaki Bit hızı düğmesi her cihazda bu sınırlar içinde bir değer seçer.',
     zeitansage: 'Saat anonsu, telefonda olduğu gibi cihaz başına geçerlidir; artık bilgisayarda da ayarlanabilir.',
@@ -51,7 +51,7 @@ export default {
   laedt: 'Ayarlar yükleniyor',
   geraet: {
     einschlafZeit: "Önceden seçili süre",
-    einschlafZeitHilfe: "Aya bir dokunuş bu süreyle başlar.",
+    einschlafZeitHilfe: "Kronometre düğmesine bir dokunuş bu süreyle başlar.",
     einschlafLeiser: "Sesi azaltma",
     einschlafLeiserHilfe: "Bu süre boyunca ses sona doğru yavaşça azalır. Cihaz ses düzeyinin ayarlanmasına izin vermiyorsa azaltmadan biter.",
     einschlafVonSelbst: "Gece kendiliğinden",

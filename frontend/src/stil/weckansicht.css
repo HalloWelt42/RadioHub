@@ -127,13 +127,14 @@
 .wa.g-aurora.dunkel { --wa-grund: #050712; --wa-text: #fff; --wa-text-2: #e3e6ff; --wa-akzent: #fff; --wa-linie: rgba(255, 255, 255, .25); --wa-pille: rgba(255, 255, 255, .12); --wa-mischung: overlay; --wa-uhrfarbe: rgba(255, 255, 255, .85); }
 .wa.g-aurora.nacht { --wa-grund: #000; --wa-text: #ff3a28; --wa-text-2: #ee3424; --wa-akzent: #ff3a28; --wa-pille: rgba(80, 0, 0, .25); --wa-mischung: normal; --wa-uhrfarbe: #ff3a28; }
 .wa .wa-aurora { flex: 1; position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
-.wa .wa-aurora .wa-licht { position: absolute; inset: -40% -20%; filter: blur(46px); opacity: .9; background: radial-gradient(35% 30% at 25% 40%, #19f5a1, transparent 70%), radial-gradient(30% 35% at 60% 30%, #7a3bff, transparent 70%), radial-gradient(35% 30% at 80% 65%, #ff3dac, transparent 70%), radial-gradient(40% 30% at 40% 80%, #00b7ff, transparent 70%); animation: wa-wogen 14s ease-in-out infinite alternate; }
-.wa.g-aurora:not(.dunkel):not(.nacht) .wa-licht { opacity: .55; }
-.wa.g-aurora.nacht .wa-licht { background: radial-gradient(40% 30% at 30% 50%, #5a0606, transparent 70%), radial-gradient(35% 30% at 75% 40%, #3a0303, transparent 70%); opacity: .8; }
+/* nur die Fläche des Nordlichts, nicht leuchtende Tasten (dieselbe Klasse, RAD-157 gefunden) */
+.wa .wa-aurora > .wa-licht { position: absolute; inset: -40% -20%; filter: blur(46px); opacity: .9; background: radial-gradient(35% 30% at 25% 40%, #19f5a1, transparent 70%), radial-gradient(30% 35% at 60% 30%, #7a3bff, transparent 70%), radial-gradient(35% 30% at 80% 65%, #ff3dac, transparent 70%), radial-gradient(40% 30% at 40% 80%, #00b7ff, transparent 70%); animation: wa-wogen 14s ease-in-out infinite alternate; }
+.wa.g-aurora:not(.dunkel):not(.nacht) .wa-aurora > .wa-licht { opacity: .55; }
+.wa.g-aurora.nacht .wa-aurora > .wa-licht { background: radial-gradient(40% 30% at 30% 50%, #5a0606, transparent 70%), radial-gradient(35% 30% at 75% 40%, #3a0303, transparent 70%); opacity: .8; }
 @keyframes wa-wogen { to { transform: translate(6%, -4%) rotate(8deg) scale(1.1); } }
 .wa .wa-aurora > :not(.wa-licht) { position: relative; }
 .wa .wa-aurora .wa-zeit { align-self: center; text-align: center; font-weight: 700; font-size: 196px; line-height: .9; letter-spacing: -4px; color: var(--wa-uhrfarbe); mix-blend-mode: var(--wa-mischung); font-variant-numeric: tabular-nums; }
-.wa .wa-aurora.klingelt .wa-licht { animation-duration: 3s; opacity: 1; }
+.wa .wa-aurora.klingelt > .wa-licht { animation-duration: 3s; opacity: 1; }
 .wa .wa-aurora.klingelt .wa-zeit { font-size: 130px; }
 .wa .wa-pillen { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .wa .wa-pille { display: inline-flex; align-items: center; gap: 10px; padding: 9px 16px; border-radius: 30px; font-size: 16px; color: var(--wa-text); background: var(--wa-pille); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px var(--wa-linie); border: 0; }
@@ -144,8 +145,9 @@
 .wa.g-roehren.nacht { --wa-grund: #000; --wa-text: #ff3a28; --wa-text-2: #ee3424; --wa-akzent: #ff3a28; --wa-sockel: #140202; --wa-sockel-text: #ff3a28; --wa-sockel-kante: #2a0404; --wa-sockel-gegen: #000; }
 :where(.wa).g-roehren { background: var(--wa-grund); }
 .wa .wa-roehren { flex: 1; display: grid; grid-template-rows: minmax(0, 1fr) 70px; gap: 10px; min-width: 0; }
-.wa .wa-roehren .wa-reihe2 { display: flex; justify-content: center; align-items: stretch; gap: 6px; min-height: 0; }
-.wa .wa-roehre-svg { height: 100%; aspect-ratio: 128 / 204; display: grid; place-items: center; }
+/* die Röhren folgen der Höhe, in schmalen Fenstern auch der Breite (vier Röhren, Glimmfeld 26 px, Lücken 6 px; RAD-157) */
+.wa .wa-roehren .wa-reihe2 { display: flex; justify-content: center; align-items: center; gap: 6px; min-height: 0; container-type: size; }
+.wa .wa-roehre-svg { height: min(100%, calc((100cqw - 26px - 24px) / 4 * 204 / 128)); aspect-ratio: 128 / 204; display: grid; place-items: center; }
 .wa .wa-roehre-svg svg { height: 100%; width: auto; overflow: visible; }
 .wa .wa-glimm-feld { height: 100%; width: 26px; display: grid; place-items: center; }
 .wa .wa-glimm-feld svg { height: 74%; width: auto; overflow: visible; }
@@ -175,6 +177,7 @@
 .wa .wa-astro .wa-tagbogen { fill: none; stroke: var(--wa-tagbogen); stroke-width: 8; stroke-linecap: round; opacity: .85; }
 .wa .wa-astro .wa-weckpunkt { fill: var(--wa-punkt); filter: drop-shadow(0 0 8px var(--wa-punkt)); }
 .wa .wa-sockel-tasten { display: flex; gap: 10px; align-items: center; }
+.wa .wa-sockel > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wa .wa-stapel { display: grid; gap: 10px; }
 .wa .wa-pille.an { background: var(--wa-text); color: var(--wa-grund); }
 .wa .wa-rund-pille { width: 52px; height: 42px; justify-content: center; padding: 0; }
@@ -187,3 +190,17 @@
 :where(.wa).g-pixel { --wa-grund: #000; --wa-text: #ffffff; --wa-text-2: #8b98a8; --wa-linie: #262a33; --wa-akzent: #ffb21f; }
 /* nachts leuchtet jedes Tastenlicht in der Nachtfarbe, auch die farbigen (Schlummern gelb, Aus rot, Ansage blau) */
 .wa.nacht .wa-taste.wa-licht::before { background: var(--wa-an); box-shadow: 0 0 8px var(--wa-an); }
+
+/* Sleep-Timer (RAD-157): vierte Taste wie die drei anderen, läuft er, stehen die Minuten statt der Stoppuhr darin;
+   seine Wahl als Blatt in den Farben der Gestaltung (nachts rot auf schwarz) */
+.wa .wa-schlaf-min { font-size: .9em; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+/* die Knöpfe der Vorlage nehmen ihre Farben aus diesen Größen; hier die der Gestaltung (nachts rot auf schwarz) */
+.wa .rh-einschlaf-wahl { --hifi-knopf: transparent; --hifi-knopf-hover: color-mix(in srgb, var(--wa-akzent) 14%, transparent); --hifi-erhaben: none;
+  --hifi-knopf-schatten: inset 0 0 0 1px var(--wa-linie); --hifi-lichtkante-primaer: none; --flaeche-2: transparent; --rand: var(--wa-linie);
+  --text: var(--wa-text); --akzent-flaeche: var(--wa-akzent); --auf-akzent: var(--wa-grund-fest, #000); --ak-leuchten: 0;
+  background: var(--wa-grund-fest, var(--wa-grund)); color: var(--wa-text); box-shadow: none; }
+.wa .rh-einschlaf-wahl .knopf { color: var(--wa-text); }
+.wa .rh-einschlaf-wahl .knopf.primaer, .wa .rh-einschlaf-wahl .knopf.aktiv { color: var(--wa-grund-fest, #000); background-color: var(--wa-akzent); }
+.wa .rh-einschlaf-rest i { color: var(--wa-akzent); }
+/* Sterne: unter dem Mond ist die Spalte schmal; die vier Tasten stehen dort zwei mal zwei in voller Größe (RAD-157) */
+.wa .wa-mond .wa-reihe { display: grid; grid-template-columns: repeat(2, max-content); justify-content: center; }

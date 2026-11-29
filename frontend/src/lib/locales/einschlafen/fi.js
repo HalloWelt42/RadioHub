@@ -1,8 +1,8 @@
 // Sleep-Timer (RAD-157): Mond, Wahl und Stufen des Leiserwerdens; Erklärung und Felder stehen bei den Einstellungen
 export default {
   titel: "Uniajastin",
-  mondStart: "Uniajastin: yksi napautus käynnistää {n} minuuttia",
-  mondLaeuft: "Uniajastin: sammuu {zeit} kuluttua, napauta lisää",
+  knopfStart: "Uniajastin: yksi napautus käynnistää {n} minuuttia",
+  knopfLaeuft: "Uniajastin: sammuu {zeit} kuluttua, napauta lisää",
   rest: "Sammuu {zeit} kuluttua",
   restFolge: "Sammuu jakson lopussa, {zeit} kuluttua",
   restAufnahme: "Sammuu tallenteen lopussa, {zeit} kuluttua",

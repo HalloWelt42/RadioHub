@@ -18,7 +18,7 @@ export default {
     abgleich: 'Nocna synchronizacja',
   },
   hinweis: {
-    einschlafen: "Księżyc na pasku odtwarzania kończy słuchanie po wybranym czasie, tak jakbyś nacisnął Stop. Jedno dotknięcie włącza go z wybranym wstępnie czasem, drugie wydłuża, wybiera inny czas lub go wyłącza. Trwające nagranie biegnie dalej. Dotyczy tego urządzenia.",
+    einschlafen: "Przycisk ze stoperem na pasku odtwarzania i w widoku budzika kończy słuchanie po wybranym czasie, tak jakbyś nacisnął Stop. Jedno dotknięcie włącza wyłącznik z wybranym wstępnie czasem, drugie wydłuża, wybiera inny czas lub go wyłącza. Trwające nagranie biegnie dalej. Dotyczy tego urządzenia.",
     aussehen: 'Te same ustawienia co panel Wygląd w nagłówku.',
     zeitversatz: 'Przesunięcie czasu buforuje bieżącą stację, aby można było przewijać i wstrzymywać. Limity obowiązują na wszystkich urządzeniach; pokrętło Bitrate na pasku odtwarzania wybiera dla każdego urządzenia wartość w tych granicach.',
     zeitansage: 'Zapowiedź godziny działa osobno dla każdego urządzenia, jak dotąd na telefonie; teraz można ją ustawić także na komputerze.',
@@ -50,7 +50,7 @@ export default {
   laedt: 'Wczytywanie ustawień',
   geraet: {
     einschlafZeit: "Czas wybrany wstępnie",
-    einschlafZeitHilfe: "Dotknięcie księżyca startuje z tym czasem.",
+    einschlafZeitHilfe: "Dotknięcie przycisku ze stoperem startuje z tym czasem.",
     einschlafLeiser: "Ściszanie",
     einschlafLeiserHilfe: "Przez ten czas dźwięk powoli cichnie przed końcem. Gdzie urządzenie nie pozwala ustawić głośności, kończy się bez wyciszania.",
     einschlafVonSelbst: "W nocy samoczynnie",

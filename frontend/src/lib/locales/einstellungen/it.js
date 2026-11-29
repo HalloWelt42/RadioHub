@@ -19,7 +19,7 @@ export default {
     abgleich: "Sincronizzazione notturna",
   },
   hinweis: {
-    einschlafen: "La luna nella barra di riproduzione termina l'ascolto dopo il tempo scelto, come se avessi premuto Stop. Un tocco lo avvia con il tempo preimpostato, un secondo tocco lo prolunga, sceglie un altro tempo o lo spegne. Una registrazione in corso continua. Vale per questo dispositivo.",
+    einschlafen: "Il tasto con il cronometro nella barra di riproduzione e nella vista sveglia termina l'ascolto dopo il tempo scelto, come se avessi premuto Stop. Un tocco avvia il timer con il tempo preimpostato, un secondo tocco lo prolunga, sceglie un altro tempo o lo spegne. Una registrazione in corso continua. Vale per questo dispositivo.",
     aussehen: "Le stesse impostazioni del pannello Aspetto nell'intestazione.",
     zeitversatz: "La differita mette nel buffer la stazione in onda, così puoi tornare indietro e mettere in pausa. I limiti valgono per tutti i dispositivi; la manopola Bitrate nella barra di riproduzione sceglie per ogni dispositivo un valore entro questi limiti.",
     zeitansage: "L'annuncio dell'ora si imposta per dispositivo, come sul telefono; ora anche sul computer.",
@@ -51,7 +51,7 @@ export default {
   laedt: "Caricamento delle impostazioni",
   geraet: {
     einschlafZeit: "Tempo preimpostato",
-    einschlafZeitHilfe: "Un tocco sulla luna parte con questo tempo.",
+    einschlafZeitHilfe: "Un tocco sul tasto con il cronometro parte con questo tempo.",
     einschlafLeiser: "Abbassare il volume",
     einschlafLeiserHilfe: "Per questo tempo il suono si abbassa lentamente prima della fine. Se il dispositivo non permette di regolare il volume, termina senza dissolvenza.",
     einschlafVonSelbst: "Automatico di notte",

@@ -1,8 +1,8 @@
 // Sleep-Timer (RAD-157): Mond, Wahl und Stufen des Leiserwerdens; Erklärung und Felder stehen bei den Einstellungen
 export default {
   titel: "Insomningstimer",
-  mondStart: "Insomningstimer: ett tryck startar {n} minuter",
-  mondLaeuft: "Insomningstimer: av om {zeit}, tryck för mer",
+  knopfStart: "Insomningstimer: ett tryck startar {n} minuter",
+  knopfLaeuft: "Insomningstimer: av om {zeit}, tryck för mer",
   rest: "Av om {zeit}",
   restFolge: "Av i slutet av avsnittet, om {zeit}",
   restAufnahme: "Av i slutet av inspelningen, om {zeit}",

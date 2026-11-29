@@ -18,7 +18,7 @@ export default {
     abgleich: 'Natlig synkronisering',
   },
   hinweis: {
-    einschlafen: "Månen i afspilningslinjen afslutter lytningen efter den valgte tid, som om du havde trykket på Stop. Et tryk starter den med den forvalgte tid, et andet tryk forlænger, vælger en anden tid eller slukker den. En igangværende optagelse fortsætter. Gælder for denne enhed.",
+    einschlafen: "Knappen med stopuret i afspilningslinjen og i vækkervisningen afslutter lytningen efter den valgte tid, som om du havde trykket på Stop. Et tryk starter timeren med den forvalgte tid, et andet tryk forlænger, vælger en anden tid eller slukker den. En igangværende optagelse fortsætter. Gælder for denne enhed.",
     aussehen: 'De samme indstillinger som panelet Udseende i toppen.',
     zeitversatz: 'Tidsforskydningen bufferer den aktuelle station, så du kan spole tilbage og sætte på pause. Grænserne gælder for alle enheder; drejeknappen Bitrate i afspilningslinjen vælger en værdi inden for disse grænser for hver enhed.',
     zeitansage: 'Tidsmeldingen gælder for hver enhed, som hidtil på telefonen; nu kan den også indstilles på computeren.',
@@ -50,7 +50,7 @@ export default {
   laedt: 'Indlæser indstillinger',
   geraet: {
     einschlafZeit: "Forvalgt tid",
-    einschlafZeitHilfe: "Et tryk på månen starter med denne tid.",
+    einschlafZeitHilfe: "Et tryk på knappen med stopuret starter med denne tid.",
     einschlafLeiser: "Fade ud",
     einschlafLeiserHilfe: "Så længe bliver lyden langsomt svagere før slutningen. Hvor enheden ikke lader lydstyrken indstille, slutter den uden udtoning.",
     einschlafVonSelbst: "Automatisk om natten",

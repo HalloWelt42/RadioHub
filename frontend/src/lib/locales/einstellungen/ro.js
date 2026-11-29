@@ -19,7 +19,7 @@ export default {
     abgleich: 'Sincronizare nocturnă',
   },
   hinweis: {
-    einschlafen: "Luna din bara de redare oprește ascultarea după timpul ales, ca și cum ai fi apăsat Stop. O atingere îl pornește cu timpul preselectat, a doua îl prelungește, alege alt timp sau îl oprește. O înregistrare în curs continuă. Se aplică acestui dispozitiv.",
+    einschlafen: "Butonul cu cronometru din bara de redare și din vederea alarmei oprește ascultarea după timpul ales, ca și cum ai fi apăsat Stop. O atingere pornește temporizatorul cu timpul preselectat, a doua îl prelungește, alege alt timp sau îl oprește. O înregistrare în curs continuă. Se aplică acestui dispozitiv.",
     aussehen: 'Aceleași setări ca panoul Afișare din antet.',
     zeitversatz: 'Decalajul pune în buffer postul curent, ca să poți derula înapoi și opri. Limitele se aplică tuturor dispozitivelor; butonul Bitrate din bara de redare alege pe fiecare dispozitiv o valoare în aceste limite.',
     zeitansage: 'Anunțarea orei se aplică pe fiecare dispozitiv, ca până acum pe telefon; acum se poate seta și pe calculator.',
@@ -51,7 +51,7 @@ export default {
   laedt: 'Se încarcă setările',
   geraet: {
     einschlafZeit: "Timp preselectat",
-    einschlafZeitHilfe: "O atingere pe lună pornește cu acest timp.",
+    einschlafZeitHilfe: "O atingere pe butonul cu cronometru pornește cu acest timp.",
     einschlafLeiser: "Scăderea volumului",
     einschlafLeiserHilfe: "Atât timp sunetul scade încet înainte de sfârșit. Unde dispozitivul nu permite reglarea volumului, se oprește fără estompare.",
     einschlafVonSelbst: "Automat noaptea",

@@ -114,7 +114,7 @@
 
   <!-- Sleep-Timer (RAD-157): dieselben Werte wie am Rechner unter Wecker und Zeitansage, Erklärung zuerst -->
   <div class="karte rh-karte tf-karte">
-    <div class="rh-karte-kopf"><h2><i class="fa-solid fa-moon"></i>{t('einstellungen.karte.einschlafen')}</h2></div>
+    <div class="rh-karte-kopf"><h2><i class="fa-solid fa-stopwatch"></i>{t('einstellungen.karte.einschlafen')}</h2></div>
     <p class="tf-klein">{t('einstellungen.hinweis.einschlafen')}</p>
     <div class="rh-wahl">
       <h3>{t('einstellungen.geraet.einschlafZeit')}</h3>

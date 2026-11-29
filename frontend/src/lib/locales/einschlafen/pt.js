@@ -1,8 +1,8 @@
 // Sleep-Timer (RAD-157): Mond, Wahl und Stufen des Leiserwerdens; Erklärung und Felder stehen bei den Einstellungen
 export default {
   titel: "Temporizador de desligar",
-  mondStart: "Temporizador: um toque inicia {n} minutos",
-  mondLaeuft: "Temporizador: desliga em {zeit}, toque para mais",
+  knopfStart: "Temporizador: um toque inicia {n} minutos",
+  knopfLaeuft: "Temporizador: desliga em {zeit}, toque para mais",
   rest: "Desliga em {zeit}",
   restFolge: "Desliga no fim do episódio, em {zeit}",
   restAufnahme: "Desliga no fim da gravação, em {zeit}",

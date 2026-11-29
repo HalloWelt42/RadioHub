@@ -19,7 +19,7 @@ export default {
     abgleich: 'Éjszakai egyeztetés',
   },
   hinweis: {
-    einschlafen: "A lejátszósáv holdja a választott idő után befejezi a hallgatást, mintha a Stopot nyomtad volna meg. Egy érintés az előre választott idővel indítja, a második meghosszabbítja, más időt választ vagy kikapcsolja. A futó felvétel folytatódik. Erre az eszközre érvényes.",
+    einschlafen: "A lejátszósáv és az ébresztőnézet stopperóra gombja a választott idő után befejezi a hallgatást, mintha a Stopot nyomtad volna meg. Egy érintés az előre választott idővel indítja az időzítőt, a második meghosszabbítja, más időt választ vagy kikapcsolja. A futó felvétel folytatódik. Erre az eszközre érvényes.",
     aussehen: 'Ugyanazok a beállítások, mint a fejléc Megjelenés paneljén.',
     zeitversatz: 'Az időeltolás puffereli a szóló adót, így visszatekerhetsz és megállíthatod. A határok minden eszközre érvényesek; a lejátszósáv Bitráta gombja eszközönként választ értéket ezeken belül.',
     zeitansage: 'Az időbemondás eszközönként érvényes, mint eddig a telefonon; most már számítógépen is beállítható.',
@@ -51,7 +51,7 @@ export default {
   laedt: 'Beállítások betöltése',
   geraet: {
     einschlafZeit: "Előre választott idő",
-    einschlafZeitHilfe: "A holdra érintés ezzel az idővel indul.",
+    einschlafZeitHilfe: "A stopperóra gombra érintés ezzel az idővel indul.",
     einschlafLeiser: "Halkítás",
     einschlafLeiserHilfe: "Ennyi ideig halkul lassan a hang a vége előtt. Ahol az eszköz nem engedi a hangerő állítását, halkítás nélkül ér véget.",
     einschlafVonSelbst: "Éjjel magától",

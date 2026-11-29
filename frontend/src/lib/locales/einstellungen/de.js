@@ -19,7 +19,7 @@ export default {
     abgleich: 'Nächtlicher Abgleich',
   },
   hinweis: {
-    einschlafen: "Der Mond in der Abspielleiste beendet das Hören nach der gewählten Zeit, als hättest du Stopp gedrückt. Ein Tipp startet ihn mit der vorgewählten Zeit, ein zweiter Tipp verlängert, wählt eine andere Zeit oder schaltet ihn aus. Eine laufende Aufnahme läuft weiter. Gilt für dieses Gerät.",
+    einschlafen: "Die Taste mit der Stoppuhr in der Abspielleiste und in der Weckeransicht beendet das Hören nach der gewählten Zeit, als hättest du Stopp gedrückt. Ein Tipp startet den Timer mit der vorgewählten Zeit, ein zweiter Tipp verlängert, wählt eine andere Zeit oder schaltet ihn aus. Eine laufende Aufnahme läuft weiter. Gilt für dieses Gerät.",
     aussehen: 'Dieselben Einstellungen wie die Tafel Darstellung im Kopf.',
     zeitversatz: 'Der Zeitversatz puffert den laufenden Sender, damit man zurückspulen und anhalten kann. Die Grenzen gelten für alle Geräte; der Drehknopf Bitrate in der Abspielleiste wählt je Gerät einen Wert innerhalb dieser Grenzen.',
     zeitansage: 'Die Zeitansage gilt je Gerät, wie bisher am Telefon; jetzt auch am Rechner einstellbar.',
@@ -51,7 +51,7 @@ export default {
   laedt: 'Einstellungen werden geladen',
   geraet: {
     einschlafZeit: "Vorgewählte Zeit",
-    einschlafZeitHilfe: "Mit dieser Zeit startet ein Tipp auf den Mond.",
+    einschlafZeitHilfe: "Mit dieser Zeit startet ein Tipp auf die Taste mit der Stoppuhr.",
     einschlafLeiser: "Leiser werden",
     einschlafLeiserHilfe: "So lange wird der Ton vor dem Ende langsam leiser. Wo das Gerät die Lautstärke nicht stellen lässt, endet er ohne Ausblenden.",
     einschlafVonSelbst: "Nachts von selbst",

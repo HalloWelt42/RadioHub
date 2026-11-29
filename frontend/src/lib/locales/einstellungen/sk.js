@@ -18,7 +18,7 @@ export default {
     abgleich: 'Nočná synchronizácia',
   },
   hinweis: {
-    einschlafen: "Mesiac v lište prehrávania ukončí počúvanie po zvolenom čase, ako keby si stlačil Stop. Jedno ťuknutie ho spustí s predvoleným časom, druhé ho predĺži, zvolí iný čas alebo ho vypne. Bežiaca nahrávka pokračuje. Platí pre toto zariadenie.",
+    einschlafen: "Tlačidlo so stopkami v lište prehrávania a v zobrazení budíka ukončí počúvanie po zvolenom čase, ako keby si stlačil Stop. Jedno ťuknutie spustí časovač s predvoleným časom, druhé ho predĺži, zvolí iný čas alebo ho vypne. Bežiaca nahrávka pokračuje. Platí pre toto zariadenie.",
     aussehen: 'Rovnaké nastavenia ako panel Vzhľad v záhlaví.',
     zeitversatz: 'Časový posun ukladá hrajúcu stanicu do buffera, aby ste mohli pretáčať späť a pozastaviť. Limity platia pre všetky zariadenia; otočný ovládač Dátový tok v lište prehrávania volí pre každé zariadenie hodnotu v rámci týchto limitov.',
     zeitansage: 'Hlásenie času platí pre každé zariadenie zvlášť, ako doteraz na telefóne; teraz sa dá nastaviť aj na počítači.',
@@ -50,7 +50,7 @@ export default {
   laedt: 'Načítavajú sa nastavenia',
   geraet: {
     einschlafZeit: "Predvolený čas",
-    einschlafZeitHilfe: "Ťuknutie na mesiac začne s týmto časom.",
+    einschlafZeitHilfe: "Ťuknutie na tlačidlo so stopkami začne s týmto časom.",
     einschlafLeiser: "Stíšenie",
     einschlafLeiserHilfe: "Tak dlho sa zvuk pred koncom pomaly stišuje. Kde zariadenie nedovolí nastaviť hlasitosť, skončí bez stíšenia.",
     einschlafVonSelbst: "V noci samo",

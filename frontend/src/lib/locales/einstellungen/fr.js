@@ -19,7 +19,7 @@ export default {
     abgleich: "Synchronisation nocturne",
   },
   hinweis: {
-    einschlafen: "La lune dans la barre de lecture arrête l'écoute après la durée choisie, comme si tu avais appuyé sur Stop. Un appui la lance avec la durée présélectionnée, un second appui la prolonge, choisit une autre durée ou l'arrête. Un enregistrement en cours continue. S'applique à cet appareil.",
+    einschlafen: "Le bouton chronomètre de la barre de lecture et de l'écran réveil arrête l'écoute après la durée choisie, comme si tu avais appuyé sur Stop. Un appui lance la minuterie avec la durée présélectionnée, un second appui la prolonge, choisit une autre durée ou l'arrête. Un enregistrement en cours continue. S'applique à cet appareil.",
     aussehen: "Les mêmes réglages que le panneau Affichage de l'en-tête.",
     zeitversatz: "Le différé met en tampon la station en cours pour pouvoir revenir en arrière et faire pause. Les limites valent pour tous les appareils ; le bouton Débit de la barre de lecture choisit par appareil une valeur dans ces limites.",
     zeitansage: "L'annonce de l'heure se règle par appareil, comme sur le téléphone ; désormais aussi sur ordinateur.",
@@ -51,7 +51,7 @@ export default {
   laedt: "Chargement des réglages",
   geraet: {
     einschlafZeit: "Durée présélectionnée",
-    einschlafZeitHilfe: "Un appui sur la lune démarre avec cette durée.",
+    einschlafZeitHilfe: "Un appui sur le bouton chronomètre démarre avec cette durée.",
     einschlafLeiser: "Baisser le son",
     einschlafLeiserHilfe: "Pendant ce temps, le son baisse lentement avant la fin. Si l'appareil ne permet pas de régler le volume, il s'arrête sans fondu.",
     einschlafVonSelbst: "Automatique la nuit",

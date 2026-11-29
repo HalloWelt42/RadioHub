@@ -1,8 +1,8 @@
 // Sleep-Timer (RAD-157): Mond, Wahl und Stufen des Leiserwerdens; Erklärung und Felder stehen bei den Einstellungen
 export default {
   titel: "Sovetimer",
-  mondStart: "Sovetimer: et tryk starter {n} minutter",
-  mondLaeuft: "Sovetimer: slukker om {zeit}, tryk for mere",
+  knopfStart: "Sovetimer: et tryk starter {n} minutter",
+  knopfLaeuft: "Sovetimer: slukker om {zeit}, tryk for mere",
   rest: "Slukker om {zeit}",
   restFolge: "Slukker ved slutningen af afsnittet, om {zeit}",
   restAufnahme: "Slukker ved slutningen af optagelsen, om {zeit}",

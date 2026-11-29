@@ -37,6 +37,8 @@ export interface Weckbild {
   verbindung: Verbindung;
   ansage: { an: boolean; gesperrt: boolean; laeuft: boolean };
   nachtWahl: "auto" | "an" | "aus";
+  /** Sleep-Timer (RAD-157): läuft er, wie viele Minuten noch (aufgerundet); gesperrt ohne Hören; Hinweis für die Taste */
+  schlaf: { laeuft: boolean; minuten: number; gesperrt: boolean; hilfe: string };
   /** Tasten der ruhigen Ansicht sichtbar (bei Gestaltungen, die sie erst nach Antippen zeigen) */
   tastenSichtbar: boolean;
   /** die Ziffern zucken kurz (Ansage noch nicht bereit) */
@@ -47,6 +49,8 @@ export interface Weckaktionen {
   umschalten(): void;
   ansage(): void;
   nacht(): void;
+  /** Sleep-Timer: starten, läuft er, die Wahl öffnen */
+  schlaf(): void;
   schlummern(): void;
   aus(): void;
   quelle(q: Weckquelle): void;

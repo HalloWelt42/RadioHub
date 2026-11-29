@@ -19,7 +19,7 @@ export default {
     abgleich: 'Nightly sync',
   },
   hinweis: {
-    einschlafen: "The moon in the player bar ends listening after the chosen time, as if you had pressed Stop. One tap starts it with the preset time, a second tap extends it, picks another time or turns it off. A running recording continues. Applies to this device.",
+    einschlafen: "The stopwatch button in the player bar and in the alarm view ends listening after the chosen time, as if you had pressed Stop. One tap starts the timer with the preset time, a second tap extends it, picks another time or turns it off. A running recording continues. Applies to this device.",
     aussehen: 'The same settings as the Appearance panel in the header.',
     zeitversatz: 'Time shift buffers the running station so you can rewind and pause. The limits apply to all devices; the bitrate dial in the console picks a value within these limits per device.',
     zeitansage: 'The time announcement applies per device, as before on the phone; now also on the computer.',
@@ -51,7 +51,7 @@ export default {
   laedt: 'Loading settings',
   geraet: {
     einschlafZeit: "Preset time",
-    einschlafZeitHilfe: "One tap on the moon starts with this time.",
+    einschlafZeitHilfe: "One tap on the stopwatch button starts with this time.",
     einschlafLeiser: "Fade out",
     einschlafLeiserHilfe: "For this long the sound slowly gets quieter before the end. Where the device does not allow setting the volume, it ends without fading.",
     einschlafVonSelbst: "Automatically at night",

@@ -1,5 +1,5 @@
 // Einschlaf-Timer (RAD-157): nach der gewählten Zeit endet das Hören wie mit Stopp; eine laufende Aufnahme läuft weiter.
-// Ein Tipp auf den Mond startet mit der vorgewählten Zeit, ein weiterer öffnet die Wahl (verlängern, andere Zeit, Ende
+// Ein Tipp auf die Taste mit der Stoppuhr startet mit der vorgewählten Zeit, ein weiterer öffnet die Wahl (verlängern, andere Zeit, Ende
 // der Folge, aus). In der letzten Zeit wird der Ton langsam leiser (wo das Gerät die Lautstärke stellen lässt). "Von
 // selbst" startet den Timer, wenn das Hören im eingestellten Zeitraum beginnt. Alles gilt für dieses Gerät und liegt im
 // Browser (Basis und Pro gleich); die Einstellungen zeigen lib/einstellungen/geraet und die Telefoneinstellungen.
@@ -139,8 +139,8 @@ export function aus(): void {
   engine.ausblenden(1);
 }
 
-/** Mond: aus, dann starten mit der vorgewählten Zeit; läuft er, die Wahl öffnen oder schließen */
-export function mondTippen(): void {
+/** Taste mit der Stoppuhr: aus, dann starten mit der vorgewählten Zeit; läuft er, die Wahl öffnen oder schließen */
+export function timerTippen(): void {
   if (laeuft()) lauf.wahlOffen = !lauf.wahlOffen;
   else starten();
 }

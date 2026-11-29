@@ -27,6 +27,8 @@
   import '@fontsource/chakra-petch/700.css';
   import '../../stil/weckansicht.css';
   import Buehne from './weckansicht/Buehne.svelte';
+  import EinschlafWahl from '../../spieler/EinschlafWahl.svelte';
+  import { lauf as schlafLauf, laeuft as schlafLaeuft, plan as schlafPlan, restUhr, timerTippen } from '../../lib/einschlafen.svelte';
   import { GESTALTUNGEN, gestaltungVon, naechste } from './weckansicht/gestaltungen';
 
   let { steuerung, audio = null } = $props();
@@ -350,6 +352,8 @@
     verbindung: waechter.zustand,
     ansage: { an: zeit.an, gesperrt: zeit.an && !ton.laeuft, laeuft: zeit.laeuft },
     nachtWahl,
+    schlaf: { laeuft: schlafLaeuft(), minuten: Math.max(1, Math.ceil(schlafLauf.rest / 60)), gesperrt: !appState.isPlaying && !schlafLaeuft(),
+              hilfe: schlafLaeuft() ? t('einschlafen.knopfLaeuft', { zeit: restUhr() }) : t('einschlafen.knopfStart', { n: schlafPlan.minuten }) },
     tastenSichtbar: knoepfeSichtbar,
     zucken,
   });
@@ -357,6 +361,7 @@
     umschalten,
     ansage: ansageKnopf,
     nacht: () => nachtSetzen(NACHT_FOLGE[nachtWahl]),
+    schlaf: timerTippen,
     schlummern,
     aus,
     quelle: weckquelle,
@@ -369,6 +374,8 @@
 <div class="wa {gestaltung.klasse} {bild.modus}" data-gestaltung={gestaltung.id} onpointerdown={down} onpointerup={up}
   onpointercancel={() => (start = null)} onclickcapture={klickFangen}>
   <Buehne><Gestaltung {bild} {tun} t={tt} /></Buehne>
+  <!-- Wahl des Sleep-Timers als Blatt in den Farben der Gestaltung (nachts rot auf schwarz) -->
+  {#if schlafLauf.wahlOffen}<EinschlafWahl blatt />{/if}
   <div class="wa-punkte" aria-hidden="true">
     {#each GESTALTUNGEN as g (g.id)}<span class:an={g === gestaltung}></span>{/each}
   </div>

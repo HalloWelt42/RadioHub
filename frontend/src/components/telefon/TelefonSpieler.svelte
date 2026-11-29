@@ -32,7 +32,7 @@
   import { geraete, geraeteTexte, geraeteZeile } from '../../spieler/geraete.svelte';
   import { fern, fernsteuerung } from '../../spieler/fern.svelte';
   import Schalter from '../bausteine/Schalter.svelte';
-  import { lauf, laeuft, mondTippen, plan, restUhr } from '../../lib/einschlafen.svelte';
+  import { lauf, laeuft, timerTippen, plan, restUhr } from '../../lib/einschlafen.svelte';
   import EinschlafWahl from '../../spieler/EinschlafWahl.svelte';
 
   let { offen = $bindable(false), zeit = 0, dauer = 0, steuerung, bedienung } = $props();
@@ -190,10 +190,10 @@
       </button>
       {#if !fremd}
         <!-- Einschlaf-Timer (RAD-157): ein Tipp startet mit der vorgewählten Zeit, läuft er, öffnet ein Tipp die Wahl -->
-        <button class="knopf tf-mond rh-mond" class:an={laeuft()} type="button" disabled={!appState.isPlaying && !laeuft()} onclick={mondTippen}
+        <button class="knopf tf-schlaftimer rh-schlaftimer" class:an={laeuft()} type="button" disabled={!appState.isPlaying && !laeuft()} onclick={timerTippen}
                 aria-expanded={lauf.wahlOffen}
-                title={laeuft() ? t('einschlafen.mondLaeuft', { zeit: restUhr() }) : t('einschlafen.mondStart', { n: plan.minuten })}>
-          <i class="fa-solid fa-moon"></i>{#if laeuft()}<span class="rh-zahl">{restUhr()}</span>{/if}</button>
+                title={laeuft() ? t('einschlafen.knopfLaeuft', { zeit: restUhr() }) : t('einschlafen.knopfStart', { n: plan.minuten })}>
+          <i class="fa-solid fa-stopwatch"></i>{#if laeuft()}<span class="rh-zahl">{restUhr()}</span>{/if}</button>
       {/if}
     </div>
     {#if geraete.andere.length || fern.aktiv}

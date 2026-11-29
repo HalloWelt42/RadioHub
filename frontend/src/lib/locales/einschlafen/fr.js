@@ -1,8 +1,8 @@
 // Sleep-Timer (RAD-157): Mond, Wahl und Stufen des Leiserwerdens; Erklärung und Felder stehen bei den Einstellungen
 export default {
   titel: "Minuterie de sommeil",
-  mondStart: "Minuterie: un appui lance {n} minutes",
-  mondLaeuft: "Minuterie: arrêt dans {zeit}, appuyer pour plus",
+  knopfStart: "Minuterie: un appui lance {n} minutes",
+  knopfLaeuft: "Minuterie: arrêt dans {zeit}, appuyer pour plus",
   rest: "Arrêt dans {zeit}",
   restFolge: "Arrêt à la fin de l'épisode, dans {zeit}",
   restAufnahme: "Arrêt à la fin de l'enregistrement, dans {zeit}",

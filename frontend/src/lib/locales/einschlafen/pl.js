@@ -1,8 +1,8 @@
 // Sleep-Timer (RAD-157): Mond, Wahl und Stufen des Leiserwerdens; Erklärung und Felder stehen bei den Einstellungen
 export default {
   titel: "Wyłącznik czasowy",
-  mondStart: "Wyłącznik: jedno dotknięcie włącza {n} minut",
-  mondLaeuft: "Wyłącznik: koniec za {zeit}, dotknij po więcej",
+  knopfStart: "Wyłącznik: jedno dotknięcie włącza {n} minut",
+  knopfLaeuft: "Wyłącznik: koniec za {zeit}, dotknij po więcej",
   rest: "Koniec za {zeit}",
   restFolge: "Koniec na końcu odcinka, za {zeit}",
   restAufnahme: "Koniec na końcu nagrania, za {zeit}",

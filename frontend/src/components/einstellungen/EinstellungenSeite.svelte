@@ -82,8 +82,8 @@
         { karte: "zeitansage", symbol: "fa-comment-dots", hinweis: "zeitansage",
           felder: ["geraet:zeitansage", "geraet:zeitansageAbstand", "geraet:zeitansageZeitraum", "geraet:zeitansageWann", "geraet:zeitansageNachts"] },
         ...(S ? [{ karte: "stimme", symbol: "fa-microphone-lines", felder: ["zeitstimme", "zeitstimme_tempo"], teil: BausteineTeil }] : [])]),
-      r("einschlafen", "fa-moon", [
-        { karte: "einschlafen", symbol: "fa-moon", hinweis: "einschlafen",
+      r("einschlafen", "fa-stopwatch", [
+        { karte: "einschlafen", symbol: "fa-stopwatch", hinweis: "einschlafen",
           felder: ["geraet:einschlafZeit", "geraet:einschlafLeiser", "geraet:einschlafVonSelbst", "geraet:einschlafZeitraum"] }]),
       r("ort", "fa-location-dot", [{ teil: OrtTeil }]),
     ] },

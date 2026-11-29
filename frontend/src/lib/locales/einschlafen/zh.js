@@ -1,8 +1,8 @@
 // Sleep-Timer (RAD-157): Mond, Wahl und Stufen des Leiserwerdens; Erklärung und Felder stehen bei den Einstellungen
 export default {
   titel: "睡眠定时器",
-  mondStart: "睡眠定时器: 点一下开始 {n} 分钟",
-  mondLaeuft: "睡眠定时器: {zeit} 后关闭, 点按查看更多",
+  knopfStart: "睡眠定时器: 点一下开始 {n} 分钟",
+  knopfLaeuft: "睡眠定时器: {zeit} 后关闭, 点按查看更多",
   rest: "{zeit} 后关闭",
   restFolge: "本集结束时关闭, 还有 {zeit}",
   restAufnahme: "录音结束时关闭, 还有 {zeit}",

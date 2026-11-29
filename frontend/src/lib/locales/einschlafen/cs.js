@@ -1,8 +1,8 @@
 // Sleep-Timer (RAD-157): Mond, Wahl und Stufen des Leiserwerdens; Erklärung und Felder stehen bei den Einstellungen
 export default {
   titel: "Časovač vypnutí",
-  mondStart: "Časovač: jedno klepnutí spustí {n} minut",
-  mondLaeuft: "Časovač: vypne za {zeit}, klepni pro více",
+  knopfStart: "Časovač: jedno klepnutí spustí {n} minut",
+  knopfLaeuft: "Časovač: vypne za {zeit}, klepni pro více",
   rest: "Vypne za {zeit}",
   restFolge: "Vypne na konci epizody, za {zeit}",
   restAufnahme: "Vypne na konci nahrávky, za {zeit}",

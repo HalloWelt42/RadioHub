@@ -302,13 +302,17 @@ zeigt seinen Kopf mit Aktualisieren, Neue speichern und Abbestellen (fragt vorhe
 Knopf rechts an einer Folge hört sofort, weiter ab der gemerkten Stelle; ein Tipp auf die Folge öffnet ihr Blatt mit
 Weiter ab, Von vorn, Speichern (eine gespeicherte löschen fragt mit Datei und Größe), Herunterladen und Gehört.
 
-Sleep-Timer (RAD-157), Rechner und Telefon, Basic und PRO: der Mond in der Abspielleiste (am Rechner in der Steuerung
-neben Fokus, am Telefon oben rechts im großen Spieler). Ein Tipp startet ihn mit der vorgewählten Zeit, läuft er, öffnet
-ein Tipp die Wahl: 15 Minuten länger, eine andere Zeit (15 bis 90 Minuten), am Ende der Folge oder Aufnahme, aus und am
-Rechner der Weg zu den Einstellungen. Der Rest steht am Rechner rechts in der Statuszeile der Anzeige ("SLEEP 29:58"), am
-Telefon im Mond. In der letzten Zeit wird der Ton langsam leiser (wo das Gerät die Lautstärke stellen lässt), dann endet
-das Hören wie mit Stopp, eine laufende Aufnahme läuft weiter. Stopp oder ein Ende des Hörens beendet auch den Timer.
-Einstellungen je Gerät unter Wecker und Zeitansage > Sleep-Timer, am Telefon als eigene Karte: vorgewählte Zeit,
+Sleep-Timer (RAD-157), Rechner und Telefon, Basic und PRO: die Taste mit der Stoppuhr (der Mond steht schon für das
+dunkle Thema und den Nachtmodus, das Bett fürs Schlummern). Am Rechner steht sie in der Steuerung neben Fokus, am
+Telefon hochkant oben rechts im großen Spieler, quer in der Weckeransicht als vierte Taste neben Abspielen, Zeitansage
+und Nachtmodus, in jeder Gestaltung so groß wie die anderen (Sterne zwei mal zwei unter dem Mond). Ein Tipp startet
+den Timer mit der vorgewählten Zeit, läuft er, öffnet ein Tipp die Wahl: 15 Minuten länger, eine andere Zeit (15 bis 90
+Minuten), am Ende der Folge oder Aufnahme, aus und am Rechner der Weg zu den Einstellungen; am Telefon und in der
+Weckeransicht als Blatt von unten, dort in den Farben der Gestaltung (nachts rot auf schwarz). Der Rest steht am
+Rechner rechts in der Statuszeile der Anzeige ("SLEEP 29:58"), am Telefon in der Taste, in der Weckeransicht als Minuten
+statt der Stoppuhr. In der letzten Zeit wird der Ton langsam leiser (wo das Gerät die Lautstärke stellen lässt), dann
+endet das Hören wie mit Stopp, eine laufende Aufnahme läuft weiter. Stopp oder ein Ende des Hörens beendet auch den
+Timer. Einstellungen je Gerät unter Wecker und Zeitansage > Sleep-Timer, am Telefon als eigene Karte: vorgewählte Zeit,
 Leiser werden (ohne bis 5 Minuten), Nachts von selbst mit Zeitraum (ab Werk aus, 22:00 bis 05:00).
 
 Einstellungen (RAD-11): links die Bereiche Allgemein, Darstellung, Radio, Wiedergabe, Aufnahmen, Podcasts, Wecker und

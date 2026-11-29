@@ -1,8 +1,8 @@
 // Sleep-Timer (RAD-157): Mond, Wahl und Stufen des Leiserwerdens; Erklärung und Felder stehen bei den Einstellungen
 export default {
   titel: "Sleep timer",
-  mondStart: "Sleep timer: one tap starts {n} minutes",
-  mondLaeuft: "Sleep timer: off in {zeit}, tap for more",
+  knopfStart: "Sleep timer: one tap starts {n} minutes",
+  knopfLaeuft: "Sleep timer: off in {zeit}, tap for more",
   rest: "Off in {zeit}",
   restFolge: "Off at the end of the episode, in {zeit}",
   restAufnahme: "Off at the end of the recording, in {zeit}",

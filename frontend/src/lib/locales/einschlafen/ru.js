@@ -1,8 +1,8 @@
 // Sleep-Timer (RAD-157): Mond, Wahl und Stufen des Leiserwerdens; Erklärung und Felder stehen bei den Einstellungen
 export default {
   titel: "Таймер сна",
-  mondStart: "Таймер сна: одно касание запускает {n} минут",
-  mondLaeuft: "Таймер сна: выключится через {zeit}, коснитесь для выбора",
+  knopfStart: "Таймер сна: одно касание запускает {n} минут",
+  knopfLaeuft: "Таймер сна: выключится через {zeit}, коснитесь для выбора",
   rest: "Выключится через {zeit}",
   restFolge: "Выключится в конце выпуска, через {zeit}",
   restAufnahme: "Выключится в конце записи, через {zeit}",

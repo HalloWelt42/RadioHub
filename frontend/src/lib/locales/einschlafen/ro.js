@@ -1,8 +1,8 @@
 // Sleep-Timer (RAD-157): Mond, Wahl und Stufen des Leiserwerdens; Erklärung und Felder stehen bei den Einstellungen
 export default {
   titel: "Temporizator de oprire",
-  mondStart: "Temporizator: o atingere pornește {n} minute",
-  mondLaeuft: "Temporizator: oprire în {zeit}, atinge pentru mai mult",
+  knopfStart: "Temporizator: o atingere pornește {n} minute",
+  knopfLaeuft: "Temporizator: oprire în {zeit}, atinge pentru mai mult",
   rest: "Oprire în {zeit}",
   restFolge: "Oprire la sfârșitul episodului, în {zeit}",
   restAufnahme: "Oprire la sfârșitul înregistrării, în {zeit}",

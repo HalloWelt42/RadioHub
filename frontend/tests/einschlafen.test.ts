@@ -25,7 +25,7 @@ vi.mock("../src/lib/playerEngine.js", () => ({
   haltNachEndeSetzen: (f: () => boolean) => { h.halt = f; },
 }));
 
-import { aus, bisFolgenende, einschlafenBinden, hoerenGeaendert, lauf, laeuft, mondTippen, plan, planPruefen, planSetzen, restUhr, starten, verlaengern } from "../src/lib/einschlafen.svelte";
+import { aus, bisFolgenende, einschlafenBinden, hoerenGeaendert, lauf, laeuft, timerTippen, plan, planPruefen, planSetzen, restUhr, starten, verlaengern } from "../src/lib/einschlafen.svelte";
 
 let loesen: () => void = () => {};
 beforeEach(() => {
@@ -42,12 +42,12 @@ afterEach(() => { loesen(); aus(); vi.useRealTimers(); });
 
 describe("Sleep-Timer", () => {
   it("ein Tipp startet mit der vorgewählten Zeit, der zweite öffnet die Wahl", () => {
-    mondTippen();
+    timerTippen();
     expect(laeuft()).toBe(true);
     expect(lauf.rest).toBe(30 * 60);
     expect(restUhr()).toBe("30:00");
     expect(lauf.wahlOffen).toBe(false);
-    mondTippen();
+    timerTippen();
     expect(lauf.wahlOffen).toBe(true);
     starten(15);
     expect(lauf.wahlOffen).toBe(false);

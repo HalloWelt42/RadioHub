@@ -18,7 +18,7 @@ export default {
     abgleich: '夜间同步',
   },
   hinweis: {
-    einschlafen: "播放栏中的月亮会在所选时间后结束收听, 就像按了停止一样。点一下以预设时间开始, 再点一下可延长, 选择其他时间或关闭。正在进行的录音会继续。仅适用于此设备。",
+    einschlafen: "播放栏和闹钟视图中的秒表按钮会在所选时间后结束收听, 就像按了停止一样。点一下以预设时间开始定时器, 再点一下可延长, 选择其他时间或关闭。正在进行的录音会继续。仅适用于此设备。",
     aussehen: '与顶部显示面板中的设置相同。',
     zeitversatz: '时移会缓冲正在播放的电台，以便回退和暂停。上下限适用于所有设备；播放栏上的码率旋钮可为每台设备在此范围内选择数值。',
     zeitansage: '报时按设备设置，和以前在手机上一样；现在也可以在电脑上设置。',
@@ -50,7 +50,7 @@ export default {
   laedt: '正在加载设置',
   geraet: {
     einschlafZeit: "预设时间",
-    einschlafZeitHilfe: "点按月亮时以此时间开始。",
+    einschlafZeitHilfe: "点按秒表按钮时以此时间开始。",
     einschlafLeiser: "渐弱",
     einschlafLeiserHilfe: "结束前在这段时间内声音逐渐变小。如果设备不允许调节音量, 则不渐弱直接结束。",
     einschlafVonSelbst: "夜间自动",

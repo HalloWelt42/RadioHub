@@ -1,8 +1,8 @@
 // Sleep-Timer (RAD-157): Mond, Wahl und Stufen des Leiserwerdens; Erklärung und Felder stehen bei den Einstellungen
 export default {
   titel: "Timer di spegnimento",
-  mondStart: "Timer: un tocco avvia {n} minuti",
-  mondLaeuft: "Timer: spegnimento tra {zeit}, tocca per altro",
+  knopfStart: "Timer: un tocco avvia {n} minuti",
+  knopfLaeuft: "Timer: spegnimento tra {zeit}, tocca per altro",
   rest: "Spegnimento tra {zeit}",
   restFolge: "Spegnimento a fine episodio, tra {zeit}",
   restAufnahme: "Spegnimento a fine registrazione, tra {zeit}",

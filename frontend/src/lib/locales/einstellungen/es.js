@@ -19,7 +19,7 @@ export default {
     abgleich: "Sincronización nocturna",
   },
   hinweis: {
-    einschlafen: "La luna de la barra de reproducción termina la escucha tras el tiempo elegido, como si hubieras pulsado Stop. Un toque lo inicia con el tiempo preseleccionado; un segundo toque lo alarga, elige otro tiempo o lo apaga. Una grabación en curso continúa. Se aplica a este dispositivo.",
+    einschlafen: "El botón del cronómetro en la barra de reproducción y en la vista de alarma termina la escucha tras el tiempo elegido, como si hubieras pulsado Stop. Un toque inicia el temporizador con el tiempo preseleccionado; un segundo toque lo alarga, elige otro tiempo o lo apaga. Una grabación en curso continúa. Se aplica a este dispositivo.",
     aussehen: "Los mismos ajustes que el panel Apariencia de la cabecera.",
     zeitversatz: "El diferido guarda en búfer la emisora en curso para poder retroceder y pausar. Los límites valen para todos los dispositivos; el mando Tasa de bits de la barra de reproducción elige por dispositivo un valor dentro de esos límites.",
     zeitansage: "El anuncio de la hora se ajusta por dispositivo, como en el teléfono; ahora también en el ordenador.",
@@ -51,7 +51,7 @@ export default {
   laedt: "Cargando ajustes",
   geraet: {
     einschlafZeit: "Tiempo preseleccionado",
-    einschlafZeitHilfe: "Un toque en la luna empieza con este tiempo.",
+    einschlafZeitHilfe: "Un toque en el botón del cronómetro empieza con este tiempo.",
     einschlafLeiser: "Bajar el volumen",
     einschlafLeiserHilfe: "Durante este tiempo el sonido baja despacio antes del final. Si el dispositivo no permite ajustar el volumen, termina sin fundido.",
     einschlafVonSelbst: "Automático de noche",

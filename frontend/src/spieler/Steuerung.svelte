@@ -19,7 +19,7 @@
   import type { Bitrate } from "./bitrate.svelte";
   import { taste } from "./taste";
   import { faehigkeiten } from "../lib/playerEngine.js";
-  import { lauf, laeuft, mondTippen, plan, restUhr } from "../lib/einschlafen.svelte";
+  import { lauf, laeuft, timerTippen, plan, restUhr } from "../lib/einschlafen.svelte";
   import EinschlafWahl from "./EinschlafWahl.svelte";
 
   const kann = faehigkeiten();
@@ -32,8 +32,8 @@
     lage: BitrateLage;
   } = $props();
 
-  // Einschlaf-Timer (RAD-157): der Mond leuchtet, solange er läuft; ohne Hören gibt es nichts auszuschalten
-  const mondHilfe = $derived(laeuft() ? t("einschlafen.mondLaeuft", { zeit: restUhr() }) : t("einschlafen.mondStart", { n: plan.minuten }));
+  // Einschlaf-Timer (RAD-157): die Taste mit der Stoppuhr leuchtet, solange er läuft; ohne Hören gibt es nichts auszuschalten
+  const timerHilfe = $derived(laeuft() ? t("einschlafen.knopfLaeuft", { zeit: restUhr() }) : t("einschlafen.knopfStart", { n: plan.minuten }));
 
   const drehFrei = $derived(lage === "frei" && !bitrate.wechselt);
   const stellung = $derived(lage === "fest" ? bitrateStellung(128) : bitrateStellung(bitrate.vorgabe));
@@ -70,9 +70,9 @@
           use:taste={{ an: false, licht: tasten.quelle.licht, lichtFarbe: tasten.quelle.varianten ? "rot" : "blau", gesperrt: tasten.quelle.gesperrt,
                        hilfe: tasten.quelle.hilfe, symbol: tasten.quelle.varianten ? "fa-layer-group" : "fa-location-crosshairs",
                        beiDruck: tasten.quelle.varianten ? andereVariante : fokusSchalten }}></ak-taster>
-      <span class="rh-mond">
-        <ak-taster art="glas" symbol="fa-moon" farbe="weiss" licht="blau"
-            use:taste={{ an: false, licht: laeuft() ? "an" : "aus", lichtFarbe: "blau", gesperrt: !app.isPlaying && !laeuft(), hilfe: mondHilfe, beiDruck: mondTippen }}></ak-taster>
+      <span class="rh-schlaftimer">
+        <ak-taster art="glas" symbol="fa-stopwatch" farbe="weiss" licht="blau"
+            use:taste={{ an: false, licht: laeuft() ? "an" : "aus", lichtFarbe: "blau", gesperrt: !app.isPlaying && !laeuft(), hilfe: timerHilfe, beiDruck: timerTippen }}></ak-taster>
         {#if lauf.wahlOffen}<EinschlafWahl />{/if}
       </span>
       {#if kann.zeitversatz}

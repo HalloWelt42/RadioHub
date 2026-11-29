@@ -20,7 +20,7 @@ export default {
     abgleich: 'Nattlig synkning',
   },
   hinweis: {
-    einschlafen: "Månen i spelarlisten avslutar lyssnandet efter vald tid, som om du hade tryckt på Stopp. Ett tryck startar den med den förvalda tiden, ett andra tryck förlänger, väljer en annan tid eller stänger av den. En pågående inspelning fortsätter. Gäller för den här enheten.",
+    einschlafen: "Knappen med stoppuret i spelarlisten och i väckarvyn avslutar lyssnandet efter vald tid, som om du hade tryckt på Stopp. Ett tryck startar timern med den förvalda tiden, ett andra tryck förlänger, väljer en annan tid eller stänger av den. En pågående inspelning fortsätter. Gäller för den här enheten.",
     aussehen: 'Samma inställningar som panelen Utseende i sidhuvudet.',
     zeitversatz: 'Tidsförskjutningen buffrar den aktuella stationen så att du kan spola tillbaka och pausa. Gränserna gäller alla enheter; vridreglaget Bithastighet i uppspelningsfältet väljer per enhet ett värde inom gränserna.',
     zeitansage: 'Tidsutropet gäller per enhet, som tidigare på telefonen; nu går det även att ställa in på datorn.',
@@ -52,7 +52,7 @@ export default {
   laedt: 'Inställningarna laddas',
   geraet: {
     einschlafZeit: "Förvald tid",
-    einschlafZeitHilfe: "Ett tryck på månen startar med den här tiden.",
+    einschlafZeitHilfe: "Ett tryck på knappen med stoppuret startar med den här tiden.",
     einschlafLeiser: "Tona ut",
     einschlafLeiserHilfe: "Så länge blir ljudet långsamt tystare före slutet. Där enheten inte låter ställa volymen slutar det utan uttoning.",
     einschlafVonSelbst: "Automatiskt på natten",

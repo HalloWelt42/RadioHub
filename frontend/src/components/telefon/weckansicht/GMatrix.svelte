@@ -20,9 +20,11 @@
     ];
     if (b.lage === "schlummert") return [{ x: S - 30, b: 30, y: 41, text: gross(p.t("aus")), farbe: "--wa-akzent", tun: p.tun.aus, name: p.t("weckerAus") }];
     if (b.tastenSichtbar) return [
-      { x: 26, b: 30, y: 41, text: b.spielt ? "|" : ">", farbe: "--wa-an", tun: p.tun.umschalten, name: b.spielt ? p.t("pause") : p.t("abspielen") },
-      { x: 58, b: 30, y: 41, text: gross(p.t("zeitKurz")), farbe: b.ansage.an ? "--wa-akzent" : "--wa-an", tun: p.tun.ansage, name: p.t("zeitansage") },
-      { x: 90, b: 30, y: 41, text: b.nachtWahl === "aus" ? "*" : ")", farbe: b.nachtWahl === "aus" ? "--wa-an" : "--wa-akzent", tun: p.tun.nacht, name: p.t("nacht") },
+      // vier gleich breite Felder am rechten Rand (RAD-157: Sleep-Timer, läuft er, seine Minuten)
+      { x: 24, b: 24, y: 41, text: b.spielt ? "|" : ">", farbe: "--wa-an", tun: p.tun.umschalten, name: b.spielt ? p.t("pause") : p.t("abspielen") },
+      { x: 48, b: 24, y: 41, text: gross(p.t("zeitKurz")), farbe: b.ansage.an ? "--wa-akzent" : "--wa-an", tun: p.tun.ansage, name: p.t("zeitansage") },
+      { x: 72, b: 24, y: 41, text: b.nachtWahl === "aus" ? "*" : ")", farbe: b.nachtWahl === "aus" ? "--wa-an" : "--wa-akzent", tun: p.tun.nacht, name: p.t("nacht") },
+      { x: 96, b: 24, y: 41, text: b.schlaf.laeuft ? String(Math.min(99, b.schlaf.minuten)) : "S", farbe: b.schlaf.laeuft ? "--wa-akzent" : "--wa-an", tun: p.tun.schlaf, name: b.schlaf.hilfe },
     ];
     return [];
   });
@@ -52,7 +54,7 @@
 <div class="wa-matrixfeld uhr-box" class:zucken={b.zucken}>
   <Punktfeld spalten={S} zeilen={Z} {ebenen} glanz={b.modus !== "hell"} modus={b.modus} />
   {#each felder as f (f.x)}
-    <button type="button" class="wa-feld" style:left={anteil(f.x, S)} style:width={anteil(f.b, S)} style:top={anteil(f.y - 4, Z)} style:bottom="0"
+    <button type="button" class="wa-feld" class:rh-schlaftimer={f.tun === p.tun.schlaf} style:left={anteil(f.x, S)} style:width={anteil(f.b, S)} style:top={anteil(f.y - 4, Z)} style:bottom="0"
       onclick={f.tun} aria-label={f.name}></button>
   {/each}
 </div>

@@ -1,8 +1,8 @@
 // Sleep-Timer (RAD-157): Mond, Wahl und Stufen des Leiserwerdens; Erklärung und Felder stehen bei den Einstellungen
 export default {
   titel: "スリープタイマー",
-  mondStart: "スリープタイマー: タップで{n}分開始",
-  mondLaeuft: "スリープタイマー: {zeit}後に停止、タップで変更",
+  knopfStart: "スリープタイマー: タップで{n}分開始",
+  knopfLaeuft: "スリープタイマー: {zeit}後に停止、タップで変更",
   rest: "{zeit}後に停止",
   restFolge: "エピソードの終わりに停止、{zeit}後",
   restAufnahme: "録音の終わりに停止、{zeit}後",
