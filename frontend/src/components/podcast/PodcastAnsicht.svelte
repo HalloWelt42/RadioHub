@@ -2,13 +2,14 @@
   // Podcasts am Rechner nach dem abgenommenen Entwurf (mockups/radio-filter/podcasts.html, RAD-17): Seitenleiste mit Wahl
   // und Abos, Werkzeugleiste, Kopf eines gewählten Abos, Folgen seitenweise, Abonnieren über das Verzeichnis, Band mit
   // Rückgängig. Zustand und Adresse in lib/podcasts (Quelle, Aboliste, Folgenliste, Podcastzustand), hier nur die Ansicht.
+  import { standVon } from "../../lib/podcasts/anzeige";
   import { onMount, tick, untrack } from "svelte";
   import { laufendeFolge } from "../../spieler/app";
   import { Nachladen } from "appkern-oberflaeche";
   import { t } from "../../lib/i18n.svelte.js";
   import { actions, appState } from "../../lib/store.svelte.js";
   import { appPfad } from "../../lib/router.js";
-  import { aboaustausch, aboliste, dateiWaehlen, uebernahmeText, Folgenliste, Speicherauftrag, podcastquelle, podcastzustand, werbequelle, zuAbfrage, type Aktualisierungsstand, type Folge,
+  import { aboaustausch, aboliste, dateiWaehlen, uebernahmeText, Folgenliste, standFolgen, standMelden, Speicherauftrag, podcastquelle, podcastzustand, werbequelle, zuAbfrage, type Aktualisierungsstand, type Folge,
     type Podcastansicht, type Podcastsortierung, leerhinweis } from "../../lib/podcasts";
   import { fokus as folgen } from "../../spieler/fokus.svelte";
   import type { BandInhalt } from "../../lib/radio/bedienung.svelte";
@@ -24,6 +25,8 @@
   import Leerhinweis from "./Leerhinweis.svelte";
 
   const liste = new Folgenliste(podcastquelle);
+  // die Liste folgt dem Stand der Folgen, wie ihn Wiedergabe und Haken ändern (RAD-163)
+  $effect(() => standFolgen(liste, aboliste));
   const auftrag = new Speicherauftrag(podcastquelle, (id) => liste.aendern(id, { gespeichert: true }));
   const kann = podcastquelle.faehig;
   let band = $state<BandInhalt | null>(null);
@@ -191,11 +194,10 @@
   }
 
   function gehoert(f: Folge) {
-    const an = !(f.gehoert || (f.dauer > 0 && f.stelle >= f.dauer - 5));
+    const an = standVon(f).art !== "gehoert";
     void sicher(async () => {
       await podcastquelle.gehoert(f.id, an);
-      liste.aendern(f.id, { gehoert: an, stelle: an ? f.stelle : 0 });
-      aboliste.aendern(f.aboId, { ungehoert: Math.max(0, (aboliste.abo(f.aboId)?.ungehoert ?? 0) + (an ? -1 : 1)) });
+      standMelden(f.id, { gehoert: an });   // die Stelle bleibt (RAD-162); Liste und Abozahl folgen der Meldung (RAD-163)
     });
   }
 

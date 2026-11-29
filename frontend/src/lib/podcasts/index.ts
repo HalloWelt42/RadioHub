@@ -19,6 +19,7 @@ export const podcastzustand = new Podcastzustand({
 });
 
 export { Folgenliste } from "./folgenliste.svelte";
+export { standFolgen, standMelden } from "./stand";
 export { Speicherauftrag } from "./speicherauftrag.svelte";
 export { Verzeichnissuche } from "./verzeichnissuche.svelte";
 export * from "./ansicht.svelte";

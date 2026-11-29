@@ -24,6 +24,7 @@ import { ueberBackend } from './wiedergabeweg.js';
 import { stromHalten } from './stromhalter.js';
 import { nachbarstelle } from './reihenfolge.js';
 import { weiterhoerbar } from './podcasts/stelle';
+import { standMelden } from './podcasts/stand';
 import { bitratenwahlLesen, bitratenwahlSetzen } from './bitratenwahl.js';
 import { LIVE_ABSTAND_S, pufferEnde, RAND_S, sendewerbung, startwahl } from './radio/sendewerbung';
 
@@ -150,6 +151,7 @@ export function beiEnde(hoerer) {
 function _bisZumEndeGehoert(id) {
   _weg.folge?.gehoert(id);
   _weg.folge?.stelleMerken(id, 0);
+  standMelden(id, { gehoert: true, stelle: 0 });
 }
 
 function _endeMelden() {
@@ -1229,6 +1231,7 @@ function _savePodcastPosition() {
   const pos = Math.floor(_audioEl.currentTime || 0);
   if (pos > 0) {
     _weg.folge?.stelleMerken(_appState.currentEpisode.id, pos);
+    standMelden(_appState.currentEpisode.id, { stelle: pos });   // die Liste zeigt die Stelle sofort (RAD-163)
   }
 }
 
