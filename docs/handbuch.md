@@ -43,7 +43,8 @@ fährt die Leiste über den Knopf Filter ein. Alle Schnellfilter, Suche und Sort
 behalten sie; frühere Adressen `/radio/search/<Suche>` gelten weiter. Das leere Suchfeld klappt die letzten zehn Suchen
 auf (auch bei Aufnahmen und Podcasts); ein Tipp wählt eine, auch in Safari, und am Telefon geht danach die Tastatur weg
 (RAD-155). Der Knopf mit dem durchgestrichenen Auge blendet einen einzelnen Sender aus
-und bietet Rückgängig, nichts anderes startet. Am Telefon dieselben Filter als Blatt von unten. Dauerhafte Ausschlüsse
+und bietet Rückgängig, nichts anderes startet. Am Telefon dieselben Filter als Blatt von unten. Schickt ein Sender im Titel Zusatzdaten mit (etwa
+text="..." song_spot="..." length="..."), zeigen Anzeige, Puffer und Aufnahmen nur Künstler und Titel (RAD-164). Dauerhafte Ausschlüsse
 nur unter Einstellungen > Radio: Ausschlussregeln (erst Vorschau, dann anlegen, danach Rückgängig; Entfernen nennt
 vorher die Folgen), Ausgeblendete Sender (Grund je Sender, Freigeben), Länder der Seitenleiste (blendet nichts aus),
 Werbeerkennung, Senderverzeichnis (letzter Abgleich, Uhrzeit, Jetzt abgleichen) und Kategorien.

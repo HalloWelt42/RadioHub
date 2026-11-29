@@ -94,6 +94,26 @@ class Titelbuch:
 
 
 def titel_aus(roh: str) -> str:
-    """Titel aus "StreamTitle='...';": bis zum Abschluss "';", damit Apostrophe im Titel bleiben (Don't ...)."""
+    """Titel aus "StreamTitle='...';": bis zum Abschluss "';", damit Apostrophe im Titel bleiben (Don't ...); angehängte
+    Zusatzdaten fallen weg (titel_lesbar)."""
     treffer = re.search(r"StreamTitle='(.*?)';", roh) or re.search(r"StreamTitle='(.*)'\s*$", roh)
-    return treffer.group(1).strip() if treffer else ""
+    return titel_lesbar(treffer.group(1)) if treffer else ""
+
+
+# Zusatzdaten im Titel (RAD-164), etwa bei Sendern einer großen US-Kette: 'Künstler - text="Titel" song_spot="M"
+# MediaBaseId="..." length="00:03:45" ...'. Der Text steht in text="...", davor der Künstler; alle weiteren key="value"
+# sind Steuerdaten des Senders und gehören nicht in die Anzeige.
+_TEXT = re.compile(r'^(?P<vorn>.*?)\s*\btext="(?P<text>[^"]*)"')
+_ZUSATZ = re.compile(r'\s+[A-Za-z_][A-Za-z0-9_]*="')
+
+
+def titel_lesbar(titel: str) -> str:
+    """Titel ohne angehängte Zusatzdaten: aus text="..." mit dem Künstler davor, sonst alles vor dem ersten key="..."."""
+    titel = titel.strip()
+    treffer = _TEXT.match(titel)
+    if treffer:
+        vorn = treffer.group("vorn").strip(" -")
+        text = treffer.group("text").strip()
+        return f"{vorn} - {text}" if vorn and text else (text or vorn)
+    zusatz = _ZUSATZ.search(titel)
+    return titel[:zusatz.start()].strip(" -") if zusatz else titel

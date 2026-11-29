@@ -260,12 +260,8 @@ async def fetch_icy_title(stream_url: str, timeout: float = 8.0) -> Optional[str
         meta_data = await asyncio.wait_for(reader.readexactly(meta_length), timeout=timeout)
         meta_str = meta_data.decode("utf-8", errors="replace").rstrip("\x00")
 
-        match = re.search(r"StreamTitle='([^']*)'", meta_str)
-        if match:
-            title = match.group(1).strip()
-            return title if title else None
-
-        return None
+        from .titelbuch import titel_aus   # eine Regel für alle Titel (RAD-164)
+        return titel_aus(meta_str) or None
 
     except Exception:
         return None
