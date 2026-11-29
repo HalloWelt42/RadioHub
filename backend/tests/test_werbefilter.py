@@ -256,6 +256,48 @@ async def test_liste_folgt_dem_hoeren(filter_, lernsender, monkeypatch):
     assert await lernliste.weitergeben() == len(liste) == len(filter_.listen[0])
 
 
+def test_erstes_hoeren_eines_senders_wird_gemeldet(lernsender):
+    """RAD-165: steht ein Sender zum ersten Mal im Hörverlauf, meldet merken das (dann gleich in die Lernliste)."""
+    neu = _sender(8, ["probegenre"])
+    assert hoerverlauf.merken(neu, 60) is True
+    assert hoerverlauf.merken(neu, 60) is False
+    assert hoerverlauf.merken(neu, 0) is False
+
+
+async def test_neu_gehoerter_sender_geht_gleich_weiter(monkeypatch):
+    """RAD-165: ein Anstoß gibt die Liste nach kurzer Ruhe weiter, ohne auf den Sechs-Stunden-Takt zu warten."""
+    import asyncio
+
+    from app import betrieb
+    monkeypatch.setattr(betrieb, "LERNLISTE_ERST_S", 0)
+    monkeypatch.setattr(betrieb, "LERNLISTE_RUHE_S", 0)
+    monkeypatch.setattr(betrieb.propagandafilter.FilterEinstellungen, "jetzt", classmethod(lambda cls: type("E", (), {"eingerichtet": True})()))
+    gaenge = []
+
+    async def weitergeben() -> int:
+        gaenge.append(1)
+        return 1
+
+    monkeypatch.setattr(lernliste, "weitergeben", weitergeben)
+    schleife = asyncio.create_task(betrieb.Radiobetrieb._lernliste_weitergeben(object()))
+    try:
+        for _ in range(50):
+            if gaenge:
+                break
+            await asyncio.sleep(0.01)
+        assert len(gaenge) == 1, "der erste Durchgang"
+        await asyncio.sleep(0.05)
+        assert len(gaenge) == 1, "ohne Anstoß wartet die Schleife auf den Takt"
+        lernliste.anstossen()
+        for _ in range(50):
+            if len(gaenge) == 2:
+                break
+            await asyncio.sleep(0.01)
+        assert len(gaenge) == 2, "nach dem Anstoß gleich weitergegeben"
+    finally:
+        schleife.cancel()
+
+
 def test_wege_der_oberflaeche(client, anonym):
     assert anonym.get("/api/werbefilter").status_code == 401
     assert client.get("/api/werbefilter").json()["eingerichtet"] is False

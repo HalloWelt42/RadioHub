@@ -28,7 +28,7 @@ from typing import Optional
 
 from ..sendewerbung import spots as werbespots
 from ..sendewerbung.sitzung import KLANG, Sitzungswerbung, Werbestelle
-from . import feinschnitt, hoerverlauf
+from . import feinschnitt, hoerverlauf, lernliste
 from .klangerkennung import Klangerkennung
 from .stillenwaechter import Stillenwaechter
 from .stromleser import Angabe, Kopf, Stromleser
@@ -232,7 +232,8 @@ class Empfang:
 
     def _hoeren_merken(self, sekunden: int) -> None:
         try:
-            hoerverlauf.merken(self.uuid, sekunden)
+            if hoerverlauf.merken(self.uuid, sekunden):
+                lernliste.anstossen()            # zum ersten Mal gehört: gleich in die Lernliste (RAD-165)
         except Exception as f:            # der Empfang hängt nicht am Verlauf
             logger.warning(f"Hörverlauf nicht gemerkt: {f}")
 

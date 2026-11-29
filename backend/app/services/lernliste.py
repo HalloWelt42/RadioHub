@@ -7,6 +7,7 @@ Die Liste geht an den Propaganda-Filter; der entscheidet, wen er wann hört. Aus
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 from collections import Counter
@@ -89,6 +90,25 @@ def zusammenstellen() -> list[Lernsender]:
             for z in [z for z in bekannte if z["uuid"] not in liste and _tauglich(z)][:anzahl]:
                 liste[z["uuid"]] = Lernsender(quelle=z["uuid"], name=(z["name"] or "").strip()[:200], adresse=z["adresse"], grund="bekannt")
     return list(liste.values())
+
+
+# Neu gehörte Sender (RAD-165) warten nicht bis zum nächsten Takt: wer einen Sender zum ersten Mal hört, stößt die Weitergabe
+# an, die Schleife im Betrieb (betrieb.py) gibt die Liste nach kurzer Ruhe weiter. Anstoßen geht auch aus einem anderen Faden.
+_anstoss: asyncio.Event | None = None
+_schleife: asyncio.AbstractEventLoop | None = None
+
+
+def anstoss_bereiten() -> asyncio.Event:
+    """Einmal in der Schleife des Betriebs: das Ereignis, auf das sie zwischen zwei Takten wartet."""
+    global _anstoss, _schleife
+    _anstoss, _schleife = asyncio.Event(), asyncio.get_running_loop()
+    return _anstoss
+
+
+def anstossen() -> None:
+    """Die Liste bald weitergeben (ein Sender wurde zum ersten Mal gehört)."""
+    if _anstoss is not None and _schleife is not None and not _schleife.is_closed():
+        _schleife.call_soon_threadsafe(_anstoss.set)
 
 
 async def weitergeben() -> int:

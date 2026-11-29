@@ -105,7 +105,10 @@ Stücken an ihn; erkennt er einen bekannten Spot, der an diesem Sender gefiltert
 den Sendedaten. Angekündigte Spots bekommt der Filter als Ausschnitt, damit er sie auch ohne Ankündigung wiedererkennt.
 Ist der Filter fort, ruht nur das Erkennen; Gefundenes wirkt weiter. Für den Lernlauf des Filters stellt RadioHub alle
 sechs Stunden die Senderliste zusammen: was man hört (Tabelle hoerverlauf, 60 Tage), die Favoriten, ähnliche Sender nach
-Genre, Sprache und Land und die bekanntesten der eigenen Länder; ausgeblendete Sender kommen nie hinein.
+Genre, Sprache und Land und die bekanntesten der eigenen Länder; ausgeblendete Sender kommen nie hinein. Ein Sender, den
+man zum ersten Mal eine Minute lang hört, geht nach einer weiteren Minute mit der Liste an den Filter, nicht erst beim
+nächsten Takt; und was man hört, wertet der Filter danach selbst wie einen Mitschnitt des Lernlaufs aus (Mitlernen beim
+Hören, ab zwei Minuten, RAD-165).
 Einstellungen > Radio > Werbefilter zeigt, was der Filter kennt: gefundene Spots anhören und "Filtern" (wirkt bei den
 Sendern, an denen sie liefen) oder "Verwerfen" (kommt nie wieder), den Lernlauf mit Schalter, Zeitfenster, laufenden
 Sendern und letzten Nächten, und je Sender den Grund, aus dem er gehört wird, mit Schalter.

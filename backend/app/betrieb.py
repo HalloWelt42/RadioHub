@@ -48,6 +48,7 @@ log = logging.getLogger("radiohub.betrieb")
 ERSTER_ABRUF_S = 60
 NACHHOLEN_ERST_S = 120       # erster Blick nach einem ausgebliebenen Abgleich
 LERNLISTE_ERST_S, LERNLISTE_ALLE_S = 300, 6 * 3600
+LERNLISTE_RUHE_S = 60          # nach einem Anstoß (neu gehörter Sender) so lange warten, dann weitergeben (RAD-165)
 
 
 def naechster_lauf(uhrzeit: str, ab: datetime) -> datetime | None:
@@ -229,15 +230,22 @@ class Radiobetrieb(Begleiter):
         await self._einreihen(abgleich.ART, "nachholen")
 
     async def _lernliste_weitergeben(self) -> None:
-        """Alle paar Stunden: was man hört und was dazu passt, an den Lernlauf des Propaganda-Filters (HELF-256)."""
+        """Alle paar Stunden und kurz nachdem ein Sender zum ersten Mal gehört wurde (RAD-165): was man hört und was dazu passt,
+        an den Lernlauf des Propaganda-Filters (HELF-256)."""
+        anstoss = lernliste.anstoss_bereiten()
         await asyncio.sleep(LERNLISTE_ERST_S)
         while True:
+            anstoss.clear()
             if propagandafilter.FilterEinstellungen.jetzt().eingerichtet:
                 try:
                     log.info("Lernlauf: %d Sender zur Wahl", await lernliste.weitergeben())
                 except Exception as f:  # noqa: BLE001 - der nächste Durchgang versucht es wieder
                     log.info("Lernlauf: Liste nicht weitergegeben (%s)", f)
-            await asyncio.sleep(LERNLISTE_ALLE_S)
+            try:
+                await asyncio.wait_for(anstoss.wait(), LERNLISTE_ALLE_S)
+                await asyncio.sleep(LERNLISTE_RUHE_S)
+            except TimeoutError:
+                pass
 
     async def _podcasts_abrufen(self) -> None:
         """Abruf der Feeds aller Abos im eingestellten Abstand (erster Abruf eine Minute nach dem Start)."""
