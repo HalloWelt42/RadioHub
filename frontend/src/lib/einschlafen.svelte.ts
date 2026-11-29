@@ -6,6 +6,7 @@
 import * as engine from "./playerEngine.js";
 import { appState } from "./store.svelte.js";
 import { imZeitraum, zeitraumZeiten } from "./telefon/zeitplan.js";
+import { wunsch } from "./telefon/verbindung.svelte.js";
 
 export const EINSCHLAF_MINUTEN = [15, 30, 45, 60, 90] as const;
 /** Dauer des Leiserwerdens in Sekunden; 0: ohne */
@@ -99,6 +100,7 @@ function ticken(): void {
 /** abgelaufen: Hören endet wie mit Stopp (eine Aufnahme läuft weiter), danach wieder volle Lautstärke */
 function ablaufen(): void {
   beenden();
+  wunsch.spielen = false;   // ein gewollter Halt wie Stopp: der Wächter der Weckeransicht verbindet nicht neu (RAD-160)
   void engine.stop().finally(() => engine.ausblenden(1));
 }
 

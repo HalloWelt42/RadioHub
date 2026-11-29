@@ -564,6 +564,43 @@ describe('PlayerEngine', () => {
   });
 
   // ----------------------------------------------------------
+  //  Ende melden (RAD-160): kein Abbruch, der Wächter der Weckeransicht verbindet nicht neu
+  // ----------------------------------------------------------
+  describe('Ende melden', () => {
+    const FOLGEN = [{ ...PODCAST_EPISODE, id: 'e1', duration: 600 }, { ...PODCAST_EPISODE, id: 'e2', duration: 600 }];
+
+    it('TC-EM1: letzte Folge zu Ende: Ende gemeldet', async () => {
+      const gemeldet = vi.fn();
+      engine.beiEnde(gemeldet);
+      state.podcastPlaylist = FOLGEN; state.currentEpisodeIndex = 1;
+      await engine.playPodcast(FOLGEN[1], PODCAST_EPISODE.podcast);
+      engine.handleEnded();
+      expect(gemeldet).toHaveBeenCalledTimes(1);
+    });
+
+    it('TC-EM2: es kommt eine nächste Folge: kein Ende gemeldet', async () => {
+      const gemeldet = vi.fn();
+      engine.beiEnde(gemeldet);
+      state.podcastPlaylist = FOLGEN; state.currentEpisodeIndex = 0;
+      await engine.playPodcast(FOLGEN[0], PODCAST_EPISODE.podcast);
+      engine.handleEnded();
+      expect(gemeldet).not.toHaveBeenCalled();
+    });
+
+    it('TC-EM3: Halt am Ende der Folge (Sleep-Timer): Ende gemeldet, keine nächste', async () => {
+      const gemeldet = vi.fn();
+      engine.beiEnde(gemeldet);
+      engine.haltNachEndeSetzen(() => true);
+      state.podcastPlaylist = FOLGEN; state.currentEpisodeIndex = 0;
+      await engine.playPodcast(FOLGEN[0], PODCAST_EPISODE.podcast);
+      engine.handleEnded();
+      expect(gemeldet).toHaveBeenCalledTimes(1);
+      await vi.runAllTimersAsync();
+      expect(state.isPlaying).toBe(false);
+    });
+  });
+
+  // ----------------------------------------------------------
   //  Folge startet nicht (RAD-159)
   // ----------------------------------------------------------
   describe('Folge startet nicht', () => {

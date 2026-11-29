@@ -96,6 +96,8 @@ export function init(audioElement, appState) {
 let _blende = 1;
 /** gefragt am Ende einer Folge oder Aufnahme: true hält an, statt die nächste zu spielen */
 let _haltNachEnde = null;
+/** wer hören will, dass die Wiedergabe endete, weil nichts mehr kommt (RAD-160: kein Abbruch, sondern das Ende) */
+const _endeHoerer = new Set();
 
 function _lautstaerke() {
   return Math.min(1, Math.max(0, ((_appState?.volume ?? 100) / 100) * _blende));
@@ -121,6 +123,19 @@ export function restDerDatei() {
 /** Wer am Ende einer Folge oder Aufnahme gefragt wird, ob angehalten statt weitergespielt wird (null: niemand) */
 export function haltNachEndeSetzen(frage) {
   _haltNachEnde = frage;
+}
+
+/** Bescheid bekommen, wenn die Wiedergabe endet, weil die Folge oder Aufnahme vorbei ist und keine weitere kommt
+ *  (auch durch den Sleep-Timer am Ende der Folge); liefert das Abmelden */
+export function beiEnde(hoerer) {
+  _endeHoerer.add(hoerer);
+  return () => _endeHoerer.delete(hoerer);
+}
+
+function _endeMelden() {
+  for (const h of _endeHoerer) {
+    try { h(); } catch (e) { console.warn('Ende melden:', e); }
+  }
 }
 
 /** Die Aufnahme, an die Neues dieses Senders kommt (RAD-145), sonst null */
@@ -1132,6 +1147,7 @@ export function handleEnded() {
     if (_appState?.currentEpisode?.id && (_appState.playerMode === 'podcast' || _appState.playerMode === 'hls')) {
       _weg.folge?.gehoert(_appState.currentEpisode.id);
     }
+    _endeMelden();
     void stop();
     return;
   }
@@ -1139,7 +1155,7 @@ export function handleEnded() {
     const reihe = _appState.recordingPlaylist ?? [];
     const ziel = nachbarstelle(reihe.length, reihe.findIndex(x => x.path === _appState.currentRecording?.path), 1, _appState.playMode || 'linear');
     if (ziel !== null) playRecording(reihe[ziel]);
-    else stop();
+    else { _endeMelden(); stop(); }
   } else if (_appState?.playerMode === 'podcast' || (_appState?.playerMode === 'hls' && _appState?.currentEpisode)) {
     // Episode als gehört markieren
     if (_appState.currentEpisode?.id) {
@@ -1154,6 +1170,7 @@ export function handleEnded() {
       playPodcast(folgen[ziel], _appState.podcastPlaylistPodcast);
       return;
     }
+    _endeMelden();
     stop();
   }
 }
@@ -1750,6 +1767,7 @@ export function _resetForTest() {
   _weg = ueberBackend;
   _blende = 1;
   _haltNachEnde = null;
+  _endeHoerer.clear();
   _recordingStartTime = null;
   _hlsSessionId = null;
   _lastSeekPosition = 0;

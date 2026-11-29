@@ -23,8 +23,10 @@ vi.mock("../src/lib/playerEngine.js", () => ({
   stop: () => { h.stopps++; h.zustand.isPlaying = false; return Promise.resolve(); },
   restDerDatei: () => h.rest,
   haltNachEndeSetzen: (f: () => boolean) => { h.halt = f; },
+  beiEnde: () => () => {},
 }));
 
+import { wunsch } from "../src/lib/telefon/verbindung.svelte.js";
 import { aus, bisFolgenende, einschlafenBinden, hoerenGeaendert, lauf, laeuft, timerTippen, plan, planPruefen, planSetzen, restUhr, starten, verlaengern } from "../src/lib/einschlafen.svelte";
 
 let loesen: () => void = () => {};
@@ -64,6 +66,14 @@ describe("Sleep-Timer", () => {
     expect(laeuft()).toBe(false);
     await Promise.resolve();
     expect(h.blende.at(-1)).toBe(1);
+  });
+
+  it("abgelaufen ist ein gewollter Halt: der Wächter der Weckeransicht verbindet nicht neu (RAD-160)", () => {
+    wunsch.spielen = true;
+    starten(15);
+    vi.advanceTimersByTime(15 * 60_000 + 1000);
+    expect(h.stopps).toBe(1);
+    expect(wunsch.spielen).toBe(false);
   });
 
   it("ohne Leiserwerden bleibt die Lautstärke bis zum Ende voll", () => {

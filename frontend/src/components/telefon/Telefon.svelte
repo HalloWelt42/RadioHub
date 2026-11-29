@@ -90,6 +90,10 @@
     return actions.playStation(ziel);
   }
 
+  // Endet die Wiedergabe, weil die Folge oder Aufnahme vorbei ist, ist der Wunsch erfüllt: kein Abbruch, der Wächter
+  // der Weckeransicht verbindet nicht neu (RAD-160)
+  $effect(() => engine.beiEnde(() => { wunsch.spielen = false; }));
+
   function abspielen() {
     wunsch.spielen = true;   // ab jetzt soll etwas zu hören sein (der Wächter der Weckeransicht verbindet neu)
     if (appState.isPaused) return actions.resume();
