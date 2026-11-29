@@ -355,9 +355,29 @@ export async function playPodcast(episode, podcast) {
     const stelle = _startstelle(episode);
     if (stelle > 0) _audioEl.currentTime = stelle;
   } catch (e) {
-    console.warn('Podcast autoplay blocked:', e.message);
+    await _folgeStartFehlgeschlagen(e, gen, episode);
+    return;
   }
   _startPodcastPositionSave();
+}
+
+/**
+ * Eine Folge startet nicht (RAD-159): ohne Tipp darf der Browser nicht abspielen, dann steht sie auf Pause und die
+ * Abspieltaste startet sie; ist die Quelle nicht abspielbar (Datei fehlt, Format geht hier nicht), endet das Hören mit
+ * einer Meldung. In beiden Fällen zeigt die Oberfläche wieder die Abspieltaste statt eines Pause, hinter dem nichts läuft.
+ */
+async function _folgeStartFehlgeschlagen(e, gen, episode) {
+  if (_generation !== gen || !_appState) return;        // inzwischen etwas anderes gestartet
+  if (e?.name === 'NotAllowedError') {
+    const stelle = _startstelle(episode);
+    if (stelle > 0 && _audioEl) _audioEl.currentTime = stelle;   // Abspielen setzt an der gemerkten Stelle fort
+    _appState.isPaused = true;
+    _startPodcastPositionSave();
+    return;
+  }
+  console.warn('Folge nicht abspielbar:', e?.message);
+  await stop();
+  _showPlayerError('Diese Folge lässt sich nicht abspielen: Die Datei ist nicht erreichbar oder ihr Format geht in diesem Browser nicht.');
 }
 
 /**
@@ -1619,7 +1639,7 @@ function _switchToHLSPodcast(gen, episode) {
       if (_generation !== gen || !_audioEl) return;
       const stelle = _startstelle(episode);
       if (stelle > 0) _audioEl.currentTime = stelle;
-    }).catch(e => console.error('Podcast HLS play error:', e));
+    }).catch((e) => _folgeStartFehlgeschlagen(e, gen, episode));
     _startPodcastPositionSave();
   });
 

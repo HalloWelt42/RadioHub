@@ -44,3 +44,18 @@ export interface AppZustand {
 }
 
 export const app = appState as unknown as AppZustand;
+
+// Was gerade hörbar läuft (RAD-159): Folge und Sender bleiben nach Stopp, am Ende einer Folge und in der Pause in der
+// Spielerleiste stehen, laufen dann aber nicht. Die Listen markieren ihre Zeile nur danach, sonst zeigt die Zeile wieder
+// die Abspieltaste.
+const hoerbar = (): boolean => app.isPlaying && !app.isPaused;
+
+/** Kennung der Folge, die gerade läuft, sonst null */
+export function laufendeFolge(): number | null {
+  return hoerbar() ? app.currentEpisode?.id ?? null : null;
+}
+
+/** Kennung des Senders, der gerade läuft, sonst null */
+export function laufenderSender(): string | null {
+  return hoerbar() ? app.currentStation?.uuid ?? null : null;
+}

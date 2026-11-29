@@ -4,6 +4,7 @@
   // Adresse (/radio?land=DE ..., aufgeklappt /radio/<uuid>). Tastatur in der Liste: Pfeile wählen, Eingabe und
   // Leertaste spielen, Escape schließt die Details. Nach 90 Sekunden ohne Bedienung rollt die Liste zum spielenden Sender.
   import { pufferansicht } from "../../spieler/pufferansicht.svelte";
+  import { laufenderSender } from "../../spieler/app";
   import { onMount, tick, untrack } from "svelte";
   import PufferAnsicht from "./PufferAnsicht.svelte";
   import { Nachladen } from "appkern-oberflaeche";
@@ -36,7 +37,7 @@
 
   const filter = $derived(filterzustand.filter);
   const kategorien = $derived<Kategorie[]>((liste.facetten?.kategorien ?? []).map((k) => ({ id: Number(k.wert), name: k.name })));
-  const spielend = $derived((appState.currentStation as { uuid?: string } | null)?.uuid ?? null);
+  const spielend = $derived(laufenderSender());
 
   function aendern(arbeit: (f: Schnellfilter) => Schnellfilter) {
     filterzustand.aendern(arbeit);

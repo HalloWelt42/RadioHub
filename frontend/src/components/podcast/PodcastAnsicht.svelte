@@ -3,6 +3,7 @@
   // und Abos, Werkzeugleiste, Kopf eines gewählten Abos, Folgen seitenweise, Abonnieren über das Verzeichnis, Band mit
   // Rückgängig. Zustand und Adresse in lib/podcasts (Quelle, Aboliste, Folgenliste, Podcastzustand), hier nur die Ansicht.
   import { onMount, tick, untrack } from "svelte";
+  import { laufendeFolge } from "../../spieler/app";
   import { Nachladen } from "appkern-oberflaeche";
   import { t } from "../../lib/i18n.svelte.js";
   import { actions, appState } from "../../lib/store.svelte.js";
@@ -32,7 +33,7 @@
 
   const ansicht = $derived(podcastzustand.ansicht);
   const einAbo = $derived(ansicht.abos.length === 1 ? aboliste.abo(ansicht.abos[0]) : undefined);
-  const spielend = $derived((appState.currentEpisode as { id?: number } | null)?.id ?? null);
+  const spielend = $derived(laufendeFolge());
   const ungehoert = $derived(ansicht.abos.length ? ansicht.abos.reduce((s, id) => s + (aboliste.abo(id)?.ungehoert ?? 0), 0)
     : aboliste.abos.reduce((s, a) => s + a.ungehoert, 0));
 

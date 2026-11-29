@@ -87,7 +87,10 @@ gewähltes Abo zeigt seinen Kopf mit "Neue speichern", Aktualisieren, "Alle spei
 und Abbestellen (mit Rückgängig). Je Folge: hören; Speichern legt sie in der Kellerwolke ab (Podcasts/<Abo>/),
 Herunterladen lädt sie als Datei auf das Gerät, das gerade bedient; eine gespeicherte löschen fragt vorher und nennt
 die Datei, die in den Papierkorb geht; als gehört setzen; Details. Eine Folge hört an der gemerkten Stelle weiter; eine zu
-Ende gehörte (oder in den letzten zehn Sekunden angehaltene) beginnt wieder von vorn (RAD-158). Spielt eine Folge, hat die Abspielleiste statt der
+Ende gehörte (oder in den letzten zehn Sekunden angehaltene) beginnt wieder von vorn (RAD-158). Die Zeile einer Folge und eines
+Senders zeigt nur, solange sie hörbar läuft, den Lautsprecher; angehalten, gestoppt oder zu Ende wieder die
+Abspieltaste. Startet eine Folge nicht, steht sie auf Pause (Browser verlangt einen Tipp) oder es kommt eine Meldung
+(Datei fehlt, Format geht nicht), nie ein Pause, hinter dem nichts läuft (RAD-159). Spielt eine Folge, hat die Abspielleiste statt der
 Bitrate eine Drehwahl für das Tempo; die Fokus-Taste folgt auch der laufenden Folge. Bei Titeln einer Aufnahme öffnet sie die
 Aufnahme und rollt zum laufenden Titel, bei einer Datei der Kellerwolke öffnet sie deren Ordner (RAD-140). Zurück geht bei
 Titeln an den Anfang, kurz nach dem Anfang zum vorherigen; Vor und Zurück folgen der Reihenfolge (rückwärts, Schleife,

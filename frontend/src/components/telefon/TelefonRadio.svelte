@@ -4,6 +4,7 @@
   // Favorit; die Filter als Blatt von unten mit denselben Facetten wie am Rechner. Dieselbe Senderquelle und dieselben
   // Schnellfilter in der Adresse wie am Rechner; der kleine und der große Spieler bleiben die bisherigen (Etappe 4).
   import { onMount, untrack } from "svelte";
+  import { laufenderSender } from "../../spieler/app";
   import { Nachladen } from "appkern-oberflaeche";
   import { t } from "../../lib/i18n.svelte.js";
   import { appState, senderfolgeSetzen } from "../../lib/store.svelte.js";
@@ -37,7 +38,7 @@
   const filter = $derived(filterzustand.filter);
   const chips = $derived(aktive(filter));
   // im Steuermodus zeigt die Liste, was auf dem gesteuerten Gerät läuft (RAD-96)
-  const spielend = $derived(fern.aktiv ? (fern.zustand?.kennung || null) : ((appState.currentStation as { uuid?: string } | null)?.uuid ?? null));
+  const spielend = $derived(fern.aktiv ? (fern.zustand?.kennung || null) : laufenderSender());
   const aendern = (arbeit: (f: Schnellfilter) => Schnellfilter) => filterzustand.aendern(arbeit);
 
   $effect(() => {

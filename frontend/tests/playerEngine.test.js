@@ -564,6 +564,27 @@ describe('PlayerEngine', () => {
   });
 
   // ----------------------------------------------------------
+  //  Folge startet nicht (RAD-159)
+  // ----------------------------------------------------------
+  describe('Folge startet nicht', () => {
+    it('TC-F1: ohne Tipp nicht erlaubt: angehalten, die Abspieltaste startet sie', async () => {
+      audioEl.play.mockImplementationOnce(() => Promise.reject(Object.assign(new Error('blockiert'), { name: 'NotAllowedError' })));
+      await engine.playPodcast({ ...PODCAST_EPISODE, id: 'f1', duration: 600, resume_position: 120 }, PODCAST_EPISODE.podcast);
+      expect(state.isPlaying).toBe(true);
+      expect(state.isPaused).toBe(true);
+      expect(audioEl.currentTime).toBe(120);
+    });
+
+    it('TC-F2: Quelle nicht abspielbar: das Hören endet mit Meldung, nichts steht auf Pause', async () => {
+      audioEl.play.mockImplementationOnce(() => Promise.reject(Object.assign(new Error('fehlt'), { name: 'NotSupportedError' })));
+      await engine.playPodcast({ ...PODCAST_EPISODE, id: 'f2', duration: 600 }, PODCAST_EPISODE.podcast);
+      expect(state.isPlaying).toBe(false);
+      expect(state.isPaused).toBe(false);
+      expect(state.toast?.type).toBe('error');
+    });
+  });
+
+  // ----------------------------------------------------------
   //  Senderwechsel (KEIN Audio-Bleed!)
   // ----------------------------------------------------------
   describe('Senderwechsel - Anti Audio-Bleed', () => {

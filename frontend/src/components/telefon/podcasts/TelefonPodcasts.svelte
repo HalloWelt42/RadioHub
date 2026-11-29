@@ -4,6 +4,7 @@
   // neueste zuerst; Abos die Übersicht nach Ordnern; ein Abo seinen Kopf und seine Folgen; ein Tipp auf eine Folge ihr
   // Blatt. Zustand und Adresse wie am Rechner (lib/podcasts), hier nur die Ansicht.
   import { onMount, untrack } from "svelte";
+  import { laufendeFolge } from "../../../spieler/app";
   import { Nachladen } from "appkern-oberflaeche";
   import { t } from "../../../lib/i18n.svelte.js";
   import { actions, appState } from "../../../lib/store.svelte.js";
@@ -35,7 +36,7 @@
 
   const ansicht = $derived(podcastzustand.ansicht);
   const einAbo = $derived(ansicht.abos.length === 1 ? aboliste.abo(ansicht.abos[0]) : undefined);
-  const spielend = $derived((appState.currentEpisode as { id?: number } | null)?.id ?? null);
+  const spielend = $derived(laufendeFolge());
   const offen = $derived(ansicht.offen === null ? null : (liste.folgen.find((f) => f.id === ansicht.offen) ?? null));
 
   onMount(() => {
