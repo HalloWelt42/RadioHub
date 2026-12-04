@@ -5,9 +5,11 @@ Quellen (RAD-169, Entwurf "Kofferradio", Herkunft 00_Private/Entwürfe/App-Symbo
   app-symbol.svg               Grund und Motiv randlos (Startbildschirm, installierte App, Verbund)
   app-symbol-maskierbar.svg    dasselbe, Motiv in der sicheren Zone (purpose maskable)
   symbol-frei.svg              das App-Symbol freigestellt, für die Symbolauswahl von Favoriten
-  favicon.svg                  das bisherige Mini-Symbol (Funkwellen) für den Browser-Tab, bleibt
+  favicon.svg                  Tab-Symbol, rotes Kofferradio randlos (RAD-170); auch Bild im Verbund
+  favicon-16.svg               dasselbe auf das 16er-Raster gezeichnet, randlos und pixelgenau, für 16 Pixel
 Erzeugt in OEFFENTLICH:
-  favicon.ico (16, 32, 48), favicon-32.png      aus favicon.svg, Durchsichtiges bleibt
+  favicon.ico (16, 32, 48), favicon-32.png      aus favicon.svg, 16 aus favicon-16.svg
+  favicon-16.png                                aus favicon-16.svg
   icon-192.png, icon-512.png                    aus app-symbol.svg (purpose any)
   icon-maskable-192.png, icon-maskable-512.png  aus app-symbol-maskierbar.svg (purpose maskable)
   icon-frei-512.png                             aus symbol-frei.svg, durchsichtig, mittig auf Quadrat
@@ -32,6 +34,7 @@ SYMBOL = OEFFENTLICH / "app-symbol.svg"
 MASKIERBAR = OEFFENTLICH / "app-symbol-maskierbar.svg"
 FREI = OEFFENTLICH / "symbol-frei.svg"
 TAB = OEFFENTLICH / "favicon.svg"
+TAB_16 = OEFFENTLICH / "favicon-16.svg"
 
 
 def rastern(svg: bytes, groesse: int, hoehe: int | None = None) -> Image.Image:
@@ -56,9 +59,10 @@ def quadratisch(svg: bytes, groesse: int) -> Image.Image:
 def main() -> None:
     symbol, maskierbar, tab = SYMBOL.read_bytes(), MASKIERBAR.read_bytes(), TAB.read_bytes()
 
-    ico = [rastern(tab, g) for g in (48, 32, 16)]
+    ico = [rastern(tab, 48), rastern(tab, 32), rastern(TAB_16.read_bytes(), 16)]
     ico[0].save(OEFFENTLICH / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)], append_images=ico[1:])
     speichern(ico[1], "favicon-32.png")
+    speichern(ico[2], "favicon-16.png")
     for groesse in (192, 512):
         speichern(rastern(symbol, groesse).convert("RGB"), f"icon-{groesse}.png")
         speichern(rastern(maskierbar, groesse).convert("RGB"), f"icon-maskable-{groesse}.png")
