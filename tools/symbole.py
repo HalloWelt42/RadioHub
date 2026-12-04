@@ -1,111 +1,71 @@
 #!/usr/bin/env python3
-"""Leitet aus dem Logo der App den Symbolsatz für Browser-Tabs, Startbildschirm und PWA ab.
+"""RadioHub: leitet aus den Quellen in frontend/public den Symbolsatz für Browser-Tab, Startbildschirm und PWA ab.
 
-Einzige Quelle ist QUELLE (SVG). Hat das Logo ein Rechteck über die ganze Fläche als Grund, wird dieser Grund für die
-maskierbaren Symbole randlos gezogen; ohne Grund (freigestelltes Logo) steht es auf der Hintergrundfarbe der App.
-Die Hintergrundfarbe kommt aus dem Manifest (background_color). Erzeugt in OEFFENTLICH:
-  favicon.svg                                   Kopie der Quelle für moderne Browser
-  favicon.ico                                   16, 32 und 48 in einer Datei
-  favicon-32.png, icon-192.png, icon-512.png    wie die Quelle, Durchsichtiges bleibt (purpose any)
-  icon-maskable-192.png, icon-maskable-512.png  randlos, Motiv in der sicheren Zone (purpose maskable)
-  apple-touch-icon.png                          180, ohne Durchsichtigkeit auf der Hintergrundfarbe der App
+Quellen (RAD-169, Entwurf "Kofferradio", Herkunft 00_Private/Entwürfe/App-Symbole/RadioHub 2026-12-04):
+  app-symbol.svg               Grund und Motiv randlos (Startbildschirm, installierte App, Verbund)
+  app-symbol-maskierbar.svg    dasselbe, Motiv in der sicheren Zone (purpose maskable)
+  symbol-frei.svg              das App-Symbol freigestellt, für die Symbolauswahl von Favoriten
+  favicon.svg                  das bisherige Mini-Symbol (Funkwellen) für den Browser-Tab, bleibt
+Erzeugt in OEFFENTLICH:
+  favicon.ico (16, 32, 48), favicon-32.png      aus favicon.svg, Durchsichtiges bleibt
+  icon-192.png, icon-512.png                    aus app-symbol.svg (purpose any)
+  icon-maskable-192.png, icon-maskable-512.png  aus app-symbol-maskierbar.svg (purpose maskable)
+  icon-frei-512.png                             aus symbol-frei.svg, durchsichtig, mittig auf Quadrat
+  apple-touch-icon.png                          180, aus app-symbol.svg, ohne Durchsichtigkeit
 
-Die Bilder liegen im Repo und werden nie zur Laufzeit erzeugt. Nach einer Änderung am Logo neu erzeugen:
-  python3 tools/symbole.py
-Braucht cairosvg und Pillow, nur auf dem Rechner, der die Bilder erzeugt.
+Die Bilder liegen im Repo und werden nie zur Laufzeit erzeugt. Nach einer Änderung an einer Quelle neu erzeugen:
+  /opt/homebrew/bin/python3.13 tools/symbole.py      (braucht cairosvg und Pillow)
 """
 
 from __future__ import annotations
 
 import io
-import json
-import shutil
 import sys
-import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import cairosvg
 from PIL import Image
 
 WURZEL = Path(__file__).resolve().parent.parent
-OEFFENTLICH = WURZEL / "frontend" / "public"           # Ordner, den der Server der App als Wurzel ausliefert
-QUELLE = OEFFENTLICH / "favicon.svg"           # Logo der App (Funkwellen)
-MANIFEST = OEFFENTLICH / "site.webmanifest"
-SVG = "http://www.w3.org/2000/svg"
-# Anteile des Motivs: maskierbar bleibt alles im Kreis mit 80 % Durchmesser, den kein Gerät beschneidet;
-# ein freigestelltes Logo bekommt auf dem Startbildschirm etwas Rand
-SICHERE_ZONE = 0.66
-FREI_MASKIERBAR = 0.6
-FREI_APPLE = 0.78
+OEFFENTLICH = WURZEL / "frontend" / "public"   # Ordner, den der Server der App als Wurzel ausliefert
+SYMBOL = OEFFENTLICH / "app-symbol.svg"
+MASKIERBAR = OEFFENTLICH / "app-symbol-maskierbar.svg"
+FREI = OEFFENTLICH / "symbol-frei.svg"
+TAB = OEFFENTLICH / "favicon.svg"
 
 
-def rastern(svg: bytes, groesse: int) -> Image.Image:
-    png = cairosvg.svg2png(bytestring=svg, output_width=groesse, output_height=groesse)
+def rastern(svg: bytes, groesse: int, hoehe: int | None = None) -> Image.Image:
+    png = cairosvg.svg2png(bytestring=svg, output_width=groesse, output_height=hoehe or groesse)
     return Image.open(io.BytesIO(png)).convert("RGBA")
 
 
-def auf_grund(bild: Image.Image, groesse: int, anteil: float, farbe: str) -> Image.Image:
-    """Bild auf anteil verkleinert mittig auf eine volle Fläche in farbe, ohne Durchsichtigkeit."""
-    flaeche = Image.new("RGBA", (groesse, groesse), farbe)
-    motiv = bild.resize((round(groesse * anteil),) * 2, Image.Resampling.LANCZOS)
-    versatz = (groesse - motiv.width) // 2
-    flaeche.alpha_composite(motiv, (versatz, versatz))
-    return flaeche.convert("RGB")
+def speichern(bild: Image.Image, name: str) -> None:
+    bild.save(OEFFENTLICH / name, optimize=True)
 
 
-def grund_randlos(svg: bytes) -> bytes | None:
-    """Grund des Logos randlos über die ganze Fläche, Motiv um die Mitte auf SICHERE_ZONE verkleinert.
-    None, wenn das Logo keinen Grund hat (kein Rechteck über die ganze Fläche)."""
-    ET.register_namespace("", SVG)
-    wurzel = ET.fromstring(svg)
-    kasten = wurzel.get("viewBox")
-    if not kasten:
-        return None
-    _, _, breite, hoehe = (float(z) for z in kasten.replace(",", " ").split())
-
-    def masz(k: ET.Element, name: str) -> float | None:
-        wert = k.get(name, "")
-        if wert.endswith("%"):
-            return float(wert[:-1]) / 100 * (breite if name == "width" else hoehe)
-        try:
-            return float(wert)
-        except ValueError:
-            return None
-
-    grund = next((k for k in wurzel if k.tag == f"{{{SVG}}}rect" and masz(k, "width") == breite and masz(k, "height") == hoehe
-                  and float(k.get("x", 0)) == 0 and float(k.get("y", 0)) == 0), None)
-    if grund is None:
-        return None
-    grund.attrib.pop("rx", None)
-    grund.attrib.pop("ry", None)
-    motiv = [k for k in wurzel if k is not grund and k.tag != f"{{{SVG}}}defs"]
-    x, y = breite / 2, hoehe / 2
-    gruppe = ET.SubElement(wurzel, f"{{{SVG}}}g", transform=f"translate({x:g} {y:g}) scale({SICHERE_ZONE}) translate({-x:g} {-y:g})")
-    for k in motiv:
-        wurzel.remove(k)
-        gruppe.append(k)
-    return ET.tostring(wurzel)
+def quadratisch(svg: bytes, groesse: int) -> Image.Image:
+    """Freigestelltes Bild in seinem Seitenverhältnis mittig auf eine durchsichtige quadratische Fläche."""
+    probe = Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg)))   # natürliche Größe aus width und height
+    massstab = groesse / max(probe.size)
+    bild = rastern(svg, round(probe.width * massstab), round(probe.height * massstab))
+    flaeche = Image.new("RGBA", (groesse, groesse), (0, 0, 0, 0))
+    flaeche.alpha_composite(bild, ((groesse - bild.width) // 2, (groesse - bild.height) // 2))
+    return flaeche
 
 
 def main() -> None:
-    quelle = QUELLE.read_bytes()
-    farbe = json.loads(MANIFEST.read_text(encoding="utf-8"))["background_color"]
-    if QUELLE.resolve() != (OEFFENTLICH / "favicon.svg").resolve():
-        shutil.copyfile(QUELLE, OEFFENTLICH / "favicon.svg")
+    symbol, maskierbar, tab = SYMBOL.read_bytes(), MASKIERBAR.read_bytes(), TAB.read_bytes()
 
-    ico = [rastern(quelle, g) for g in (48, 32, 16)]
+    ico = [rastern(tab, g) for g in (48, 32, 16)]
     ico[0].save(OEFFENTLICH / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)], append_images=ico[1:])
-    for name, groesse in (("favicon-32.png", 32), ("icon-192.png", 192), ("icon-512.png", 512)):
-        rastern(quelle, groesse).save(OEFFENTLICH / name, optimize=True)
-
-    randlos = grund_randlos(quelle)
+    speichern(ico[1], "favicon-32.png")
     for groesse in (192, 512):
-        bild = rastern(randlos, groesse) if randlos else auf_grund(rastern(quelle, groesse), groesse, FREI_MASKIERBAR, farbe)
-        bild.save(OEFFENTLICH / f"icon-maskable-{groesse}.png", optimize=True)
-    apple = rastern(quelle, 180)
-    apple = auf_grund(apple, 180, 1.0, farbe) if randlos else auf_grund(rastern(quelle, 360), 180, FREI_APPLE, farbe)
-    apple.save(OEFFENTLICH / "apple-touch-icon.png", optimize=True)
-    print(f"Symbolsatz aus {QUELLE.name} erzeugt in {OEFFENTLICH} ({'Grund randlos' if randlos else 'freigestellt auf ' + farbe})")
+        speichern(rastern(symbol, groesse).convert("RGB"), f"icon-{groesse}.png")
+        speichern(rastern(maskierbar, groesse).convert("RGB"), f"icon-maskable-{groesse}.png")
+    speichern(quadratisch(FREI.read_bytes(), 512), "icon-frei-512.png")
+    speichern(rastern(symbol, 180).convert("RGB"), "apple-touch-icon.png")   # iOS füllt Durchsichtiges sonst schwarz
+
+    print(f"Symbolsatz erzeugt in {OEFFENTLICH}")
 
 
 if __name__ == "__main__":
