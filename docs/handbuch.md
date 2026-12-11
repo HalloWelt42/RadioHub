@@ -334,6 +334,23 @@ Stelle noch (dieselbe Sitzung), geht es dort weiter, sonst live. Lässt der Brow
 Sender bereit wie in Basic. Folgen und Aufnahmen merken ihre Stelle wie bisher je Folge. Ein anderes Gerät beginnt
 nicht von selbst, es zeigt nur seinen eigenen zuletzt gehörten Sender.
 
+Teilen (RAD-171), Rechner und Telefon, Basic und PRO: die Taste mit dem Teilen-Symbol, am Rechner in der Steuerung neben
+dem Sleep-Timer, am Telefon oben rechts im großen Spieler. Gesperrt ist sie, solange weder ein Sender noch eine Folge
+läuft (Aufnahmen teilt sie nicht). Bei einem Sender teilt sie nur den Link, bei einer Folge eine Stelle: Ab steht auf
+der laufenden Stelle, Bis wahlweise fünf Minuten später; Minus und Plus schieben um fünf Sekunden, das Fadenkreuz nimmt
+die laufende Stelle. Geschnitten wird nichts, der Link merkt sich nur die Stelle. Am Telefon steht das Teilen des
+Geräts vorn (Nachrichten, Messenger), am Rechner das Kopieren mit Meldung. Jeder Link zeigt auf Basic, gleich ob er in
+PRO oder Basic entsteht: `https://hallowelt42.github.io/RadioHub/radio/<Kennung>?geteilt` für einen Sender,
+`.../podcasts?geteilt&feed=<Feed>&folge=<guid>&ab=<Sekunden>&bis=<Sekunden>` für eine Stelle (`lib/teilen.ts`).
+Der Empfänger sieht beim Öffnen die Karte "Mit dir geteilt" mit Bild, Lage der Stelle in der Folge und dem großen Knopf
+"Ab 22:26 hören" (Browser spielen erst nach einem Tipp); danach hört er die ganze Folge weiter wie mit einem
+vorübergehenden Abo, nichts wird angelegt. Daneben Von vorn und Abonnieren, beim Sender Favorit und Ähnliche (Suche
+nach dem ersten Genre). Unten die Brücke zu PRO. Schließen nimmt die Felder des Teilens aus der Adresse. Feeds, die der
+Browser nicht lesen darf, gehen nur in PRO; die Karte sagt das wie die Podcastliste. Ob ein Link in der installierten
+App aufgeht, entscheidet das Telefon: Android öffnet Links unter `/RadioHub/` in der installierten Basic, das iPhone
+öffnet sie immer in Safari (dort läuft Basic ohne Installation und zeigt dieselbe Karte, hat aber einen eigenen
+Speicher getrennt von der App auf dem Home-Bildschirm).
+
 Einstellungen (RAD-11): links die Bereiche Allgemein, Darstellung, Radio, Wiedergabe, Aufnahmen, Podcasts, Wecker und
 Zeitansage, Ablage, Dienste (Basic: Allgemein, Darstellung, Radio, Wecker und Zeitansage), oben Pfad und Reiter. Jede
 Zeile nennt ihre Geltung: "Alle Geräte" (liegt auf dem Server, wartet mit einem Punkt in der Leiste unten, bis

@@ -3,9 +3,9 @@
 // gehört liegen im Speicher des Browsers (ablage.ts). Die Folgen eines Feeds bleiben für die Sitzung im Speicher und
 // kommen beim nächsten Start frisch. Speichern in der Ablage, Werbeerkennung und automatisches Aktualisieren gibt es
 // hier nicht; das meldet `faehig`, und die Aufrufe werfen einen klaren Fehler.
-import { Quellfehler } from "../../radio/statisch/fehler";
+import { NichtGefunden, Quellfehler } from "../../radio/statisch/fehler";
 import type { Speicher } from "../../radio/statisch/speicher";
-import type { Folgenwiedergabe, Podcastfaehigkeiten, Podcastquelle } from "../quelle";
+import type { Folgenwiedergabe, GeteilteFolge, Podcastfaehigkeiten, Podcastquelle, Teilempfang } from "../quelle";
 import type { Abo, Aktualisierungsstand, Folge, Folgenabfrage, Folgenfilter, Folgenseite, Folgensortierung, Fundstueck, Ordner,
   Podcastsortierung } from "../typen";
 import { ablageLesen, ablageSchreiben, kennung, type AboDaten, type Podcastablage } from "./ablage";
@@ -103,7 +103,7 @@ export class FeedGesperrt extends Quellfehler {
 
 const NICHT_HIER = "In der Webversion nicht verfügbar";
 
-export class BrowserPodcastquelle implements Podcastquelle {
+export class BrowserPodcastquelle implements Podcastquelle, Teilempfang {
   readonly faehig: Podcastfaehigkeiten = { abonnieren: true, speichern: false, herunterladen: true, herunterladenInListen: false,
                                            automatisch: false, werbung: false, transkript: false };
   private readonly speicher: Speicher;
@@ -518,16 +518,42 @@ export class BrowserPodcastquelle implements Podcastquelle {
     const roh = (x: Folge) => {
       const e = this.eintrag(x.id);
       const s = this.stand(x.id);
-      return e ? { id: e.id, podcast_id: e.aboId, title: e.titel, description: e.beschreibung, duration: e.dauer,
-                   published_at: e.datum, remote_audio_url: e.adresse, image_url: e.bild, resume_position: s?.stelle ?? 0,
-                   is_played: !!s?.gehoert, is_downloaded: false } : null;
+      return e ? rohFolge(e, s?.stelle ?? 0, !!s?.gehoert) : null;
     };
     const folge = roh(f);
     if (!folge) throw new Quellfehler("Folge nicht gefunden", 404);
     const rohListe = liste.map((x) => (x.id === f.id ? folge : roh(x))).filter((x): x is NonNullable<typeof x> => !!x);
     return {
       folge, liste: rohListe.length ? rohListe : [folge],
-      abo: { id: f.aboId, title: abo?.titel || abo?.feed || "", author: abo?.autor ?? "", image_url: abo?.bild ?? "" },
+      abo: { id: f.aboId, title: abo?.titel || abo?.feed || "", author: abo?.autor ?? "", image_url: abo?.bild ?? "", feed_url: abo?.feed ?? "" },
     };
   }
+
+  // ----- Geteilte Folgen (RAD-171) ------------------------------------------------------------------------------------
+  /** eine geteilte Folge ohne Abo hören: den Feed lesen, die Folge über ihre guid finden. Abonniert ist sie damit nicht;
+   *  ist sie es schon, gilt dieselbe Kennung und Stelle und gehört landen beim Abo. */
+  async geteilteFolge(feed: string, guid: string): Promise<GeteilteFolge> {
+    let inhalt: Feedinhalt;
+    try {
+      inhalt = await this.lesen(feed);
+    } catch (f) {
+      throw new Quellfehler(this.o.hinweis(problemAus(f)), 502);
+    }
+    const abo = this.ablage.abos.find((a) => a.feed === feed);
+    const e = this.eintraege(abo?.id ?? 0, feed, inhalt).find((x) => x.guid === guid);
+    if (!e) throw new NichtGefunden("Die Folge steht nicht mehr im Feed");
+    const s = this.ablage.folgen[e.id];
+    const folge = rohFolge(e, s?.stelle ?? 0, !!s?.gehoert);
+    return {
+      titel: e.titel, podcast: inhalt.titel, bild: e.bild || inhalt.bild, dauer: e.dauer,
+      wiedergabe: { folge, liste: [folge], abo: { id: abo?.id ?? 0, title: inhalt.titel || feed, author: inhalt.autor, image_url: inhalt.bild, feed_url: feed } },
+    };
+  }
+}
+
+/** eine Folge im Format des Spielers */
+function rohFolge(e: Eintrag, stelle: number, gehoert: boolean): Folgenwiedergabe["folge"] {
+  return { id: e.id, podcast_id: e.aboId, guid: e.guid, title: e.titel, description: e.beschreibung, duration: e.dauer,
+           published_at: e.datum, remote_audio_url: e.adresse, image_url: e.bild, resume_position: stelle,
+           is_played: gehoert, is_downloaded: false };
 }

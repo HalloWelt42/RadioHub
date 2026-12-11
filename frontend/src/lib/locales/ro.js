@@ -7,6 +7,7 @@ import einstellungen from './einstellungen/ro.js';
 import aufnahmen from './aufnahmen/ro.js';
 import puffer from './puffer/ro.js';
 import einschlafen from './einschlafen/ro.js';
+import teilen from './teilen/ro.js';
 
 export default {
   radio,
@@ -15,6 +16,7 @@ export default {
   aufnahmenAnsicht: aufnahmen,
   puffer,
   einschlafen,
+  teilen,
 
   telefon: {
     fernWahl: "Dispozitivul comandat de taste", fernWeg: "{name} nu este disponibil acum", fernGestartet: "Se redă pe {name}",

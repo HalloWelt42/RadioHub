@@ -34,6 +34,8 @@
   import Schalter from '../bausteine/Schalter.svelte';
   import { lauf, laeuft, timerTippen, plan, restUhr } from '../../lib/einschlafen.svelte';
   import EinschlafWahl from '../../spieler/EinschlafWahl.svelte';
+  import TeilenWahl from '../../spieler/TeilenWahl.svelte';
+  import { kannTeilen, teilen, umschalten as teilenUmschalten } from '../../spieler/teilen.svelte';
 
   let { offen = $bindable(false), zeit = 0, dauer = 0, steuerung, bedienung } = $props();
 
@@ -194,6 +196,10 @@
                 aria-expanded={lauf.wahlOffen}
                 title={laeuft() ? t('einschlafen.knopfLaeuft', { zeit: restUhr() }) : t('einschlafen.knopfStart', { n: plan.minuten })}>
           <i class="fa-solid fa-stopwatch"></i>{#if laeuft()}<span class="rh-zahl">{restUhr()}</span>{/if}</button>
+        <!-- Teilen (RAD-171): öffnet das Blatt mit der Stelle und dem Teilen des Geräts -->
+        <span class="tf-kopf-rechts"><button class="knopf tf-schlaftimer rh-teilen" type="button" aria-expanded={teilen.offen} disabled={!kannTeilen()}
+                title={t(kannTeilen() ? 'teilen.taste' : 'teilen.nichts')} aria-label={t('teilen.taste')} onclick={teilenUmschalten}>
+          <i class="fa-solid fa-arrow-up-from-bracket"></i></button></span>
       {/if}
     </div>
     {#if geraete.andere.length || fern.aktiv}
@@ -348,6 +354,7 @@
       </div>
     {/if}
     {#if lauf.wahlOffen && !fremd}<EinschlafWahl blatt />{/if}
+    {#if teilen.offen && !fremd}<TeilenWahl blatt />{/if}
   </div>
 {/if}
 
@@ -459,6 +466,8 @@
   .tf-cover { flex: 1 0 0; min-height: 76px; max-height: min(72vw, 320px, 26svh); inline-size: 100%; container-type: size; display: grid; place-items: center; }
   .tf-cover :global(.tf-bild) { border-radius: 22px; box-shadow: 0 18px 40px -12px rgb(0 0 0 / .55); }
   .vollbild-kopf { display: flex; align-items: center; justify-content: space-between; }
+  .vollbild-kopf .rh-schlaftimer { margin-inline-start: auto; }
+  .tf-kopf-rechts { margin-inline-start: 8px; display: inline-flex; }
   .kopf-knopf { width: 48px; height: 48px; border: none; border-radius: 12px; background: transparent; color: var(--t-text); font-size: 22px; }
   /* nie kleiner als ihr Inhalt: reicht der Platz nicht, rollt die Ansicht, statt dass Titel und Tasten sich überdecken (RAD-125) */
   .buehne { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; }

@@ -7,6 +7,7 @@ import einstellungen from './einstellungen/tr.js';
 import aufnahmen from './aufnahmen/tr.js';
 import puffer from './puffer/tr.js';
 import einschlafen from './einschlafen/tr.js';
+import teilen from './teilen/tr.js';
 
 export default {
   radio,
@@ -15,6 +16,7 @@ export default {
   aufnahmenAnsicht: aufnahmen,
   puffer,
   einschlafen,
+  teilen,
 
   telefon: {
     fernWahl: "Tuşların yönettiği cihaz", fernWeg: "{name} şu anda ulaşılamıyor", fernGestartet: "{name} üzerinde çalıyor",

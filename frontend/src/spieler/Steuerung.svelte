@@ -21,6 +21,8 @@
   import { faehigkeiten } from "../lib/playerEngine.js";
   import { lauf, laeuft, timerTippen, plan, restUhr } from "../lib/einschlafen.svelte";
   import EinschlafWahl from "./EinschlafWahl.svelte";
+  import TeilenWahl from "./TeilenWahl.svelte";
+  import { kannTeilen, teilen, umschalten } from "./teilen.svelte";
 
   const kann = faehigkeiten();
 
@@ -74,6 +76,13 @@
         <ak-taster art="glas" symbol="fa-stopwatch" farbe="weiss" licht="blau"
             use:taste={{ an: false, licht: laeuft() ? "an" : "aus", lichtFarbe: "blau", gesperrt: !app.isPlaying && !laeuft(), hilfe: timerHilfe, beiDruck: timerTippen }}></ak-taster>
         {#if lauf.wahlOffen}<EinschlafWahl />{/if}
+      </span>
+      <!-- Teilen (RAD-171): der laufende Sender oder eine Stelle der Folge als Link auf Basic; leuchtet, solange das Fenster offen ist -->
+      <span class="rh-teilen">
+        <ak-taster art="glas" symbol="fa-share-nodes" farbe="weiss" licht="blau"
+            use:taste={{ an: false, licht: teilen.offen ? "an" : "aus", lichtFarbe: "blau", gesperrt: !kannTeilen(),
+                         hilfe: t(kannTeilen() ? "teilen.taste" : "teilen.nichts"), beiDruck: umschalten }}></ak-taster>
+        {#if teilen.offen}<TeilenWahl />{/if}
       </span>
       {#if kann.zeitversatz}
       <ak-taster art="glas" symbol={tasten.modus.symbol} farbe="weiss" licht={tasten.modus.farbe}

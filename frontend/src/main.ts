@@ -19,6 +19,7 @@ import "./stil/radio.css";
 import "./stil/einstellungen.css";
 import "./stil/telefon.css";
 import "./stil/kanzel.css";
+import "./stil/teilen.css";
 import "./stil/rechner.css";
 import "./stil/podcasts.css";
 import "./stil/aufnahmen.css";

@@ -4,7 +4,7 @@
 import { t } from "../../lib/i18n.js";
 import { BrowserPodcastquelle } from "../../lib/podcasts/browser/browser-quelle";
 import { OhneWerbequelle, type Werbequelle } from "../../lib/podcasts/werbung";
-import type { Podcastquelle } from "../../lib/podcasts/quelle";
+import type { Podcastquelle, Teilempfang } from "../../lib/podcasts/quelle";
 import { browserSpeicher } from "../../lib/radio/statisch";
 
 /** dieselben Verzeichnisse wie die volle App (Vorgaben in backend/app/einstellungen.py) */
@@ -17,6 +17,8 @@ const quelle = new BrowserPodcastquelle({ speicher: browserSpeicher(ablage), ver
                                           hinweis: (p) => t(`podcastAnsicht.feed_${p.art}`, { detail: p.detail }) });
 
 export const podcastquelle: Podcastquelle = quelle;
+/** geteilte Folgen ohne Abo hören (RAD-171): alle Links führen auf die Basic */
+export const teilempfang: Teilempfang | null = quelle;
 export const werbequelle: Werbequelle = new OhneWerbequelle();
 
 /** Folgen der Webversion direkt von ihrem Server, Stelle und gehört in den Speicher des Browsers (Folgenweg in lib/wiedergabeweg.js) */

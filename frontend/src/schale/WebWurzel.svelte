@@ -11,6 +11,9 @@
   import Telefon from "../components/telefon/Telefon.svelte";
   import Kopf from "./Kopf.svelte";
   import Meldung from "./Meldung.svelte";
+  import GeteiltKarte from "../components/GeteiltKarte.svelte";
+  import { senderquelle } from "$ziel/quelle";
+  import { podcastquelle, teilempfang } from "$ziel/podcasts";
   import { appState, actions } from "../lib/store.svelte.js";
   import * as router from "../lib/router.js";
   import { geraet } from "../lib/geraet.svelte.js";
@@ -48,6 +51,9 @@
 </script>
 
 <svelte:window onkeydown={taste} />
+
+<!-- Mit dir geteilt (RAD-171): alle geteilten Links führen auf die Basic -->
+<GeteiltKarte {senderquelle} {podcastquelle} {teilempfang} />
 
 {#if geraet.telefon}
   <Telefon angebot={TELEFON} />

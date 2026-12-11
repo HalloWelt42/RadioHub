@@ -21,10 +21,11 @@ export interface Podcastfaehigkeiten {
   transkript: boolean;
 }
 
-/** Was der Spieler zum Abspielen einer Folge braucht (in seinem Format) */
+/** Was der Spieler zum Abspielen einer Folge braucht (in seinem Format). Jede Quelle legt `guid` an die Folge und
+ *  `feed_url` an das Abo: daraus baut das Teilen den Link (RAD-171). */
 export interface Folgenwiedergabe {
-  folge: Record<string, unknown>;
-  abo: Record<string, unknown>;
+  folge: Record<string, unknown> & { guid?: string };
+  abo: Record<string, unknown> & { feed_url?: string };
   /** die Liste für Vor und Zurück, im selben Format */
   liste: Record<string, unknown>[];
 }
@@ -78,4 +79,19 @@ export interface Podcastquelle {
   dateiAdresse(id: number): string;
   /** was der Spieler für eine Folge braucht; `liste` wird die Wiedergabeliste (Vor und Zurück) */
   wiedergabe(folge: Folge, liste?: Folge[]): Promise<Folgenwiedergabe>;
+}
+
+/** Eine geteilte Folge, die der Empfänger ohne Abo hört (RAD-171): Angaben für die Karte und die Wiedergabe */
+export interface GeteilteFolge {
+  titel: string;
+  podcast: string;
+  bild: string;
+  /** Länge in Sekunden, 0 unbekannt */
+  dauer: number;
+  wiedergabe: Folgenwiedergabe;
+}
+
+/** Empfang geteilter Folgen: nur die Basic (dorthin führen alle Links); wirft einen Quellfehler mit lesbarem Text */
+export interface Teilempfang {
+  geteilteFolge(feed: string, guid: string): Promise<GeteilteFolge>;
 }

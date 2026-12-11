@@ -7,6 +7,7 @@ import einstellungen from './einstellungen/zh.js';
 import aufnahmen from './aufnahmen/zh.js';
 import puffer from './puffer/zh.js';
 import einschlafen from './einschlafen/zh.js';
+import teilen from './teilen/zh.js';
 
 export default {
   radio,
@@ -15,6 +16,7 @@ export default {
   aufnahmenAnsicht: aufnahmen,
   puffer,
   einschlafen,
+  teilen,
 
   telefon: {
     fernWahl: "按键控制的设备", fernWeg: "{name} 目前无法连接", fernGestartet: "正在 {name} 上播放",

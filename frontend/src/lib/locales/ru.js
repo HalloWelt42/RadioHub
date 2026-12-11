@@ -7,6 +7,7 @@ import einstellungen from './einstellungen/ru.js';
 import aufnahmen from './aufnahmen/ru.js';
 import puffer from './puffer/ru.js';
 import einschlafen from './einschlafen/ru.js';
+import teilen from './teilen/ru.js';
 
 export default {
   radio,
@@ -15,6 +16,7 @@ export default {
   aufnahmenAnsicht: aufnahmen,
   puffer,
   einschlafen,
+  teilen,
 
   telefon: {
     fernWahl: "Устройство, которым управляют кнопки", fernWeg: "{name} сейчас недоступно", fernGestartet: "Играет на {name}",

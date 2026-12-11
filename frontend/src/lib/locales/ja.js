@@ -7,6 +7,7 @@ import einstellungen from './einstellungen/ja.js';
 import aufnahmen from './aufnahmen/ja.js';
 import puffer from './puffer/ja.js';
 import einschlafen from './einschlafen/ja.js';
+import teilen from './teilen/ja.js';
 
 export default {
   radio,
@@ -15,6 +16,7 @@ export default {
   aufnahmenAnsicht: aufnahmen,
   puffer,
   einschlafen,
+  teilen,
 
   telefon: {
     fernWahl: "ボタンで操作する機器", fernWeg: "{name} に現在接続できません", fernGestartet: "{name} で再生中",

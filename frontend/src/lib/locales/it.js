@@ -7,6 +7,7 @@ import einstellungen from './einstellungen/it.js';
 import aufnahmen from './aufnahmen/it.js';
 import puffer from './puffer/it.js';
 import einschlafen from './einschlafen/it.js';
+import teilen from './teilen/it.js';
 
 export default {
   // === Radio con filtro delle stazioni (RAD-7) ===
@@ -16,6 +17,7 @@ export default {
   aufnahmenAnsicht: aufnahmen,
   puffer,
   einschlafen,
+  teilen,
 
   // === Vista telefono ===
   telefon: {

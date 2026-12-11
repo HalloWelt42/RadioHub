@@ -245,3 +245,37 @@ describe("Leere Liste: Grund und Weg weiter (RAD-149)", () => {
     await expect(spaeter.folgen({})).rejects.toThrow("Problem frist");
   });
 });
+
+describe("Geteilte Folge (RAD-171)", () => {
+  it("liest die Folge ohne Abo und gibt Feed und guid für das Teilen mit", async () => {
+    const { q } = quelle();
+    const g = await q.geteilteFolge(FEED, "f2");
+    expect(g).toMatchObject({ titel: "Folge 2", podcast: "Probe-Podcast", dauer: 3723 });
+    expect(g.wiedergabe.folge).toMatchObject({ guid: "f2", remote_audio_url: "https://beispiel.test/f2.mp3", id: kennung(`${FEED}\nf2`) });
+    expect(g.wiedergabe.abo).toMatchObject({ feed_url: FEED, title: "Probe-Podcast" });
+    expect(await q.abos()).toEqual([]);
+  });
+
+  it("nimmt Stelle und Abo, wenn die Folge schon abonniert ist", async () => {
+    const { q } = quelle();
+    const abo = await q.abonnieren(FEED);
+    const id = kennung(`${FEED}\nf1`);
+    await q.stelleMerken(id, 120);
+    const g = await q.geteilteFolge(FEED, "f1");
+    expect(g.wiedergabe.folge).toMatchObject({ id, podcast_id: abo.id, resume_position: 120 });
+  });
+
+  it("sagt klar, wenn die Folge fehlt oder der Feed gesperrt ist", async () => {
+    await expect(quelle().q.geteilteFolge(FEED, "gibt-es-nicht")).rejects.toMatchObject({ status: 404 });
+    await expect(quelle({ [FEED]: "gesperrt" }).q.geteilteFolge(FEED, "f2")).rejects.toThrow("problem:abruf");
+  });
+
+  it("die Wiedergabe eines Abos trägt guid und Feed", async () => {
+    const { q } = quelle();
+    const abo = await q.abonnieren(FEED);
+    const f = (await q.folgen({ abos: [abo.id] } as never)).folgen[0];
+    const w = await q.wiedergabe(f);
+    expect(w.folge.guid).toBe("f2");
+    expect(w.abo.feed_url).toBe(FEED);
+  });
+});
