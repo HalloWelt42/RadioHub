@@ -351,6 +351,22 @@ App aufgeht, entscheidet das Telefon: Android öffnet Links unter `/RadioHub/` i
 öffnet sie immer in Safari (dort läuft Basic ohne Installation und zeigt dieselbe Karte, hat aber einen eigenen
 Speicher getrennt von der App auf dem Home-Bildschirm).
 
+Ausschnitt als Audiodatei (RAD-172), Folgen in Basic und PRO: oben im Teilen-Fenster wählt Link oder Audiodatei. Die
+Audiodatei ist der echte Ton von Ab bis Bis, höchstens zehn Minuten, und geht als Datei ohne die App an den Empfänger.
+"Ausschnitt erstellen" schneidet; die Anzeige nennt die geschätzte Größe und beim Laden, wie viel schon da ist. Fertig
+stehen Name, Größe und Probehören (eigener Ton, die Wiedergabe hält an), dazu "Datei laden" aufs Gerät und am Telefon
+"Teilen ..." mit dem Teilen des Geräts; als Text gehen Titel, Zeitraum und der Link zur ganzen Folge mit. Jede Änderung
+an Ab oder Bis verwirft die fertige Datei, Schließen ebenso; gespeichert wird nichts. Der Name ist
+`Podcast - Thema - 2.11 bis 7.06.mp3`, bereinigt von Zeichen, die Dateisysteme nicht mögen (Uhrzeiten wie 20:00 werden
+20.00), das Thema wird an einer Wortgrenze gekürzt. Basic schneidet im Browser: sie liest nur die gebrauchten Bytes
+(Range-Abruf) und schneidet MP3 an Rahmengrenzen ohne Neukodierung (`lib/podcasts/ausschnitt/browser.ts`, `mp3.ts`).
+Das geht nur, wenn der Server der Folge fremden Seiten das Lesen erlaubt und die Folge ein MP3 ist; beides prüft das
+Fenster beim Öffnen, und sonst ist Audiodatei gesperrt mit dem Grund und dem Verweis auf PRO. PRO schneidet auf dem Pi
+mit ffmpeg (`GET /api/podcasts/episodes/{id}/ausschnitt?ab&bis&fassung`, `services/ausschnitt.py`): aus der
+gespeicherten Datei, sonst direkt vom Anbieter, MP3 und M4A ohne Neukodierung, andere Formate als MP3; die Datei liegt
+nur bis zur Auslieferung im Arbeitsordner. Bei Folgen mit eingespielter Werbung kann die Stelle beim Anbieter
+verrutschen, weil jeder Abruf andere Werbung bekommen kann.
+
 Einstellungen (RAD-11): links die Bereiche Allgemein, Darstellung, Radio, Wiedergabe, Aufnahmen, Podcasts, Wecker und
 Zeitansage, Ablage, Dienste (Basic: Allgemein, Darstellung, Radio, Wecker und Zeitansage), oben Pfad und Reiter. Jede
 Zeile nennt ihre Geltung: "Alle Geräte" (liegt auf dem Server, wartet mit einem Punkt in der Leiste unten, bis

@@ -57,3 +57,17 @@
   border-radius: var(--r1); background: var(--mulde); color: var(--text-2); font-size: var(--klein); text-decoration: none; }
 .rh-geteilt-pro:hover { color: var(--text); }
 .rh-geteilt-marke { font-family: var(--schrift-zahl); font-weight: 700; letter-spacing: .08em; color: var(--akzent); }
+
+/* Ausschnitt als Audiodatei (RAD-172): Wahl Link oder Datei, Grenze, Stand des Ausschnitts */
+.rh-teilen-art { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rh-teilen-art button { display: inline-flex; justify-content: center; align-items: center; gap: 8px; }
+.rh-teilen-grenze { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: baseline; color: var(--warn); font-size: var(--klein); }
+.rh-teilen-grenze a { color: inherit; }
+.rh-teilen-datei { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px;
+  background: var(--mulde); border-radius: var(--r1); }
+.rh-teilen-datei > i { color: var(--akzent); font-size: 1.25em; }
+.rh-teilen-datei span { display: grid; min-inline-size: 0; }
+.rh-teilen-datei b { overflow-wrap: anywhere; line-height: 1.25; }
+.rh-teilen-datei small { color: var(--text-2); font-size: var(--klein); font-variant-numeric: tabular-nums; }
+.rh-teilen-datei .knopf { padding-inline: 10px; }
+.rh-teilen-art button:disabled { opacity: .4; cursor: not-allowed; }

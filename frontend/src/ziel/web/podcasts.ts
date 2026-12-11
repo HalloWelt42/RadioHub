@@ -3,6 +3,8 @@
 // Wiedergabe, woher eine Folge kommt und wohin Stelle und gehört gehen.
 import { t } from "../../lib/i18n.js";
 import { BrowserPodcastquelle } from "../../lib/podcasts/browser/browser-quelle";
+import { BrowserAusschnitt } from "../../lib/podcasts/ausschnitt/browser";
+import type { Ausschnittquelle } from "../../lib/podcasts/ausschnitt/quelle";
 import { OhneWerbequelle, type Werbequelle } from "../../lib/podcasts/werbung";
 import type { Podcastquelle, Teilempfang } from "../../lib/podcasts/quelle";
 import { browserSpeicher } from "../../lib/radio/statisch";
@@ -20,6 +22,8 @@ export const podcastquelle: Podcastquelle = quelle;
 /** geteilte Folgen ohne Abo hören (RAD-171): alle Links führen auf die Basic */
 export const teilempfang: Teilempfang | null = quelle;
 export const werbequelle: Werbequelle = new OhneWerbequelle();
+/** Ausschnitt als Audiodatei (RAD-172): im Browser, wo der Server der Folge es erlaubt */
+export const ausschnittquelle: Ausschnittquelle = new BrowserAusschnitt();
 
 /** Folgen der Webversion direkt von ihrem Server, Stelle und gehört in den Speicher des Browsers (Folgenweg in lib/wiedergabeweg.js) */
 export const folgenweg = {

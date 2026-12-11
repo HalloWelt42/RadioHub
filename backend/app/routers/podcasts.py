@@ -8,12 +8,13 @@ from urllib.parse import quote, urlparse
 
 from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import FileResponse
+from starlette.background import BackgroundTask
 from pydantic import BaseModel
 from typing import List, Literal, Optional
 
 from ..ablage import orte
 from ..ablage.wiedergabe import ausliefern
-from ..services import durchleiter
+from ..services import ausschnitt, durchleiter
 from ..services.podcast import podcast_service
 
 AUDIO_ENDUNGEN = {".mp3", ".m4a", ".aac", ".ogg", ".opus", ".mp4", ".wav", ".flac"}
@@ -369,6 +370,18 @@ async def folge_als_datei(episode_id: int, request: Request, fassung: str = ""):
     name = name.rsplit("/", 1)[-1]
     return await durchleiter.durchleiten(adresse, request.headers.get("range"),
                                          {"Content-Disposition": f"attachment; filename*=UTF-8''{quote(name)}"})
+
+
+@router.get("/episodes/{episode_id}/ausschnitt")
+async def folge_ausschnitt(episode_id: int, ab: float = Query(..., ge=0), bis: float = Query(..., gt=0), fassung: str = ""):
+    """Ausschnitt der Folge als Audiodatei (RAD-172): höchstens zehn Minuten, aus der gespeicherten Datei oder vom
+    Anbieter, ohne Neukodierung wo möglich. Die Datei wird nach der Auslieferung gelöscht."""
+    try:
+        ergebnis = await ausschnitt.schneiden(episode_id, ab, bis, fassung)
+    except ausschnitt.AusschnittFehler as f:
+        raise HTTPException(f.status, str(f)) from f
+    return FileResponse(ergebnis.datei, media_type=ergebnis.inhaltstyp,
+                        background=BackgroundTask(ergebnis.datei.unlink, missing_ok=True))
 
 
 # === Episode-Position und Status ===

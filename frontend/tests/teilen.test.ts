@@ -1,7 +1,7 @@
 // Teilen (RAD-171): Links auf Basic für Sender und Stellen einer Folge; was der Link trägt, liest die Basic genau so
 // zurück; Ab und Bis bleiben in Ordnung; fremde Felder im Suchteil bleiben stehen.
 import { describe, expect, it } from "vitest";
-import { stellenzeit, teilEntfernen, teilLesen, teilLink } from "../src/lib/teilen";
+import { ausschnittName, stellenzeit, teilEntfernen, teilLesen, teilLink } from "../src/lib/teilen";
 
 const BASIS = "https://beispiel.test/RadioHub";
 const lies = (link: string) => {
@@ -45,5 +45,25 @@ describe("Teilen", () => {
     expect(stellenzeit(0)).toBe("0:00");
     expect(stellenzeit(1346)).toBe("22:26");
     expect(stellenzeit(3969)).toBe("1:06:09");
+  });
+});
+
+describe("Dateiname eines Ausschnitts (HELF-438)", () => {
+  it("Podcast, Thema und Zeitabschnitt, ohne verbotene Zeichen", () => {
+    expect(ausschnittName("Geschichten aus der Geschichte", "GAG584: Wunderbücher", 1346, 1466))
+      .toBe("Geschichten aus der Geschichte - GAG584 Wunderbücher - 22.26 bis 24.26.mp3");
+  });
+
+  it("bereinigt und kürzt lange Themen an einer Wortgrenze", () => {
+    const n = ausschnittName("Lage der Nation", 'LdN506 "Haushalt"? / Rente | <Bahn>\nund mehr Themen, die sehr lang sind und noch länger werden, damit gekürzt wird', 4000, 4180);
+    expect(n).not.toMatch(/[\\/:*?"<>|\n]/);
+    expect(n.length).toBeLessThanOrEqual(120);
+    expect(n).toMatch(/^Lage der Nation - LdN506 Haushalt Rente Bahn und .* - 1\.06\.40 bis 1\.09\.40\.mp3$/);
+  });
+});
+
+describe("namensteil", () => {
+  it("Uhrzeit bleibt lesbar, Doppelpunkt sonst weg", () => {
+    expect(ausschnittName("tagesschau", "tagesschau 20:00 Uhr: Thema", 127, 427)).toBe("tagesschau - tagesschau 20.00 Uhr Thema - 2.07 bis 7.07.mp3");
   });
 });

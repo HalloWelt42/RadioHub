@@ -62,3 +62,20 @@ export function stellenzeit(s: number): string {
   const zwei = (n: number) => String(n).padStart(2, "0");
   return h ? `${h}:${zwei(m)}:${zwei(x)}` : `${m}:${zwei(x)}`;
 }
+
+// Dateiname eines Ausschnitts als Audiodatei (RAD-172)
+/** Teil eines Dateinamens: ohne Zeichen, die Dateisysteme oder Messenger ablehnen, Leerraum zusammengefasst */
+export function namensteil(text: string): string {
+  // Uhrzeiten wie 20:00 bleiben als 20.00 lesbar; sonst sind diese Zeichen in Dateinamen verboten oder heikel
+  return text.normalize("NFC").replace(/(\d):(\d)/g, "$1.$2").replace(/[\u0000-\u001f\u007f/\\:*?"<>|]+/g, " ").replace(/\s+/g, " ").replace(/^[\s.]+|[\s.]+$/g, "");
+}
+
+/** Podcast - Thema - Zeitabschnitt.mp3; das Thema wird gekürzt, wenn der Name zu lang würde */
+export function ausschnittName(podcast: string, thema: string, ab: number, bis: number, endung = "mp3", hoechstens = 120): string {
+  const zeit = `${stellenzeit(ab).replaceAll(":", ".")} bis ${stellenzeit(bis).replaceAll(":", ".")}`;
+  const p = namensteil(podcast).slice(0, 50).trim();
+  const platz = Math.max(10, hoechstens - p.length - zeit.length - endung.length - 7);
+  let t = namensteil(thema);
+  if (t.length > platz) t = t.slice(0, platz).replace(/\s+\S*$/, "").trim() || t.slice(0, platz).trim();
+  return `${[p, t, zeit].filter(Boolean).join(" - ")}.${endung}`;
+}

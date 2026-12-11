@@ -18,6 +18,7 @@ Internetradio, Podcasts und Aufnahmen in der Optik einer HiFi-Anlage, in zwei Au
 - **Aufnahmen und Podcasts:** mitschneiden und schneiden, Abos mit Folgen, als Datei sichern und übernehmen (OPML)
 - **Telefon:** eigene Oberfläche, quer als Wecker für den Nachttisch
 - **Teilen:** Sender oder eine Stelle einer Folge als Link, der Empfänger hört sie ohne Anmeldung in Basic
+- **Ausschnitt als Audiodatei:** bis zu zehn Minuten einer Folge als echte Datei teilen oder laden, in Basic direkt im Browser, in PRO auf dem Pi geschnitten
 - **Darstellung:** HiFi oder Klassisch, hell, dunkel oder nach dem System, Schrift bis sehr groß, 20 Sprachen
 
 | | |
