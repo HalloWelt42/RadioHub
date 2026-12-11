@@ -42,7 +42,7 @@
 .rh-geteilt-zu { margin-inline-start: auto; padding-inline: 10px; }
 .rh-geteilt-quelle { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: start; }
 .rh-geteilt-quelle img, .rh-geteilt-platz { inline-size: 72px; block-size: 72px; object-fit: cover; border-radius: var(--r1); background: var(--mulde);
-  display: grid; place-items: center; font-size: 28px; color: var(--text-3); }
+  display: grid; place-items: center; font-size: 1.75rem; color: var(--text-3); }
 .rh-geteilt-quelle > span { display: grid; gap: 2px; min-inline-size: 0; }
 .rh-geteilt-quelle b { font-size: 1.1em; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .rh-geteilt-quelle small { color: var(--text-2); font-size: var(--klein); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
