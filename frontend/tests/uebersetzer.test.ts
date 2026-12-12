@@ -1,5 +1,5 @@
 // Übersetzerstimme (RAD-130): die Regeln (Vorlauf, Tempo, Auslassen) und das Spielen mit nachgestelltem Ton.
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { naechster, STAU_BIS_S, TEMPO_HOECHSTENS, tempoFuer } from "../src/lib/radio/stimmplan";
 
 const radio = { muted: false, paused: false, currentTime: 0, gespielt: 0, async play() { this.gespielt++; this.paused = false; } };
@@ -45,6 +45,13 @@ class Ton {
 }
 
 describe("Übersetzerstimme", () => {
+  // einmal vorab übersetzen: sonst zahlt der erste Fall das Übersetzen der Module in seiner Frist und reißt sie unter
+  // Last (beim Ausrollen laufen Backend und Oberfläche gleichzeitig); danach frisch, damit jeder Fall neu lädt
+  beforeAll(async () => {
+    await import("../src/lib/radio/mitlesen.svelte");
+    await import("../src/spieler/uebersetzer.svelte");
+    vi.resetModules();
+  }, 60000);
   beforeEach(() => { vi.useFakeTimers(); vi.stubGlobal("Audio", Ton); Object.assign(radio, { muted: false, paused: false, currentTime: 0, gespielt: 0 }); Object.assign(zustand, { isPlaying: true, isPaused: false }); tonAuffrischen.mockClear(); Ton.alle = []; });
   afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.resetModules(); });
 
