@@ -48,4 +48,8 @@ export default {
   dateiLaden: "Save file",
   entsteht: "Made in RadioHub, nothing goes to third-party servers. The link to the full episode is added as text.",
   fehlerAusschnitt: "Clip failed: {grund}",
+  // Bereich als Link, wenn kein Ausschnitt geht (RAD-174)
+  bereichLink: "Range as link",
+  bereichHilfe: "The recipient hears exactly From to To, then it pauses",
+  fehlerTeilen: "Sharing failed: {grund}",
 };

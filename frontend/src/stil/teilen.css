@@ -63,6 +63,7 @@
 .rh-teilen-art button { display: inline-flex; justify-content: center; align-items: center; gap: 8px; }
 .rh-teilen-grenze { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: baseline; color: var(--warn); font-size: var(--klein); }
 .rh-teilen-grenze a { color: inherit; }
+.rh-teilen-bereich { width: 100%; }
 .rh-teilen-datei { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px;
   background: var(--mulde); border-radius: var(--r1); }
 .rh-teilen-datei > i { color: var(--akzent); font-size: 1.25em; }

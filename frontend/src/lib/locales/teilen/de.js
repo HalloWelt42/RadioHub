@@ -48,4 +48,8 @@ export default {
   dateiLaden: "Datei laden",
   entsteht: "Entsteht in RadioHub, nichts geht an fremde Server. Der Link zur ganzen Folge geht als Text mit.",
   fehlerAusschnitt: "Ausschnitt ging nicht: {grund}",
+  // Bereich als Link, wenn kein Ausschnitt geht (RAD-174)
+  bereichLink: "Bereich als Link",
+  bereichHilfe: "Der Empfänger hört genau Ab bis Bis, dann hält es an",
+  fehlerTeilen: "Teilen ging nicht: {grund}",
 };

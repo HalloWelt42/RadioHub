@@ -48,4 +48,8 @@ export default {
   dateiLaden: "Сохранить файл",
   entsteht: "Создаётся в RadioHub, ничего не уходит на чужие серверы. Ссылка на весь выпуск добавляется текстом.",
   fehlerAusschnitt: "Не удалось создать фрагмент: {grund}",
+  // Bereich als Link, wenn kein Ausschnitt geht (RAD-174)
+  bereichLink: "Отрезок ссылкой",
+  bereichHilfe: "Получатель услышит ровно отрезок от С до До, затем пауза",
+  fehlerTeilen: "Не удалось поделиться: {grund}",
 };

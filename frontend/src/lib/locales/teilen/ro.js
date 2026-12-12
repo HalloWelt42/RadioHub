@@ -48,4 +48,8 @@ export default {
   dateiLaden: "Salvează fișierul",
   entsteht: "Se creează în RadioHub, nimic nu ajunge la servere străine. Linkul spre episodul întreg merge ca text.",
   fehlerAusschnitt: "Fragmentul nu a reușit: {grund}",
+  // Bereich als Link, wenn kein Ausschnitt geht (RAD-174)
+  bereichLink: "Interval ca link",
+  bereichHilfe: "Destinatarul aude exact de la De la până la Până la, apoi se oprește",
+  fehlerTeilen: "Partajarea nu a reușit: {grund}",
 };

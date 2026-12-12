@@ -48,4 +48,8 @@ export default {
   dateiLaden: "Tallenna tiedosto",
   entsteht: "Syntyy RadioHubissa, mitään ei lähetetä vieraille palvelimille. Linkki koko jaksoon tulee mukaan tekstinä.",
   fehlerAusschnitt: "Katkelma epäonnistui: {grund}",
+  // Bereich als Link, wenn kein Ausschnitt geht (RAD-174)
+  bereichLink: "Väli linkkinä",
+  bereichHilfe: "Vastaanottaja kuulee tarkalleen Alkaen-Asti-välin, sitten toisto pysähtyy",
+  fehlerTeilen: "Jakaminen epäonnistui: {grund}",
 };

@@ -48,4 +48,8 @@ export default {
   dateiLaden: "Gem fil",
   entsteht: "Laves i RadioHub, intet sendes til fremmede servere. Linket til hele afsnittet følger med som tekst.",
   fehlerAusschnitt: "Klip mislykkedes: {grund}",
+  // Bereich als Link, wenn kein Ausschnitt geht (RAD-174)
+  bereichLink: "Udsnit som link",
+  bereichHilfe: "Modtageren hører præcis Fra til Til, derefter pauser det",
+  fehlerTeilen: "Deling mislykkedes: {grund}",
 };

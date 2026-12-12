@@ -48,4 +48,8 @@ export default {
   dateiLaden: "Enregistrer le fichier",
   entsteht: "Créé dans RadioHub, rien ne part vers des serveurs tiers. Le lien vers l'épisode complet est ajouté en texte.",
   fehlerAusschnitt: "Extrait impossible : {grund}",
+  // Bereich als Link, wenn kein Ausschnitt geht (RAD-174)
+  bereichLink: "Plage en lien",
+  bereichHilfe: "Le destinataire entend exactement de Début à Fin, puis la lecture s'arrête",
+  fehlerTeilen: "Partage impossible : {grund}",
 };

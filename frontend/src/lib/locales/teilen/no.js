@@ -48,4 +48,8 @@ export default {
   dateiLaden: "Lagre fil",
   entsteht: "Lages i RadioHub, ingenting går til fremmede servere. Lenken til hele episoden følger med som tekst.",
   fehlerAusschnitt: "Klippet mislyktes: {grund}",
+  // Bereich als Link, wenn kein Ausschnitt geht (RAD-174)
+  bereichLink: "Utsnitt som lenke",
+  bereichHilfe: "Mottakeren hører nøyaktig Fra til Til, så pauser det",
+  fehlerTeilen: "Deling mislyktes: {grund}",
 };

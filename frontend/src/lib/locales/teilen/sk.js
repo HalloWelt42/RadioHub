@@ -48,4 +48,8 @@ export default {
   dateiLaden: "Uložiť súbor",
   entsteht: "Vzniká v RadioHub, nič nejde na cudzie servery. Odkaz na celý diel ide ako text.",
   fehlerAusschnitt: "Úsek sa nepodaril: {grund}",
+  // Bereich als Link, wenn kein Ausschnitt geht (RAD-174)
+  bereichLink: "Úsek ako odkaz",
+  bereichHilfe: "Príjemca počuje presne Od až Do, potom sa prehrávanie zastaví",
+  fehlerTeilen: "Zdieľanie zlyhalo: {grund}",
 };

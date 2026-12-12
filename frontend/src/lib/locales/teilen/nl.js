@@ -48,4 +48,8 @@ export default {
   dateiLaden: "Bestand opslaan",
   entsteht: "Ontstaat in RadioHub, niets gaat naar externe servers. De link naar de hele aflevering gaat als tekst mee.",
   fehlerAusschnitt: "Fragment mislukt: {grund}",
+  // Bereich als Link, wenn kein Ausschnitt geht (RAD-174)
+  bereichLink: "Bereik als link",
+  bereichHilfe: "De ontvanger hoort precies Van tot Tot, daarna pauzeert het",
+  fehlerTeilen: "Delen mislukt: {grund}",
 };

@@ -48,4 +48,8 @@ export default {
   dateiLaden: "Fájl mentése",
   entsteht: "A RadioHubban készül, semmi nem megy idegen szerverre. A teljes epizód linkje szövegként megy mellé.",
   fehlerAusschnitt: "A részlet nem sikerült: {grund}",
+  // Bereich als Link, wenn kein Ausschnitt geht (RAD-174)
+  bereichLink: "Szakasz linkként",
+  bereichHilfe: "A címzett pontosan a Kezdettől a Végéig hallja, aztán megáll",
+  fehlerTeilen: "A megosztás nem sikerült: {grund}",
 };

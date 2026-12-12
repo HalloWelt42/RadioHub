@@ -8,7 +8,7 @@
   import { BASIC_ADRESSE } from "../lib/ausgabe";
   import { stellenzeit } from "../lib/teilen";
   import { app } from "./app";
-  import { abSetzen, abschnitt, artWaehlen, ausschnitt, ausschnittBytes, ausschnittErstellen, ausschnittLaenge, ausschnittVerwerfen, bisSetzen,
+  import { abSetzen, abschnitt, artWaehlen, bereichWaehlen, ausschnitt, ausschnittBytes, ausschnittErstellen, ausschnittLaenge, ausschnittVerwerfen, bisSetzen,
            dateiLaden, dateiTeilen, istFolge, kannDateiTeilen, kannSystemblatt, kopieren, link, probeSchalten, schalten, SCHRITT_S, systemblatt,
            teilen } from "./teilen.svelte";
   import { PRO_QUELLCODE } from "../lib/ausgabe";
@@ -35,6 +35,13 @@
   const grenzeText = $derived(ausschnitt.grenze ? t(ausschnitt.grenze === "server" ? "teilen.grenzeServer" : "teilen.grenzeFormat", { pro: "\u0000" }).split("\u0000") : []);
   async function erstellen() {
     if (!(await ausschnittErstellen()) && ausschnitt.stand === "fehler") actions.showToast(t("teilen.fehlerAusschnitt", { grund: ausschnitt.fehler }), "error");
+  }
+  async function dateiWeitergeben() {
+    try {
+      await dateiTeilen(titel);
+    } catch (f) {
+      actions.showToast(t("teilen.fehlerTeilen", { grund: (f as Error).message || String(f) }), "error");
+    }
   }
   onDestroy(ausschnittVerwerfen);
   const hinweis = $derived(t("teilen.hinweis", { basic: "\u0000" }).split("\u0000"));
@@ -80,6 +87,11 @@
     </div>
     {#if ausschnitt.grenze}
       <p class="rh-teilen-grenze"><i class="fa-solid fa-lock"></i><span>{grenzeText[0]}<a href={PRO_QUELLCODE} target="_blank" rel="noopener">RadioHub PRO</a>{grenzeText[1] ?? ""}</span></p>
+      <!-- stattdessen der Bereich als Link: der Empfänger hört genau Ab bis Bis (RAD-174) -->
+      {#if !(teilen.mitAb && teilen.mitBis)}
+        <button class="knopf rh-teilen-bereich" type="button" title={t("teilen.bereichHilfe")} onclick={bereichWaehlen}>
+          <i class="fa-solid fa-arrows-left-right-to-line"></i>{t("teilen.bereichLink")}</button>
+      {/if}
     {/if}
     <div class="rh-teilen-stellen">
       {@render zeitzeile("ab", teilen.mitAb, teilen.ab, abSetzen)}
@@ -111,7 +123,7 @@
       {#if ausschnitt.stand === "fertig"}
         <button class="knopf" class:primaer={!(blatt && kannDateiTeilen())} type="button" onclick={dateiLaden}><i class="fa-solid fa-download"></i>{t("teilen.dateiLaden")}</button>
         {#if kannDateiTeilen()}
-          <button class="knopf" class:primaer={blatt} type="button" onclick={() => dateiTeilen(titel)}><i class="fa-solid fa-arrow-up-from-bracket"></i>{t("teilen.systemblatt")}</button>
+          <button class="knopf" class:primaer={blatt} type="button" onclick={dateiWeitergeben}><i class="fa-solid fa-arrow-up-from-bracket"></i>{t("teilen.systemblatt")}</button>
         {/if}
       {:else}
         <button class="knopf primaer" type="button" disabled={ausschnitt.stand === "laeuft" || ausschnittLaenge() < 1} onclick={erstellen}>

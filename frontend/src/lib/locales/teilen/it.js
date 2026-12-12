@@ -48,4 +48,8 @@ export default {
   dateiLaden: "Salva file",
   entsteht: "Creato in RadioHub, niente va a server esterni. Il link all'episodio completo va come testo.",
   fehlerAusschnitt: "Estratto non riuscito: {grund}",
+  // Bereich als Link, wenn kein Ausschnitt geht (RAD-174)
+  bereichLink: "Intervallo come link",
+  bereichHilfe: "Il destinatario ascolta esattamente da Da ad A, poi si mette in pausa",
+  fehlerTeilen: "Condivisione non riuscita: {grund}",
 };

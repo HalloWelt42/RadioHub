@@ -363,7 +363,14 @@ an Ab oder Bis verwirft die fertige Datei, Schließen ebenso; gespeichert wird n
 20.00), das Thema wird an einer Wortgrenze gekürzt. Basic schneidet im Browser: sie liest nur die gebrauchten Bytes
 (Range-Abruf) und schneidet MP3 an Rahmengrenzen ohne Neukodierung (`lib/podcasts/ausschnitt/browser.ts`, `mp3.ts`).
 Das geht nur, wenn der Server der Folge fremden Seiten das Lesen erlaubt und die Folge ein MP3 ist; beides prüft das
-Fenster beim Öffnen, und sonst ist Audiodatei gesperrt mit dem Grund und dem Verweis auf PRO. PRO schneidet auf dem Pi
+Fenster beim Öffnen, und sonst ist Audiodatei gesperrt mit dem Grund und dem Verweis auf PRO. Darunter bietet
+"Bereich als Link" den Ersatz (RAD-174): er schaltet Ab und Bis im Link ein, und weil die Wiedergabe beim Empfänger
+bei Bis anhält (RAD-173), hört er genau diesen Bereich. Die Sperre ist eine Regel jedes Browsers, nicht des Telefons:
+abspielen darf er fremden Ton, die Bytes an die Seite geben nur mit Freigabe des Servers (CORS); auch Mitschneiden
+beim Abspielen ergibt bei fremden Quellen nur Stille. Gemessen am 12.12.2026 an 50 bekannten Podcasts erlauben es
+etwa die Hälfte, darunter die ARD-Sender (tagesschau, NDR, WDR, MDR, hr, rbb, SR, nicht SWR), Deutschlandfunk, ZDF,
+Omny und Megaphone; nicht dagegen podigee, simplecast, anchor, n-tv und die meisten Ketten über podtrac. Lehnt das
+Teilen des Geräts Datei und Text zusammen ab, geht die Datei allein; scheitert auch das, sagt es eine Meldung. PRO schneidet auf dem Pi
 mit ffmpeg (`GET /api/podcasts/episodes/{id}/ausschnitt?ab&bis&fassung`, `services/ausschnitt.py`): aus der
 gespeicherten Datei, sonst direkt vom Anbieter, MP3 und M4A ohne Neukodierung, andere Formate als MP3; die Datei liegt
 nur bis zur Auslieferung im Arbeitsordner. Bei Folgen mit eingespielter Werbung kann die Stelle beim Anbieter

@@ -48,4 +48,8 @@ export default {
   dateiLaden: "Spara fil",
   entsteht: "Skapas i RadioHub, inget går till främmande servrar. Länken till hela avsnittet följer med som text.",
   fehlerAusschnitt: "Klippet misslyckades: {grund}",
+  // Bereich als Link, wenn kein Ausschnitt geht (RAD-174)
+  bereichLink: "Intervall som länk",
+  bereichHilfe: "Mottagaren hör exakt Från till Till, sedan pausar det",
+  fehlerTeilen: "Delning misslyckades: {grund}",
 };

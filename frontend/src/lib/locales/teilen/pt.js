@@ -48,4 +48,8 @@ export default {
   dateiLaden: "Guardar ficheiro",
   entsteht: "Criado no RadioHub, nada vai para servidores externos. O link para o episódio completo segue como texto.",
   fehlerAusschnitt: "Não foi possível criar o excerto: {grund}",
+  // Bereich als Link, wenn kein Ausschnitt geht (RAD-174)
+  bereichLink: "Intervalo como link",
+  bereichHilfe: "O destinatário ouve exatamente de De a Até e depois pausa",
+  fehlerTeilen: "Não foi possível partilhar: {grund}",
 };

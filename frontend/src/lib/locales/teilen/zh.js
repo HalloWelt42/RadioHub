@@ -48,4 +48,8 @@ export default {
   dateiLaden: "保存文件",
   entsteht: "在 RadioHub 中生成，不会发送到外部服务器。完整单集的链接会作为文字附上。",
   fehlerAusschnitt: "片段制作失败: {grund}",
+  // Bereich als Link, wenn kein Ausschnitt geht (RAD-174)
+  bereichLink: "以链接分享片段",
+  bereichHilfe: "对方只会听到从开始到结束的这一段，然后暂停",
+  fehlerTeilen: "分享失败：{grund}",
 };

@@ -48,4 +48,8 @@ export default {
   dateiLaden: "ファイルを保存",
   entsteht: "RadioHub 内で作成され、外部のサーバーには送られません。エピソード全体へのリンクがテキストで添えられます。",
   fehlerAusschnitt: "切り出しに失敗しました: {grund}",
+  // Bereich als Link, wenn kein Ausschnitt geht (RAD-174)
+  bereichLink: "範囲をリンクで",
+  bereichHilfe: "受け取った人は開始から終了までだけを聞き、そこで一時停止します",
+  fehlerTeilen: "共有できませんでした: {grund}",
 };

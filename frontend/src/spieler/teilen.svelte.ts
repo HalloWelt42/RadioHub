@@ -148,6 +148,16 @@ export function artWaehlen(art: "link" | "audio"): void {
   ausschnittVerwerfen();
 }
 
+/** Wo kein Ausschnitt geht (RAD-174): Ab und Bis im Link einschalten; der Empfänger hört genau diesen Bereich, denn
+ *  seine Wiedergabe hält bei Bis an (RAD-173) */
+export function bereichWaehlen(): void {
+  ausschnitt.art = "link";
+  teilen.mitAb = true;
+  teilen.mitBis = true;
+  if (teilen.bis <= teilen.ab) teilen.bis = grenze(teilen.ab + BIS_VORGABE_S);
+  teilen.kopiert = false;
+}
+
 /** Länge des Ausschnitts in Sekunden */
 export const ausschnittLaenge = (): number => Math.max(0, teilen.bis - teilen.ab);
 
@@ -216,14 +226,25 @@ export function dateiLaden(): void {
 export const kannDateiTeilen = (): boolean =>
   !!ausschnitt.datei && typeof navigator !== "undefined" && typeof navigator.canShare === "function" && navigator.canShare({ files: [ausschnitt.datei] });
 
-/** Datei über das Teilen des Geräts, dazu als Text Titel, Abschnitt und der Link zur ganzen Folge; abgebrochen ist kein Fehler */
+/** Datei über das Teilen des Geräts, dazu als Text Titel, Abschnitt und der Link zur ganzen Folge. Abgebrochen ist kein
+ *  Fehler; lehnt das Gerät Datei und Text zusammen ab, geht die Datei allein, und scheitert auch das, wirft es (die
+ *  Oberfläche meldet es), statt still nichts zu tun (RAD-174). */
 export async function dateiTeilen(titel: string): Promise<void> {
   if (!ausschnitt.datei) return;
   const text = `${titel} (${stellenzeit(teilen.ab)} - ${stellenzeit(teilen.bis)})\n${teilLink({ ...(teilziel() as Extract<Teilziel, { art: "stelle" }>), ab: teilen.ab, bis: teilen.bis })}`;
   try {
     await navigator.share({ files: [ausschnitt.datei], title: titel, text });
-  } catch { /* abgebrochen */ }
+  } catch (f) {
+    if (abgebrochen(f)) return;
+    try {
+      await navigator.share({ files: [ausschnitt.datei] });
+    } catch (g) {
+      if (!abgebrochen(g)) throw g;
+    }
+  }
 }
+
+const abgebrochen = (f: unknown): boolean => (f as { name?: string })?.name === "AbortError";
 
 if (typeof window !== "undefined") window.addEventListener("pagehide", () => ausschnittVerwerfen());
 

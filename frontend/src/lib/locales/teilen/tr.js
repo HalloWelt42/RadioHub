@@ -48,4 +48,8 @@ export default {
   dateiLaden: "Dosyayı kaydet",
   entsteht: "RadioHub içinde oluşur, hiçbir şey yabancı sunuculara gitmez. Bölümün tamamının bağlantısı metin olarak eklenir.",
   fehlerAusschnitt: "Kesit oluşturulamadı: {grund}",
+  // Bereich als Link, wenn kein Ausschnitt geht (RAD-174)
+  bereichLink: "Aralık bağlantı olarak",
+  bereichHilfe: "Alıcı tam olarak Başlangıç ile Bitiş arasını duyar, sonra durur",
+  fehlerTeilen: "Paylaşılamadı: {grund}",
 };

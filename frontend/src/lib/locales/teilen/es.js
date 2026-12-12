@@ -48,4 +48,8 @@ export default {
   dateiLaden: "Guardar archivo",
   entsteht: "Se crea en RadioHub, nada va a servidores ajenos. El enlace al episodio completo va como texto.",
   fehlerAusschnitt: "No se pudo crear el fragmento: {grund}",
+  // Bereich als Link, wenn kein Ausschnitt geht (RAD-174)
+  bereichLink: "Rango como enlace",
+  bereichHilfe: "El destinatario escucha exactamente de Desde a Hasta y luego se pausa",
+  fehlerTeilen: "No se pudo compartir: {grund}",
 };

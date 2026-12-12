@@ -48,4 +48,8 @@ export default {
   dateiLaden: "Zapisz plik",
   entsteht: "Powstaje w RadioHub, nic nie trafia na obce serwery. Link do całego odcinka idzie jako tekst.",
   fehlerAusschnitt: "Nie udało się utworzyć fragmentu: {grund}",
+  // Bereich als Link, wenn kein Ausschnitt geht (RAD-174)
+  bereichLink: "Zakres jako link",
+  bereichHilfe: "Odbiorca usłyszy dokładnie od Od do Do, potem pauza",
+  fehlerTeilen: "Udostępnianie nie powiodło się: {grund}",
 };
