@@ -24,7 +24,7 @@ export interface Podcastfaehigkeiten {
 /** Was der Spieler zum Abspielen einer Folge braucht (in seinem Format). Jede Quelle legt `guid` an die Folge und
  *  `feed_url` an das Abo: daraus baut das Teilen den Link (RAD-171). */
 export interface Folgenwiedergabe {
-  folge: Record<string, unknown> & { guid?: string };
+  folge: Record<string, unknown> & { id: number; guid?: string };
   abo: Record<string, unknown> & { feed_url?: string };
   /** die Liste für Vor und Zurück, im selben Format */
   liste: Record<string, unknown>[];

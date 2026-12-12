@@ -9,6 +9,7 @@
   import { appPfad } from "../lib/router.js";
   import { PRO_QUELLCODE } from "../lib/ausgabe";
   import { stellenzeit, teilEntfernen, teilLesen } from "../lib/teilen";
+  import { haltstelle, haltstelleStarten } from "../spieler/haltstelle.svelte";
   import type { GeteilteFolge, Teilempfang } from "../lib/podcasts/quelle";
   import type { Podcastquelle } from "../lib/podcasts/quelle";
   import type { Senderquelle } from "../lib/radio/quelle";
@@ -31,6 +32,8 @@
   let arbeitet = $state(false);
 
   onMount(() => {
+    // der geteilte Bereich hält bei Bis an (RAD-173); gesetzt wird der Halt nur hier, darum wacht er von hier aus
+    haltstelleStarten(() => actions.pause());
     if (ziel?.art === "sender") {
       offen = true;
       senderquelle.sender(ziel.uuid).then((s) => { sender = s; favorit = !!s?.favorit; if (!s) fehler = t("teilen.fehltSender"); })
@@ -68,7 +71,12 @@
 
   const hoeren = (vonVorn = false) => sicher(async () => {
     if (sender) await actions.playStation(await senderquelle.wiedergabe(sender));
-    else if (folge) actions.playEpisode({ ...folge.wiedergabe.folge, resume_position: vonVorn ? 0 : ab ?? 0 }, folge.wiedergabe.abo);
+    else if (folge) {
+      // der geteilte Bereich endet bei Bis (RAD-173); von vorn hört man die ganze Folge
+      if (!vonVorn && bis !== null) haltstelle.setzen(folge.wiedergabe.folge.id, bis);
+      else haltstelle.aufheben();
+      actions.playEpisode({ ...folge.wiedergabe.folge, resume_position: vonVorn ? 0 : ab ?? 0 }, folge.wiedergabe.abo);
+    }
     schliessen();
   });
 

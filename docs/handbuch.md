@@ -343,8 +343,10 @@ Geräts vorn (Nachrichten, Messenger), am Rechner das Kopieren mit Meldung. Jede
 PRO oder Basic entsteht: `https://hallowelt42.github.io/RadioHub/radio/<Kennung>?geteilt` für einen Sender,
 `.../podcasts?geteilt&feed=<Feed>&folge=<guid>&ab=<Sekunden>&bis=<Sekunden>` für eine Stelle (`lib/teilen.ts`).
 Der Empfänger sieht beim Öffnen die Karte "Mit dir geteilt" mit Bild, Lage der Stelle in der Folge und dem großen Knopf
-"Ab 22:26 hören" (Browser spielen erst nach einem Tipp); danach hört er die ganze Folge weiter wie mit einem
-vorübergehenden Abo, nichts wird angelegt. Daneben Von vorn und Abonnieren, beim Sender Favorit und Ähnliche (Suche
+"Ab 22:26 hören" (Browser spielen erst nach einem Tipp). Hat der Link ein Bis, hält die Wiedergabe dort einmal an
+(RAD-173, `spieler/haltstelle.svelte.ts`, die Karte setzt den Halt und wacht über das Tonelement); Play hört von dort
+weiter, ein Sprung hinter Bis oder eine andere Folge hebt den Halt auf, Von vorn spielt ohne Halt. Danach hört er die
+ganze Folge weiter wie mit einem vorübergehenden Abo, nichts wird angelegt. Daneben Von vorn und Abonnieren, beim Sender Favorit und Ähnliche (Suche
 nach dem ersten Genre). Unten die Brücke zu PRO. Schließen nimmt die Felder des Teilens aus der Adresse. Feeds, die der
 Browser nicht lesen darf, gehen nur in PRO; die Karte sagt das wie die Podcastliste. Ob ein Link in der installierten
 App aufgeht, entscheidet das Telefon: Android öffnet Links unter `/RadioHub/` in der installierten Basic, das iPhone
