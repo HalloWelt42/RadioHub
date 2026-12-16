@@ -25,7 +25,7 @@ from ..ablage import AblageFehler, ablage, orte
 from ..database import db_session
 from ..config import DATA_DIR, get_arbeit_dir, get_cache_dir
 from ..einstellungen import stand as einstellungen_stand
-from . import archiv, archivfolgen, tondatei
+from . import archiv, archivfolgen, seitenquellen, tondatei
 from .config_service import config_service
 
 logger = logging.getLogger("radiohub.podcast")
@@ -1113,9 +1113,13 @@ class PodcastService:
     # =========================================================================
 
     async def _parse_feed(self, feed_url: str) -> Optional[dict]:
-        """RSS-Feed laden und parsen mit iTunes-Namespace-Support"""
+        """RSS-Feed laden und parsen mit iTunes-Namespace-Support; Adressen einer Seitenquelle (die ganze Reihe steht auf
+        der Seite des Anbieters, nicht im Feed) liest diese Quelle (RAD-176)."""
         try:
             client = await self._get_client()
+            quelle = seitenquellen.quelle_fuer(feed_url)
+            if quelle is not None:
+                return await quelle.lesen(client, feed_url, self._feed_zerlegen)
             resp = await client.get(feed_url, headers={"User-Agent": "RadioHub/0.2"})
 
             if resp.status_code != 200:
