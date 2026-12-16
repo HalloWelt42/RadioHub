@@ -578,8 +578,8 @@ def test_folgen_nachtragen_die_der_feed_nicht_mehr_fuehrt(client):
 
 
 def test_eigene_sammlung_ohne_feed(client):
-    """RAD-176: eine eigene Sammlung hat keinen Feed; Folgen ohne Tonadresse gehen nur dort, mit Kennung, und das
-    Aktualisieren ruft nichts ab."""
+    """RAD-176: eine eigene Sammlung hat keinen Feed, das Aktualisieren ruft nichts ab; Folgen ohne Tonadresse brauchen
+    eine Kennung (auch in gewöhnlichen Abos, etwa eine lange Fassung, die es nur als eigene Datei gibt)."""
     abo = client.post("/api/podcasts/sammlung", json={"titel": "Mitschnitte", "autor": "Sender"}).json()["id"]
     try:
         folge = {"titel": "Sendung vom 17.08.2009", "erschienen": "2009-08-17T22:00:00", "kennung": "bm_090817"}
@@ -589,8 +589,9 @@ def test_eigene_sammlung_ohne_feed(client):
         with db_session() as conn:
             anderes = conn.execute("INSERT INTO podcast_subscriptions (feed_url, title) VALUES (?, 'x')",
                                    (f"https://feed.test/{uuid.uuid4().hex}",)).lastrowid
-        assert client.post(f"/api/podcasts/{anderes}/folgen", json=[folge]).status_code == 422
+        assert client.post(f"/api/podcasts/{anderes}/folgen", json=[folge]).json() == {"neu": 1}   # etwa eine lange Fassung
     finally:
         with db_session() as conn:
-            conn.execute("DELETE FROM podcast_episodes WHERE podcast_id = ?", (abo,))
+            conn.execute("DELETE FROM podcast_episodes WHERE podcast_id IN (SELECT id FROM podcast_subscriptions "
+                         "WHERE id = ? OR title = 'x')", (abo,))
             conn.execute("DELETE FROM podcast_subscriptions WHERE id = ? OR title = 'x'", (abo,))

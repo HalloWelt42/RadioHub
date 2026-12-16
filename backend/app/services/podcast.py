@@ -293,14 +293,14 @@ class PodcastService:
     def folgen_nachtragen(self, podcast_id: int, folgen: list[dict]) -> int:
         """Folgen, die der Feed nicht mehr führt, aus einer anderen Quelle nachtragen (alte Podcastseite, Aufnahme im
         Archiv); jede wie aus dem Feed (`_folge_einfuegen`), Kennung guid. Der Abruf des Feeds fügt nur hinzu, darum
-        bleiben sie. Liefert, wie viele neu sind. Nicht bei Archiv-Abos: deren Folgen kommen nur aus dem Archiv."""
+        bleiben sie. Eine Folge ohne Tonadresse (es gibt sie nur als eigene Datei, etwa eine lange Fassung) braucht eine
+        Kennung und spielt erst, wenn ihre Datei übernommen ist. Liefert, wie viele neu sind. Nicht bei Archiv-Abos: deren
+        Folgen kommen nur aus dem Archiv."""
         sub = self._abo_zeile(podcast_id)
         if sub is None:
             raise PodcastFehler("Podcast nicht gefunden", 404)
         if sub["archiv_feed"]:
             raise PodcastFehler("Ein Archiv-Abo bekommt seine Folgen nur aus dem Archiv", 409)
-        if not ist_sammlung(sub["feed_url"]) and any(not f["audio_url"] for f in folgen):
-            raise PodcastFehler("Ohne Tonadresse gehen Folgen nur in eine eigene Sammlung", 422)
         if any(not f["guid"] for f in folgen):
             raise PodcastFehler("Eine Folge ohne Tonadresse braucht eine Kennung", 422)
         with db_session() as conn:
