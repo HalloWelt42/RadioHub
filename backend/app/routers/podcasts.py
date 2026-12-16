@@ -50,7 +50,9 @@ class AnheftenUpdate(BaseModel):
     an: bool
 
 class ArtUpdate(BaseModel):
+    """Einordnung eines Abos: Art (Menüpunkt) und unter Hörspiele die Gattung (Hörspiel oder Hörbuch)."""
     art: Literal["podcast", "hoerspiel"]
+    gattung: Literal["hoerspiel", "hoerbuch"] = "hoerspiel"
 
 
 class SortierungUpdate(BaseModel):
@@ -222,8 +224,9 @@ async def anheften(podcast_id: int, req: AnheftenUpdate):
 
 @router.put("/{podcast_id}/art")
 async def art_setzen(podcast_id: int, req: ArtUpdate):
-    """Art des Abos (RAD-181): Podcast oder Hörspiel; legt fest, unter welchem Menüpunkt es steht."""
-    if not await podcast_service.art_setzen(podcast_id, req.art):
+    """Art des Abos (RAD-181): Podcast oder Hörspiel legt den Menüpunkt fest; unter Hörspiele sagt die Gattung, ob es ein
+    Hörspiel oder ein Hörbuch ist."""
+    if not await podcast_service.art_setzen(podcast_id, req.art, req.gattung):
         raise HTTPException(404, "Podcast nicht gefunden")
     return {"success": True}
 

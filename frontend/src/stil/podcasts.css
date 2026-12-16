@@ -48,6 +48,9 @@
 .rh-nadel.an i { rotate: -30deg; }
 .rh-angeheftet { color: var(--akzent); }
 .rh-auto { color: var(--gut); font-size: .85em; margin-left: 4px; }
+/* Kennzeichen Hörbuch (RAD-181): unter Hörspiele klar von Hörspielen getrennt */
+.rh-gattung { color: var(--text-2); font-size: .85em; margin-left: 4px; }
+.rh-gattung-text { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; }
 .rh-abos-hinweis { display: flex; gap: 8px; align-items: center; margin: 8px 8px 0; font-size: var(--klein); }
 
 /* Kopf eines gewählten Abos über der Liste */

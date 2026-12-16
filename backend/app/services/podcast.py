@@ -56,6 +56,7 @@ FOLGENFILTER: dict[str, str] = {
 }
 FOLGENSORTIERUNG = {"published_at", "title", "duration"}
 ABOARTEN = ("podcast", "hoerspiel")
+GATTUNGEN = ("hoerspiel", "hoerbuch")       # was ein Werk unter Hörspiele ist (RAD-181)
 
 
 def _bilder_dir(podcast_id: int) -> Path:
@@ -632,12 +633,17 @@ class PodcastService:
             c = conn.execute("UPDATE podcast_subscriptions SET angeheftet = ? WHERE id = ?", (1 if an else 0, podcast_id))
             return c.rowcount > 0
 
-    async def art_setzen(self, podcast_id: int, art: str) -> bool:
-        """Art des Abos (RAD-181): Podcast oder Hörspiel, bestimmt den Menüpunkt. False ohne Abo."""
+    async def art_setzen(self, podcast_id: int, art: str, gattung: str = "hoerspiel") -> bool:
+        """Art des Abos (RAD-181): Podcast oder Hörspiel, bestimmt den Menüpunkt; die Gattung (Hörspiel oder Hörbuch) gilt
+        unter Hörspiele, ein Podcast trägt die Vorgabe. False ohne Abo."""
         if art not in ABOARTEN:
             raise PodcastFehler(f"Unbekannte Art: {art}", 422)
+        if gattung not in GATTUNGEN:
+            raise PodcastFehler(f"Unbekannte Gattung: {gattung}", 422)
+        gattung = gattung if art == "hoerspiel" else GATTUNGEN[0]
         with db_session() as conn:
-            return conn.execute("UPDATE podcast_subscriptions SET art = ? WHERE id = ?", (art, podcast_id)).rowcount > 0
+            return conn.execute("UPDATE podcast_subscriptions SET art = ?, gattung = ? WHERE id = ?",
+                                (art, gattung, podcast_id)).rowcount > 0
 
     async def sortierung_setzen(self, podcast_id: int, sortierung: str) -> bool:
         """Sortierung der Folgen dieses Abos merken (neu, alt, titel, laenge; leer: die der Ansicht)."""

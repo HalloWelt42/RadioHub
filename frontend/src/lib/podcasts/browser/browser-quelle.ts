@@ -6,7 +6,7 @@
 import { NichtGefunden, Quellfehler } from "../../radio/statisch/fehler";
 import type { Speicher } from "../../radio/statisch/speicher";
 import type { Folgenwiedergabe, GeteilteFolge, Podcastfaehigkeiten, Podcastquelle, Teilempfang } from "../quelle";
-import type { Abo, Aboart, Aktualisierungsstand, Covervorschlag, Folge, Folgenabfrage, Folgenfilter, Folgenseite, Folgensortierung, Fundstueck, Ordner,
+import type { Abo, Aboart, Gattung, Aktualisierungsstand, Covervorschlag, Folge, Folgenabfrage, Folgenfilter, Folgenseite, Folgensortierung, Fundstueck, Ordner,
   Podcastsortierung } from "../typen";
 import { ablageLesen, ablageSchreiben, kennung, type AboDaten, type Podcastablage } from "./ablage";
 import { Feedfehler, feedLesen, type FeedFolge, type Feedinhalt } from "./feed";
@@ -271,7 +271,7 @@ export class BrowserPodcastquelle implements Podcastquelle, Teilempfang {
     const ungehoert = folgen.filter((f) => !this.stand(f.id)?.gehoert);
     const juenger = (ms: number) => ungehoert.filter((f) => f.datum && jetzt - Date.parse(f.datum) < ms).length;
     return {
-      id: d.id, art: d.art ?? "podcast", titel: d.titel || d.feed, autor: d.autor, beschreibung: d.beschreibung, bild: d.bild, feed: d.feed,
+      id: d.id, art: d.art ?? "podcast", gattung: d.gattung ?? "hoerspiel", titel: d.titel || d.feed, autor: d.autor, beschreibung: d.beschreibung, bild: d.bild, feed: d.feed,
       autoLaden: false, angeheftet: d.angeheftet, sortierung: d.sortierung, ordnerId: d.ordnerId, aktualisiert: d.aktualisiert,
       folgen: folgen.length, gespeichert: 0, ungehoert: ungehoert.length, heuteUngehoert: juenger(TAG_MS), wocheUngehoert: juenger(7 * TAG_MS), monatUngehoert: juenger(30 * TAG_MS),
       dauerGesamt: folgen.reduce((s, f) => s + f.dauer, 0), werbungUeberspringen: false, werbungPruefen: false, werbungFolgen: 0,
@@ -407,9 +407,9 @@ export class BrowserPodcastquelle implements Podcastquelle, Teilempfang {
     this.aendern((a) => void (a.abos.find((x) => x.id === id)!.angeheftet = an));
   }
 
-  async artSetzen(id: number, art: Aboart): Promise<void> {
+  async artSetzen(id: number, art: Aboart, gattung: Gattung): Promise<void> {
     this.aboDaten(id);
-    this.aendern((a) => void (a.abos.find((x) => x.id === id)!.art = art));
+    this.aendern((a) => void Object.assign(a.abos.find((x) => x.id === id)!, { art, gattung: art === "hoerspiel" ? gattung : "hoerspiel" }));
   }
 
   async coverVorschlaege(): Promise<Covervorschlag[]> {

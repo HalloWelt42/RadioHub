@@ -2,7 +2,7 @@
 // Folgen wissen und ändern. Die volle App setzt sie gegen das Backend um (backend.ts). Was eine Umsetzung nicht kann,
 // meldet sie in `faehig`; die Ansichten zeigen den Teil dann nicht (keine toten Knöpfe), wie bei der Senderquelle.
 // Die Webversion liest alles im Browser (browser/browser-quelle.ts, RAD-102); welche gilt, sagt das Bauziel ($ziel/podcasts).
-import type { Abo, Aboart, Aktualisierungsstand, Covervorschlag, Folge, Folgenabfrage, Folgendatei, Folgenseite, Fundstueck, Ordner, Podcastsortierung } from "./typen";
+import type { Abo, Aboart, Aktualisierungsstand, Covervorschlag, Folge, Folgenabfrage, Folgendatei, Folgenseite, Fundstueck, Gattung, Ordner, Podcastsortierung } from "./typen";
 
 export interface Podcastfaehigkeiten {
   /** im Verzeichnis suchen und abonnieren */
@@ -47,8 +47,8 @@ export interface Podcastquelle {
   autoLaden(id: number, an: boolean): Promise<void>;
   /** oben anheften oder lösen */
   anheften(id: number, an: boolean): Promise<void>;
-  /** Art des Abos (RAD-181): unter welchem Menüpunkt es steht */
-  artSetzen(id: number, art: Aboart): Promise<void>;
+  /** Art des Abos (RAD-181): unter welchem Menüpunkt es steht; unter Hörspiele mit der Gattung (Hörspiel oder Hörbuch) */
+  artSetzen(id: number, art: Aboart, gattung: Gattung): Promise<void>;
   /** Covervorschläge aus dem Netz, gesucht nach `suche` oder dem Titel (nur mit `faehig.cover`) */
   coverVorschlaege(id: number, suche?: string): Promise<Covervorschlag[]>;
   /** einen Vorschlag als eigenes Cover übernehmen */

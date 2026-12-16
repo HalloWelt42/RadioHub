@@ -3,6 +3,7 @@
   // Stand, Länge; Speichern (in der Kellerwolke), Herunterladen (als Datei auf dieses Gerät), Gehört, Details. Eine
   // gespeicherte Folge zu löschen fragt vorher und nennt die Datei (Nutzerdatei, kommt in den Papierkorb).
   import { t } from "../../lib/i18n.svelte.js";
+  import { ARTEN } from "../../lib/podcasts/arten";
   import { datumKurz, kapitelBei, megabyte, minuten, restAngabe, standVon, stelleText, weiterAb, tageHer, textAus } from "../../lib/podcasts/anzeige";
   import { untrack } from "svelte";
   import { podcastquelle, type Abo, type Folge } from "../../lib/podcasts";
@@ -43,6 +44,8 @@
 
   const stand = $derived(standVon(folge));
   const kapitel = $derived(kapitelBei(folge));
+  /** Eigenschaften der Art des Abos (RAD-181): Hörspiele ohne Werbetasten, Verweis unter ihrem Menüpunkt */
+  const art = $derived(ARTEN[abo?.art ?? "podcast"]);
   const gehoert = $derived(stand.art === "gehoert");
   const aboTitel = $derived(abo?.titel ?? folge.aboTitel ?? "");
   const tage = $derived(tageHer(folge.datum));
@@ -125,8 +128,8 @@
             {weiterAb(folge) ? t("podcastAnsicht.weiterAb", { zeit: stelleText(folge.stelle) }) : t("podcastAnsicht.hoeren")}</button>
           {#if weiterAb(folge)}<button class="knopf" type="button" onclick={onvorn}><i class="fa-solid fa-backward-fast"></i>{t("podcastAnsicht.vonVorn")}</button>{/if}
           {#if kannTranskript}{@render lesetaste()}{/if}
-          {#if podcastquelle.faehig.werbung}<Werbetasten {werbung} {folge} {abo} {spielt} />{/if}
-          {#if aboTitel}<a class="knopf still" href="/podcasts/{folge.aboId}" onclick={(e) => { e.preventDefault(); onabo(); }}><i class="fa-solid fa-podcast"></i>{aboTitel}</a>{/if}
+          {#if podcastquelle.faehig.werbung && art.werbung}<Werbetasten {werbung} {folge} {abo} {spielt} />{/if}
+          {#if aboTitel}<a class="knopf still" href="{art.pfad}/{folge.aboId}" onclick={(e) => { e.preventDefault(); onabo(); }}><i class="fa-solid {art.symbol}"></i>{aboTitel}</a>{/if}
         </div>
         <Werbeteil {werbung} {folge} {onanhoeren} />
         {#if folge.kapitel.length}

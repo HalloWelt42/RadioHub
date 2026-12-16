@@ -2,7 +2,7 @@
 // Seiten zählt das Backend ab einer Stelle (offset); der Zeiger der nächsten Seite ist diese Stelle als Text.
 // Bilder kommen über die eigene App, nie direkt von fremden Servern.
 import type { Folgenwiedergabe, Podcastfaehigkeiten, Podcastquelle } from "./quelle";
-import { ABOARTEN, PODCASTSORTIERUNG, type Abo, type Aboart, type Covervorschlag, type Kapitel, type Aktualisierungsstand, type Folge, type Folgenabfrage, type Folgendatei, type Folgenfilter, type Folgenseite,
+import { ABOARTEN, PODCASTSORTIERUNG, type Abo, type Aboart, type Gattung, type Covervorschlag, type Kapitel, type Aktualisierungsstand, type Folge, type Folgenabfrage, type Folgendatei, type Folgenfilter, type Folgenseite,
   type Folgensortierung, type Fundstueck, type Ordner, type Podcastsortierung } from "./typen";
 
 /** der Teil von lib/api.js, den die Quelle braucht */
@@ -59,7 +59,7 @@ export class BackendPodcastquelle implements Podcastquelle {
   private abo(r: Roh): Abo {
     this.rohAbos.set(r.id, r);
     return {
-      id: r.id, art: ABOARTEN.includes(r.art) ? r.art : "podcast", titel: text(r.title), autor: text(r.author), beschreibung: text(r.description), bild: r.hat_bild === false ? "" : this.aboBild(r.id),
+      id: r.id, art: ABOARTEN.includes(r.art) ? r.art : "podcast", gattung: r.gattung === "hoerbuch" ? "hoerbuch" : "hoerspiel", titel: text(r.title), autor: text(r.author), beschreibung: text(r.description), bild: r.hat_bild === false ? "" : this.aboBild(r.id),
       feed: text(r.feed_url), autoLaden: !!r.auto_download, angeheftet: !!r.angeheftet,
       sortierung: PODCASTSORTIERUNG.includes(r.sortierung) ? r.sortierung : "", ordnerId: r.ordner_id || null, aktualisiert: text(r.last_updated),
       folgen: zahl(r.episode_count), gespeichert: zahl(r.downloaded_count), ungehoert: zahl(r.unplayed_count), heuteUngehoert: zahl(r.today_unplayed),
@@ -130,8 +130,8 @@ export class BackendPodcastquelle implements Podcastquelle {
     await this.api.fetch(`/api/podcasts/${id}/anheften`, { method: "PUT", body: JSON.stringify({ an }) });
   }
 
-  async artSetzen(id: number, art: Aboart): Promise<void> {
-    await this.api.fetch(`/api/podcasts/${id}/art`, { method: "PUT", body: JSON.stringify({ art }) });
+  async artSetzen(id: number, art: Aboart, gattung: Gattung): Promise<void> {
+    await this.api.fetch(`/api/podcasts/${id}/art`, { method: "PUT", body: JSON.stringify({ art, gattung }) });
   }
 
   async coverVorschlaege(id: number, suche?: string): Promise<Covervorschlag[]> {

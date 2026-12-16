@@ -11,6 +11,7 @@
   import { t } from "../../lib/i18n.svelte.js";
   import { angeboteneWahl, podcastquelle, type Abo, type Aboart, type Folge, type Folgenwahl, type Ordner } from "../../lib/podcasts";
   import { kapitelBei, standVon } from "../../lib/podcasts/anzeige";
+  import { HOERBUCH, einordnungVon } from "../../lib/podcasts/arten";
   import AboBild from "./AboBild.svelte";
   import OrdnerKopf from "./OrdnerKopf.svelte";
   import Neuzahl from "./Neuzahl.svelte";
@@ -158,7 +159,7 @@
     <span class="rh-griff" draggable="true" title={t("podcastAnsicht.ziehenHilfe")} aria-hidden="true"
           ondragstart={(e) => ziehen(e, { art: "abo", abo: a })} ondragend={ende}><i class="fa-solid fa-grip-vertical"></i></span>
     <AboBild abo={a} klein />
-    <span class="rh-abo-name">{a.titel}{#if a.autoLaden} <i class="fa-solid fa-cloud-arrow-down rh-auto" title={t("podcastAnsicht.autoHilfe")}></i>{/if}</span>
+    <span class="rh-abo-name">{a.titel}{#if einordnungVon(a) === "hoerbuch"} <i class="fa-solid {HOERBUCH.symbol} rh-gattung" title={t(HOERBUCH.text)} aria-label={t(HOERBUCH.text)}></i>{/if}{#if a.autoLaden} <i class="fa-solid fa-cloud-arrow-down rh-auto" title={t("podcastAnsicht.autoHilfe")}></i>{/if}</span>
     <span class="rh-abo-ende">
       <Neuzahl abos={[a]} />
       <button class="rh-nadel" class:an={a.angeheftet} type="button" aria-pressed={a.angeheftet}
@@ -192,7 +193,7 @@
             <button class="rh-facette rh-abo rh-weiter" type="button" title={f.titel} onclick={() => onweiter(f)}>
               {#if a}<AboBild abo={a} klein />{/if}
               <span class="rh-abo-name"><span>{a?.titel ?? f.aboTitel ?? ""}</span>
-                <small>{f.titel}{#if k} · {t("podcastAnsicht.hoerspiel.kapitelStand", { k: k.nummer, n: k.von })}{/if}</small></span>
+                <small>{f.titel}{#if k}{` · ${t("podcastAnsicht.hoerspiel.kapitelStand", { k: k.nummer, n: k.von })}`}{/if}</small></span>
               <span class="rh-abo-ende rh-weiter-anteil">{Math.round(standVon(f).anteil * 100)} %</span>
             </button>
           {/each}

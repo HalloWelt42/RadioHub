@@ -23,7 +23,7 @@
   import { hoerenAb } from "../../spieler/aktionen";
   import { werbesprung } from "../../spieler/werbesprung.svelte";
   import Leerhinweis from "./Leerhinweis.svelte";
-  import { ARTEN, abosDerArt, ordnerDerArt, reihenfolgeEinsetzen } from "../../lib/podcasts/arten";
+  import { ARTEN, HOERBUCH, abosDerArt, nachEinordnung, ordnerDerArt, reihenfolgeEinsetzen } from "../../lib/podcasts/arten";
   import CoverSuche from "./CoverSuche.svelte";
 
   const liste = new Folgenliste(podcastquelle);
@@ -300,8 +300,9 @@
       {:else}
         {#if einAbo}
           <AboKopf abo={einAbo} {auftrag} arbeitet={aktualisiert} kannSpeichern={kann.speichern} kannWerbung={kann.werbung} kannCover={kann.cover}
-                   onart={(neu) => void sicher(async () => { await aboliste.artSetzen(einAbo.id, neu);
-                     meldung(ARTEN[neu].symbol, einAbo.titel, t(ARTEN[neu].text)); })}
+                   onart={(neu) => void sicher(async () => { await aboliste.einordnen(einAbo.id, neu);
+                     const art = ARTEN[nachEinordnung(neu).art];
+                     meldung(neu === "hoerbuch" ? HOERBUCH.symbol : art.symbol, einAbo.titel, t(neu === "hoerbuch" ? HOERBUCH.text : art.text)); })}
                    oncover={() => (coverFuer = einAbo.id)} onauto={(an) => void sicher(() => aboliste.autoLaden(einAbo.id, an))}
                    onaktualisieren={() => void aktualisieren(einAbo.id)} onallespeichern={() => void alleSpeichern(einAbo.id)}
                    onanheften={() => void sicher(() => aboliste.anheften(einAbo.id, !einAbo.angeheftet))}

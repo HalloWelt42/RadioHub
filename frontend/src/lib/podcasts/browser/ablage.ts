@@ -1,7 +1,7 @@
 // Was die Webversion über Podcasts im Browser behält (RAD-102): Abos mit den eigenen Angaben, Ordner und je Folge Stelle
 // und gehört. Die Folgen selbst nicht: sie kommen bei jedem Start frisch aus dem Feed. Ein Schlüssel, ein JSON.
 import type { Speicher } from "../../radio/statisch/speicher";
-import type { Aboart, Ordner, Podcastsortierung } from "../typen";
+import type { Aboart, Gattung, Ordner, Podcastsortierung } from "../typen";
 
 export const PODCAST_SCHLUESSEL = "radiohub.web.podcasts";
 
@@ -15,6 +15,8 @@ export interface AboDaten {
   angeheftet: boolean;
   /** fehlt in früher gespeicherten Abos: dann Podcast (RAD-181) */
   art?: Aboart;
+  /** fehlt in früher gespeicherten Abos: dann Hörspiel */
+  gattung?: Gattung;
   sortierung: Podcastsortierung | "";
   ordnerId: string | null;
   /** zuletzt aus dem Feed gelesen (ISO) oder leer */

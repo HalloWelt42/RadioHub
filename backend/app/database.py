@@ -641,8 +641,14 @@ CREATE TABLE folgen_bilder (
 );
 """
 
+# Stufe 18 (RAD-181): unter Hörspiele stehen auch Hörbücher, klar als solche gekennzeichnet. Die Art bleibt der Menüpunkt
+# (Podcast oder Hörspiel), die Gattung sagt, was ein Werk unter Hörspiele ist: Hörspiel oder Hörbuch (eine Lesung)
+STUFE_18 = """
+ALTER TABLE podcast_subscriptions ADD COLUMN gattung TEXT NOT NULL DEFAULT 'hoerspiel' CHECK (gattung IN ('hoerspiel', 'hoerbuch'));
+"""
+
 STUFEN: list[str] = [STUFE_1, STUFE_2, STUFE_3, STUFE_4, STUFE_5, STUFE_6, STUFE_7, STUFE_8, STUFE_9, STUFE_10, STUFE_11, STUFE_12, STUFE_13,
-                     STUFE_14, STUFE_15, STUFE_16, STUFE_17]
+                     STUFE_14, STUFE_15, STUFE_16, STUFE_17, STUFE_18]
 
 # Spalten, die der frühere Start einem älteren Bestand per ALTER nachgetragen hat (Tabelle, Spalte, Festlegung).
 NACHTRAEGE: list[tuple[str, str, str]] = [

@@ -26,7 +26,7 @@
   import TVerzeichnis from "./TVerzeichnis.svelte";
   import { tonelement } from "../../../spieler/tonelement";
   import { werbesprung } from "../../../spieler/werbesprung.svelte";
-  import { ARTEN, abosDerArt, ordnerDerArt } from "../../../lib/podcasts/arten";
+  import { ARTEN, HOERBUCH, abosDerArt, einordnungVon, ordnerDerArt } from "../../../lib/podcasts/arten";
 
   const verlaufFolgen = new Suchverlauf("radiohub_podcast_suche");
   const verlaufAbos = new Suchverlauf("radiohub_podcast_abosuche");
@@ -223,7 +223,7 @@
             <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
             <div class="tf-sender tp-abo" onclick={() => gehen((x) => ({ ...grund(x), abos: [a.id] }))}>
               <AboBild abo={a} />
-              <div><b>{a.titel}</b>{#if a.autor}<div class="tf-meta"><span>{a.autor}</span></div>{/if}
+              <div><b>{a.titel}</b>{#if a.autor || einordnungVon(a) === "hoerbuch"}<div class="tf-meta">{#if einordnungVon(a) === "hoerbuch"}<span><i class="fa-solid {HOERBUCH.symbol}"></i> {t(HOERBUCH.text)}</span>{/if}{#if a.autor}<span>{a.autor}</span>{/if}</div>{/if}
                 <div class="tf-meta">
                   {#if a.ungehoert}<span class="tp-ungehoert"><Neuzahl abos={[a]} /> {t("podcastAnsicht.ungehoert")}</span>
                   {:else}<span>{t("podcastAnsicht.telefon.alleGehoert")}</span>{/if}

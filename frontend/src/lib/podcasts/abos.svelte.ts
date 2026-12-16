@@ -1,7 +1,8 @@
 // Die eine Liste der Abos (RAD-17): Rechner, Telefon und Wecker lesen dieselbe (früher je eine in der Ansicht und im
 // Store). Änderungen gehen über die Quelle und danach in die Liste, ohne alles neu zu laden.
 import type { Podcastquelle } from "./quelle";
-import type { Abo, Ordner } from "./typen";
+import type { Abo, Einordnung, Ordner } from "./typen";
+import { einordnungVon, nachEinordnung } from "./arten";
 
 export class Aboliste {
   abos = $state<Abo[]>([]);
@@ -71,11 +72,13 @@ export class Aboliste {
     await this.laden();
   }
 
-  /** Art des Abos (RAD-181): danach steht es unter Podcasts oder Hörspielen */
-  async artSetzen(id: number, art: Abo["art"]): Promise<void> {
-    if (this.abo(id)?.art === art) return;
-    await this.quelle.artSetzen(id, art);
-    this.aendern(id, { art });
+  /** Einordnung des Abos (RAD-181): Podcast, Hörspiel oder Hörbuch; danach steht es unter Podcasts oder Hörspielen */
+  async einordnen(id: number, e: Einordnung): Promise<void> {
+    const a = this.abo(id);
+    if (a && einordnungVon(a) === e) return;
+    const { art, gattung } = nachEinordnung(e);
+    await this.quelle.artSetzen(id, art, gattung);
+    this.aendern(id, { art, gattung });
   }
 
   /** ein Cover aus dem Netz als eigenes übernehmen; das Bild des Abos lädt danach neu */

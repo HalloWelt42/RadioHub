@@ -25,6 +25,14 @@ def test_art_je_abo(client):
         assert client.put(f"/api/podcasts/{abo}/art", json={"art": "hoerspiel"}).status_code == 200
         assert art() == "hoerspiel"
         assert client.put(f"/api/podcasts/{abo}/art", json={"art": "musik"}).status_code == 422
+        gattung = lambda: next(a["gattung"] for a in client.get("/api/podcasts/subscriptions").json()["subscriptions"] if a["id"] == abo)
+        assert gattung() == "hoerspiel"
+        assert client.put(f"/api/podcasts/{abo}/art", json={"art": "hoerspiel", "gattung": "hoerbuch"}).status_code == 200
+        assert (art(), gattung()) == ("hoerspiel", "hoerbuch")
+        assert client.put(f"/api/podcasts/{abo}/art", json={"art": "hoerspiel", "gattung": "roman"}).status_code == 422
+        client.put(f"/api/podcasts/{abo}/art", json={"art": "podcast", "gattung": "hoerbuch"})
+        assert (art(), gattung()) == ("podcast", "hoerspiel")      # ein Podcast trägt keine Gattung
+        client.put(f"/api/podcasts/{abo}/art", json={"art": "hoerspiel"})
         assert client.put(f"/api/podcasts/{abo + 100000}/art", json={"art": "podcast"}).status_code == 404
     finally:
         _weg(abo)

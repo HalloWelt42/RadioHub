@@ -188,5 +188,5 @@ export default {
   },
   vertonung: { fertig: '{sprache}版ができました', umschalten: '{sprache}または原音の音声とテキスト', neu: '現在の初期設定で作り直す' },
   neues: { tag: '24 時間以内の新着: {n}', woche: '7 日以内の新着: {n}', monat: '30 日以内の新着: {n}' },
-  hoerspiel: { weiterhoeren: "続きから", gruppe: "オーディオドラマ", alle: "すべてのオーディオドラマ", leer: "オーディオドラマはまだありません。購読のヘッダーで種類をオーディオドラマにしてください。", art: "種類", artHilfe: "この購読を表示するメニュー", art_podcast: "ポッドキャスト", art_hoerspiel: "オーディオドラマ", kapitel: "{n} チャプター", kapitelStand: "チャプター {k} / {n}", kapitelListe: "チャプター", coverSuchen: "カバーを探す", coverHilfe: "ウェブでカバーを探して使う", coverSuche: "検索語", coverKeine: "見つかりません", coverLaedt: "検索中 ...", coverUebernommen: "カバーを設定しました" },
+  hoerspiel: { weiterhoeren: "続きから", gruppe: "オーディオドラマ", alle: "すべてのオーディオドラマ", leer: "オーディオドラマはまだありません。購読のヘッダーで種類をオーディオドラマにしてください。", art: "種類", artHilfe: "この購読を表示するメニュー", art_podcast: "ポッドキャスト", art_hoerspiel: "オーディオドラマ", art_hoerbuch: "オーディオブック", kapitel: "{n} チャプター", kapitelStand: "チャプター {k} / {n}", kapitelListe: "チャプター", coverSuchen: "カバーを探す", coverHilfe: "ウェブでカバーを探して使う", coverSuche: "検索語", coverKeine: "見つかりません", coverLaedt: "検索中 ...", coverUebernommen: "カバーを設定しました" },
 };

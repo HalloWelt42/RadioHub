@@ -343,3 +343,15 @@ describe("Übersicht der Abos am Telefon (RAD-14)", () => {
     expect(ausAdresse("/podcasts", "").aboUebersicht).toBe(false);
   });
 });
+
+describe("Hörbücher unter Hörspiele (RAD-181)", () => {
+  it("eine Wahl aus Podcast, Hörspiel, Hörbuch, Hörbuch steht unter Hörspiele", async () => {
+    const { einordnungVon, nachEinordnung, EINORDNUNGEN } = await import("../src/lib/podcasts/arten");
+    expect(EINORDNUNGEN).toEqual(["podcast", "hoerspiel", "hoerbuch"]);
+    expect(nachEinordnung("hoerbuch")).toEqual({ art: "hoerspiel", gattung: "hoerbuch" });
+    expect(nachEinordnung("podcast")).toEqual({ art: "podcast", gattung: "hoerspiel" });
+    expect(einordnungVon({ art: "podcast", gattung: "hoerbuch" })).toBe("podcast");
+    expect(einordnungVon({ art: "hoerspiel" })).toBe("hoerspiel");
+    for (const e of EINORDNUNGEN) expect(einordnungVon(nachEinordnung(e))).toBe(e);
+  });
+});

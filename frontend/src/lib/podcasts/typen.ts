@@ -4,10 +4,15 @@
 /** Art eines Abos (RAD-181): bestimmt den Menüpunkt, unter dem es steht; die Seite ist dieselbe, nur danach gefiltert */
 export type Aboart = "podcast" | "hoerspiel";
 export const ABOARTEN: readonly Aboart[] = ["podcast", "hoerspiel"];
+/** Gattung unter Hörspiele: ein Hörspiel oder ein Hörbuch (Lesung), klar gekennzeichnet; ein Podcast trägt die Vorgabe */
+export type Gattung = "hoerspiel" | "hoerbuch";
+/** wie ein Abo eingeordnet ist, in einer Wahl: Podcast, Hörspiel oder Hörbuch (Art und Gattung zusammen) */
+export type Einordnung = "podcast" | Gattung;
 
 export interface Abo {
   id: number;
   art: Aboart;
+  gattung: Gattung;
   titel: string;
   autor: string;
   beschreibung: string;

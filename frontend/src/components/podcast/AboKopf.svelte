@@ -6,8 +6,8 @@
   import Schalter from "../bausteine/Schalter.svelte";
   import { t } from "../../lib/i18n.svelte.js";
   import { dauerText, textAus } from "../../lib/podcasts/anzeige";
-  import { ABOARTEN, type Abo, type Aboart, type Speicherauftrag } from "../../lib/podcasts";
-  import { ARTEN } from "../../lib/podcasts/arten";
+  import type { Abo, Einordnung, Speicherauftrag } from "../../lib/podcasts";
+  import { ARTEN, EINORDNUNGEN, HOERBUCH, einordnungVon } from "../../lib/podcasts/arten";
   import AboBild from "./AboBild.svelte";
   import Langtext from "../radio/Langtext.svelte";
 
@@ -20,7 +20,7 @@
     /** Cover aus dem Netz suchen (nur mit Backend, RAD-181) */
     kannCover: boolean;
     arbeitet: boolean;
-    onart: (art: Aboart) => void;
+    onart: (e: Einordnung) => void;
     oncover: () => void;
     onauto: (an: boolean) => void;
     onaktualisieren: () => void;
@@ -54,14 +54,15 @@
     <div class="rh-abo-zahlen">
       <span>{t(abo.folgen === 1 ? "podcastAnsicht.folgenZahlEins" : "podcastAnsicht.folgenZahl", { n: abo.folgen })}</span><span>{t("podcastAnsicht.ungehoertKopf", { n: abo.ungehoert })}</span>
 <span>{t("podcastAnsicht.zusammen", { zeit: dauerText(abo.dauerGesamt) })}</span>
+      {#if einordnungVon(abo) === "hoerbuch"}<span class="rh-gattung-text"><i class="fa-solid {HOERBUCH.symbol}"></i>{t(HOERBUCH.text)}</span>{/if}
       {#if abo.werbungFolgen}<span class="rh-werbemarke-text"><i class="fa-solid fa-rectangle-ad"></i>{abo.werbungFolgen === 1 ? t("podcastAnsicht.werbung.aboZahlEins") : t("podcastAnsicht.werbung.aboZahl", { n: abo.werbungFolgen })}</span>{/if}
     </div>
   </div>
   <!-- die Schalter gleich breit rechts außen untereinander, die Knöpfe in einer Reihe darunter (Nutzer 22.11.2026, RAD-70) -->
   <div class="rh-abo-schalter">
     <div class="segment rh-abo-art" role="group" aria-label={t("podcastAnsicht.hoerspiel.art")} title={t("podcastAnsicht.hoerspiel.artHilfe")}>
-      {#each ABOARTEN as art (art)}
-        <button type="button" class:aktiv={abo.art === art} aria-pressed={abo.art === art} onclick={() => onart(art)}>{t(`podcastAnsicht.hoerspiel.art_${art}`)}</button>
+      {#each EINORDNUNGEN as e (e)}
+        <button type="button" class:aktiv={einordnungVon(abo) === e} aria-pressed={einordnungVon(abo) === e} onclick={() => onart(e)}>{t(`podcastAnsicht.hoerspiel.art_${e}`)}</button>
       {/each}
     </div>
     {#if kannSpeichern}

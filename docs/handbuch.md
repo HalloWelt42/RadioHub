@@ -254,6 +254,9 @@ und steht danach unter `/podcasts` oder `/hoerspiele`. Was je Art anders ist, st
 (`frontend/src/lib/podcasts/arten.ts`): Hörspiele zeigen die Folgen in Reihe (älteste zuerst), oben in der Seitenleiste
 "Weiterhören" mit der angefangenen Folge je Serie (Filter `filter_status=started`), und keine Schalter der Werbung. Die
 Folgenliste fragt mit `art=` nur Folgen der Abos dieser Art ab. Einstellungen stehen in der Navigation nur noch als Symbol.
+Unter Hörspiele stehen auch Hörbücher (Lesungen), klar gekennzeichnet: der Kopf eines Abos bietet die Wahl Podcast,
+Hörspiel oder Hörbuch (`{"art": "hoerspiel", "gattung": "hoerbuch"}`, Spalte `gattung`), ein Hörbuch trägt in der
+Seitenleiste das Buch und im Kopf die Angabe "Hörbuch".
 Eine Folge kann Kapitel als Sprungmarken haben (Spalte `kapitel`, JSON `[{"start": Sekunden, "titel": ...}]`), etwa eine
 aus Kapiteldateien zusammengefügte Hörspielfolge; nachgetragen mit `"kapitel"` in `POST /api/podcasts/<Abo>/folgen`. Die
 Zeile zeigt dann die Zahl der Kapitel und beim Hören "Kapitel k von n", aufgeklappt die Kapitel zum Anspringen.

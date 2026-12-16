@@ -1,7 +1,7 @@
 // Arten der Abos (RAD-181): Podcasts und Hörspiele sind dieselbe Seite, nur nach der Art der Abos gefiltert. Was je Art
 // anders ist, steht nur hier: Pfad und Bereich der Navigation, Symbol, Vorgabe der Sortierung und ob die Seitenleiste
 // "Weiterhören" zeigt. Eine neue Art ist ein Eintrag hier (und in der Datenbank), kein zweiter Code.
-import type { Aboart, Podcastsortierung } from "./typen";
+import type { Aboart, Einordnung, Gattung, Podcastsortierung } from "./typen";
 
 export interface Arteigenschaften {
   /** Pfad der Seite und Bereich der Navigation (router.js) */
@@ -22,6 +22,21 @@ export const ARTEN: Record<Aboart, Arteigenschaften> = {
   podcast: { pfad: "/podcasts", bereich: "podcasts", symbol: "fa-podcast", text: "schale.podcasts", sortierung: "neu", weiterhoeren: false, werbung: true },
   hoerspiel: { pfad: "/hoerspiele", bereich: "hoerspiele", symbol: "fa-masks-theater", text: "schale.hoerspiele", sortierung: "alt", weiterhoeren: true, werbung: false },
 };
+
+/** die Wahl im Kopf eines Abos: Podcast, Hörspiel, Hörbuch; Hörspiel und Hörbuch stehen beide unter Hörspiele */
+export const EINORDNUNGEN: readonly Einordnung[] = ["podcast", "hoerspiel", "hoerbuch"];
+
+/** Kennzeichen eines Hörbuchs, überall wo es unter Hörspiele auftaucht */
+export const HOERBUCH = { symbol: "fa-book-open", text: "podcastAnsicht.hoerspiel.art_hoerbuch" } as const;
+
+export function einordnungVon(abo: { art: Aboart; gattung?: Gattung }): Einordnung {
+  return abo.art === "podcast" ? "podcast" : (abo.gattung ?? "hoerspiel");
+}
+
+/** Art und Gattung zu einer Einordnung */
+export function nachEinordnung(e: Einordnung): { art: Aboart; gattung: Gattung } {
+  return e === "podcast" ? { art: "podcast", gattung: "hoerspiel" } : { art: "hoerspiel", gattung: e };
+}
 
 /** die Art zu einem Pfad der App (/hoerspiele/...), sonst Podcast */
 export function artVonPfad(pfad: string): Aboart {
