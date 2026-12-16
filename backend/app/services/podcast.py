@@ -129,7 +129,8 @@ def _neu_seit(tage: int) -> str:
 ABOS_MIT_ZAHLEN = f"""SELECT ps.*, COALESCE(z.episode_count, 0) AS episode_count, COALESCE(z.downloaded_count, 0) AS downloaded_count,
     COALESCE(z.unplayed_count, 0) AS unplayed_count, COALESCE(z.today_unplayed, 0) AS today_unplayed,
     COALESCE(z.week_unplayed, 0) AS week_unplayed, COALESCE(z.month_unplayed, 0) AS month_unplayed,
-    COALESCE(z.total_duration, 0) AS total_duration, COALESCE(w.werbung_folgen, 0) AS werbung_folgen
+    COALESCE(z.total_duration, 0) AS total_duration, COALESCE(w.werbung_folgen, 0) AS werbung_folgen,
+    (SELECT COUNT(*) FROM zusatzmaterial zm WHERE zm.podcast_id = ps.id) AS zusatzmaterial
     FROM podcast_subscriptions ps
     LEFT JOIN (SELECT podcast_id, COUNT(*) AS episode_count, SUM(is_downloaded = 1) AS downloaded_count, SUM(is_played = 0) AS unplayed_count,
                {_neu_seit(1)} AS today_unplayed, {_neu_seit(7)} AS week_unplayed, {_neu_seit(30)} AS month_unplayed,

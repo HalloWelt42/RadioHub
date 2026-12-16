@@ -14,6 +14,7 @@
   import Werbetasten from "./Werbetasten.svelte";
   import Loeschfrage from "./Loeschfrage.svelte";
   import Transkriptteil from "./Transkriptteil.svelte";
+  import FolgeMaterial from "./FolgeMaterial.svelte";
   import Schalter from "../bausteine/Schalter.svelte";
 
   let { folge, abo, spielt, offen, fokus = false, kannTranskript = false, kannSpeichern, dateiAdresse, onspielen, onvorn, onspeichern, onloeschen, ongehoert, ondetails, onabo,
@@ -81,6 +82,7 @@
     <div class="name"><b>{folge.titel}</b>
       <div class="meta"><span>{aboTitel}</span><span>{datum}</span>
         {#if kapitel}<span>{t("podcastAnsicht.hoerspiel.kapitel", { n: kapitel.von })}</span>{/if}
+        {#if folge.zusatzmaterial && podcastquelle.faehig.zusatzmaterial}<span class="rh-zusatz-zahl" title={t("podcastAnsicht.hoerspiel.zusatz")}><i class="fa-solid fa-paperclip"></i>{folge.zusatzmaterial}</span>{/if}
         {#if folge.gespeichert}<span class="rh-gespeichert" title={t("podcastAnsicht.gespeichertHilfe")}><i class="fa-solid fa-cloud"></i>{t("podcastAnsicht.gespeichert")}</span>{/if}
         {#if folge.werbung.anzahl}<span class="rh-werbemarke-text" title={t(folge.werbung.anzahl === 1 ? "podcastAnsicht.werbung.markeHilfeEins" : "podcastAnsicht.werbung.markeHilfe", { n: folge.werbung.anzahl, zeit: stelleText(folge.werbung.dauer) })}>
           <i class="fa-solid fa-forward"></i>{t("podcastAnsicht.werbung.marke", { n: folge.werbung.anzahl, zeit: stelleText(folge.werbung.dauer) })}</span>{/if}</div></div>
@@ -144,6 +146,7 @@
             </ol>
           </section>
         {/if}
+        {#if folge.zusatzmaterial && podcastquelle.faehig.zusatzmaterial}<FolgeMaterial {folge} />{/if}
       {/if}
     </div>
   {/if}

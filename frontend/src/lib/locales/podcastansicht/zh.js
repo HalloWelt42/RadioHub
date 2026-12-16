@@ -188,5 +188,5 @@ export default {
   },
   vertonung: { fertig: '{sprache}版本已完成', umschalten: '{sprache}或原声的音频与文本', neu: '用当前预设重新生成' },
   neues: { tag: '24 小时内新增: {n}', woche: '7 天内新增: {n}', monat: '30 天内新增: {n}' },
-  hoerspiel: { weiterhoeren: "继续收听", gruppe: "广播剧", alle: "全部广播剧", leer: "还没有广播剧。在订阅的标题栏把类型设为广播剧。", art: "类型", artHilfe: "此订阅显示在哪个菜单下", art_podcast: "播客", art_hoerspiel: "广播剧", art_hoerbuch: "有声书", kapitel: "{n} 个章节", kapitelStand: "第 {k} 章，共 {n} 章", kapitelListe: "章节", coverSuchen: "查找封面", coverHilfe: "在网上查找封面并使用", coverSuche: "搜索词", coverKeine: "未找到", coverLaedt: "正在搜索 ...", coverUebernommen: "封面已应用" },
+  hoerspiel: { weiterhoeren: "继续收听", gruppe: "广播剧", alle: "全部广播剧", leer: "还没有广播剧。在订阅的标题栏把类型设为广播剧。", art: "类型", artHilfe: "此订阅显示在哪个菜单下", art_podcast: "播客", art_hoerspiel: "广播剧", art_hoerbuch: "有声书", kapitel: "{n} 个章节", kapitelStand: "第 {k} 章，共 {n} 章", kapitelListe: "章节", coverSuchen: "查找封面", coverHilfe: "在网上查找封面并使用", coverSuche: "搜索词", coverKeine: "未找到", coverLaedt: "正在搜索 ...", coverUebernommen: "封面已应用", zusatz: "附加资料", zusatzHilfe: "查看封底、小册子和其他资料", zusatzStelle: "{k} / {n}", zusatzZurueck: "上一个", zusatzVor: "下一个", zusatzSammlung: "整个系列", zusatzLaedt: "加载中 ...", zusatzLaden: "下载" },
 };

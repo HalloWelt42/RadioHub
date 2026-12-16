@@ -6,7 +6,7 @@
 import { NichtGefunden, Quellfehler } from "../../radio/statisch/fehler";
 import type { Speicher } from "../../radio/statisch/speicher";
 import type { Folgenwiedergabe, GeteilteFolge, Podcastfaehigkeiten, Podcastquelle, Teilempfang } from "../quelle";
-import type { Abo, Aboart, Gattung, Aktualisierungsstand, Covervorschlag, Folge, Folgenabfrage, Folgenfilter, Folgenseite, Folgensortierung, Fundstueck, Ordner,
+import type { Abo, Aboart, Gattung, Aktualisierungsstand, Covervorschlag, Zusatzstueck, Folge, Folgenabfrage, Folgenfilter, Folgenseite, Folgensortierung, Fundstueck, Ordner,
   Podcastsortierung } from "../typen";
 import { ablageLesen, ablageSchreiben, kennung, type AboDaten, type Podcastablage } from "./ablage";
 import { Feedfehler, feedLesen, type FeedFolge, type Feedinhalt } from "./feed";
@@ -105,7 +105,7 @@ const NICHT_HIER = "In der Webversion nicht verfügbar";
 
 export class BrowserPodcastquelle implements Podcastquelle, Teilempfang {
   readonly faehig: Podcastfaehigkeiten = { abonnieren: true, speichern: false, herunterladen: true, herunterladenInListen: false,
-                                           automatisch: false, werbung: false, transkript: false, cover: false };
+                                           automatisch: false, werbung: false, transkript: false, cover: false, zusatzmaterial: false };
   private readonly speicher: Speicher;
   private readonly abruf: typeof fetch;
   private readonly parser: () => DOMParser;
@@ -274,7 +274,7 @@ export class BrowserPodcastquelle implements Podcastquelle, Teilempfang {
       id: d.id, art: d.art ?? "podcast", gattung: d.gattung ?? "hoerspiel", titel: d.titel || d.feed, autor: d.autor, beschreibung: d.beschreibung, bild: d.bild, feed: d.feed,
       autoLaden: false, angeheftet: d.angeheftet, sortierung: d.sortierung, ordnerId: d.ordnerId, aktualisiert: d.aktualisiert,
       folgen: folgen.length, gespeichert: 0, ungehoert: ungehoert.length, heuteUngehoert: juenger(TAG_MS), wocheUngehoert: juenger(7 * TAG_MS), monatUngehoert: juenger(30 * TAG_MS),
-      dauerGesamt: folgen.reduce((s, f) => s + f.dauer, 0), werbungUeberspringen: false, werbungPruefen: false, werbungFolgen: 0,
+      dauerGesamt: folgen.reduce((s, f) => s + f.dauer, 0), werbungUeberspringen: false, werbungPruefen: false, werbungFolgen: 0, zusatzmaterial: 0,
     };
   }
 
@@ -282,7 +282,7 @@ export class BrowserPodcastquelle implements Podcastquelle, Teilempfang {
     const s = this.stand(e.id);
     const abo = this.ablage.abos.find((a) => a.id === e.aboId);
     return {
-      id: e.id, aboId: e.aboId, titel: e.titel, beschreibung: e.beschreibung, dauer: e.dauer, datum: e.datum, kapitel: [],
+      id: e.id, aboId: e.aboId, titel: e.titel, beschreibung: e.beschreibung, dauer: e.dauer, datum: e.datum, kapitel: [], zusatzmaterial: 0,
       stelle: s?.stelle ?? 0, gehoert: !!s?.gehoert, gespeichert: false, ablagePfad: "", groesse: e.groesse,
       bild: e.bild || abo?.bild || "", werbung: { anzahl: 0, dauer: 0 },
       ...(mitAbo && abo ? { aboTitel: abo.titel || abo.feed } : {}),
@@ -417,6 +417,10 @@ export class BrowserPodcastquelle implements Podcastquelle, Teilempfang {
   }
 
   async coverUebernehmen(): Promise<void> {
+    throw new Quellfehler(NICHT_HIER, 501);
+  }
+
+  async zusatzmaterial(): Promise<Zusatzstueck[]> {
     throw new Quellfehler(NICHT_HIER, 501);
   }
 

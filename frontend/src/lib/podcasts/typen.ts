@@ -44,6 +44,21 @@ export interface Abo {
   werbungPruefen: boolean;
   /** Zahl der Folgen mit Werbestellen */
   werbungFolgen: number;
+  /** Stücke Zusatzmaterial der Sammlung selbst, ohne die der Folgen (RAD-181) */
+  zusatzmaterial: number;
+}
+
+/** Ein Stück Zusatzmaterial eines Abos oder einer Folge (RAD-181): Vorder- und Rückseite, Booklet, Inhaltsangabe */
+export interface Zusatzstueck {
+  id: number;
+  titel: string;
+  /** Bild, PDF oder Text */
+  art: "bild" | "pdf" | "text";
+  /** Gliederung im Material einer Sammlung, etwa "Folge 16: Kurs auf Wega 5"; leer ohne */
+  gruppe: string;
+  groesse: number;
+  /** Adresse des Inhalts zum Anzeigen und Herunterladen */
+  adresse: string;
 }
 
 /** eigener Ordner der Abos (RAD-23); löschen nimmt nur die Gruppierung */
@@ -84,6 +99,8 @@ export interface Folge {
   werbung: { anzahl: number; dauer: number };
   /** Kapitel in ihrer Reihenfolge, leer ohne */
   kapitel: Kapitel[];
+  /** Stücke Zusatzmaterial dieser Folge (RAD-181) */
+  zusatzmaterial: number;
   /** nur in Listen über mehrere Abos */
   aboTitel?: string;
 }

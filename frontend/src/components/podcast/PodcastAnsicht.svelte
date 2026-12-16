@@ -25,6 +25,7 @@
   import Leerhinweis from "./Leerhinweis.svelte";
   import { ARTEN, HOERBUCH, abosDerArt, nachEinordnung, ordnerDerArt, reihenfolgeEinsetzen } from "../../lib/podcasts/arten";
   import CoverSuche from "./CoverSuche.svelte";
+  import AboMaterial from "./AboMaterial.svelte";
 
   const liste = new Folgenliste(podcastquelle);
   // die Liste folgt dem Stand der Folgen, wie ihn Wiedergabe und Haken ändern (RAD-163)
@@ -45,6 +46,7 @@
   const alleIn = (ids: number[]) => reihenfolgeEinsetzen(aboliste.abos.map((a) => a.id), ids);
   const einAbo = $derived(ansicht.abos.length === 1 ? aboliste.abo(ansicht.abos[0]) : undefined);
   let coverFuer = $state<number | null>(null);
+  let materialVon = $state<number | null>(null);
 
   // Weiterhören (RAD-181): je Abo dieser Art die früheste angefangene Folge, oben in der Seitenleiste
   let weiter = $state<Folge[]>([]);
@@ -303,7 +305,7 @@
                    onart={(neu) => void sicher(async () => { await aboliste.einordnen(einAbo.id, neu);
                      const art = ARTEN[nachEinordnung(neu).art];
                      meldung(neu === "hoerbuch" ? HOERBUCH.symbol : art.symbol, einAbo.titel, t(neu === "hoerbuch" ? HOERBUCH.text : art.text)); })}
-                   oncover={() => (coverFuer = einAbo.id)} onauto={(an) => void sicher(() => aboliste.autoLaden(einAbo.id, an))}
+                   oncover={() => (coverFuer = einAbo.id)} onmaterial={kann.zusatzmaterial ? () => (materialVon = einAbo.id) : undefined} onauto={(an) => void sicher(() => aboliste.autoLaden(einAbo.id, an))}
                    onaktualisieren={() => void aktualisieren(einAbo.id)} onallespeichern={() => void alleSpeichern(einAbo.id)}
                    onanheften={() => void sicher(() => aboliste.anheften(einAbo.id, !einAbo.angeheftet))}
                    onabbestellen={() => abbestellen(einAbo.id)}
@@ -348,6 +350,9 @@
   </main>
 </div>
 <Band bind:inhalt={band} />
+{#if materialVon !== null && aboliste.abo(materialVon)}
+  <AboMaterial abo={aboliste.abo(materialVon)!} onzu={() => (materialVon = null)} />
+{/if}
 {#if coverFuer !== null && aboliste.abo(coverFuer)}
   <CoverSuche abo={aboliste.abo(coverFuer)!} onzu={() => (coverFuer = null)}
               onfertig={(text) => { const a = aboliste.abo(coverFuer!); coverFuer = null; meldung("fa-image", a?.titel ?? "", text); }} />

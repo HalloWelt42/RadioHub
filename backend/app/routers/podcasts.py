@@ -90,9 +90,10 @@ async def material_entfernen(stueck_id: int) -> dict:
     return {"success": True}
 
 
-async def _material_anlegen(besitzer: zusatzmaterial.Besitzer, kennung: int, request: Request, titel: str) -> zusatzmaterial.Stueck:
+async def _material_anlegen(besitzer: zusatzmaterial.Besitzer, kennung: int, request: Request, titel: str,
+                            gruppe: str = "") -> zusatzmaterial.Stueck:
     try:
-        return zusatzmaterial.anlegen(besitzer, kennung, unquote(titel), await request.body())
+        return zusatzmaterial.anlegen(besitzer, kennung, unquote(titel), await request.body(), unquote(gruppe))
     except PodcastFehler as f:
         raise HTTPException(f.status, str(f)) from f
 
@@ -116,8 +117,10 @@ async def abomaterial(podcast_id: int) -> List[zusatzmaterial.Stueck]:
 
 @router.post("/{podcast_id}/material")
 async def abomaterial_anlegen(podcast_id: int, request: Request,
-                              titel: str = Header(..., alias="X-Titel", max_length=500)) -> zusatzmaterial.Stueck:
-    return await _material_anlegen("abo", podcast_id, request, titel)
+                              titel: str = Header(..., alias="X-Titel", max_length=500),
+                              gruppe: str = Header("", alias="X-Gruppe", max_length=500)) -> zusatzmaterial.Stueck:
+    """wie bei einer Folge; X-Gruppe gliedert das Material der Sammlung, etwa nach Folgen"""
+    return await _material_anlegen("abo", podcast_id, request, titel, gruppe)
 
 
 @router.get("/search")

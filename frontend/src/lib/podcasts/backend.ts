@@ -3,7 +3,7 @@
 // Bilder kommen über die eigene App, nie direkt von fremden Servern.
 import type { Folgenwiedergabe, Podcastfaehigkeiten, Podcastquelle } from "./quelle";
 import { ABOARTEN, PODCASTSORTIERUNG, type Abo, type Aboart, type Gattung, type Covervorschlag, type Kapitel, type Aktualisierungsstand, type Folge, type Folgenabfrage, type Folgendatei, type Folgenfilter, type Folgenseite,
-  type Folgensortierung, type Fundstueck, type Ordner, type Podcastsortierung } from "./typen";
+  type Folgensortierung, type Fundstueck, type Ordner, type Podcastsortierung, type Zusatzstueck } from "./typen";
 
 /** der Teil von lib/api.js, den die Quelle braucht */
 export interface Anfrager {
@@ -35,7 +35,7 @@ const zahl = (w: unknown) => (typeof w === "number" && Number.isFinite(w) ? w : 
 
 export class BackendPodcastquelle implements Podcastquelle {
   readonly faehig: Podcastfaehigkeiten = { abonnieren: true, speichern: true, herunterladen: true, herunterladenInListen: true,
-                                           automatisch: true, werbung: true, transkript: true, cover: true };
+                                           automatisch: true, werbung: true, transkript: true, cover: true, zusatzmaterial: true };
   /** zuletzt gesehene Rohdaten je Kennung: der Spieler braucht sie in seinem Format */
   private rohFolgen = new Map<number, Roh>();
   private rohAbos = new Map<number, Roh>();
@@ -65,7 +65,7 @@ export class BackendPodcastquelle implements Podcastquelle {
       folgen: zahl(r.episode_count), gespeichert: zahl(r.downloaded_count), ungehoert: zahl(r.unplayed_count), heuteUngehoert: zahl(r.today_unplayed),
       wocheUngehoert: zahl(r.week_unplayed), monatUngehoert: zahl(r.month_unplayed), dauerGesamt: zahl(r.total_duration),
       werbungUeberspringen: r.werbung_ueberspringen === undefined ? true : !!r.werbung_ueberspringen, werbungPruefen: !!r.werbung_pruefen,
-      werbungFolgen: zahl(r.werbung_folgen),
+      werbungFolgen: zahl(r.werbung_folgen), zusatzmaterial: zahl(r.zusatzmaterial),
     };
   }
 
@@ -73,7 +73,7 @@ export class BackendPodcastquelle implements Podcastquelle {
     this.rohFolgen.set(r.id, r);
     return {
       id: r.id, aboId: r.podcast_id, titel: text(r.title), beschreibung: text(r.description), dauer: zahl(r.duration),
-      datum: text(r.published_at), kapitel: kapitelAus(r.kapitel), stelle: zahl(r.resume_position), gehoert: !!r.is_played, gespeichert: !!r.is_downloaded,
+      datum: text(r.published_at), kapitel: kapitelAus(r.kapitel), zusatzmaterial: zahl(r.zusatzmaterial), stelle: zahl(r.resume_position), gehoert: !!r.is_played, gespeichert: !!r.is_downloaded,
       ablagePfad: r.is_downloaded ? text(r.local_path) : "",
       groesse: zahl(r.file_size), werbung: { anzahl: zahl(r.werbung_anzahl), dauer: zahl(r.werbung_dauer) }, bild: r.image_url || r.local_image_path || r.eigenes_bild ? this.folgenBild(r.id) : this.coverVon(r.podcast_id),
       ...(r.podcast_title ? { aboTitel: text(r.podcast_title) } : {}),
@@ -143,6 +143,14 @@ export class BackendPodcastquelle implements Podcastquelle {
 
   async coverUebernehmen(id: number, bild: string): Promise<void> {
     await this.api.fetch(`/api/podcasts/${id}/bild-aus-netz`, { method: "POST", body: JSON.stringify({ adresse: bild }) });
+  }
+
+  async zusatzmaterial(besitzer: "abo" | "folge", id: number): Promise<Zusatzstueck[]> {
+    const pfad = besitzer === "abo" ? `/api/podcasts/${id}/material` : `/api/podcasts/episodes/${id}/material`;
+    return ((await this.api.fetch(pfad)) ?? []).map((s: Roh) => ({
+      id: zahl(s.id), titel: text(s.titel), gruppe: text(s.gruppe), groesse: zahl(s.groesse),
+      art: text(s.typ).startsWith("image/") ? "bild" : s.typ === "application/pdf" ? "pdf" : "text",
+      adresse: `${this.api.baseUrl}/api/podcasts/material/${zahl(s.id)}` }));
   }
 
   async sortierungSetzen(id: number, sortierung: Podcastsortierung | ""): Promise<void> {

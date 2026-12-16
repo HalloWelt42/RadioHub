@@ -236,3 +236,36 @@ button.rh-abo-oeffnen:hover { color: var(--text); }
 .rh-weiter .rh-abo-name > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rh-weiter small { font-size: var(--klein); color: var(--text-3); }
 .rh-weiter-anteil { font-family: var(--schrift-zahl); font-variant-numeric: tabular-nums; color: var(--text-2); }
+/* Zusatzmaterial (RAD-181, Entwurf RAD-181/02): Kacheln in der Folge und der Sammlung, Großansicht zum Blättern */
+.rh-material h4 { margin: 10px 0 6px; display: flex; align-items: center; gap: 6px; font-size: var(--klein); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+.rh-material-kacheln { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+.rh-material-kacheln button { inline-size: 100%; display: grid; gap: 4px; padding: 0; border: 0; background: transparent; color: var(--text-2); font: inherit; text-align: start; cursor: pointer; }
+.rh-material-kacheln button:hover { color: var(--text); }
+.rh-material-kacheln .flaeche { aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; border-radius: var(--r1); background: var(--mulde); }
+.rh-material-kacheln .flaeche img { max-inline-size: 100%; max-block-size: 100%; object-fit: contain; }
+.rh-material-kacheln .flaeche i { font-size: 2rem; color: var(--text-3); }
+.rh-material-kacheln .titel { font-size: var(--klein); line-height: 1.25; overflow-wrap: anywhere; }
+.rh-abomaterial { inline-size: min(980px, 100%); max-block-size: min(88vh, 900px); }
+.rh-abomaterial .rh-geteilt-kopf { overflow-wrap: anywhere; }
+.rh-abomaterial-inhalt { overflow-y: auto; min-block-size: 0; }
+.rh-abomaterial-inhalt .rh-material:first-child h4 { margin-block-start: 0; }
+.rh-materialansicht { position: fixed; inset: 0; z-index: 90; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; padding: 14px 18px;
+  background: color-mix(in srgb, var(--schattenfarbe) 88%, transparent); color: var(--text); }
+.rh-materialansicht header { display: flex; align-items: center; gap: 10px; min-inline-size: 0; }
+.rh-materialansicht header > i { color: var(--akzent); }
+.rh-materialansicht header b { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rh-materialansicht .stelle { color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rh-materialansicht .buehne { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; justify-items: center; gap: 12px; min-block-size: 0; }
+.rh-materialansicht .buehne > :only-child, .rh-materialansicht .buehne > img:first-child { grid-column: 1 / -1; }
+.rh-materialansicht .buehne img { max-inline-size: 100%; max-block-size: 100%; object-fit: contain; border-radius: var(--r1); }
+.rh-materialansicht .buehne iframe { inline-size: 100%; block-size: 100%; border: 0; border-radius: var(--r1); background: #fff; }
+.rh-materialansicht .buehne pre { inline-size: min(760px, 100%); max-block-size: 100%; overflow: auto; margin: 0; padding: 14px; border-radius: var(--r1);
+  background: var(--flaeche); color: var(--text); white-space: pre-wrap; font: inherit; line-height: 1.45; }
+.rh-materialansicht .leiste { margin: 0; padding: 0; list-style: none; display: flex; justify-content: center; gap: 8px; overflow-x: auto; }
+.rh-materialansicht .leiste button { block-size: 64px; min-inline-size: 48px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--r1);
+  background: var(--mulde); opacity: .5; cursor: pointer; }
+.rh-materialansicht .leiste button.an { opacity: 1; }
+.rh-materialansicht .leiste img { block-size: 100%; inline-size: auto; border-radius: var(--r1); }
+.rh-materialansicht .leiste i { font-size: 1.4rem; color: var(--text-2); }
+.rh-zusatz-zahl { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+b.rh-zusatz-zahl { margin-inline-start: 2px; color: var(--akzent); }

@@ -2,7 +2,7 @@
 // Folgen wissen und ändern. Die volle App setzt sie gegen das Backend um (backend.ts). Was eine Umsetzung nicht kann,
 // meldet sie in `faehig`; die Ansichten zeigen den Teil dann nicht (keine toten Knöpfe), wie bei der Senderquelle.
 // Die Webversion liest alles im Browser (browser/browser-quelle.ts, RAD-102); welche gilt, sagt das Bauziel ($ziel/podcasts).
-import type { Abo, Aboart, Aktualisierungsstand, Covervorschlag, Folge, Folgenabfrage, Folgendatei, Folgenseite, Fundstueck, Gattung, Ordner, Podcastsortierung } from "./typen";
+import type { Abo, Aboart, Aktualisierungsstand, Covervorschlag, Folge, Folgenabfrage, Folgendatei, Folgenseite, Fundstueck, Gattung, Ordner, Podcastsortierung, Zusatzstueck } from "./typen";
 
 export interface Podcastfaehigkeiten {
   /** im Verzeichnis suchen und abonnieren */
@@ -21,6 +21,8 @@ export interface Podcastfaehigkeiten {
   transkript: boolean;
   /** Cover aus dem Netz suchen und als eigenes übernehmen (RAD-181) */
   cover: boolean;
+  /** Zusatzmaterial der Abos und Folgen ansehen: Rückseite, Booklet, Inhaltsangabe (RAD-181) */
+  zusatzmaterial: boolean;
 }
 
 /** Was der Spieler zum Abspielen einer Folge braucht (in seinem Format). Jede Quelle legt `guid` an die Folge und
@@ -53,6 +55,8 @@ export interface Podcastquelle {
   coverVorschlaege(id: number, suche?: string): Promise<Covervorschlag[]>;
   /** einen Vorschlag als eigenes Cover übernehmen */
   coverUebernehmen(id: number, bild: string): Promise<void>;
+  /** Zusatzmaterial eines Abos oder einer Folge in seiner Reihenfolge (nur mit `faehig.zusatzmaterial`) */
+  zusatzmaterial(besitzer: "abo" | "folge", id: number): Promise<Zusatzstueck[]>;
   /** Sortierung der Folgen dieses Abos merken; leer nimmt die der Ansicht */
   sortierungSetzen(id: number, sortierung: Podcastsortierung | ""): Promise<void>;
   // ----- Ordner (Gruppierung der Abos) ------------------------------------------------------------------------------

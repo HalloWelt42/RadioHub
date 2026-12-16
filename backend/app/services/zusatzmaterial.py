@@ -25,6 +25,7 @@ class Stueck(BaseModel):
     titel: str
     typ: str
     groesse: int
+    gruppe: str = ""
 
 
 class StueckMitInhalt(BaseModel):
@@ -49,12 +50,12 @@ def typ_von(inhalt: bytes) -> Optional[str]:
 def liste(besitzer: Besitzer, kennung: int) -> list[Stueck]:
     spalte = SPALTE[besitzer][0]
     with db_session() as conn:
-        zeilen = conn.execute(f"""SELECT id, titel, typ, length(inhalt) AS groesse FROM zusatzmaterial WHERE {spalte} = ?
-                                  ORDER BY reihenfolge, id""", (kennung,)).fetchall()
+        zeilen = conn.execute(f"""SELECT id, titel, typ, gruppe, length(inhalt) AS groesse FROM zusatzmaterial
+                                  WHERE {spalte} = ? ORDER BY reihenfolge, id""", (kennung,)).fetchall()
     return [Stueck(**dict(z)) for z in zeilen]
 
 
-def anlegen(besitzer: Besitzer, kennung: int, titel: str, inhalt: bytes) -> Stueck:
+def anlegen(besitzer: Besitzer, kennung: int, titel: str, inhalt: bytes, gruppe: str = "") -> Stueck:
     """PodcastFehler 404 ohne Besitzer, 413 zu groß, 415 unbekannte Art, 422 ohne Titel"""
     spalte, tabelle, name = SPALTE[besitzer]
     titel = titel.strip()
@@ -69,14 +70,14 @@ def anlegen(besitzer: Besitzer, kennung: int, titel: str, inhalt: bytes) -> Stue
     with db_session() as conn:
         if conn.execute(f"SELECT 1 FROM {tabelle} WHERE id = ?", (kennung,)).fetchone() is None:
             raise PodcastFehler(f"{name} nicht gefunden", 404)
-        da = conn.execute(f"SELECT id, titel, typ, length(inhalt) AS groesse FROM zusatzmaterial WHERE {spalte} = ? AND pruefsumme = ?",
+        da = conn.execute(f"SELECT id, titel, typ, gruppe, length(inhalt) AS groesse FROM zusatzmaterial WHERE {spalte} = ? AND pruefsumme = ?",
                           (kennung, summe)).fetchone()
         if da:
             return Stueck(**dict(da))
         reihe = conn.execute(f"SELECT COALESCE(MAX(reihenfolge), 0) + 1 FROM zusatzmaterial WHERE {spalte} = ?", (kennung,)).fetchone()[0]
-        c = conn.execute(f"INSERT INTO zusatzmaterial ({spalte}, titel, typ, inhalt, pruefsumme, reihenfolge) VALUES (?, ?, ?, ?, ?, ?)",
-                         (kennung, titel, typ, inhalt, summe, reihe))
-        return Stueck(id=c.lastrowid, titel=titel, typ=typ, groesse=len(inhalt))
+        c = conn.execute(f"""INSERT INTO zusatzmaterial ({spalte}, titel, typ, inhalt, pruefsumme, reihenfolge, gruppe)
+                             VALUES (?, ?, ?, ?, ?, ?, ?)""", (kennung, titel, typ, inhalt, summe, reihe, gruppe.strip()))
+        return Stueck(id=c.lastrowid, titel=titel, typ=typ, groesse=len(inhalt), gruppe=gruppe.strip())
 
 
 def lesen(stueck_id: int) -> Optional[StueckMitInhalt]:
