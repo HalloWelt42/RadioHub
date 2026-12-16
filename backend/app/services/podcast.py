@@ -47,6 +47,23 @@ def _bilder_dir(podcast_id: int) -> Path:
 SAMMLUNG = "sammlung:"
 
 
+def _ohne_schema(kennung: str) -> str:
+    """Kennung ohne http:// oder https:// vorn, zum Vergleich."""
+    for vorn in ("https://", "http://"):
+        if kennung.startswith(vorn):
+            return kennung[len(vorn):]
+    return kennung
+
+
+def _anderes_schema(kennung: str) -> str:
+    """Dieselbe Kennung mit dem anderen Schema (http statt https und umgekehrt); leer, wenn sie keins hat."""
+    if kennung.startswith("https://"):
+        return "http://" + kennung[8:]
+    if kennung.startswith("http://"):
+        return "https://" + kennung[7:]
+    return ""
+
+
 def ist_sammlung(feed_url: str) -> bool:
     return (feed_url or "").startswith(SAMMLUNG)
 
@@ -267,7 +284,12 @@ class PodcastService:
 
     @staticmethod
     def _folge_einfuegen(c, podcast_id: int, ep: dict) -> bool:
-        """Folge aus dem Feed einfügen, wenn das Abo sie noch nicht hat (Kennung guid); True, wenn sie neu ist."""
+        """Folge aus dem Feed einfügen, wenn das Abo sie noch nicht hat (Kennung guid); True, wenn sie neu ist. Eine Kennung,
+        die sich nur in http und https unterscheidet, ist dieselbe Folge (ältere Aufnahmen im Archiv führen oft http)."""
+        andere = _anderes_schema(ep["guid"] or "")
+        if andere and c.execute("SELECT 1 FROM podcast_episodes WHERE podcast_id = ? AND guid = ?",
+                                (podcast_id, andere)).fetchone():
+            return False
         c.execute('''INSERT OR IGNORE INTO podcast_episodes
             (podcast_id, guid, title, description, audio_url, duration,
              published_at, image_url, transcript_url, chapters_url)
@@ -530,7 +552,7 @@ class PodcastService:
                 JOIN podcast_subscriptions ps ON ps.id = pe.podcast_id WHERE ps.feed_url = ? AND pe.audio_url != ''""",
                                                   (feed_url,))]
         dateien = await wa.dateien([ep["audio_url"] for ep in folgen] + bekannt)
-        groessen = {ep["guid"]: ep.get("groesse", 0) for ep in folgen}
+        groessen = {_ohne_schema(ep["guid"]): ep.get("groesse", 0) for ep in folgen}
 
         neu = 0
         with db_session() as conn:
@@ -553,7 +575,7 @@ class PodcastService:
                                (podcast_id,)).fetchall():
                 aufnahme = dateien.get(archiv.schluessel(f["audio_url"] or ""))
                 archivfolgen.eintragen(conn, f["id"], wa.abrufadresse(aufnahme) if aufnahme else "",
-                                       groessen.get(f["guid"], 0), bool(f["is_downloaded"] and f["local_path"]))
+                                       groessen.get(_ohne_schema(f["guid"]), 0), bool(f["is_downloaded"] and f["local_path"]))
 
         if feed_data.get("image_url"):
             await self.download_image(feed_data["image_url"], podcast_id)   # über das Archiv (_bildquelle)

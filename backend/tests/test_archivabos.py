@@ -595,3 +595,26 @@ def test_eigene_sammlung_ohne_feed(client):
             conn.execute("DELETE FROM podcast_episodes WHERE podcast_id IN (SELECT id FROM podcast_subscriptions "
                          "WHERE id = ? OR title = 'x')", (abo,))
             conn.execute("DELETE FROM podcast_subscriptions WHERE id = ? OR title = 'x'", (abo,))
+
+
+async def test_kennung_mit_http_statt_https_ist_dieselbe_folge(attrappe, monkeypatch):
+    """Ältere Aufnahmen im Archiv führen die Kennungen oft mit http, das Abo mit https: keine doppelten Folgen."""
+    a = attrappe
+    _braincast(a)
+    neu = _feed([("https://beispiel.test/g1", "Braincast 1 - Anfang", a.adresse("eins.mp3"), len(MP3))])
+
+    async def lesen(url, bekannt=frozenset()):
+        return podcast_service._feed_zerlegen(neu)
+
+    monkeypatch.setattr(podcast_service, "_parse_feed", lesen)
+    abo = await podcast_service.subscribe(a.feed_url)
+    with db_session() as conn:
+        conn.execute("UPDATE podcast_episodes SET guid = 'http://beispiel.test/g1' WHERE podcast_id = ? AND guid = ?",
+                     (abo["id"], "https://beispiel.test/g1"))
+    with db_session() as conn:
+        c = conn.cursor()
+        eintrag = {"guid": "https://beispiel.test/g1", "title": "x", "description": "", "audio_url": "", "duration": 0,
+                   "published_at": None}
+        assert podcast_service._folge_einfuegen(c, abo["id"], eintrag) is False
+        assert podcast_service._folge_einfuegen(c, abo["id"], {**eintrag, "guid": "https://beispiel.test/g9"}) is True
+        assert c.execute("SELECT COUNT(*) FROM podcast_episodes WHERE podcast_id = ?", (abo["id"],)).fetchone()[0] == 2
