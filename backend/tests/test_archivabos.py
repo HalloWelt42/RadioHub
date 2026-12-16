@@ -551,3 +551,27 @@ def test_eigenes_cover_geht_vor_und_laesst_sich_entfernen(client):
     finally:
         with db_session() as conn:
             conn.execute("DELETE FROM podcast_subscriptions WHERE id = ?", (abo,))
+
+
+def test_folgen_nachtragen_die_der_feed_nicht_mehr_fuehrt(client):
+    """RAD-176: Folgen aus einer anderen Quelle nachtragen; doppelte (gleiche Kennung) bleiben, Archiv-Abos nie."""
+    with db_session() as conn:
+        abo = conn.execute("INSERT INTO podcast_subscriptions (feed_url, title) VALUES (?, 'x')",
+                           (f"https://feed.test/{uuid.uuid4().hex}",)).lastrowid
+        archivabo = conn.execute("INSERT INTO podcast_subscriptions (feed_url, title, archiv_feed) VALUES (?, 'y', ?)",
+                                 (f"https://feed.test/{uuid.uuid4().hex}", "https://web.archive.org/x")).lastrowid
+    folge = {"titel": "Folge 1 - Beruf Physiker", "erschienen": "2008-09-03T00:00:00", "ton": "https://cdn.test/1.mp3",
+             "beschreibung": "Nachrichten"}
+    try:
+        assert client.post(f"/api/podcasts/{abo}/folgen", json=[folge]).json() == {"neu": 1}
+        assert client.post(f"/api/podcasts/{abo}/folgen", json=[folge]).json() == {"neu": 0}
+        with db_session() as conn:
+            z = conn.execute("SELECT guid, title, published_at FROM podcast_episodes WHERE podcast_id = ?", (abo,)).fetchone()
+        assert dict(z) == {"guid": "https://cdn.test/1.mp3", "title": folge["titel"], "published_at": "2008-09-03T00:00:00"}
+        assert client.post(f"/api/podcasts/{archivabo}/folgen", json=[folge]).status_code == 409
+        assert client.post(f"/api/podcasts/{abo + 100000}/folgen", json=[folge]).status_code == 404
+        assert client.post(f"/api/podcasts/{abo}/folgen", json=[{**folge, "ton": "datei.mp3"}]).status_code == 422
+    finally:
+        with db_session() as conn:
+            conn.execute("DELETE FROM podcast_episodes WHERE podcast_id IN (?, ?)", (abo, archivabo))
+            conn.execute("DELETE FROM podcast_subscriptions WHERE id IN (?, ?)", (abo, archivabo))

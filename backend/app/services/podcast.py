@@ -270,6 +270,24 @@ class PodcastService:
              ep.get("transcript_url", ""), ep.get("chapters_url", "")))
         return c.rowcount > 0
 
+    def folgen_nachtragen(self, podcast_id: int, folgen: list[dict]) -> int:
+        """Folgen, die der Feed nicht mehr führt, aus einer anderen Quelle nachtragen (alte Podcastseite, Aufnahme im
+        Archiv); jede wie aus dem Feed (`_folge_einfuegen`), Kennung guid. Der Abruf des Feeds fügt nur hinzu, darum
+        bleiben sie. Liefert, wie viele neu sind. Nicht bei Archiv-Abos: deren Folgen kommen nur aus dem Archiv."""
+        sub = self._abo_zeile(podcast_id)
+        if sub is None:
+            raise PodcastFehler("Podcast nicht gefunden", 404)
+        if sub["archiv_feed"]:
+            raise PodcastFehler("Ein Archiv-Abo bekommt seine Folgen nur aus dem Archiv", 409)
+        with db_session() as conn:
+            c = conn.cursor()
+            return sum(self._folge_einfuegen(c, podcast_id, f) for f in folgen)
+
+    @staticmethod
+    def _abo_zeile(podcast_id: int):
+        with db_session() as conn:
+            return conn.execute("SELECT id, archiv_feed FROM podcast_subscriptions WHERE id = ?", (podcast_id,)).fetchone()
+
     async def unsubscribe(self, podcast_id: int) -> bool:
         """Podcast-Abo entfernen (lokale Dateien bleiben erhalten)"""
         with db_session() as conn:

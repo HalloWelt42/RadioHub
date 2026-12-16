@@ -226,6 +226,12 @@ Seiten gibt es Seitenquellen: abonniert wird die Adresse der Seite, Abonnieren u
 statt eines Feeds. Bekannt ist CC2 (`https://cc2.tv/daten/20161213180453.php`): welche Folgen es gibt, sagt das
 Dateiverzeichnis des Spiegels, Datum und Themen die Seite (Titel "Folge N - erstes Thema"); eine Folge ohne Eintrag liegt
 zeitlich zwischen ihren Nachbarn.
+Fehlen einem gewöhnlichen Abo die ersten Folgen, weil der Feed sie nicht mehr führt, lassen sie sich aus einer anderen
+Quelle nachtragen, etwa aus einer alten Podcastseite im Archiv: `POST /api/podcasts/<Abo>/folgen` mit einer Liste aus
+Titel, Erscheinen, Tonadresse und Beschreibung (`[{"titel": ..., "erschienen": "2008-09-03T00:00:00", "ton": "https://...",
+"beschreibung": ...}]`). Die Antwort nennt, wie viele neu sind; eine schon vorhandene Folge (gleiche Kennung, sonst die
+Tonadresse) bleibt, wie sie ist. Das Aktualisieren des Feeds fügt nur hinzu, darum bleiben nachgetragene Folgen.
+Archiv-Abos bekommen ihre Folgen nur aus dem Archiv.
 Liegt das Cover eines Abos nirgends mehr, bekommt es ein eigenes: `PUT /api/podcasts/<Abo>/bild` mit dem Bild als Körper
 (PNG, JPEG, WebP oder GIF, höchstens 5 MB). Es geht dem Cover aus dem Feed vor, liegt in der Datenbank und kommt mit ihr in
 die Sicherung; `DELETE /api/podcasts/<Abo>/bild` nimmt es wieder weg. Auch das geht für jedes Abo.

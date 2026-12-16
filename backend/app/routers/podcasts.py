@@ -10,7 +10,9 @@ from urllib.parse import quote, unquote
 from fastapi import APIRouter, Header, HTTPException, Query, Request
 from fastapi.responses import FileResponse, Response
 from starlette.background import BackgroundTask
-from pydantic import BaseModel
+from datetime import datetime
+
+from pydantic import BaseModel, Field
 from typing import List, Literal, Optional
 
 from ..ablage import orte
@@ -275,6 +277,32 @@ async def eigenes_bild_entfernen(podcast_id: int) -> dict:
     if not podcast_service.eigenes_bild_entfernen(podcast_id):
         raise HTTPException(404, "Kein eigenes Cover")
     return {"success": True}
+
+
+class NachgetrageneFolge(BaseModel):
+    """Eine Folge, die der Feed nicht mehr führt (RAD-176). `kennung` (guid) fehlt meist; dann gilt die Tonadresse."""
+    titel: str = Field(min_length=1, max_length=500)
+    erschienen: datetime
+    ton: str = Field(pattern=r"^https?://")
+    beschreibung: str = ""
+    dauer_s: int = Field(0, ge=0)
+    kennung: str = ""
+
+
+class NachtragStand(BaseModel):
+    neu: int
+
+
+@router.post("/{podcast_id}/folgen")
+async def folgen_nachtragen(podcast_id: int, folgen: List[NachgetrageneFolge]) -> NachtragStand:
+    """Folgen nachtragen, die der Feed nicht mehr führt; schon vorhandene (gleiche Kennung) bleiben unverändert."""
+    try:
+        neu = podcast_service.folgen_nachtragen(podcast_id, [
+            {"guid": f.kennung or f.ton, "title": f.titel, "description": f.beschreibung, "audio_url": f.ton,
+             "duration": f.dauer_s, "published_at": f.erschienen.isoformat()} for f in folgen])
+    except PodcastFehler as f:
+        raise HTTPException(f.status, str(f)) from f
+    return NachtragStand(neu=neu)
 
 
 # === Episoden ===
