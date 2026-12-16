@@ -261,6 +261,8 @@ Fehlt ein Cover, sucht "Cover suchen" im Kopf eines Abos im Netz (`GET /api/podc
 in `backend/app/services/coversuche.py`: der iTunes-Katalog mit Alben und Hörbüchern sowie die Wikipedia). Die Vorschau
 kommt über die App (`/api/podcasts/cover-vorschau`), übernommen wird mit `POST /api/podcasts/<Abo>/bild-aus-netz`
 als eigenes Cover; beides nur von den Bildservern dieser Quellen.
+Auch eine Folge kann ein eigenes Bild haben (`PUT /api/podcasts/episodes/<Folge>/bild`, `DELETE` nimmt es weg), etwa das
+Cover einer Hörspielfolge; es geht dem Bild aus dem Feed vor und liegt wie das eigene Cover in der Datenbank.
 
 Aufnahmen am Rechner (RAD-17, wie die Podcasts): links oben die Quelle, eigene Aufnahmen oder die ganze Kellerwolke.
 Bei den Aufnahmen die Ordner mit Zahl; das rote Licht und der Kreis zeigen, wohin neue Aufnahmen gehen (ein Klick auf

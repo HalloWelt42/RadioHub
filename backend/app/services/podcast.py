@@ -35,7 +35,14 @@ logger = logging.getLogger("radiohub.podcast")
 # Zahl und Dauer der Werbestellen je Folge in den Listen (RAD-32); die Folge heißt in den Abfragen pe
 FOLGEN_SPALTEN = ("(SELECT COUNT(*) FROM werbestellen w WHERE w.folge_id = pe.id AND w.verworfen = 0) AS werbung_anzahl, "
                    "(SELECT COALESCE(SUM(w.bis - w.von), 0) FROM werbestellen w WHERE w.folge_id = pe.id AND w.verworfen = 0) AS werbung_dauer, "
-                  "(SELECT group_concat(f.sprache) FROM podcast_fassungen f WHERE f.folge_id = pe.id) AS fassungen")
+                  "(SELECT group_concat(f.sprache) FROM podcast_fassungen f WHERE f.folge_id = pe.id) AS fassungen, "
+                  "EXISTS (SELECT 1 FROM folgen_bilder b WHERE b.folge_id = pe.id) AS eigenes_bild")
+
+#: eigene Bilder (Nutzerdaten in der Datenbank): je Ziel Tabelle, Spalte der Kennung, Tabelle des Besitzers, Name im Fehler
+EIGENE_BILDER = {
+    "abo": ("abo_bilder", "podcast_id", "podcast_subscriptions", "Podcast"),      # RAD-175
+    "folge": ("folgen_bilder", "folge_id", "podcast_episodes", "Folge"),          # RAD-181
+}
 
 
 #: Filter der Folgenlisten (eine Tabelle für die Liste eines Abos und die über alle): Bedingung in SQL
@@ -383,12 +390,13 @@ class PodcastService:
         abo["hat_bild"] = self.eigenes_bild(abo["id"]) is not None or self.get_image_path(abo["id"]) is not None
         return abo
 
-    # ----- Eigenes Cover (RAD-175): geht dem aus dem Feed vor, liegt in der Datenbank
+    # ----- Eigenes Bild eines Abos (RAD-175) oder einer Folge (RAD-181): geht dem aus dem Feed vor, liegt in der Datenbank
 
     @staticmethod
-    def eigenes_bild(podcast_id: int) -> Optional[EigenesBild]:
+    def eigenes_bild(kennung: int, ziel: str = "abo") -> Optional[EigenesBild]:
+        tabelle, spalte, _, _ = EIGENE_BILDER[ziel]
         with db_session() as conn:
-            row = conn.execute("SELECT inhalt, typ FROM abo_bilder WHERE podcast_id = ?", (podcast_id,)).fetchone()
+            row = conn.execute(f"SELECT inhalt, typ FROM {tabelle} WHERE {spalte} = ?", (kennung,)).fetchone()
         return EigenesBild(inhalt=bytes(row["inhalt"]), typ=row["typ"]) if row else None
 
     @staticmethod
@@ -398,26 +406,28 @@ class PodcastService:
         return None if typ == "image/webp" and inhalt[8:12] != b"WEBP" else typ
 
     @staticmethod
-    def eigenes_bild_setzen(podcast_id: int, inhalt: bytes) -> EigenesBild:
-        """PodcastFehler 404 ohne Abo, 413 zu groß, 415 kein Bild in einem der Formate der Oberfläche."""
+    def eigenes_bild_setzen(kennung: int, inhalt: bytes, ziel: str = "abo") -> EigenesBild:
+        """PodcastFehler 404 ohne Abo bzw. Folge, 413 zu groß, 415 kein Bild in einem der Formate der Oberfläche."""
+        tabelle, spalte, besitzer, name = EIGENE_BILDER[ziel]
         if len(inhalt) > EIGENES_BILD_HOECHSTENS:
             raise PodcastFehler(f"Das Bild ist größer als {EIGENES_BILD_HOECHSTENS // 1_000_000} MB", 413)
         typ = PodcastService.bildtyp(inhalt)
         if typ is None:
             raise PodcastFehler("Kein Bild als PNG, JPEG, WebP oder GIF", 415)
         with db_session() as conn:
-            if conn.execute("SELECT 1 FROM podcast_subscriptions WHERE id = ?", (podcast_id,)).fetchone() is None:
-                raise PodcastFehler("Podcast nicht gefunden", 404)
-            conn.execute("""INSERT INTO abo_bilder (podcast_id, inhalt, typ, geaendert_am) VALUES (?, ?, ?, CURRENT_TIMESTAMP)
-                            ON CONFLICT(podcast_id) DO UPDATE SET inhalt = excluded.inhalt, typ = excluded.typ,
-                            geaendert_am = excluded.geaendert_am""", (podcast_id, inhalt, typ))
+            if conn.execute(f"SELECT 1 FROM {besitzer} WHERE id = ?", (kennung,)).fetchone() is None:
+                raise PodcastFehler(f"{name} nicht gefunden", 404)
+            conn.execute(f"""INSERT INTO {tabelle} ({spalte}, inhalt, typ, geaendert_am) VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+                            ON CONFLICT({spalte}) DO UPDATE SET inhalt = excluded.inhalt, typ = excluded.typ,
+                            geaendert_am = excluded.geaendert_am""", (kennung, inhalt, typ))
         return EigenesBild(inhalt=inhalt, typ=typ)
 
     @staticmethod
-    def eigenes_bild_entfernen(podcast_id: int) -> bool:
-        """Danach gilt wieder das Cover aus dem Feed."""
+    def eigenes_bild_entfernen(kennung: int, ziel: str = "abo") -> bool:
+        """Danach gilt wieder das Bild aus dem Feed."""
+        tabelle, spalte, _, _ = EIGENE_BILDER[ziel]
         with db_session() as conn:
-            return conn.execute("DELETE FROM abo_bilder WHERE podcast_id = ?", (podcast_id,)).rowcount > 0
+            return conn.execute(f"DELETE FROM {tabelle} WHERE {spalte} = ?", (kennung,)).rowcount > 0
 
     @staticmethod
     def _mit_archivangabe(abo: dict) -> dict:

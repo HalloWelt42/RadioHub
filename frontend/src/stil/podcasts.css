@@ -190,6 +190,8 @@ button.rh-abo-oeffnen { background: none; border: 0; padding: 0; font: inherit; 
 button.rh-abo-oeffnen:hover { color: var(--text); }
 /* Kopf der Abos in der Leiste: mit Sichern und Übernehmen (RAD-102) brechen die Verweise unter den Titel um */
 .rh-podcast-leiste .rh-gruppe-kopf { flex-wrap: wrap; row-gap: 4px; }
+/* die Überschrift schrumpft nie unter ihr Wort (längere wie "Hörspiele", RAD-181); die Verweise brechen dann um */
+.rh-podcast-leiste .rh-gruppe-kopf h3 { flex: 1 0 auto; }
 .rh-podcast-leiste .rh-gruppe-kopf button:disabled { opacity: .6; cursor: default; text-decoration: none; }
 
 /* Leere Liste der Folgen (RAD-149): der ganze Hinweis ist der Knopf dorthin, wo es weitergeht */

@@ -246,17 +246,22 @@ async def set_auto_download(podcast_id: int, req: AutoDownloadUpdate):
 
 # === Cover-Art ===
 
+def _eigenes_bild_antwort(eigenes, request: Request) -> Response:
+    """Ein eigenes Bild kann sich unter derselben Adresse ändern: der Browser fragt mit seinem ETag nach."""
+    etag = f'"{hashlib.sha256(eigenes.inhalt).hexdigest()[:32]}"'
+    kopf = {"Cache-Control": "no-cache", "ETag": etag}
+    if request.headers.get("if-none-match") == etag:
+        return Response(status_code=304, headers=kopf)
+    return Response(eigenes.inhalt, media_type=eigenes.typ, headers=kopf)
+
+
 @router.get("/{podcast_id}/image")
 async def get_podcast_image(podcast_id: int, request: Request):
     """Podcast Cover-Art ausliefern (mit On-Demand-Download); ein eigenes Cover geht vor (RAD-175). Das eigene kann sich
     unter derselben Adresse ändern, darum fragt der Browser mit seinem ETag nach, statt eine Woche lang das alte zu zeigen."""
     eigenes = podcast_service.eigenes_bild(podcast_id)
     if eigenes is not None:
-        etag = f'"{hashlib.sha256(eigenes.inhalt).hexdigest()[:32]}"'
-        kopf = {"Cache-Control": "no-cache", "ETag": etag}
-        if request.headers.get("if-none-match") == etag:
-            return Response(status_code=304, headers=kopf)
-        return Response(eigenes.inhalt, media_type=eigenes.typ, headers=kopf)
+        return _eigenes_bild_antwort(eigenes, request)
 
     path = podcast_service.get_image_path(podcast_id)
 
@@ -441,9 +446,29 @@ async def get_episode(episode_id: int):
     return episode
 
 
+@router.put("/episodes/{episode_id}/bild")
+async def folgenbild_setzen(episode_id: int, request: Request) -> EigenesBildStand:
+    """Eigenes Bild einer Folge (RAD-181), etwa das Cover einer Hörspielfolge; Körper wie beim Cover eines Abos."""
+    try:
+        bild = podcast_service.eigenes_bild_setzen(episode_id, await request.body(), ziel="folge")
+    except PodcastFehler as f:
+        raise HTTPException(f.status, str(f)) from f
+    return EigenesBildStand(typ=bild.typ, groesse=len(bild.inhalt))
+
+
+@router.delete("/episodes/{episode_id}/bild")
+async def folgenbild_entfernen(episode_id: int) -> dict:
+    if not podcast_service.eigenes_bild_entfernen(episode_id, ziel="folge"):
+        raise HTTPException(404, "Kein eigenes Bild")
+    return {"success": True}
+
+
 @router.get("/episodes/{episode_id}/image")
-async def get_episode_image(episode_id: int):
-    """Episode-Bild (Fallback: Podcast-Cover, mit On-Demand-Download)"""
+async def get_episode_image(episode_id: int, request: Request):
+    """Episode-Bild: ein eigenes geht vor (RAD-181), dann das aus dem Feed, sonst das Podcast-Cover (mit On-Demand-Download)"""
+    eigenes = podcast_service.eigenes_bild(episode_id, ziel="folge")
+    if eigenes is not None:
+        return _eigenes_bild_antwort(eigenes, request)
     episode = await podcast_service.get_episode(episode_id)
     if not episode:
         raise HTTPException(404, "Episode nicht gefunden")

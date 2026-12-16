@@ -75,7 +75,7 @@ export class BackendPodcastquelle implements Podcastquelle {
       id: r.id, aboId: r.podcast_id, titel: text(r.title), beschreibung: text(r.description), dauer: zahl(r.duration),
       datum: text(r.published_at), kapitel: kapitelAus(r.kapitel), stelle: zahl(r.resume_position), gehoert: !!r.is_played, gespeichert: !!r.is_downloaded,
       ablagePfad: r.is_downloaded ? text(r.local_path) : "",
-      groesse: zahl(r.file_size), werbung: { anzahl: zahl(r.werbung_anzahl), dauer: zahl(r.werbung_dauer) }, bild: r.image_url || r.local_image_path ? this.folgenBild(r.id) : this.coverVon(r.podcast_id),
+      groesse: zahl(r.file_size), werbung: { anzahl: zahl(r.werbung_anzahl), dauer: zahl(r.werbung_dauer) }, bild: r.image_url || r.local_image_path || r.eigenes_bild ? this.folgenBild(r.id) : this.coverVon(r.podcast_id),
       ...(r.podcast_title ? { aboTitel: text(r.podcast_title) } : {}),
     };
   }

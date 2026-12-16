@@ -92,3 +92,22 @@ def test_cover_vorschau_ueber_die_app(client, monkeypatch):
     assert r.status_code == 200 and r.content == png and r.headers["content-type"] == "image/png"
     assert client.get("/api/podcasts/cover-vorschau", params={"adresse": "https://upload.wikimedia.org/a.html"}).status_code == 415
     assert client.get("/api/podcasts/cover-vorschau", params={"adresse": "https://radio.pi5.lan/a.png"}).status_code == 422
+
+
+def test_eigenes_bild_einer_folge(client):
+    """Jede Hörspielfolge kann ihr eigenes Cover haben; es geht vor und wird in der Liste angezeigt (eigenes_bild)."""
+    png = b"\x89PNG\r\n\x1a\n" + b"\x01" * 40
+    abo = _sammlung(client)
+    try:
+        client.post(f"/api/podcasts/{abo}/folgen", json=[{"titel": "F", "erschienen": "2019-01-01T00:00:00", "kennung": "b1"}])
+        folge = client.get(f"/api/podcasts/{abo}/episodes").json()["episodes"][0]
+        assert not folge["eigenes_bild"]
+        assert client.put(f"/api/podcasts/episodes/{folge['id']}/bild", content=b"nein").status_code == 415
+        assert client.put(f"/api/podcasts/episodes/999999999/bild", content=png).status_code == 404
+        assert client.put(f"/api/podcasts/episodes/{folge['id']}/bild", content=png).status_code == 200
+        assert client.get(f"/api/podcasts/{abo}/episodes").json()["episodes"][0]["eigenes_bild"]
+        bild = client.get(f"/api/podcasts/episodes/{folge['id']}/image")
+        assert bild.status_code == 200 and bild.content == png
+        assert client.delete(f"/api/podcasts/episodes/{folge['id']}/bild").status_code == 200
+    finally:
+        _weg(abo)

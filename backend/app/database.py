@@ -630,8 +630,19 @@ ALTER TABLE podcast_subscriptions ADD COLUMN art TEXT NOT NULL DEFAULT 'podcast'
 ALTER TABLE podcast_episodes ADD COLUMN kapitel TEXT NOT NULL DEFAULT '';
 """
 
+# Stufe 17 (RAD-181): eine Folge kann ein eigenes Bild haben wie ein Abo sein eigenes Cover (Stufe 15), etwa das Cover
+# einer Hörspielfolge aus ihrer Datei. Nutzerdatum: in der Datenbank und mit ihr gesichert
+STUFE_17 = """
+CREATE TABLE folgen_bilder (
+    folge_id INTEGER PRIMARY KEY REFERENCES podcast_episodes(id) ON DELETE CASCADE,
+    inhalt BLOB NOT NULL,
+    typ TEXT NOT NULL,
+    geaendert_am TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+"""
+
 STUFEN: list[str] = [STUFE_1, STUFE_2, STUFE_3, STUFE_4, STUFE_5, STUFE_6, STUFE_7, STUFE_8, STUFE_9, STUFE_10, STUFE_11, STUFE_12, STUFE_13,
-                     STUFE_14, STUFE_15, STUFE_16]
+                     STUFE_14, STUFE_15, STUFE_16, STUFE_17]
 
 # Spalten, die der frühere Start einem älteren Bestand per ALTER nachgetragen hat (Tabelle, Spalte, Festlegung).
 NACHTRAEGE: list[tuple[str, str, str]] = [
