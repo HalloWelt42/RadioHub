@@ -50,6 +50,18 @@ class PodcastFehler(Exception):
         self.status = status
 
 
+#: eigenes Cover eines Abos (RAD-175): Dateikopf und Inhaltstyp; WebP trägt "WEBP" zusätzlich an Byte 8
+BILDKOEPFE: tuple[tuple[bytes, str], ...] = ((b"\x89PNG\r\n\x1a\n", "image/png"), (b"\xff\xd8\xff", "image/jpeg"),
+                                            (b"RIFF", "image/webp"), (b"GIF87a", "image/gif"), (b"GIF89a", "image/gif"))
+EIGENES_BILD_HOECHSTENS = 5_000_000
+
+
+@dataclass(frozen=True)
+class EigenesBild:
+    inhalt: bytes
+    typ: str
+
+
 @dataclass
 class PodcastSearchResult:
     title: str
@@ -278,10 +290,42 @@ class PodcastService:
         return self._mit_archivangabe(self._mit_bildangabe(abo))
 
     def _mit_bildangabe(self, abo: dict) -> dict:
-        """hat_bild: das Cover liegt im Zwischenspeicher (RAD-85). Ohne es fragt die Oberfläche kein Bild an und zeigt das
-        Kürzel; neu geladen wird es beim nächsten Aktualisieren des Abos."""
-        abo["hat_bild"] = self.get_image_path(abo["id"]) is not None
+        """hat_bild: das Abo hat ein eigenes Cover oder das aus dem Feed liegt im Zwischenspeicher (RAD-85). Ohne es fragt
+        die Oberfläche kein Bild an und zeigt das Kürzel; neu geladen wird es beim nächsten Aktualisieren des Abos."""
+        abo["hat_bild"] = self.eigenes_bild(abo["id"]) is not None or self.get_image_path(abo["id"]) is not None
         return abo
+
+    # ----- Eigenes Cover (RAD-175): geht dem aus dem Feed vor, liegt in der Datenbank
+
+    @staticmethod
+    def eigenes_bild(podcast_id: int) -> Optional[EigenesBild]:
+        with db_session() as conn:
+            row = conn.execute("SELECT inhalt, typ FROM abo_bilder WHERE podcast_id = ?", (podcast_id,)).fetchone()
+        return EigenesBild(inhalt=bytes(row["inhalt"]), typ=row["typ"]) if row else None
+
+    @staticmethod
+    def eigenes_bild_setzen(podcast_id: int, inhalt: bytes) -> EigenesBild:
+        """PodcastFehler 404 ohne Abo, 413 zu groß, 415 kein Bild in einem der Formate der Oberfläche."""
+        if len(inhalt) > EIGENES_BILD_HOECHSTENS:
+            raise PodcastFehler(f"Das Bild ist größer als {EIGENES_BILD_HOECHSTENS // 1_000_000} MB", 413)
+        typ = next((t for kopf, t in BILDKOEPFE if inhalt.startswith(kopf)), None)
+        if typ == "image/webp" and inhalt[8:12] != b"WEBP":
+            typ = None
+        if typ is None:
+            raise PodcastFehler("Kein Bild als PNG, JPEG, WebP oder GIF", 415)
+        with db_session() as conn:
+            if conn.execute("SELECT 1 FROM podcast_subscriptions WHERE id = ?", (podcast_id,)).fetchone() is None:
+                raise PodcastFehler("Podcast nicht gefunden", 404)
+            conn.execute("""INSERT INTO abo_bilder (podcast_id, inhalt, typ, geaendert_am) VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+                            ON CONFLICT(podcast_id) DO UPDATE SET inhalt = excluded.inhalt, typ = excluded.typ,
+                            geaendert_am = excluded.geaendert_am""", (podcast_id, inhalt, typ))
+        return EigenesBild(inhalt=inhalt, typ=typ)
+
+    @staticmethod
+    def eigenes_bild_entfernen(podcast_id: int) -> bool:
+        """Danach gilt wieder das Cover aus dem Feed."""
+        with db_session() as conn:
+            return conn.execute("DELETE FROM abo_bilder WHERE podcast_id = ?", (podcast_id,)).rowcount > 0
 
     @staticmethod
     def _mit_archivangabe(abo: dict) -> dict:

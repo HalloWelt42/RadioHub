@@ -452,3 +452,26 @@ def test_sichern_schalten_und_stand(attrappe, client, monkeypatch):
     finally:
         with db_session() as conn:
             conn.execute("DELETE FROM podcast_subscriptions WHERE id = ?", (gewoehnlich,))
+
+
+def test_eigenes_cover_geht_vor_und_laesst_sich_entfernen(client):
+    """RAD-175: das eigene Cover gilt statt dem aus dem Feed, ändert sich unter derselben Adresse (ETag) und bleibt beim
+    Entfernen nur das aus dem Feed."""
+    png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
+    with db_session() as conn:
+        abo = conn.execute("INSERT INTO podcast_subscriptions (feed_url, title) VALUES (?, 'x')",
+                           (f"https://feed.test/{uuid.uuid4().hex}",)).lastrowid
+    try:
+        assert client.put(f"/api/podcasts/{abo}/bild", content=b"kein bild").status_code == 415
+        assert client.put(f"/api/podcasts/{abo + 100000}/bild", content=png).status_code == 404
+        assert client.put(f"/api/podcasts/{abo}/bild", content=png).json() == {"typ": "image/png", "groesse": len(png)}
+        bild = client.get(f"/api/podcasts/{abo}/image")
+        assert bild.status_code == 200 and bild.content == png and bild.headers["content-type"] == "image/png"
+        assert client.get(f"/api/podcasts/{abo}/image", headers={"If-None-Match": bild.headers["etag"]}).status_code == 304
+        assert podcast_service._mit_bildangabe({"id": abo})["hat_bild"] is True
+        assert client.delete(f"/api/podcasts/{abo}/bild").status_code == 200
+        assert client.get(f"/api/podcasts/{abo}/image").status_code == 404     # kein Feed-Cover: wieder keins
+        assert client.delete(f"/api/podcasts/{abo}/bild").status_code == 404
+    finally:
+        with db_session() as conn:
+            conn.execute("DELETE FROM podcast_subscriptions WHERE id = ?", (abo,))

@@ -611,8 +611,19 @@ CREATE TABLE archiv_folgen (
 CREATE INDEX idx_archiv_folgen_stand ON archiv_folgen(stand, naechster_versuch);
 """
 
+# Stufe 15 (RAD-175): ein Abo kann ein eigenes Cover haben, das dem aus dem Feed vorgeht (etwa wenn das Bild des Feeds
+# nirgends mehr liegt). Es ist Nutzerdatum, kein Zwischenstand: darum in der Datenbank und mit ihr gesichert, nicht im Cache.
+STUFE_15 = """
+CREATE TABLE abo_bilder (
+    podcast_id INTEGER PRIMARY KEY REFERENCES podcast_subscriptions(id) ON DELETE CASCADE,
+    inhalt BLOB NOT NULL,
+    typ TEXT NOT NULL,
+    geaendert_am TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+"""
+
 STUFEN: list[str] = [STUFE_1, STUFE_2, STUFE_3, STUFE_4, STUFE_5, STUFE_6, STUFE_7, STUFE_8, STUFE_9, STUFE_10, STUFE_11, STUFE_12, STUFE_13,
-                     STUFE_14]
+                     STUFE_14, STUFE_15]
 
 # Spalten, die der frühere Start einem älteren Bestand per ALTER nachgetragen hat (Tabelle, Spalte, Festlegung).
 NACHTRAEGE: list[tuple[str, str, str]] = [

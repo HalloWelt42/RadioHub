@@ -217,6 +217,9 @@ verloren, nächster Versuch und die laufende Folge. Wer eine gesicherte Folge l�
 wieder. Eine Datei, die das Archiv nicht hat, lässt sich übernehmen: `POST /api/podcasts/episodes/<Folge>/datei-uebernehmen`
 mit der Datei als Körper und ihrem Namen im Kopf `X-Dateiname` (etwa `curl --data-binary @folge.mp3 -H 'X-Dateiname:
 folge.mp3'`); geprüft wird wie beim Sichern, abgelegt wie ein Download. Das geht für jede Folge, nicht nur im Archiv-Abo.
+Liegt das Cover eines Abos nirgends mehr, bekommt es ein eigenes: `PUT /api/podcasts/<Abo>/bild` mit dem Bild als Körper
+(PNG, JPEG, WebP oder GIF, höchstens 5 MB). Es geht dem Cover aus dem Feed vor, liegt in der Datenbank und kommt mit ihr in
+die Sicherung; `DELETE /api/podcasts/<Abo>/bild` nimmt es wieder weg. Auch das geht für jedes Abo.
 
 Aufnahmen am Rechner (RAD-17, wie die Podcasts): links oben die Quelle, eigene Aufnahmen oder die ganze Kellerwolke.
 Bei den Aufnahmen die Ordner mit Zahl; das rote Licht und der Kreis zeigen, wohin neue Aufnahmen gehen (ein Klick auf
