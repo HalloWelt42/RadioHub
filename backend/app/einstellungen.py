@@ -163,6 +163,12 @@ class AppEinstellungen(Grundeinstellungen):
     podcast_refresh_interval: int = Field(21600, ge=60, le=7 * 86400, title="Abstand des Abrufs",
                                           json_schema_extra={**PODCASTS, "einheit": "s", "schritt": 3600},
                                           description="So viele Sekunden liegen zwischen zwei Abrufen der Feeds.")
+    seitenquelle_seiten_je_abruf: int = Field(10, ge=1, le=500, title="Seiten je Abruf großer Portale",
+                                              json_schema_extra=PODCASTS,
+                                              description="Abos über eine Seitenliste (etwa das Portal freie-radios.net "
+                                                          "mit rund 450 Seiten) lesen je Abruf höchstens so viele Seiten: "
+                                                          "erst das Neue, dann weiter, wo der Bestand endet. So füllt sich "
+                                                          "das Abo über mehrere Abrufe, schonend für den Anbieter.")
     # --- Archiv-Abos (RAD-175): Folgen abgeschalteter Podcasts schonend aus dem Webarchiv sichern ---
     archiv_pause_s: int = Field(15, ge=0, le=3600, title="Pause zwischen Archivfolgen",
                                 json_schema_extra={**PODCASTS, "einheit": "s", "schritt": 5},

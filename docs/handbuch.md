@@ -225,7 +225,14 @@ Manche Sendungen führen im Feed nur die letzten Folgen, die ganze Reihe aber of
 Seiten gibt es Seitenquellen: abonniert wird die Adresse der Seite, Abonnieren und Aktualisieren lesen dann die Seite
 statt eines Feeds. Bekannt ist CC2 (`https://cc2.tv/daten/20161213180453.php`): welche Folgen es gibt, sagt das
 Dateiverzeichnis des Spiegels, Datum und Themen die Seite (Titel "Folge N - erstes Thema"); eine Folge ohne Eintrag liegt
-zeitlich zwischen ihren Nachbarn.
+zeitlich zwischen ihren Nachbarn. Ebenso das ganze Audioportal freie-radios.net (RAD-177): abonniert wird
+`https://www.freie-radios.net/portal/archiv.php`, die Archivliste nach Beitragsnummer absteigend, 200 Beiträge je Seite,
+rund 450 Seiten. Ein Abruf liest höchstens so viele Seiten wie die Einstellung `seitenquelle_seiten_je_abruf` sagt
+(Vorgabe 10), erst das Neue oben, dann weiter, wo der Bestand endet; so füllt sich das Abo über viele Abrufe. Kennung einer
+Folge ist die Beitragsadresse (`https://www.freie-radios.net/<Nummer>`), der Ton kommt beim Abspielen über
+`download.php?id=<Nummer>`. Beiträge, die nur für Radios freigegeben sind oder zu denen das Portal keine Datei hat, stehen
+mit Hinweis in der Beschreibung und ohne Ton im Abo; ein Beitrag ohne Datum (das Portal führt 00.00.0000 oder 01.01.1977)
+bekommt das seines nächsten älteren Nachbarn.
 Fehlen einem gewöhnlichen Abo die ersten Folgen, weil der Feed sie nicht mehr führt, lassen sie sich aus einer anderen
 Quelle nachtragen, etwa aus einer alten Podcastseite im Archiv: `POST /api/podcasts/<Abo>/folgen` mit einer Liste aus
 Titel, Erscheinen, Tonadresse und Beschreibung (`[{"titel": ..., "erschienen": "2008-09-03T00:00:00", "ton": "https://...",

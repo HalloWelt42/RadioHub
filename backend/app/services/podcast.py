@@ -308,6 +308,13 @@ class PodcastService:
             return sum(self._folge_einfuegen(c, podcast_id, f) for f in folgen)
 
     @staticmethod
+    def _kennungen(podcast_id: int) -> frozenset[str]:
+        """Kennungen (guid) der Folgen eines Abos; eine Seitenquelle liest damit nur, was fehlt."""
+        with db_session() as conn:
+            return frozenset(z[0] for z in conn.execute("SELECT guid FROM podcast_episodes WHERE podcast_id = ?",
+                                                        (podcast_id,)))
+
+    @staticmethod
     def _abo_zeile(podcast_id: int):
         with db_session() as conn:
             return conn.execute("SELECT id, feed_url, archiv_feed FROM podcast_subscriptions WHERE id = ?", (podcast_id,)).fetchone()
@@ -405,7 +412,7 @@ class PodcastService:
             except (archiv.ArchivFehler, PodcastFehler) as f:
                 return {"success": False, "error": str(f)}
 
-        feed_data = await self._parse_feed(sub["feed_url"])
+        feed_data = await self._parse_feed(sub["feed_url"], self._kennungen(podcast_id))
         if not feed_data:
             return {"success": False, "error": "Feed nicht erreichbar"}
 
@@ -1156,14 +1163,15 @@ class PodcastService:
     # Feed-Parser
     # =========================================================================
 
-    async def _parse_feed(self, feed_url: str) -> Optional[dict]:
+    async def _parse_feed(self, feed_url: str, bekannt: frozenset[str] = frozenset()) -> Optional[dict]:
         """RSS-Feed laden und parsen mit iTunes-Namespace-Support; Adressen einer Seitenquelle (die ganze Reihe steht auf
         der Seite des Anbieters, nicht im Feed) liest diese Quelle (RAD-176)."""
         try:
             client = await self._get_client()
             quelle = seitenquellen.quelle_fuer(feed_url)
             if quelle is not None:
-                return await quelle.lesen(client, feed_url, self._feed_zerlegen)
+                return await quelle.lesen(client, feed_url, self._feed_zerlegen, bekannt,
+                                          einstellungen_stand().seitenquelle_seiten_je_abruf)
             resp = await client.get(feed_url, headers={"User-Agent": "RadioHub/0.2"})
 
             if resp.status_code != 200:

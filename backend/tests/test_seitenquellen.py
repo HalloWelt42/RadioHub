@@ -74,3 +74,62 @@ async def test_abonnieren_liest_die_seite(monkeypatch):
 
 async def _nichts():
     return None
+
+
+# ----- freie-radios.net (RAD-177)
+
+def _karte(kennung: int, titel: str, datum: str = "01.02.2005", klasse: str = "btitel") -> str:
+    return (f'<div class="card mx-2 my-2">\n  <div class="card-body">\n  <span class="date">{datum}</span>\n'
+            f'  <h5 class="card-title {klasse}"><a href=\'/{kennung}\' class=\'stretched-link\'>{titel}</a></h5>\n'
+            f'    <p class="card-text">\n    <img src=\'/logo.png\' class=\'logo\' alt=\'Radio Dreyeckland\'>\n'
+            f'    Kurztext zu {titel}\n    </p>\n  </div>\n    <div class="card-footer">\n      <span class="left">\n'
+            f'      <b>\n\t   RDL</b><br />\n\t   Anna Autor   \n\t   </span>\n      <span class="right">\n'
+            f'      <b>56:11&nbsp;min</b><br />\n      \n      </span>\n    </div>\n</div>\n')
+
+
+def _liste(kennungen: range) -> str:
+    return "<html>" + "".join(_karte(k, f"Beitrag {k}") for k in kennungen) + "</html>"
+
+
+def test_portal_beitraege_zerlegen():
+    seite = _karte(9, "Ohne Datum", "00.00.0000") + _karte(8, "Intern &amp; mehr", klasse="btitel_restricted") + \
+        _karte(7, "Ohne Ton", "01.01.1977", "btitel_unknown") + _karte(6, "Offen", "23.05.2001")
+    b = seitenquellen.frn_beitraege(seite)
+    assert [x.kennung for x in b] == [9, 8, 7, 6]
+    assert [x.ton for x in b] == ["offen", "intern", "fehlt", "offen"]
+    assert b[1].titel == "Intern & mehr" and b[0].radio == "Radio Dreyeckland" and b[0].autor == "RDL, Anna Autor"
+    assert b[0].dauer_s == 56 * 60 + 11 and b[0].text == "Kurztext zu Ohne Datum"
+    f = seitenquellen.frn_folgen(b)
+    assert f[0]["published_at"] == "2005-02-01T00:00:00"          # Datum des nächsten älteren Nachbarn mit Datum
+    assert f[2]["published_at"] == "2001-05-23T00:00:00"          # 01.01.1977 ist ein Platzhalter
+    assert f[0]["guid"] == "https://www.freie-radios.net/9"
+    assert f[0]["audio_url"] == "https://www.freie-radios.net/portal/download.php?id=9"
+    assert f[1]["audio_url"] == "" and "Nur für Radios" in f[1]["description"]
+    assert f[2]["audio_url"] == "" and "keine Tondatei" in f[2]["description"]
+    assert seitenquellen.quelle_fuer("https://www.freie-radios.net/portal/archiv.php") is not None
+
+
+async def test_portal_liest_schrittweise():
+    """Je Abruf höchstens `seiten` Seiten: erst Neues, dann ab dem Ende des Bestands weiter."""
+    gesamt = 1000
+    abrufe = []
+
+    def antwort(request: httpx.Request) -> httpx.Response:
+        ab = int(request.url.params["dl"])
+        abrufe.append(ab)
+        oben = gesamt - ab
+        return httpx.Response(200, text=_liste(range(oben, max(0, oben - 200), -1)))
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(antwort))
+    quelle = seitenquellen.FreieRadiosPortal()
+    erst = await quelle.lesen(client, seitenquellen.FRN_ARCHIV, lambda _: None, frozenset(), 2)
+    assert abrufe == [0, 200] and len(erst["episodes"]) == 400
+    bekannt = frozenset(f["guid"] for f in erst["episodes"])
+    abrufe.clear()
+    gesamt = 1050                                                   # 50 neue Beiträge oben
+    weiter = await quelle.lesen(client, seitenquellen.FRN_ARCHIV, lambda _: None, bekannt, 3)
+    assert abrufe == [0, 200, 400]
+    neu = {f["guid"] for f in weiter["episodes"]} - bekannt
+    # das Neue oben (1001 bis 1050) und unten weiter ab dem Ende des Bestands (600 bis 451; die Seite überlappt um 50,
+    # weil das Neue die Liste verschoben hat)
+    assert neu == {f"https://www.freie-radios.net/{k}" for k in [*range(1001, 1051), *range(451, 601)]}

@@ -8,11 +8,16 @@ Aktualisieren laufen unverändert, nur das Lesen fragt zuerst, ob eine Seitenque
 
 Jede Quelle kennt ihre Seite: eine Klasse je Anbieter, eingetragen in QUELLEN. Das Zerlegen ist eine reine Funktion, damit
 es sich ohne Netz prüfen lässt.
+
+Große Bestände (das Portal freie-radios.net: rund 90.000 Beiträge auf 450 Seiten) liest eine Quelle nicht auf einmal: sie
+bekommt die Kennungen (guid), die das Abo schon hat (`bekannt`), und liest je Abruf höchstens `seiten` Seiten, zuerst das
+Neue oben, dann weiter unten, wo der Bestand endet. So füllt sich das Abo über mehrere Abrufe, schonend für den Anbieter.
 """
 from __future__ import annotations
 
 import html
 import re
+import logging
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Callable, Optional, Protocol
@@ -29,8 +34,10 @@ class Seitenquelle(Protocol):
     def passt(self, adresse: str) -> bool:
         """True, wenn diese Quelle die Seite unter `adresse` liest."""
 
-    async def lesen(self, client: httpx.AsyncClient, adresse: str, feed_zerlegen: FeedZerleger) -> Optional[dict]:
-        """Angaben und Folgen wie ein zerlegter Feed; None, wenn die Seite nicht zu lesen ist."""
+    async def lesen(self, client: httpx.AsyncClient, adresse: str, feed_zerlegen: FeedZerleger,
+                    bekannt: frozenset[str] = frozenset(), seiten: int = 10) -> Optional[dict]:
+        """Angaben und Folgen wie ein zerlegter Feed; None, wenn die Seite nicht zu lesen ist. `bekannt`: Kennungen, die das
+        Abo schon hat; `seiten`: höchstens so viele Seiten je Abruf (für Quellen, die in Seiten blättern)."""
 
 
 @dataclass(frozen=True)
@@ -128,7 +135,8 @@ class CC2Audiosendungen:
     def passt(self, adresse: str) -> bool:
         return adresse.rstrip("/").split("://", 1)[-1] == CC2_SEITE.split("://", 1)[-1]
 
-    async def lesen(self, client: httpx.AsyncClient, adresse: str, feed_zerlegen: FeedZerleger) -> Optional[dict]:
+    async def lesen(self, client: httpx.AsyncClient, adresse: str, feed_zerlegen: FeedZerleger,
+                    bekannt: frozenset[str] = frozenset(), seiten: int = 10) -> Optional[dict]:
         seite = await client.get(CC2_SEITE, follow_redirects=True)
         verzeichnis = await client.get(CC2_DATEIEN, follow_redirects=True)
         if seite.status_code != 200 or verzeichnis.status_code != 200:
@@ -149,11 +157,161 @@ class CC2Audiosendungen:
                 "episodes": [f.als_folge() for f in folgen]}
 
 
-QUELLEN: list[Seitenquelle] = [CC2Audiosendungen()]
+# ----- freie-radios.net (Audioportal Freier Radios, RAD-177)
+
+FRN_ARCHIV = "https://www.freie-radios.net/portal/archiv.php"
+FRN_BASIS = "https://www.freie-radios.net"
+FRN_JE_SEITE = 200
+log = logging.getLogger("radiohub.seitenquellen")
+
+_FRN_KARTE = re.compile(r'<div class="card mx-2 my-2">(.*?)</div>\s*</div>', re.S)
+_FRN_KOPF = re.compile(r'<span class="date">([^<]*)</span>\s*<h5 class="card-title (btitel\w*)"><a href=\'/(\d+)\'[^>]*>(.*?)</a>', re.S)
+_FRN_RADIO = re.compile(r"<img [^>]*class='logo' alt='([^']*)'")
+_FRN_TEXT = re.compile(r'<p class="card-text">(.*?)</p>', re.S)
+_FRN_AUTOR = re.compile(r'<span class="left">\s*<b>(.*?)</b><br />(.*?)</span>', re.S)
+_FRN_LAENGE = re.compile(r'<span class="right">\s*<b>([\d:]+)')
+
+
+#: Datumsangaben, die das Portal als Platzhalter führt (kein echtes Datum)
+FRN_KEIN_DATUM = {"00.00.0000", "01.01.1977"}
+
+
+@dataclass(frozen=True)
+class FrnBeitrag:
+    """Ein Beitrag im Portal. Ton: `offen` (download.php leitet auf die Datei weiter), `intern` (nur für Radios freigegeben,
+    btitel_restricted) oder `fehlt` (das Portal hat keine Datei, btitel_unknown)."""
+    kennung: int
+    titel: str
+    datum: str                      # ISO 8601 oder leer (das Portal führt manche ohne Datum: 00.00.0000)
+    radio: str = ""
+    autor: str = ""
+    text: str = ""
+    dauer_s: int = 0
+    ton: str = "offen"
+
+    @property
+    def guid(self) -> str:
+        return f"{FRN_BASIS}/{self.kennung}"
+
+    def als_folge(self, datum: str) -> dict:
+        kopf = " · ".join(t for t in (self.radio, self.autor) if t)
+        hinweis = {"intern": "Nur für Radios freigegeben, öffentlich nicht zu hören.",
+                   "fehlt": "Das Portal hat zu diesem Beitrag keine Tondatei."}.get(self.ton, "")
+        return {"guid": self.guid, "title": self.titel,
+                "description": "\n\n".join(t for t in (kopf, self.text, hinweis) if t),
+                "audio_url": f"{FRN_BASIS}/portal/download.php?id={self.kennung}" if self.ton == "offen" else "",
+                "duration": self.dauer_s, "published_at": datum, "image_url": "", "transcript_url": "",
+                "chapters_url": "", "groesse": 0}
+
+
+def _klartext(roh: str) -> str:
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", roh))).strip()
+
+
+def _sekunden(laenge: str) -> int:
+    teile = [int(t) for t in laenge.split(":") if t.isdigit()]
+    wert = 0
+    for t in teile:
+        wert = wert * 60 + t
+    return wert
+
+
+def frn_beitraege(seite: str) -> list[FrnBeitrag]:
+    """Beiträge einer Seite der Archivliste, in ihrer Reihenfolge."""
+    beitraege = []
+    for karte in _FRN_KARTE.finditer(seite):
+        teil = karte.group(1)
+        kopf = _FRN_KOPF.search(teil)
+        if not kopf:
+            continue
+        datum_roh, klasse, kennung, titel = kopf.groups()
+        try:
+            tag = datetime.strptime(datum_roh.strip(), "%d.%m.%Y")
+            datum = tag.isoformat() if datum_roh.strip() not in FRN_KEIN_DATUM and tag.year >= 1980 else ""
+        except ValueError:
+            datum = ""
+        radio = _FRN_RADIO.search(teil)
+        text = _FRN_TEXT.search(teil)
+        autor = _FRN_AUTOR.search(karte.group(0))
+        laenge = _FRN_LAENGE.search(karte.group(0))
+        beitraege.append(FrnBeitrag(
+            kennung=int(kennung), titel=_klartext(titel), datum=datum,
+            radio=html.unescape(radio.group(1)) if radio else "",
+            autor=", ".join(t for t in (_klartext(autor.group(1)), _klartext(autor.group(2))) if t) if autor else "",
+            text=_klartext(re.sub(r"<img[^>]*>", "", text.group(1))) if text else "",
+            dauer_s=_sekunden(laenge.group(1)) if laenge else 0,
+            ton={"btitel": "offen", "btitel_restricted": "intern"}.get(klasse, "fehlt")))
+    return beitraege
+
+
+def frn_folgen(beitraege: list[FrnBeitrag]) -> list[dict]:
+    """Folgen in der Reihenfolge der Liste (neueste Kennung zuerst); ein Beitrag ohne Datum bekommt das seines nächsten
+    älteren Nachbarn mit Datum (Kennungen steigen mit dem Hochladen), sonst das des nächsten jüngeren."""
+    folgen = []
+    for i, b in enumerate(beitraege):
+        datum = b.datum or next((x.datum for x in beitraege[i + 1:] if x.datum), "") or \
+            next((x.datum for x in reversed(beitraege[:i]) if x.datum), "")
+        folgen.append(b.als_folge(datum or None))
+    return folgen
+
+
+class FreieRadiosPortal:
+    """Alle Beiträge des Portals als ein Abo: die Archivliste nach Kennung absteigend, 200 je Seite. Je Abruf erst das
+    Neue (bis eine Seite nur Bekanntes zeigt), dann weiter ab dem Ende des Bestands; höchstens `seiten` Seiten."""
+    name = "freie-radios.net Portal"
+
+    def passt(self, adresse: str) -> bool:
+        return adresse.split("?", 1)[0].rstrip("/").split("://", 1)[-1] == FRN_ARCHIV.split("://", 1)[-1]
+
+    @staticmethod
+    def _seitenadresse(ab: int) -> str:
+        return f"{FRN_ARCHIV}?&sort=1&down=1&dl={ab}&ul={FRN_JE_SEITE}"
+
+    async def lesen(self, client: httpx.AsyncClient, adresse: str, feed_zerlegen: FeedZerleger,
+                    bekannt: frozenset[str] = frozenset(), seiten: int = 10) -> Optional[dict]:
+        gelesen: list[FrnBeitrag] = []
+        rest = max(1, seiten)
+
+        async def seite(ab: int) -> list[FrnBeitrag] | None:
+            antwort = await client.get(self._seitenadresse(ab), follow_redirects=True)
+            return frn_beitraege(antwort.text) if antwort.status_code == 200 else None
+
+        # 1. das Neue oben
+        ab = 0
+        while rest > 0:
+            teil = await seite(ab)
+            rest -= 1
+            if teil is None:
+                return None if not gelesen and not bekannt else self._angaben(gelesen)
+            gelesen += teil
+            if not teil or all(b.guid in bekannt for b in teil):
+                break
+            ab += FRN_JE_SEITE
+        # 2. weiter unten, wo der Bestand endet (eine Seite Überlappung, falls Neues ihn verschoben hat)
+        ab = max(ab + FRN_JE_SEITE, (len(bekannt) // FRN_JE_SEITE - 1) * FRN_JE_SEITE)
+        while rest > 0 and bekannt:
+            teil = await seite(ab)
+            rest -= 1
+            if not teil:
+                break
+            gelesen += teil
+            ab += FRN_JE_SEITE
+        log.info("freie-radios.net: %d Beiträge gelesen, %d bekannt", len(gelesen), len(bekannt))
+        return self._angaben(gelesen)
+
+    @staticmethod
+    def _angaben(beitraege: list[FrnBeitrag]) -> dict:
+        return {"title": "freie-radios.net", "author": "Audioportal Freier Radios",
+                "description": "Alle Beiträge des Audioportals Freier Radios, von 2001 bis heute.",
+                "image_url": "", "categories": [], "episodes": frn_folgen(beitraege)}
+
+
+QUELLEN: list[Seitenquelle] = [CC2Audiosendungen(), FreieRadiosPortal()]
 
 
 def quelle_fuer(adresse: str) -> Optional[Seitenquelle]:
     return next((q for q in QUELLEN if q.passt(adresse)), None)
 
 
-__all__ = ["Seitenquelle", "SeitenFolge", "QUELLEN", "quelle_fuer", "cc2_folgen", "CC2_SEITE"]
+__all__ = ["Seitenquelle", "SeitenFolge", "QUELLEN", "quelle_fuer", "cc2_folgen", "CC2_SEITE", "FRN_ARCHIV",
+           "FrnBeitrag", "frn_beitraege", "frn_folgen", "FreieRadiosPortal"]

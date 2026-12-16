@@ -95,7 +95,7 @@ async def test_erneutes_abonnieren_behaelt_folgen(monkeypatch):
     feed = {"title": "Probe", "author": "A", "description": "", "image_url": "", "categories": [],
             "episodes": [{"guid": "f1", "title": "Folge 1", "description": "", "audio_url": "https://example.invalid/1.mp3"}]}
 
-    async def lesen(url):
+    async def lesen(url, bekannt=frozenset()):
         return feed
 
     monkeypatch.setattr(podcast_service, "_parse_feed", lesen)
@@ -125,7 +125,7 @@ def test_abonnieren_liefert_das_abo_mit_zahlen(client, monkeypatch):
             "episodes": [{"guid": f"f{n}", "title": f"Folge {n}", "description": "", "audio_url": f"https://example.invalid/{n}.mp3"}
                          for n in range(3)]}
 
-    async def lesen(url):
+    async def lesen(url, bekannt=frozenset()):
         return feed
 
     monkeypatch.setattr(podcast_service, "_parse_feed", lesen)
