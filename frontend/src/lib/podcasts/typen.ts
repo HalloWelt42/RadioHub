@@ -65,6 +65,8 @@ export interface Zusatzstueck {
 export interface Ordner {
   id: string;
   name: string;
+  /** Bereich, in dem er angelegt wurde; leer zeigt nur dieser ihn (RAD-181) */
+  art: Aboart;
   /** aufgeklappt */
   offen: boolean;
 }

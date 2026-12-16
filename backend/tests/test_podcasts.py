@@ -184,6 +184,10 @@ def test_ordner_gruppieren_und_loesen(client):
     b = client.post("/api/podcast-ordner", json={"name": "Wissen"}).json()
     assert a["name"] == "Nachrichten" and len(a["id"]) == 32 and b["reihenfolge"] == a["reihenfolge"] + 1
     assert client.post("/api/podcast-ordner", json={"name": ""}).status_code == 422
+    assert a["art"] == "podcast"                                                    # RAD-181: Bereich des Ordners
+    h = client.post("/api/podcast-ordner", json={"name": "Krimis", "art": "hoerspiel"}).json()
+    assert h["art"] == "hoerspiel" and client.post("/api/podcast-ordner", json={"name": "x", "art": "musik"}).status_code == 422
+    client.delete(f"/api/podcast-ordner/{h['id']}")
     assert client.put(f"/api/podcast-ordner/abo/{abos[0]}", json={"ordner_id": a["id"]}).status_code == 200
     assert client.put(f"/api/podcast-ordner/abo/{abos[1]}", json={"ordner_id": "gibtsnicht"}).status_code == 404
     assert client.put(f"/api/podcast-ordner/{a['id']}", json={"name": "Nachrichten am Morgen", "offen": False}).json()["offen"] is False

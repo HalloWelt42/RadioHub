@@ -6,7 +6,7 @@ Eigener Pfad (/api/podcast-ordner), damit er nicht mit /api/podcasts/{podcast_id
 from __future__ import annotations
 
 import uuid
-from typing import List, Optional
+from typing import List, Literal, Optional
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
@@ -18,6 +18,7 @@ router = APIRouter(prefix="/api/podcast-ordner", tags=["podcasts"])
 
 class OrdnerNeu(BaseModel):
     name: str = Field(..., min_length=1, max_length=80)
+    art: Literal["podcast", "hoerspiel"] = "podcast"   # Bereich, in dem er angelegt wird (RAD-181)
 
 
 class OrdnerAenderung(BaseModel):
@@ -34,7 +35,7 @@ class Zuordnung(BaseModel):
 
 
 def _ordner(r) -> dict:
-    return {"id": r["id"], "name": r["name"], "reihenfolge": r["reihenfolge"], "offen": bool(r["offen"])}
+    return {"id": r["id"], "name": r["name"], "reihenfolge": r["reihenfolge"], "offen": bool(r["offen"]), "art": r["art"]}
 
 
 @router.get("")
@@ -49,7 +50,7 @@ async def anlegen(neu: OrdnerNeu):
     with db_session() as conn:
         ende = conn.execute("SELECT COALESCE(MAX(reihenfolge), -1) + 1 FROM podcast_ordner").fetchone()[0]
         kennung = uuid.uuid4().hex
-        conn.execute("INSERT INTO podcast_ordner (id, name, reihenfolge) VALUES (?, ?, ?)", (kennung, neu.name.strip(), ende))
+        conn.execute("INSERT INTO podcast_ordner (id, name, reihenfolge, art) VALUES (?, ?, ?, ?)", (kennung, neu.name.strip(), ende, neu.art))
         return _ordner(conn.execute("SELECT * FROM podcast_ordner WHERE id = ?", (kennung,)).fetchone())
 
 

@@ -1,7 +1,7 @@
 // Die eine Liste der Abos (RAD-17): Rechner, Telefon und Wecker lesen dieselbe (früher je eine in der Ansicht und im
 // Store). Änderungen gehen über die Quelle und danach in die Liste, ohne alles neu zu laden.
 import type { Podcastquelle } from "./quelle";
-import type { Abo, Einordnung, Ordner } from "./typen";
+import type { Abo, Aboart, Einordnung, Ordner } from "./typen";
 import { einordnungVon, nachEinordnung } from "./arten";
 
 export class Aboliste {
@@ -108,8 +108,8 @@ export class Aboliste {
   }
 
   // ----- Ordner ----------------------------------------------------------------------------------------------------
-  async ordnerAnlegen(name: string): Promise<Ordner> {
-    const neu = await this.quelle.ordnerAnlegen(name);
+  async ordnerAnlegen(name: string, art: Aboart): Promise<Ordner> {
+    const neu = await this.quelle.ordnerAnlegen(name, art);
     this.ordner = [...this.ordner, neu];
     return neu;
   }

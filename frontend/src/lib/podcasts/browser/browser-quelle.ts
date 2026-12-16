@@ -434,8 +434,8 @@ export class BrowserPodcastquelle implements Podcastquelle, Teilempfang {
     return this.ablage.ordner.map((o) => ({ ...o }));
   }
 
-  async ordnerAnlegen(name: string): Promise<Ordner> {
-    const neu: Ordner = { id: crypto.randomUUID(), name: name.trim() || "Ordner", offen: true };
+  async ordnerAnlegen(name: string, art: Aboart): Promise<Ordner> {
+    const neu: Ordner = { id: crypto.randomUUID(), name: name.trim() || "Ordner", offen: true, art };
     this.aendern((a) => a.ordner.push(neu));
     return { ...neu };
   }

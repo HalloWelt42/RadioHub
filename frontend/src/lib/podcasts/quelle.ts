@@ -61,7 +61,8 @@ export interface Podcastquelle {
   sortierungSetzen(id: number, sortierung: Podcastsortierung | ""): Promise<void>;
   // ----- Ordner (Gruppierung der Abos) ------------------------------------------------------------------------------
   ordner(): Promise<Ordner[]>;
-  ordnerAnlegen(name: string): Promise<Ordner>;
+  /** neuer Ordner im Bereich `art` */
+  ordnerAnlegen(name: string, art: Aboart): Promise<Ordner>;
   ordnerAendern(id: string, teil: Partial<Pick<Ordner, "name" | "offen">>): Promise<Ordner>;
   /** nur die Gruppierung: die Abos stehen danach lose; liefert ihre Zahl */
   ordnerLoeschen(id: string): Promise<number>;

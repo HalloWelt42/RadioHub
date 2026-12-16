@@ -61,8 +61,8 @@ export function reihenfolgeEinsetzen(alle: readonly number[], teil: readonly num
   return [...alle.map((id) => (drin.has(id) ? neu.shift()! : id)), ...neu];
 }
 
-/** Ordner, die eine Art zeigt: die mit Abos dieser Art; leere nur bei Podcasts (dort legt man sie an) */
-export function ordnerDerArt<O extends { id: string }>(ordner: readonly O[], abos: readonly { art?: Aboart; ordnerId: string | null }[], art: Aboart): O[] {
+/** Ordner, die eine Art zeigt: die mit Abos dieser Art; leere nur in dem Bereich, in dem sie angelegt wurden (RAD-181) */
+export function ordnerDerArt<O extends { id: string; art?: Aboart }>(ordner: readonly O[], abos: readonly { art?: Aboart; ordnerId: string | null }[], art: Aboart): O[] {
   const belegt = (o: O, a?: Aboart) => abos.some((x) => x.ordnerId === o.id && (a === undefined || (x.art ?? "podcast") === a));
-  return ordner.filter((o) => belegt(o, art) || (art === "podcast" && !belegt(o)));
+  return ordner.filter((o) => belegt(o, art) || ((o.art ?? "podcast") === art && !belegt(o)));
 }

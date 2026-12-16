@@ -278,7 +278,7 @@
                  onabos={(ids) => aendern((a) => ({ ...a, abos: ids, offen: null, verzeichnis: false }))}
                  onordnen={(ids) => void sicher(() => aboliste.ordnen(alleIn(ids)))}
                  onanheften={(id, an) => void sicher(() => aboliste.anheften(id, an))}
-                 onordnerneu={(name) => void sicher(async () => { await aboliste.ordnerAnlegen(name); })}
+                 onordnerneu={(name) => void sicher(async () => { await aboliste.ordnerAnlegen(name, ansicht.art); })}
                  onordneraendern={(id, teil) => void sicher(() => aboliste.ordnerAendern(id, teil))}
                  onordnerloeschen={(id) => sicher(() => aboliste.ordnerLoeschen(id))}
                  onordnerordnen={(ids) => void sicher(() => aboliste.ordnerOrdnen(ids))}

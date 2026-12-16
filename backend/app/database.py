@@ -671,8 +671,14 @@ STUFE_20 = """
 ALTER TABLE zusatzmaterial ADD COLUMN gruppe TEXT NOT NULL DEFAULT '';
 """
 
+# Stufe 21 (RAD-181): ein Ordner gehört zu dem Bereich, in dem er angelegt wurde (Podcasts oder Hörspiele); leer zeigt
+# ihn nur dieser Bereich, mit Abos jeder Bereich, dessen Abos er enthält
+STUFE_21 = """
+ALTER TABLE podcast_ordner ADD COLUMN art TEXT NOT NULL DEFAULT 'podcast' CHECK (art IN ('podcast', 'hoerspiel'));
+"""
+
 STUFEN: list[str] = [STUFE_1, STUFE_2, STUFE_3, STUFE_4, STUFE_5, STUFE_6, STUFE_7, STUFE_8, STUFE_9, STUFE_10, STUFE_11, STUFE_12, STUFE_13,
-                     STUFE_14, STUFE_15, STUFE_16, STUFE_17, STUFE_18, STUFE_19, STUFE_20]
+                     STUFE_14, STUFE_15, STUFE_16, STUFE_17, STUFE_18, STUFE_19, STUFE_20, STUFE_21]
 
 # Spalten, die der frühere Start einem älteren Bestand per ALTER nachgetragen hat (Tabelle, Spalte, Festlegung).
 NACHTRAEGE: list[tuple[str, str, str]] = [

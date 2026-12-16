@@ -159,15 +159,15 @@ export class BackendPodcastquelle implements Podcastquelle {
 
   // ----- Ordner ----------------------------------------------------------------------------------------------------
   private static ordner(r: Roh): Ordner {
-    return { id: String(r.id), name: text(r.name), offen: r.offen !== false };
+    return { id: String(r.id), name: text(r.name), offen: r.offen !== false, art: ABOARTEN.includes(r.art) ? r.art : "podcast" };
   }
 
   async ordner(): Promise<Ordner[]> {
     return ((await this.api.fetch("/api/podcast-ordner")).ordner ?? []).map((r: Roh) => BackendPodcastquelle.ordner(r));
   }
 
-  async ordnerAnlegen(name: string): Promise<Ordner> {
-    return BackendPodcastquelle.ordner(await this.api.fetch("/api/podcast-ordner", { method: "POST", body: JSON.stringify({ name }) }));
+  async ordnerAnlegen(name: string, art: Aboart): Promise<Ordner> {
+    return BackendPodcastquelle.ordner(await this.api.fetch("/api/podcast-ordner", { method: "POST", body: JSON.stringify({ name, art }) }));
   }
 
   async ordnerAendern(id: string, teil: Partial<Pick<Ordner, "name" | "offen">>): Promise<Ordner> {

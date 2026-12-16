@@ -227,10 +227,10 @@ describe("Hörspiele: dieselbe Seite, nach Art gefiltert (RAD-181)", async () =>
     expect(reihenfolgeEinsetzen([1, 2], [2, 1, 9])).toEqual([2, 1, 9]);
   });
 
-  it("zeigt Ordner mit Abos der Art; leere nur bei Podcasts", () => {
-    const ordner = [{ id: "a" }, { id: "b" }, { id: "c" }];
+  it("zeigt Ordner mit Abos der Art; leere nur im Bereich, in dem sie angelegt wurden", () => {
+    const ordner = [{ id: "a" }, { id: "b" }, { id: "c" }, { id: "d", art: "hoerspiel" as const }];
     const abos = [{ art: "hoerspiel" as const, ordnerId: "a" }, { ordnerId: "b" }];
-    expect(ordnerDerArt(ordner, abos, "hoerspiel").map((o) => o.id)).toEqual(["a"]);
+    expect(ordnerDerArt(ordner, abos, "hoerspiel").map((o) => o.id)).toEqual(["a", "d"]);
     expect(ordnerDerArt(ordner, abos, "podcast").map((o) => o.id)).toEqual(["b", "c"]);
     expect(abosDerArt(abos, "podcast")).toEqual([{ ordnerId: "b" }]);
   });
@@ -315,13 +315,13 @@ describe("Ordner der Abos (RAD-23)", () => {
     });
     const liste = new Aboliste(quelle);
     await liste.laden();
-    expect(liste.ordner).toEqual([{ id: "o1", name: "Nachrichten", offen: true }]);
+    expect(liste.ordner).toEqual([{ id: "o1", name: "Nachrichten", offen: true, art: "podcast" }]);
     expect(liste.imOrdner("o1").map((a) => a.id)).toEqual([1]);                      // angeheftete stehen oben, nicht im Ordner
     expect(liste.imOrdner(null).map((a) => a.id)).toEqual([2]);
-    await liste.ordnerAnlegen("Neu");
+    await liste.ordnerAnlegen("Neu", "hoerspiel");
     expect(liste.ordner.map((o) => o.id)).toEqual(["o1", "o2"]);
     await liste.ordnerAendern("o1", { name: "Wissen", offen: false });
-    expect(liste.ordner[0]).toEqual({ id: "o1", name: "Wissen", offen: false });
+    expect(liste.ordner[0]).toEqual({ id: "o1", name: "Wissen", offen: false, art: "podcast" });
     await liste.zuordnen(2, "o1");
     expect(liste.imOrdner("o1").map((a) => a.id)).toEqual([1, 2]);
     await liste.ordnerLoeschen("o1");
@@ -330,6 +330,7 @@ describe("Ordner der Abos (RAD-23)", () => {
     expect(liste.imOrdner(null).map((a) => a.id)).toEqual([1, 2]);
     const wege = aufrufe.map((a) => `${a.optionen?.method ?? "GET"} ${a.pfad}`);
     expect(wege).toContain("PUT /api/podcast-ordner/abo/2");
+    expect(aufrufe.find((a) => a.optionen?.method === "POST" && a.pfad === "/api/podcast-ordner")?.optionen?.body).toContain('"art":"hoerspiel"');
     expect(wege).toContain("DELETE /api/podcast-ordner/o1");
   });
 });
