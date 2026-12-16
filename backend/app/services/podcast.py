@@ -36,7 +36,8 @@ logger = logging.getLogger("radiohub.podcast")
 FOLGEN_SPALTEN = ("(SELECT COUNT(*) FROM werbestellen w WHERE w.folge_id = pe.id AND w.verworfen = 0) AS werbung_anzahl, "
                    "(SELECT COALESCE(SUM(w.bis - w.von), 0) FROM werbestellen w WHERE w.folge_id = pe.id AND w.verworfen = 0) AS werbung_dauer, "
                   "(SELECT group_concat(f.sprache) FROM podcast_fassungen f WHERE f.folge_id = pe.id) AS fassungen, "
-                  "EXISTS (SELECT 1 FROM folgen_bilder b WHERE b.folge_id = pe.id) AS eigenes_bild")
+                  "EXISTS (SELECT 1 FROM folgen_bilder b WHERE b.folge_id = pe.id) AS eigenes_bild, "
+                  "(SELECT COUNT(*) FROM zusatzmaterial z WHERE z.folge_id = pe.id) AS zusatzmaterial")
 
 #: eigene Bilder (Nutzerdaten in der Datenbank): je Ziel Tabelle, Spalte der Kennung, Tabelle des Besitzers, Name im Fehler
 EIGENE_BILDER = {

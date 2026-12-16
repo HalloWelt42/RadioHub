@@ -20,7 +20,7 @@ from typing import List, Literal, Optional
 from ..ablage import orte
 from ..ablage.wiedergabe import ausliefern
 from ..config import get_arbeit_dir
-from ..services import ausschnitt, coversuche, durchleiter, tondatei
+from ..services import ausschnitt, coversuche, durchleiter, tondatei, zusatzmaterial
 from ..services.podcast import EIGENES_BILD_HOECHSTENS, PodcastFehler, podcast_service
 
 router = APIRouter(prefix="/api/podcasts", tags=["podcasts"])
@@ -72,6 +72,53 @@ def _tonquelle(episode: dict) -> str:
 
 
 # === Suche ===
+
+# Zusatzmaterial (RAD-181): Rückseite, Booklet, Inhaltsangabe zu einem Abo oder einer Folge. Die Adressen /material/...
+# stehen vor /{podcast_id}, damit "material" nicht als Kennung eines Abos gelesen wird
+@router.get("/material/{stueck_id}")
+async def material_lesen(stueck_id: int) -> Response:
+    stueck = zusatzmaterial.lesen(stueck_id)
+    if stueck is None:
+        raise HTTPException(404, "Kein Zusatzmaterial")
+    return Response(stueck.inhalt, media_type=stueck.typ, headers={"Cache-Control": "private, max-age=86400"})
+
+
+@router.delete("/material/{stueck_id}")
+async def material_entfernen(stueck_id: int) -> dict:
+    if not zusatzmaterial.entfernen(stueck_id):
+        raise HTTPException(404, "Kein Zusatzmaterial")
+    return {"success": True}
+
+
+async def _material_anlegen(besitzer: zusatzmaterial.Besitzer, kennung: int, request: Request, titel: str) -> zusatzmaterial.Stueck:
+    try:
+        return zusatzmaterial.anlegen(besitzer, kennung, unquote(titel), await request.body())
+    except PodcastFehler as f:
+        raise HTTPException(f.status, str(f)) from f
+
+
+@router.get("/episodes/{episode_id}/material")
+async def folgenmaterial(episode_id: int) -> List[zusatzmaterial.Stueck]:
+    return zusatzmaterial.liste("folge", episode_id)
+
+
+@router.post("/episodes/{episode_id}/material")
+async def folgenmaterial_anlegen(episode_id: int, request: Request,
+                                 titel: str = Header(..., alias="X-Titel", max_length=500)) -> zusatzmaterial.Stueck:
+    """Körper ist das Stück selbst (Bild, PDF oder Text), der Kopf X-Titel sein Name (URL-kodiert)"""
+    return await _material_anlegen("folge", episode_id, request, titel)
+
+
+@router.get("/{podcast_id}/material")
+async def abomaterial(podcast_id: int) -> List[zusatzmaterial.Stueck]:
+    return zusatzmaterial.liste("abo", podcast_id)
+
+
+@router.post("/{podcast_id}/material")
+async def abomaterial_anlegen(podcast_id: int, request: Request,
+                              titel: str = Header(..., alias="X-Titel", max_length=500)) -> zusatzmaterial.Stueck:
+    return await _material_anlegen("abo", podcast_id, request, titel)
+
 
 @router.get("/search")
 async def search_podcasts(

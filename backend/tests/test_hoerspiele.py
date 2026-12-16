@@ -119,3 +119,29 @@ def test_eigenes_bild_einer_folge(client):
         assert client.delete(f"/api/podcasts/episodes/{folge['id']}/bild").status_code == 200
     finally:
         _weg(abo)
+
+
+def test_zusatzmaterial(client):
+    """Rückseite und Inhaltsangabe einer Folge, Booklet eines Abos; dasselbe Stück zweimal bleibt eines"""
+    abo = _sammlung(client)
+    try:
+        client.post(f"/api/podcasts/{abo}/folgen", json=[{"titel": "F", "erschienen": "2019-01-01T00:00:00", "kennung": "m1"}])
+        folge = client.get(f"/api/podcasts/{abo}/episodes").json()["episodes"][0]["id"]
+        png = b"\x89PNG\r\n\x1a\n" + b"0" * 64
+        a = client.post(f"/api/podcasts/episodes/{folge}/material", content=png, headers={"X-Titel": "R%C3%BCckseite"})
+        assert a.status_code == 200 and a.json()["titel"] == "Rückseite" and a.json()["typ"] == "image/png"
+        assert client.post(f"/api/podcasts/episodes/{folge}/material", content=png, headers={"X-Titel": "nochmal"}).json()["id"] == a.json()["id"]
+        t = client.post(f"/api/podcasts/episodes/{folge}/material", content="Jan landet.".encode(), headers={"X-Titel": "Inhalt"})
+        assert t.json()["typ"].startswith("text/plain")
+        assert [s["titel"] for s in client.get(f"/api/podcasts/episodes/{folge}/material").json()] == ["Rückseite", "Inhalt"]
+        assert client.get(f"/api/podcasts/material/{a.json()['id']}").content == png
+        assert client.post(f"/api/podcasts/{abo}/material", content=b"%PDF-1.4 x", headers={"X-Titel": "Booklet"}).json()["typ"] == "application/pdf"
+        assert len(client.get(f"/api/podcasts/{abo}/material").json()) == 1
+        assert client.post(f"/api/podcasts/episodes/{folge}/material", content=b"\xff\xfe\x00", headers={"X-Titel": "x"}).status_code == 415
+        assert client.post(f"/api/podcasts/episodes/999999/material", content=png, headers={"X-Titel": "x"}).status_code == 404
+        zahl = next(f for f in client.get(f"/api/podcasts/{abo}/episodes").json()["episodes"] if f["id"] == folge)["zusatzmaterial"]
+        assert zahl == 2
+        assert client.delete(f"/api/podcasts/material/{t.json()['id']}").status_code == 200
+        assert client.get(f"/api/podcasts/material/{t.json()['id']}").status_code == 404
+    finally:
+        _weg(abo)

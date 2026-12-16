@@ -647,8 +647,27 @@ STUFE_18 = """
 ALTER TABLE podcast_subscriptions ADD COLUMN gattung TEXT NOT NULL DEFAULT 'hoerspiel' CHECK (gattung IN ('hoerspiel', 'hoerbuch'));
 """
 
+# Stufe 19 (RAD-181): Zusatzmaterial zu einem Abo oder einer Folge (Vorder- und Rückseite einer Kassette, Booklet,
+# Inhaltsangabe). Nutzerdatum: in der Datenbank und mit ihr gesichert; je Besitzer ein Inhalt nur einmal
+STUFE_19 = """
+CREATE TABLE zusatzmaterial (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    podcast_id INTEGER REFERENCES podcast_subscriptions(id) ON DELETE CASCADE,
+    folge_id INTEGER REFERENCES podcast_episodes(id) ON DELETE CASCADE,
+    titel TEXT NOT NULL,
+    typ TEXT NOT NULL,
+    inhalt BLOB NOT NULL,
+    pruefsumme TEXT NOT NULL,
+    reihenfolge INTEGER NOT NULL DEFAULT 0,
+    angelegt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CHECK ((podcast_id IS NULL) <> (folge_id IS NULL))
+);
+CREATE UNIQUE INDEX idx_zusatzmaterial_abo ON zusatzmaterial(podcast_id, pruefsumme) WHERE podcast_id IS NOT NULL;
+CREATE UNIQUE INDEX idx_zusatzmaterial_folge ON zusatzmaterial(folge_id, pruefsumme) WHERE folge_id IS NOT NULL;
+"""
+
 STUFEN: list[str] = [STUFE_1, STUFE_2, STUFE_3, STUFE_4, STUFE_5, STUFE_6, STUFE_7, STUFE_8, STUFE_9, STUFE_10, STUFE_11, STUFE_12, STUFE_13,
-                     STUFE_14, STUFE_15, STUFE_16, STUFE_17, STUFE_18]
+                     STUFE_14, STUFE_15, STUFE_16, STUFE_17, STUFE_18, STUFE_19]
 
 # Spalten, die der frühere Start einem älteren Bestand per ALTER nachgetragen hat (Tabelle, Spalte, Festlegung).
 NACHTRAEGE: list[tuple[str, str, str]] = [

@@ -257,6 +257,11 @@ Folgenliste fragt mit `art=` nur Folgen der Abos dieser Art ab. Einstellungen st
 Unter Hörspiele stehen auch Hörbücher (Lesungen), klar gekennzeichnet: der Kopf eines Abos bietet die Wahl Podcast,
 Hörspiel oder Hörbuch (`{"art": "hoerspiel", "gattung": "hoerbuch"}`, Spalte `gattung`), ein Hörbuch trägt in der
 Seitenleiste das Buch und im Kopf die Angabe "Hörbuch".
+Zusatzmaterial (Stufe 19, `backend/app/services/zusatzmaterial.py`) hebt auf, was zu einem Werk gehört und nicht der Ton
+ist: Vorder- und Rückseite einer Kassette, Booklet, Inhaltsangabe; je Abo (`/api/podcasts/<Abo>/material`) oder je Folge
+(`/api/podcasts/episodes/<Folge>/material`), anlegen per POST mit dem Stück als Körper und dem Namen im Kopf `X-Titel`,
+lesen und entfernen unter `/api/podcasts/material/<Kennung>`. Erlaubt sind Bilder, PDF und Text; dasselbe Stück legt sich je
+Besitzer nur einmal an. Die Folgenliste nennt die Zahl je Folge (`zusatzmaterial`).
 Eine Folge kann Kapitel als Sprungmarken haben (Spalte `kapitel`, JSON `[{"start": Sekunden, "titel": ...}]`), etwa eine
 aus Kapiteldateien zusammengefügte Hörspielfolge; nachgetragen mit `"kapitel"` in `POST /api/podcasts/<Abo>/folgen`. Die
 Zeile zeigt dann die Zahl der Kapitel und beim Hören "Kapitel k von n", aufgeklappt die Kapitel zum Anspringen.
