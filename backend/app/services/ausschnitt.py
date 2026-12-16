@@ -21,7 +21,7 @@ import certifi
 from ..ablage import ablage
 from ..config import get_arbeit_dir
 from . import durchleiter
-from .podcast import podcast_service
+from .podcast import PodcastFehler, podcast_service
 
 logger = logging.getLogger("radiohub.ausschnitt")
 
@@ -121,9 +121,10 @@ async def schneiden(folge_id: int, ab: float, bis: float, fassung: str = "") -> 
             kopie = await ablage().herunterladen(gespeichert, ordner / f"{kennung}-quelle{endung}")
             eingang = [str(kopie)]
         else:
-            adresse = folge.get("audio_url")
-            if not adresse:
-                raise Unbekannt("Die Folge hat keine Tondatei")
+            try:
+                adresse = podcast_service.tonquelle(folge)     # bei Archiv-Abos die Datei im Archiv (RAD-175)
+            except PodcastFehler as f:
+                raise Unbekannt(str(f)) from f
             letzte = await _anbieter_adresse(adresse)
             endung = PurePosixPath(urlparse(letzte).path).suffix.lower() or PurePosixPath(urlparse(adresse).path).suffix.lower()
             eingang = ["-protocol_whitelist", "http,https,tls,tcp", "-user_agent", durchleiter.KENNUNG,

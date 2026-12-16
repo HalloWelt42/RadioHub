@@ -12,6 +12,8 @@ Start:
 4. Ablage über den Zugang des Gerüsts zur Kellerwolke, verwaiste Aufnahmen bereinigen, Werbedomains, Podcast-Abruf
    alle `podcast_refresh_interval` Sekunden, liegengebliebene Aufnahmen nachträglich ablegen, Abgleich mit dem
    Senderverzeichnis jede Nacht zur Uhrzeit `abgleich_uhrzeit` (Auftrag `sender_abgleich`), ausgebliebene nachgeholt
+5. Sichern der Archiv-Abos (RAD-175): ein Taktgeber reiht immer nur eine Folge ein (Auftrag `archiv_folge_sichern`),
+   damit kein tagelanges Sichern die Warteschlange der Aufträge belegt
 
 Was dabei geschieht, steht im Protokoll der App (Datenbank, Übertrag, Ablage, Abruf der Podcasts) und im Log.
 """
@@ -33,6 +35,7 @@ from .services import buffer_manager, hls_buffer, podcast_service, rec_manager, 
 from .services import anhaengen
 from .services.messung import messung
 from .services.ad_detector import seed_domain_blacklist
+from .services.archivsicherung import archivsicherung
 from .services.aufnahmen import aufnahmen
 from .services.empfang import empfaenge, mitschnitte_raeumen
 from .services.folgentranskript import folgentranskripte
@@ -72,11 +75,14 @@ class Radiobetrieb(Begleiter):
         self.datenbank_fehler: str | None = None      # /health meldet ihn
         self._aufgaben: list[asyncio.Task] = []
         geruest.auftraege.anmelden(*abgleich.arten(abgleich.client_fabrik(transport)), folgentranskripte.art(),
-                                   folgenvertonung.art())
+                                   folgenvertonung.art(), archivsicherung.art())
 
     async def _eintragen(self, ereignis: str, text: str, stufe: str = "info") -> None:
         (log.warning if stufe != "info" else log.info)("%s: %s", ereignis, text)
         await self.geruest.protokoll.eintragen(ereignis, text, stufe=stufe)
+
+    async def _melden_warnung(self, ereignis: str, text: str) -> None:
+        await self._eintragen(ereignis, text, "warnung")
 
     async def starten(self) -> None:
         einstellungen.binden(self.geruest.einstellungen)
@@ -124,7 +130,9 @@ class Radiobetrieb(Begleiter):
                           asyncio.create_task(self._liegengebliebene_ablegen(), name="aufnahmen-nachholen"),
                           asyncio.create_task(mitschriften.nachholen(), name="mitschriften-nachholen"),
                           asyncio.create_task(self._abgleich_planen(), name="abgleich-plan"),
-                          asyncio.create_task(self._lernliste_weitergeben(), name="lernliste")]
+                          asyncio.create_task(self._lernliste_weitergeben(), name="lernliste"),
+                          asyncio.create_task(archivsicherung.takt(self.geruest.auftraege, self._melden_warnung),
+                                              name="archiv-sichern")]
         log.info("RadioHub %s gestartet, Daten in %s", VERSION, DB_PATH.parent)
 
     async def verbunden(self) -> None:

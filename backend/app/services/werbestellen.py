@@ -193,7 +193,9 @@ def quellen(folge: dict) -> list[Herkunft]:
     was: list[Herkunft] = []
     if folge.get("chapters_url"):
         was.append("kapitel")
-    if gespeichert(folge) and folge.get("audio_url") and propagandafilter.FilterEinstellungen.jetzt().eingerichtet:
+    # Ein Archiv-Abo hat keine frische Fassung zum Vergleichen: sein Original gibt es nicht mehr (RAD-175)
+    if (gespeichert(folge) and folge.get("audio_url") and not folge.get("archiv_feed")
+            and propagandafilter.FilterEinstellungen.jetzt().eingerichtet):
         was.append("vergleich")
     return was
 

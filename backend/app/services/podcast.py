@@ -3,6 +3,11 @@ RadioHub v0.2.4 - Podcast Service
 
 Podcast-Suche (iTunes + fyyd), Abonnements, Episoden, Downloads,
 Cover-Art-Persistierung, erweiterte Filter/Sortierung, Statistiken.
+
+Archiv-Abos (RAD-175): ein Abo, dessen Server abgeschaltet ist, liest Feed, Folgen und Bilder aus einem Webarchiv
+(`archiv`). feed_url bleibt die Originaladresse und Kennung des Abos, archiv_feed nennt die archivierte Aufnahme des
+Feeds; ein Abo wird zum Archiv-Abo, ohne Hörstände zu verlieren. Woher der Ton einer Folge kommt, sagt allein
+`tonquelle`; ihren Stand im Archiv führt `archivfolgen`.
 """
 import logging
 import httpx
@@ -18,7 +23,9 @@ from xml.etree import ElementTree as ET
 
 from ..ablage import AblageFehler, ablage, orte
 from ..database import db_session
-from ..config import DATA_DIR, AUDIO_MIMETYPES, get_arbeit_dir, get_cache_dir
+from ..config import DATA_DIR, get_arbeit_dir, get_cache_dir
+from ..einstellungen import stand as einstellungen_stand
+from . import archiv, archivfolgen, tondatei
 from .config_service import config_service
 
 logger = logging.getLogger("radiohub.podcast")
@@ -33,6 +40,14 @@ FOLGEN_SPALTEN = ("(SELECT COUNT(*) FROM werbestellen w WHERE w.folge_id = pe.id
 def _bilder_dir(podcast_id: int) -> Path:
     """Cover sind Zwischenspeicher (jederzeit neu ladbar) und liegen im Cache, nicht in der Ablage."""
     return get_cache_dir() / "podcast-bilder" / str(podcast_id)
+
+
+class PodcastFehler(Exception):
+    """Fachfehler um Abos und Folgen mit HTTP-Status für die Schnittstelle (RAD-175)."""
+
+    def __init__(self, text: str, status: int = 400) -> None:
+        super().__init__(text)
+        self.status = status
 
 
 @dataclass
@@ -218,15 +233,7 @@ class PodcastService:
 
             # Episoden speichern
             for ep in feed_data.get("episodes", []):
-                c.execute('''INSERT OR IGNORE INTO podcast_episodes
-                    (podcast_id, guid, title, description, audio_url, duration,
-                     published_at, image_url, transcript_url, chapters_url)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
-                    (podcast_id, ep["guid"], ep["title"],
-                     ep["description"][:2000] if ep["description"] else "",
-                     ep["audio_url"], ep.get("duration", 0),
-                     ep.get("published_at"), ep.get("image_url", ""),
-                     ep.get("transcript_url", ""), ep.get("chapters_url", "")))
+                self._folge_einfuegen(c, podcast_id, ep)
 
         # Cover-Art async herunterladen
         if feed_data.get("image_url"):
@@ -236,6 +243,20 @@ class PodcastService:
                 logger.warning(f"Cover-Art download fehlgeschlagen: {e}")
 
         return {"id": podcast_id, "title": feed_data["title"], "feed_url": feed_url}
+
+    @staticmethod
+    def _folge_einfuegen(c, podcast_id: int, ep: dict) -> bool:
+        """Folge aus dem Feed einfügen, wenn das Abo sie noch nicht hat (Kennung guid); True, wenn sie neu ist."""
+        c.execute('''INSERT OR IGNORE INTO podcast_episodes
+            (podcast_id, guid, title, description, audio_url, duration,
+             published_at, image_url, transcript_url, chapters_url)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
+            (podcast_id, ep["guid"], ep["title"],
+             ep["description"][:2000] if ep["description"] else "",
+             ep["audio_url"], ep.get("duration", 0),
+             ep.get("published_at"), ep.get("image_url", ""),
+             ep.get("transcript_url", ""), ep.get("chapters_url", "")))
+        return c.rowcount > 0
 
     async def unsubscribe(self, podcast_id: int) -> bool:
         """Podcast-Abo entfernen (lokale Dateien bleiben erhalten)"""
@@ -250,7 +271,11 @@ class PodcastService:
         with db_session() as conn:
             c = conn.cursor()
             c.execute(f"{ABOS_MIT_ZAHLEN} ORDER BY ps.angeheftet DESC, ps.sort_order, ps.title")
-            return [self._mit_bildangabe(dict(row)) for row in c.fetchall()]
+            return [self._mit_angaben(dict(row)) for row in c.fetchall()]
+
+    def _mit_angaben(self, abo: dict) -> dict:
+        """Was die Oberfläche zum Abo braucht und nicht in der Tabelle steht: das Cover und ob es ein Archiv-Abo ist."""
+        return self._mit_archivangabe(self._mit_bildangabe(abo))
 
     def _mit_bildangabe(self, abo: dict) -> dict:
         """hat_bild: das Cover liegt im Zwischenspeicher (RAD-85). Ohne es fragt die Oberfläche kein Bild an und zeigt das
@@ -258,12 +283,19 @@ class PodcastService:
         abo["hat_bild"] = self.get_image_path(abo["id"]) is not None
         return abo
 
+    @staticmethod
+    def _mit_archivangabe(abo: dict) -> dict:
+        """archiv: das Abo liest nur noch das Webarchiv; archiv_sichern: es sichert alle Folgen in die Ablage (RAD-175)."""
+        abo["archiv"] = bool(abo.get("archiv_feed"))
+        abo["archiv_sichern"] = bool(abo.get("archiv_sichern"))
+        return abo
+
     async def get_subscription(self, podcast_id: int) -> Optional[dict]:
         with db_session() as conn:
             c = conn.cursor()
             c.execute(f"{ABOS_MIT_ZAHLEN} WHERE ps.id = ?", (podcast_id,))
             row = c.fetchone()
-            return self._mit_bildangabe(dict(row)) if row else None
+            return self._mit_angaben(dict(row)) if row else None
 
     async def reorder_subscriptions(self, ordered_ids: List[int]) -> bool:
         """Reihenfolge der Podcast-Abos speichern"""
@@ -279,6 +311,11 @@ class PodcastService:
         sub = await self.get_subscription(podcast_id)
         if not sub:
             return {"success": False, "error": "Podcast nicht gefunden"}
+        if sub["archiv"]:               # nie das abgeschaltete Original, nur die Aufnahme im Archiv (RAD-175)
+            try:
+                return {"success": True, "new_episodes": await self._archiv_einlesen(sub["feed_url"], sub["archiv_feed"])}
+            except (archiv.ArchivFehler, PodcastFehler) as f:
+                return {"success": False, "error": str(f)}
 
         feed_data = await self._parse_feed(sub["feed_url"])
         if not feed_data:
@@ -303,16 +340,7 @@ class PodcastService:
 
             # Neue Episoden einfügen
             for ep in feed_data.get("episodes", []):
-                c.execute('''INSERT OR IGNORE INTO podcast_episodes
-                    (podcast_id, guid, title, description, audio_url, duration,
-                     published_at, image_url, transcript_url, chapters_url)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
-                    (podcast_id, ep["guid"], ep["title"],
-                     ep["description"][:2000] if ep["description"] else "",
-                     ep["audio_url"], ep.get("duration", 0),
-                     ep.get("published_at"), ep.get("image_url", ""),
-                     ep.get("transcript_url", ""), ep.get("chapters_url", "")))
-                if c.rowcount > 0:
+                if self._folge_einfuegen(c, podcast_id, ep):
                     new_episodes += 1
                 elif ep.get("chapters_url"):
                     c.execute("UPDATE podcast_episodes SET chapters_url = ? WHERE podcast_id = ? AND guid = ? AND chapters_url = ''",
@@ -354,8 +382,10 @@ class PodcastService:
 
     async def refresh_all(self) -> dict:
         """Alle Feeds aktualisieren"""
-        subs = await self.get_subscriptions()
-        results = {"total": len(subs), "refreshed": 0, "new_episodes": 0, "errors": 0}
+        alle = await self.get_subscriptions()
+        # Archiv-Abos ändern sich nicht; das Archiv wird nur auf ausdrücklichen Wunsch gefragt (RAD-175)
+        subs = [s for s in alle if not s["archiv"]]
+        results = {"total": len(subs), "refreshed": 0, "new_episodes": 0, "errors": 0, "archiv": len(alle) - len(subs)}
 
         for sub in subs:
             try:
@@ -369,6 +399,77 @@ class PodcastService:
                 results["errors"] += 1
 
         return results
+
+    # =========================================================================
+    # Archiv-Abos (RAD-175)
+    # =========================================================================
+
+    async def archiv_anlegen(self, feed_url: str) -> tuple[int, bool]:
+        """Archiv-Abo zu einem abgeschalteten Feed anlegen oder das bestehende Abo mit dieser feed_url dazu machen
+        (Hörstände, Kategorien, Ordner und Downloads bleiben). Nimmt die vollständigste Aufnahme des Feeds im Archiv;
+        ein erneuter Aufruf sucht sie neu. Liefert (Abo, ob ein bestehendes umgewandelt wurde). ArchivFehler, wenn das
+        Archiv nicht liefert; PodcastFehler 404 ohne Aufnahme."""
+        feed_url = feed_url.strip()
+        wa = archiv.webarchiv()
+        aufnahme = await wa.feed_aufnahme(feed_url)
+        if aufnahme is None:
+            raise PodcastFehler("Das Archiv hat keine Aufnahme dieses Feeds", 404)
+        with db_session() as conn:
+            vorher = conn.execute("SELECT id FROM podcast_subscriptions WHERE feed_url = ?", (feed_url,)).fetchone()
+        await self._archiv_einlesen(feed_url, wa.abrufadresse(aufnahme))
+        with db_session() as conn:
+            podcast_id = conn.execute("SELECT id FROM podcast_subscriptions WHERE feed_url = ?", (feed_url,)).fetchone()[0]
+        return podcast_id, vorher is not None
+
+    async def _archiv_einlesen(self, feed_url: str, archiv_feed: str) -> int:
+        """Die Aufnahme des Feeds aus dem Archiv lesen, Angaben und Folgen wie beim Abonnieren eintragen (Titel und Datum
+        aus dem Originalfeed, damit Reihenfolge und Nummern stimmen) und jeder Folge des Abos ihre Datei im Archiv
+        zuordnen. Geschrieben wird erst, wenn das Archiv alles geliefert hat. Liefert die Zahl neuer Folgen."""
+        wa = archiv.webarchiv()
+        feed_data = self._feed_zerlegen(await wa.lesen(archiv_feed))
+        if not feed_data:
+            raise PodcastFehler("Die Aufnahme des Feeds im Archiv lässt sich nicht lesen", 502)
+        folgen = feed_data.get("episodes", [])
+        with db_session() as conn:
+            bekannt = [z[0] for z in conn.execute("""SELECT pe.audio_url FROM podcast_episodes pe
+                JOIN podcast_subscriptions ps ON ps.id = pe.podcast_id WHERE ps.feed_url = ? AND pe.audio_url != ''""",
+                                                  (feed_url,))]
+        dateien = await wa.dateien([ep["audio_url"] for ep in folgen] + bekannt)
+        groessen = {ep["guid"]: ep.get("groesse", 0) for ep in folgen}
+
+        neu = 0
+        with db_session() as conn:
+            c = conn.cursor()
+            c.execute('''INSERT INTO podcast_subscriptions
+                (feed_url, title, author, description, image_url, last_updated, created_at, archiv_feed)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(feed_url) DO UPDATE SET
+                    title = excluded.title, author = excluded.author, description = excluded.description,
+                    image_url = excluded.image_url, last_updated = excluded.last_updated, archiv_feed = excluded.archiv_feed''',
+                (feed_url, feed_data["title"], feed_data["author"], (feed_data["description"] or "")[:1000],
+                 feed_data["image_url"], datetime.now().isoformat(), datetime.now().isoformat(), archiv_feed))
+            podcast_id = c.execute("SELECT id FROM podcast_subscriptions WHERE feed_url = ?", (feed_url,)).fetchone()[0]
+            if feed_data.get("categories"):
+                c.execute("UPDATE podcast_subscriptions SET categories = ? WHERE id = ?",
+                          (",".join(feed_data["categories"]), podcast_id))
+            for ep in folgen:
+                neu += self._folge_einfuegen(c, podcast_id, ep)
+            for f in c.execute("SELECT id, guid, audio_url, is_downloaded, local_path FROM podcast_episodes WHERE podcast_id = ?",
+                               (podcast_id,)).fetchall():
+                aufnahme = dateien.get(archiv.schluessel(f["audio_url"] or ""))
+                archivfolgen.eintragen(conn, f["id"], wa.abrufadresse(aufnahme) if aufnahme else "",
+                                       groessen.get(f["guid"], 0), bool(f["is_downloaded"] and f["local_path"]))
+
+        if feed_data.get("image_url"):
+            await self.download_image(feed_data["image_url"], podcast_id)   # über das Archiv (_bildquelle)
+        return neu
+
+    async def archiv_sichern(self, podcast_id: int, an: bool) -> bool:
+        """Schalter eines Archiv-Abos: alle Folgen schonend in die Ablage sichern. False, wenn es kein Archiv-Abo ist."""
+        with db_session() as conn:
+            c = conn.execute("UPDATE podcast_subscriptions SET archiv_sichern = ? WHERE id = ? AND archiv_feed != ''",
+                             (1 if an else 0, podcast_id))
+            return c.rowcount > 0
 
     async def update_subscription_categories(self, podcast_id: int, categories: str) -> bool:
         with db_session() as conn:
@@ -591,11 +692,14 @@ class PodcastService:
             return [dict(row) for row in c.fetchall()]
 
     async def get_episode(self, episode_id: int) -> Optional[dict]:
+        """Eine Folge mit Abo; bei einem Archiv-Abo dazu archiv_feed, archiv_adresse, archiv_stand und archiv_fehler (RAD-175)."""
         with db_session() as conn:
             c = conn.cursor()
-            c.execute(f'''SELECT pe.*, ps.title as podcast_title, ps.image_url as podcast_image_url, {FOLGEN_SPALTEN}
+            c.execute(f'''SELECT pe.*, ps.title as podcast_title, ps.image_url as podcast_image_url, {FOLGEN_SPALTEN},
+                ps.archiv_feed, af.adresse AS archiv_adresse, af.stand AS archiv_stand, af.fehler AS archiv_fehler
                 FROM podcast_episodes pe
                 JOIN podcast_subscriptions ps ON pe.podcast_id = ps.id
+                LEFT JOIN archiv_folgen af ON af.folge_id = pe.id
                 WHERE pe.id = ?''', (episode_id,))
             row = c.fetchone()
             return dict(row) if row else None
@@ -644,7 +748,7 @@ class PodcastService:
 
         try:
             client = await self._get_client()
-            resp = await client.get(url)
+            resp = await client.get(self._bildquelle(podcast_id, url))
             if resp.status_code != 200:
                 return None
 
@@ -672,6 +776,16 @@ class PodcastService:
         except Exception as e:
             logger.warning(f"Bild-Download fehlgeschlagen ({url}): {e}")
             return None
+
+    @staticmethod
+    def _bildquelle(podcast_id: int, url: str) -> str:
+        """Woher ein Bild des Abos kommt: bei einem Archiv-Abo aus dem Archiv, zur Zeit der Aufnahme seines Feeds (das
+        Archiv nimmt die nächste Aufnahme des Bildes); sonst von seiner Adresse (RAD-175)."""
+        with db_session() as conn:
+            zeile = conn.execute("SELECT archiv_feed FROM podcast_subscriptions WHERE id = ?", (podcast_id,)).fetchone()
+        if zeile and zeile["archiv_feed"]:
+            return archiv.webarchiv().nahe_adresse(url, zeile["archiv_feed"])
+        return url
 
     def get_image_path(self, podcast_id: int, episode_id: int = None) -> Optional[Path]:
         """Lokalen Bild-Pfad ermitteln"""
@@ -713,15 +827,13 @@ class PodcastService:
         except AblageFehler as e:
             return {"success": False, "error": str(e)}
 
-        audio_url = episode.get("audio_url")
-        if not audio_url:
-            return {"success": False, "error": "Keine Audio-URL"}
-
-        # Dateiendung aus URL ableiten
-        url_path = audio_url.split("?")[0]
-        ext = Path(url_path).suffix.lower()
-        if ext not in AUDIO_MIMETYPES:
-            ext = ".mp3"
+        try:
+            audio_url = self.tonquelle(episode)
+        except PodcastFehler as f:
+            return {"success": False, "error": str(f), "status": f.status}
+        ext = tondatei.endung(episode.get("audio_url") or audio_url)
+        # das Archiv liefert manche Dateien aus langsamem Speicher und schweigt dann lange (RAD-175)
+        frist = httpx.Timeout(30.0, read=einstellungen_stand().archiv_lesefrist_s) if episode.get("archiv_feed") else 30.0
 
         arbeit = get_arbeit_dir("downloads")
         target = arbeit / f"{episode_id}{ext}"
@@ -734,7 +846,7 @@ class PodcastService:
         self._downloading.add(episode_id)
         try:
             client = await self._get_client()
-            async with client.stream("GET", audio_url) as resp:
+            async with client.stream("GET", audio_url, timeout=frist) as resp:
                 if resp.status_code != 200:
                     return {"success": False, "error": f"HTTP {resp.status_code}"}
 
@@ -744,24 +856,55 @@ class PodcastService:
                         f.write(chunk)
                         file_size += len(chunk)
 
-            ziel = await ablage().freier_pfad(orte.folge(
-                episode.get("podcast_title") or "", episode.get("title") or "",
-                episode.get("published_at"), ext))
-            eintrag = await ablage().ablegen(ziel, target)
-
-            with db_session() as conn:
-                c = conn.cursor()
-                c.execute('''UPDATE podcast_episodes
-                    SET is_downloaded = 1, local_path = ?, file_size = ?
-                    WHERE id = ?''', (ziel, eintrag.groesse, episode_id))
-
-            return {"success": True, "path": ziel, "size": eintrag.groesse}
+            ziel, groesse = await self.folge_ablegen(episode, target, ext)
+            return {"success": True, "path": ziel, "size": groesse}
 
         except Exception as e:
             return {"success": False, "error": str(e)}
         finally:
             target.unlink(missing_ok=True)
             self._downloading.discard(episode_id)
+
+    def tonquelle(self, episode: dict) -> str:
+        """Die eine Wahrheit, woher der Ton einer Folge kommt (RAD-175): bei einem Archiv-Abo ihre Adresse im Archiv,
+        sonst ihre Adresse im Feed. Wiedergabe, Datei, Ausschnitt, Herunterladen und Sichern fragen nur hier.
+        `episode` wie von get_episode. PodcastFehler 404, wenn es keine Quelle gibt."""
+        if episode.get("archiv_feed"):
+            if not episode.get("archiv_adresse"):
+                raise PodcastFehler(archivfolgen.NICHT_IM_ARCHIV, 404)
+            return episode["archiv_adresse"]
+        if not episode.get("audio_url"):
+            raise PodcastFehler("Keine Audio-URL vorhanden", 404)
+        return episode["audio_url"]
+
+    async def folge_ablegen(self, episode: dict, datei: Path, endung: str) -> tuple[str, int]:
+        """Datei einer Folge in der Ablage ablegen (Podcasts/<Abo>/<Datum> <Titel><endung>) und die Folge als
+        gespeichert merken; eine Stelle für Herunterladen, Sichern aus dem Archiv und Übernehmen einer Datei.
+        Liefert Pfad in der Ablage und Größe."""
+        ziel = await ablage().freier_pfad(orte.folge(
+            episode.get("podcast_title") or "", episode.get("title") or "",
+            episode.get("published_at"), endung))
+        eintrag = await ablage().ablegen(ziel, datei)
+        with db_session() as conn:
+            conn.execute("UPDATE podcast_episodes SET is_downloaded = 1, local_path = ?, file_size = ? WHERE id = ?",
+                         (ziel, eintrag.groesse, episode["id"]))
+            archivfolgen.gesichert(conn, episode["id"])
+        return ziel, eintrag.groesse
+
+    async def datei_uebernehmen(self, episode_id: int, datei: Path, name: str = "") -> tuple[str, int]:
+        """Eine vorhandene Datei als gespeicherte Folge übernehmen (RAD-175), etwa eine, die das Archiv nicht hat. Die
+        Endung kommt aus `name`, sonst aus der Adresse der Folge; Dateikopf und, wo bekannt, Größe müssen passen.
+        PodcastFehler 404 (keine Folge), 409 (schon gespeichert), 422 (Datei passt nicht)."""
+        episode = await self.get_episode(episode_id)
+        if not episode:
+            raise PodcastFehler("Folge nicht gefunden", 404)
+        if episode.get("is_downloaded") and episode.get("local_path"):
+            raise PodcastFehler("Die Folge ist schon gespeichert; erst die gespeicherte löschen", 409)
+        endung = tondatei.endung(name, tondatei.endung(episode.get("audio_url") or ""))
+        mangel = tondatei.pruefen(datei, endung, archivfolgen.erwartete_groesse(episode_id))
+        if mangel:
+            raise PodcastFehler(mangel, 422)
+        return await self.folge_ablegen(episode, datei, endung)
 
     async def download_episodes_batch(self, episode_ids: List[int]) -> dict:
         """Mehrere Episoden herunterladen"""
@@ -794,6 +937,7 @@ class PodcastService:
                 SET is_downloaded = 0, local_path = NULL, file_size = 0, fassung = ''
                 WHERE id = ?''', (episode_id,))
             c.execute("DELETE FROM podcast_fassungen WHERE folge_id = ?", (episode_id,))   # ihre Dateien gehen mit
+            archivfolgen.freigegeben(conn, episode_id)
             # Auch aus podcast_saved_episodes entfernen
             c.execute("DELETE FROM podcast_saved_episodes WHERE episode_id = ?", (episode_id,))
 
@@ -845,6 +989,7 @@ class PodcastService:
                     SET is_downloaded = 0, local_path = NULL, file_size = 0, fassung = ''
                     WHERE id = ?''', (row[0],))
                 conn.execute("DELETE FROM podcast_fassungen WHERE folge_id = ?", (row[0],))
+                archivfolgen.freigegeben(conn, row[0])
 
         return deleted
 
@@ -924,15 +1069,22 @@ class PodcastService:
     # =========================================================================
 
     async def _parse_feed(self, feed_url: str) -> Optional[dict]:
-        """RSS-Feed parsen mit iTunes-Namespace-Support"""
+        """RSS-Feed laden und parsen mit iTunes-Namespace-Support"""
         try:
             client = await self._get_client()
             resp = await client.get(feed_url, headers={"User-Agent": "RadioHub/0.2"})
 
             if resp.status_code != 200:
                 return None
+            return self._feed_zerlegen(resp.content)
+        except Exception as e:
+            logger.warning(f"Feed parse error: {e}")
+            return None
 
-            root = ET.fromstring(resp.content)
+    def _feed_zerlegen(self, inhalt: bytes) -> Optional[dict]:
+        """Inhalt eines RSS-Feeds in Angaben des Podcasts und Folgen (auch für die Aufnahme im Archiv, RAD-175)"""
+        try:
+            root = ET.fromstring(inhalt)
             channel = root.find("channel")
             if channel is None:
                 return None
@@ -980,6 +1132,11 @@ class PodcastService:
                 audio_url = enclosure.get("url", "")
                 if not audio_url:
                     continue
+                # Größe der Datei laut Feed (0: unbekannt); prüft Dateien aus dem Archiv (RAD-175)
+                try:
+                    groesse = max(0, int(enclosure.get("length") or 0))
+                except ValueError:
+                    groesse = 0
 
                 guid = self._get_text(item, "guid") or audio_url
                 ep_title = self._get_text(item, "title")
@@ -1027,6 +1184,7 @@ class PodcastService:
                     "published_at": pub_date,
                     "image_url": ep_image,
                     "transcript_url": transcript_url,
+                    "groesse": groesse,
                 })
 
             return {

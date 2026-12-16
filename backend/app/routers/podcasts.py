@@ -3,10 +3,10 @@ RadioHub v0.2.4 - Podcasts Router
 
 Podcast-Suche, Abonnements, Episoden, Downloads, Cover-Art, Statistiken.
 """
-from pathlib import PurePosixPath
-from urllib.parse import quote, urlparse
+import uuid
+from urllib.parse import quote, unquote
 
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, Header, HTTPException, Query, Request
 from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
 from pydantic import BaseModel
@@ -14,10 +14,9 @@ from typing import List, Literal, Optional
 
 from ..ablage import orte
 from ..ablage.wiedergabe import ausliefern
-from ..services import ausschnitt, durchleiter
-from ..services.podcast import podcast_service
-
-AUDIO_ENDUNGEN = {".mp3", ".m4a", ".aac", ".ogg", ".opus", ".mp4", ".wav", ".flac"}
+from ..config import get_arbeit_dir
+from ..services import ausschnitt, durchleiter, tondatei
+from ..services.podcast import PodcastFehler, podcast_service
 
 router = APIRouter(prefix="/api/podcasts", tags=["podcasts"])
 
@@ -47,6 +46,18 @@ class AnheftenUpdate(BaseModel):
 
 class SortierungUpdate(BaseModel):
     sortierung: Literal["", "neu", "alt", "titel", "laenge"]
+
+class Uebernommen(BaseModel):
+    """Eine übernommene Datei liegt als gespeicherte Folge in der Ablage (RAD-175)."""
+    pfad: str
+    groesse: int
+
+
+def _tonquelle(episode: dict) -> str:
+    try:
+        return podcast_service.tonquelle(episode)
+    except PodcastFehler as f:
+        raise HTTPException(f.status, str(f)) from f
 
 
 # === Suche ===
@@ -343,10 +354,7 @@ async def stream_episode(episode_id: int, request: Request):
     episode = await podcast_service.get_episode(episode_id)
     if not episode:
         raise HTTPException(404, "Episode nicht gefunden")
-    audio_url = episode.get("audio_url")
-    if not audio_url:
-        raise HTTPException(404, "Keine Audio-URL vorhanden")
-    return await durchleiter.durchleiten(audio_url, request.headers.get("range"))
+    return await durchleiter.durchleiten(_tonquelle(episode), request.headers.get("range"))
 
 
 @router.get("/episodes/{episode_id}/datei")
@@ -361,11 +369,8 @@ async def folge_als_datei(episode_id: int, request: Request, fassung: str = ""):
         raise HTTPException(404, "Diese Fassung gibt es nicht")
     if pfad:
         return await ausliefern(pfad, request, herunterladen=True)
-    adresse = episode.get("audio_url")
-    if not adresse:
-        raise HTTPException(404, "Keine Audio-URL vorhanden")
-    endung = PurePosixPath(urlparse(adresse).path).suffix.lower()
-    endung = endung if endung in AUDIO_ENDUNGEN else ".mp3"
+    adresse = _tonquelle(episode)
+    endung = tondatei.endung(episode.get("audio_url") or adresse)
     name = orte.folge(episode.get("podcast_title") or "", episode.get("title") or "", episode.get("published_at"), endung)
     name = name.rsplit("/", 1)[-1]
     return await durchleiter.durchleiten(adresse, request.headers.get("range"),
@@ -424,8 +429,27 @@ async def mark_all_played(podcast_id: int):
 async def download_episode(episode_id: int):
     result = await podcast_service.download_episode(episode_id)
     if not result.get("success"):
-        raise HTTPException(400, result.get("error", "Download fehlgeschlagen"))
+        raise HTTPException(result.get("status", 400), result.get("error", "Download fehlgeschlagen"))
     return result
+
+
+@router.post("/episodes/{episode_id}/datei-uebernehmen")
+async def datei_uebernehmen(episode_id: int, request: Request,
+                            dateiname: str = Header("", alias="X-Dateiname", max_length=500)) -> Uebernommen:
+    """Eine vorhandene Datei als gespeicherte Folge übernehmen (RAD-175), etwa eine, die das Archiv nicht hat. Der Körper
+    ist die Datei selbst, der Kopf X-Dateiname ihr Name (URL-kodiert, für die Endung). Dateikopf und, wo bekannt, Größe
+    werden geprüft; abgelegt wird wie beim Herunterladen."""
+    datei = get_arbeit_dir("uebernahme") / f"{uuid.uuid4().hex}.part"
+    try:
+        with datei.open("wb") as ziel:
+            async for stueck in request.stream():
+                ziel.write(stueck)
+        pfad, groesse = await podcast_service.datei_uebernehmen(episode_id, datei, unquote(dateiname))
+    except PodcastFehler as f:
+        raise HTTPException(f.status, str(f)) from f
+    finally:
+        datei.unlink(missing_ok=True)
+    return Uebernommen(pfad=pfad, groesse=groesse)
 
 
 @router.post("/{podcast_id}/download-batch")

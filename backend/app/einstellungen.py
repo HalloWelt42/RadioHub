@@ -163,6 +163,28 @@ class AppEinstellungen(Grundeinstellungen):
     podcast_refresh_interval: int = Field(21600, ge=60, le=7 * 86400, title="Abstand des Abrufs",
                                           json_schema_extra={**PODCASTS, "einheit": "s", "schritt": 3600},
                                           description="So viele Sekunden liegen zwischen zwei Abrufen der Feeds.")
+    # --- Archiv-Abos (RAD-175): Folgen abgeschalteter Podcasts schonend aus dem Webarchiv sichern ---
+    archiv_pause_s: int = Field(15, ge=0, le=3600, title="Pause zwischen Archivfolgen",
+                                json_schema_extra={**PODCASTS, "einheit": "s", "schritt": 5},
+                                description="So lange wartet das Sichern eines Archiv-Abos nach jeder Folge, bevor es die "
+                                            "nächste aus dem Archiv holt.")
+    archiv_wartezeit_s: int = Field(120, ge=10, le=86400, title="Erste Wartezeit nach Fehler",
+                                    json_schema_extra={**PODCASTS, "einheit": "s", "schritt": 30},
+                                    description="Gelingt eine Folge nicht, weil das Archiv drosselt oder ausfällt, kommt sie "
+                                                "nach dieser Zeit wieder dran; jeder weitere Fehlschlag verdoppelt sie.")
+    archiv_hoechste_wartezeit_s: int = Field(21600, ge=60, le=7 * 86400, title="Längste Wartezeit nach Fehlern",
+                                             json_schema_extra={**PODCASTS, "einheit": "s", "schritt": 3600},
+                                             description="Länger wartet eine Folge nie auf ihren nächsten Versuch.")
+    archiv_fehlschlaege: int = Field(4, ge=1, le=100, title="Fehlschläge bis zur langen Pause", json_schema_extra=PODCASTS,
+                                     description="Nach so vielen Fehlschlägen hintereinander legt das Sichern die lange "
+                                                 "Pause ein, um das Archiv zu schonen.")
+    archiv_lange_pause_s: int = Field(10800, ge=60, le=7 * 86400, title="Lange Pause",
+                                      json_schema_extra={**PODCASTS, "einheit": "s", "schritt": 3600},
+                                      description="So lange ruht das Sichern nach zu vielen Fehlschlägen hintereinander.")
+    archiv_lesefrist_s: int = Field(900, ge=30, le=7200, title="Lesefrist beim Archiv",
+                                    json_schema_extra={**PODCASTS, "einheit": "s", "schritt": 60},
+                                    description="So lange darf das Archiv schweigen, bevor ein Abruf als abgebrochen gilt; "
+                                                "es liefert manche Dateien aus langsamem Speicher.")
     service_radio_browser_servers: list[str] = Field(default_factory=lambda: list(RADIO_BROWSER),
                                                      title="Senderverzeichnis", json_schema_extra=DIENSTE,
                                                      description="Server des Senderverzeichnisses, in dieser Reihenfolge "
@@ -243,6 +265,8 @@ def regeln_pruefen(alt: AppEinstellungen, neu: AppEinstellungen) -> str | None:
         return "Die kleinste Bitrate darf nicht größer sein als die größte."
     if (neu.ort_breite is None) != (neu.ort_laenge is None):
         return "Breite und Länge des Orts gehören zusammen: beide angeben oder beide leer lassen."
+    if neu.archiv_wartezeit_s > neu.archiv_hoechste_wartezeit_s:
+        return "Die erste Wartezeit nach einem Fehler darf nicht länger sein als die längste."
     return None
 
 _gebunden: Einstellungen[AppEinstellungen] | None = None

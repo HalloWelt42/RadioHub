@@ -199,6 +199,25 @@ Folgen, damit der Vergleich sie schon vorfindet). Beim Hören springt die Wieder
 Abo), "Keine Werbung" verwirft eine Stelle (mit Rückgängig, eine neue Suche bringt sie nicht wieder), "Ohne Werbung
 speichern" legt eine neue Datei ohne die Stellen neben das Original.
 
+Archiv-Abos (RAD-175): Podcasts, deren Server abgeschaltet ist, gibt es oft noch im Webarchiv. Ein
+Archiv-Abo liest Feed, Folgen und Cover nur noch von dort; die Originaladresse bleibt seine Kennung, ein bestehendes Abo
+wird so umgewandelt, Hörstände, Kategorien und gespeicherte Folgen bleiben. Eine Oberfläche gibt es noch nicht, bedient
+wird über die Schnittstelle: `POST /api/podcasts/archiv` mit `{"feed_url": "<Originaladresse>"}` sucht die
+vollständigste Aufnahme des Feeds (die größte, nicht die neueste: spätere Aufnahmen toter Feeds sind oft fast leer),
+legt die Folgen mit Titel und Datum des Originals an und ordnet jeder ihre Datei im Archiv zu; das dauert, weil das
+Archiv langsam antwortet. Ein erneuter Aufruf sucht neu, Aktualisieren am Abo liest nur die gemerkte Aufnahme, der
+regelmäßige Abruf lässt Archiv-Abos aus. Hören, Herunterladen, Ausschnitt und Datei holen den Ton aus dem Archiv; eine
+Folge, die dort fehlt, meldet "Folge ist nicht im Archiv". `PUT /api/podcasts/<Abo>/archiv-sichern` mit `{"an": true}`
+sichert alle Folgen in die Kellerwolke, älteste zuerst und immer nur eine als Auftrag ("Folge aus dem Archiv sichern"),
+damit Transkripte und Vertonungen nicht warten. Ein Abruf setzt nach einem Abbruch fort, Größe und Dateikopf werden
+geprüft; drosselt das Archiv, kommt die Folge später wieder dran, jedes Mal mit doppelter Wartezeit, nach mehreren
+Fehlschlägen hintereinander ruht das Sichern länger. Pausen, Wartezeiten und Lesefrist stehen unter Einstellungen >
+Podcasts (`archiv_*`). `GET /api/podcasts/<Abo>/archiv` nennt den Stand: gesamt, im Archiv, gesichert, offen, später,
+verloren, nächster Versuch und die laufende Folge. Wer eine gesicherte Folge löscht, während Sichern an ist, bekommt sie
+wieder. Eine Datei, die das Archiv nicht hat, lässt sich übernehmen: `POST /api/podcasts/episodes/<Folge>/datei-uebernehmen`
+mit der Datei als Körper und ihrem Namen im Kopf `X-Dateiname` (etwa `curl --data-binary @folge.mp3 -H 'X-Dateiname:
+folge.mp3'`); geprüft wird wie beim Sichern, abgelegt wie ein Download. Das geht für jede Folge, nicht nur im Archiv-Abo.
+
 Aufnahmen am Rechner (RAD-17, wie die Podcasts): links oben die Quelle, eigene Aufnahmen oder die ganze Kellerwolke.
 Bei den Aufnahmen die Ordner mit Zahl; das rote Licht und der Kreis zeigen, wohin neue Aufnahmen gehen (ein Klick auf
 den Kreis macht einen Ordner zum Ziel), umbenennen an Ort und Stelle, löschen nur leer. Oben Zählwerk, Suche nach

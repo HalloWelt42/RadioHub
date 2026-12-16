@@ -73,6 +73,24 @@ sender_ausblendung, auch für ausgeschaltete Regeln (ihre Zahlen bleiben sichtba
 Sender der Regel und ihre Gruppen neu. Varianten eines Senders (gleiche Stream-Adresse oder gleicher bereinigter Name im
 selben Land) bilden eine Gruppe, deren bester sichtbarer Sender der Vertreter in der gebündelten Liste ist.
 
+Archiv-Abos (RAD-175): Podcasts mit abgeschaltetem Server aus einem Webarchiv. Eine Wahrheit je Sache:
+
+```
+services/archiv.py          Schnittstelle Webarchiv (Protocol: beste Feed-Aufnahme, archivierte Dateien je Adresse,
+                            lesen, Abrufadresse) und die Umsetzung Wayback (Index CDX, Abruf <zeit>id_); Wiederholung
+                            mit wachsender Pause bei 429/5xx; http und https derselben Datei sind ein Schlüssel
+services/archivfolgen.py    Tabelle archiv_folgen (Adresse im Archiv, Größe laut Feed, Stand offen, gesichert, später,
+                            verloren, Versuche, nächster Versuch); fällige Folge, Zahlen je Abo
+services/podcast.py         archiv_anlegen (auch Umwandeln, feed_url bleibt die Kennung), tonquelle (woher der Ton
+                            einer Folge kommt: Stream, Datei, Ausschnitt, Download, Sichern), folge_ablegen (eine Stelle
+                            für Download, Sichern und Übernehmen), _bildquelle (Cover über das Archiv)
+services/tondatei.py        Endung, Art am Dateikopf, Größe: was als Folge in die Ablage darf
+services/archivsicherung.py Auftrag archiv_folge_sichern (eine Folge, Fortsetzen per Range, später mit Verdopplung)
+                            und Taktgeber (Hintergrundaufgabe in betrieb.py): reiht immer nur eine Folge ein, wartet
+                            ihr Ende ab, dann Pause; so belegt das Sichern nie die Warteschlange (gleichzeitig=1)
+routers/archivabos.py       POST /api/podcasts/archiv, PUT /{id}/archiv-sichern, GET /{id}/archiv
+```
+
 Was das Gerüst des Appkerns übernimmt: Einstellungen (`einstellungen.AppEinstellungen`, eine Quelle: gespeichert, dann
 Umgebung `RADIOHUB_*`, dann Vorgabe; fest `RADIOHUB_FEST_*` vom Ausrollen), Protokoll, Aufträge, Anmeldung mit dem Konto
 der Kellerwolke, Sicherung, Auslieferung der Oberfläche. Seine Datenbank liegt in `data/appkern/radiohub.sqlite`, die des

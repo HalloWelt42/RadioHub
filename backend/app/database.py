@@ -592,7 +592,27 @@ STUFE_13 = """
 ALTER TABLE sessions ADD COLUMN ziel_id TEXT;
 """
 
-STUFEN: list[str] = [STUFE_1, STUFE_2, STUFE_3, STUFE_4, STUFE_5, STUFE_6, STUFE_7, STUFE_8, STUFE_9, STUFE_10, STUFE_11, STUFE_12, STUFE_13]
+# Stufe 14 (RAD-175): Archiv-Abos. archiv_feed ist die Abrufadresse der archivierten Aufnahme des Feeds (nicht leer: das
+# Abo liest nur noch das Archiv; feed_url bleibt die Originaladresse und Kennung des Abos), archiv_sichern der Schalter,
+# alle Folgen schonend in die Ablage zu sichern. Je Folge eines Archiv-Abos: Adresse im Archiv (leer: nicht im Archiv),
+# Größe aus dem Feed (0: unbekannt) und Stand des Sicherns mit Versuchen und nächstem Versuch
+STUFE_14 = """
+ALTER TABLE podcast_subscriptions ADD COLUMN archiv_feed TEXT NOT NULL DEFAULT '';
+ALTER TABLE podcast_subscriptions ADD COLUMN archiv_sichern INTEGER NOT NULL DEFAULT 0;
+CREATE TABLE archiv_folgen (
+    folge_id INTEGER PRIMARY KEY REFERENCES podcast_episodes(id) ON DELETE CASCADE,
+    adresse TEXT NOT NULL DEFAULT '',
+    groesse INTEGER NOT NULL DEFAULT 0,
+    stand TEXT NOT NULL DEFAULT 'offen' CHECK (stand IN ('offen', 'gesichert', 'spaeter', 'verloren')),
+    versuche INTEGER NOT NULL DEFAULT 0,
+    naechster_versuch TEXT,
+    fehler TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX idx_archiv_folgen_stand ON archiv_folgen(stand, naechster_versuch);
+"""
+
+STUFEN: list[str] = [STUFE_1, STUFE_2, STUFE_3, STUFE_4, STUFE_5, STUFE_6, STUFE_7, STUFE_8, STUFE_9, STUFE_10, STUFE_11, STUFE_12, STUFE_13,
+                     STUFE_14]
 
 # Spalten, die der frühere Start einem älteren Bestand per ALTER nachgetragen hat (Tabelle, Spalte, Festlegung).
 NACHTRAEGE: list[tuple[str, str, str]] = [

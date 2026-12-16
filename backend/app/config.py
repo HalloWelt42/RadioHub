@@ -75,4 +75,8 @@ AUDIO_MIMETYPES = {
     ".m4a": "audio/mp4",
     ".wav": "audio/wav",
     ".flac": "audio/flac",
+    # Folgen mancher Podcasts, auch aus dem Archiv (RAD-175)
+    ".mp4": "audio/mp4",
+    ".m4v": "video/mp4",
+    ".mov": "video/quicktime",
 }
