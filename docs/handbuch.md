@@ -232,6 +232,10 @@ Titel, Erscheinen, Tonadresse und Beschreibung (`[{"titel": ..., "erschienen": "
 "beschreibung": ...}]`). Die Antwort nennt, wie viele neu sind; eine schon vorhandene Folge (gleiche Kennung, sonst die
 Tonadresse) bleibt, wie sie ist. Das Aktualisieren des Feeds fügt nur hinzu, darum bleiben nachgetragene Folgen.
 Archiv-Abos bekommen ihre Folgen nur aus dem Archiv.
+Aufnahmen, die es nirgends als Podcast gab (etwa mitgeschnittene Radiosendungen), kommen in eine eigene Sammlung:
+`POST /api/podcasts/sammlung` mit Titel, Autor und Beschreibung legt ein Abo ohne Feed an (Kennung `sammlung:...`), das
+Aktualisieren ruft dort nichts ab. Seine Folgen kommen über `POST /api/podcasts/<Abo>/folgen`, hier auch ohne Tonadresse,
+dann mit einer Kennung (`"kennung"`), ihre Dateien über das Übernehmen. Gespielt wird aus der Ablage.
 Liegt das Cover eines Abos nirgends mehr, bekommt es ein eigenes: `PUT /api/podcasts/<Abo>/bild` mit dem Bild als Körper
 (PNG, JPEG, WebP oder GIF, höchstens 5 MB). Es geht dem Cover aus dem Feed vor, liegt in der Datenbank und kommt mit ihr in
 die Sicherung; `DELETE /api/podcasts/<Abo>/bild` nimmt es wieder weg. Auch das geht für jedes Abo.

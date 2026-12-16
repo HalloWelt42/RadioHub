@@ -12,6 +12,7 @@ Feeds; ein Abo wird zum Archiv-Abo, ohne Hörstände zu verlieren. Woher der Ton
 import logging
 import httpx
 import hashlib
+import uuid
 import shutil
 import re
 from pathlib import Path
@@ -40,6 +41,14 @@ FOLGEN_SPALTEN = ("(SELECT COUNT(*) FROM werbestellen w WHERE w.folge_id = pe.id
 def _bilder_dir(podcast_id: int) -> Path:
     """Cover sind Zwischenspeicher (jederzeit neu ladbar) und liegen im Cache, nicht in der Ablage."""
     return get_cache_dir() / "podcast-bilder" / str(podcast_id)
+
+
+#: Kennung einer eigenen Sammlung statt einer Feedadresse (RAD-176)
+SAMMLUNG = "sammlung:"
+
+
+def ist_sammlung(feed_url: str) -> bool:
+    return (feed_url or "").startswith(SAMMLUNG)
 
 
 class PodcastFehler(Exception):
@@ -270,6 +279,17 @@ class PodcastService:
              ep.get("transcript_url", ""), ep.get("chapters_url", "")))
         return c.rowcount > 0
 
+    def sammlung_anlegen(self, titel: str, autor: str = "", beschreibung: str = "") -> int:
+        """Eigene Sammlung anlegen (RAD-176): ein Abo ohne Feed für Aufnahmen, die es nur als eigene Dateien gibt (etwa
+        mitgeschnittene Sendungen). Kennung ist `sammlung:<uuid>`; das Aktualisieren lässt sie aus, Folgen kommen über
+        `folgen_nachtragen` und ihre Dateien über das Übernehmen. Liefert die ID des Abos."""
+        with db_session() as conn:
+            return conn.execute(
+                """INSERT INTO podcast_subscriptions (feed_url, title, author, description, image_url, last_updated, created_at)
+                   VALUES (?, ?, ?, ?, '', ?, ?)""",
+                (f"{SAMMLUNG}{uuid.uuid4().hex}", titel, autor, beschreibung[:1000], datetime.now().isoformat(),
+                 datetime.now().isoformat())).lastrowid
+
     def folgen_nachtragen(self, podcast_id: int, folgen: list[dict]) -> int:
         """Folgen, die der Feed nicht mehr führt, aus einer anderen Quelle nachtragen (alte Podcastseite, Aufnahme im
         Archiv); jede wie aus dem Feed (`_folge_einfuegen`), Kennung guid. Der Abruf des Feeds fügt nur hinzu, darum
@@ -279,6 +299,10 @@ class PodcastService:
             raise PodcastFehler("Podcast nicht gefunden", 404)
         if sub["archiv_feed"]:
             raise PodcastFehler("Ein Archiv-Abo bekommt seine Folgen nur aus dem Archiv", 409)
+        if not ist_sammlung(sub["feed_url"]) and any(not f["audio_url"] for f in folgen):
+            raise PodcastFehler("Ohne Tonadresse gehen Folgen nur in eine eigene Sammlung", 422)
+        if any(not f["guid"] for f in folgen):
+            raise PodcastFehler("Eine Folge ohne Tonadresse braucht eine Kennung", 422)
         with db_session() as conn:
             c = conn.cursor()
             return sum(self._folge_einfuegen(c, podcast_id, f) for f in folgen)
@@ -286,7 +310,7 @@ class PodcastService:
     @staticmethod
     def _abo_zeile(podcast_id: int):
         with db_session() as conn:
-            return conn.execute("SELECT id, archiv_feed FROM podcast_subscriptions WHERE id = ?", (podcast_id,)).fetchone()
+            return conn.execute("SELECT id, feed_url, archiv_feed FROM podcast_subscriptions WHERE id = ?", (podcast_id,)).fetchone()
 
     async def unsubscribe(self, podcast_id: int) -> bool:
         """Podcast-Abo entfernen (lokale Dateien bleiben erhalten)"""
@@ -373,6 +397,8 @@ class PodcastService:
         sub = await self.get_subscription(podcast_id)
         if not sub:
             return {"success": False, "error": "Podcast nicht gefunden"}
+        if ist_sammlung(sub["feed_url"]):  # eigene Sammlung: kein Feed, nichts abzurufen (RAD-176)
+            return {"success": True, "new_episodes": 0}
         if sub["archiv"]:               # nie das abgeschaltete Original, nur die Aufnahme im Archiv (RAD-175)
             try:
                 return {"success": True, "new_episodes": await self._archiv_einlesen(sub["feed_url"], sub["archiv_feed"])}

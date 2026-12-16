@@ -283,10 +283,22 @@ class NachgetrageneFolge(BaseModel):
     """Eine Folge, die der Feed nicht mehr führt (RAD-176). `kennung` (guid) fehlt meist; dann gilt die Tonadresse."""
     titel: str = Field(min_length=1, max_length=500)
     erschienen: datetime
-    ton: str = Field(pattern=r"^https?://")
+    ton: str = Field("", pattern=r"^(https?://.*)?$")
     beschreibung: str = ""
     dauer_s: int = Field(0, ge=0)
     kennung: str = ""
+
+
+class SammlungNeu(BaseModel):
+    titel: str = Field(min_length=1, max_length=300)
+    autor: str = ""
+    beschreibung: str = ""
+
+
+@router.post("/sammlung")
+async def sammlung_anlegen(daten: SammlungNeu) -> dict:
+    """Eigene Sammlung (RAD-176): ein Abo ohne Feed für Aufnahmen, die es nur als eigene Dateien gibt."""
+    return {"id": podcast_service.sammlung_anlegen(daten.titel, daten.autor, daten.beschreibung)}
 
 
 class NachtragStand(BaseModel):
