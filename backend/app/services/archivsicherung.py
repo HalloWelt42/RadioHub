@@ -176,6 +176,11 @@ class Archivsicherung:
         if antwort.status_code == 416 or (antwort.status_code == 206 and anfang != vorhanden):
             teil.unlink(missing_ok=True)                    # das Archiv setzt hier nicht fort: beim nächsten Mal von vorn
             raise _Voruebergehend(f"Das Archiv setzt den Abruf nicht fort ({antwort.status_code})")
+        if antwort.status_code == 404:
+            # Gesichert wird nur, was das Verzeichnis des Archivs führt. Ein 404 heißt dann: der Speicher, der die Aufnahme
+            # hält, liefert gerade nicht (das Archiv liegt teils auf langsamen oder zeitweise abgeschalteten Speichern;
+            # gemessen am 16.12.2026 bei Braincast 16 und 21). Darum später wieder, nie verloren.
+            raise _Voruebergehend("Der Speicher des Archivs liefert die Datei gerade nicht (404), obwohl sein Verzeichnis sie führt")
         if antwort.status_code >= 400:
             text = f"Das Archiv antwortet {antwort.status_code}"
             raise (_Voruebergehend if archiv.voruebergehend(antwort.status_code) else _Dauerhaft)(text)

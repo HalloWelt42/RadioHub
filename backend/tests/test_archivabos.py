@@ -317,6 +317,22 @@ async def test_fehler_heisst_spaeter_mit_wachsender_wartezeit(attrappe):
     assert termin - archivfolgen.jetzt() <= timedelta(seconds=600)
 
 
+async def test_404_einer_verzeichneten_datei_heisst_spaeter(attrappe):
+    """Das Verzeichnis führt die Datei, der Speicher liefert sie gerade nicht (gemessen bei Braincast 16 und 21): später
+    wieder, nie verloren."""
+    a = attrappe
+    _braincast(a)
+    await podcast_service.archiv_anlegen(a.feed_url)
+    folge_id = _folgen(a.feed_url)["g1"]["id"]
+    a.status_datei = 404
+    sicherung = Archivsicherung()
+    sicherung.transport = httpx.MockTransport(a)
+    with pytest.raises(AuftragFehler, match="nächster Versuch"):
+        await sicherung._sichern(Kontext(folge_id))
+    g1 = _folgen(a.feed_url)["g1"]
+    assert g1["stand"] == "spaeter" and "404" in g1["fehler"]
+
+
 async def test_falsche_groesse_heisst_verloren(attrappe):
     a = attrappe
     _braincast(a)
