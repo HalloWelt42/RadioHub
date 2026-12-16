@@ -1,8 +1,13 @@
 // Datenmodell der Podcasts (RAD-17), unabhängig vom Backend: die Ansichten kennen nur diese Typen, die Quelle bildet die
 // Antworten darauf ab (backend.ts). Zeiten in Sekunden, Daten als ISO-Text.
 
+/** Art eines Abos (RAD-181): bestimmt den Menüpunkt, unter dem es steht; die Seite ist dieselbe, nur danach gefiltert */
+export type Aboart = "podcast" | "hoerspiel";
+export const ABOARTEN: readonly Aboart[] = ["podcast", "hoerspiel"];
+
 export interface Abo {
   id: number;
+  art: Aboart;
   titel: string;
   autor: string;
   beschreibung: string;
@@ -44,6 +49,13 @@ export interface Ordner {
   offen: boolean;
 }
 
+/** Sprungmarke in einer Folge (RAD-181), etwa ein Kapitel einer Hörspielfolge */
+export interface Kapitel {
+  /** Beginn in Sekunden */
+  start: number;
+  titel: string;
+}
+
 export interface Folge {
   id: number;
   aboId: number;
@@ -65,6 +77,8 @@ export interface Folge {
   bild: string;
   /** Werbestellen dieser Folge: Zahl und Dauer in Sekunden (RAD-32) */
   werbung: { anzahl: number; dauer: number };
+  /** Kapitel in ihrer Reihenfolge, leer ohne */
+  kapitel: Kapitel[];
   /** nur in Listen über mehrere Abos */
   aboTitel?: string;
 }
@@ -76,8 +90,8 @@ export interface Folgendatei {
 }
 
 /** Welche Folgen: ein Filter für Rechner und Telefon (früher dort heute/Woche/alle, hier alle/ungehört/geladen) */
-export type Folgenfilter = "alle" | "heute" | "woche" | "ungehoert" | "gespeichert" | "gehoert";
-export const FOLGENFILTER: readonly Folgenfilter[] = ["alle", "heute", "woche", "ungehoert", "gespeichert", "gehoert"];
+export type Folgenfilter = "alle" | "heute" | "woche" | "ungehoert" | "gespeichert" | "gehoert" | "angefangen";
+export const FOLGENFILTER: readonly Folgenfilter[] = ["alle", "heute", "woche", "ungehoert", "gespeichert", "gehoert", "angefangen"];
 
 /** Sortierung der Folgen in der Ansicht (und je Abo gemerkt) */
 export type Podcastsortierung = "neu" | "alt" | "titel" | "laenge";
@@ -86,6 +100,8 @@ export const PODCASTSORTIERUNG: readonly Podcastsortierung[] = ["neu", "alt", "t
 export type Folgensortierung = "datum" | "titel" | "dauer";
 
 export interface Folgenabfrage {
+  /** nur Abos dieser Art (RAD-181); fehlt: alle Arten */
+  art?: Aboart;
   /** nur diese Abos; leer oder fehlt: alle */
   abos?: number[];
   filter?: Folgenfilter;
@@ -102,6 +118,16 @@ export interface Folgenseite {
   gesamt: number;
   /** Zeiger auf die nächste Seite, null am Ende */
   weiter: string | null;
+}
+
+/** Ein Covervorschlag aus dem Netz (RAD-181) */
+export interface Covervorschlag {
+  quelle: string;
+  titel: string;
+  /** Adresse des Bildes an der Quelle (zum Übernehmen) */
+  bild: string;
+  /** Vorschau über die eigene App: der Browser lädt nie direkt von fremden Servern */
+  vorschau: string;
 }
 
 /** Treffer der Suche im Verzeichnis (zum Abonnieren) */

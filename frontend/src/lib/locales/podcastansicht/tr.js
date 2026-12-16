@@ -75,6 +75,9 @@ export default {
     ohneAbos: 'Henüz abonelik yok',
     ohneAbosHilfe: 'Aboneliklerinin bölümleri burada görünür.',
     ohneAbosWeiter: 'Podcast ara',
+    ohneHoerspiele: "Henüz radyo tiyatrosu yok",
+    ohneHoerspieleHilfe: "Bir abonelik, başlığında türünü seçtiğinizde radyo tiyatrosu olur.",
+    ohneHoerspieleWeiter: "Podcast'lere git",
     suche: '"{text}" için bölüm yok',
     sucheHilfe: 'Aboneliklerinde arandı.',
     sucheWeiter: 'Aramayı temizle',
@@ -185,4 +188,5 @@ export default {
   },
   vertonung: { fertig: '{sprache} sürümü hazır', umschalten: '{sprache} dilinde ya da orijinal ses ve metin', neu: 'Geçerli ön ayarlarla yeniden oluştur' },
   neues: { tag: '24 saatte yeni: {n}', woche: '7 günde yeni: {n}', monat: '30 günde yeni: {n}' },
+  hoerspiel: { weiterhoeren: "Dinlemeye devam", gruppe: "Radyo tiyatrosu", alle: "Tüm radyo tiyatroları", leer: "Henüz radyo tiyatrosu yok. Bir aboneliğin türünü başlığında radyo tiyatrosu yapın.", art: "Tür", artHilfe: "Bu abonelik hangi menüde", art_podcast: "Podcast", art_hoerspiel: "Radyo tiyatrosu", kapitel: "{n} bölüm", kapitelStand: "Bölüm {k} / {n}", kapitelListe: "Bölümler", coverSuchen: "Kapak ara", coverHilfe: "Web'de kapak ara ve kullan", coverSuche: "Arama terimi", coverKeine: "Bir şey bulunamadı", coverLaedt: "Aranıyor ...", coverUebernommen: "Kapak uygulandı" },
 };

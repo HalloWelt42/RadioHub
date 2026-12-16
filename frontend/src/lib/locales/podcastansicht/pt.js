@@ -78,6 +78,9 @@ export default {
     ohneAbos: 'Ainda sem subscrições',
     ohneAbosHilfe: 'Aqui aparecem os episódios das tuas subscrições.',
     ohneAbosWeiter: 'Procurar podcast',
+    ohneHoerspiele: "Ainda sem radionovelas",
+    ohneHoerspieleHilfe: "Uma subscrição passa a radionovela quando define esse tipo no cabeçalho.",
+    ohneHoerspieleWeiter: "Ir para os podcasts",
     suche: 'Nenhum episódio para "{text}"',
     sucheHilfe: 'Procurado nas tuas subscrições.',
     sucheWeiter: 'Limpar pesquisa',
@@ -193,4 +196,5 @@ export default {
   },
   vertonung: { fertig: 'A versão em {sprache} está pronta', umschalten: 'Som e texto em {sprache} ou no original', neu: 'Criar de novo com as predefinições atuais' },
   neues: { tag: 'Novo em 24 horas: {n}', woche: 'Novo em 7 dias: {n}', monat: 'Novo em 30 dias: {n}' },
+  hoerspiel: { weiterhoeren: "Continuar", gruppe: "Radionovelas", alle: "Todas as radionovelas", leer: "Ainda sem radionovelas. Defina o tipo radionovela no cabeçalho de uma subscrição.", art: "Tipo", artHilfe: "Em que menu esta subscrição aparece", art_podcast: "Podcast", art_hoerspiel: "Radionovela", kapitel: "{n} capítulos", kapitelStand: "Capítulo {k} de {n}", kapitelListe: "Capítulos", coverSuchen: "Procurar capa", coverHilfe: "Procurar uma capa na web e usá-la", coverSuche: "Pesquisa", coverKeine: "Nada encontrado", coverLaedt: "A procurar ...", coverUebernommen: "Capa aplicada" },
 };

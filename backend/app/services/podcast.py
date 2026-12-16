@@ -38,6 +38,19 @@ FOLGEN_SPALTEN = ("(SELECT COUNT(*) FROM werbestellen w WHERE w.folge_id = pe.id
                   "(SELECT group_concat(f.sprache) FROM podcast_fassungen f WHERE f.folge_id = pe.id) AS fassungen")
 
 
+#: Filter der Folgenlisten (eine Tabelle für die Liste eines Abos und die über alle): Bedingung in SQL
+FOLGENFILTER: dict[str, str] = {
+    "unplayed": "pe.is_played = 0",
+    "downloaded": "pe.is_downloaded = 1",
+    "played": "pe.is_played = 1",
+    "started": "pe.is_played = 0 AND pe.resume_position > 0",       # angefangen, zum Weiterhören (RAD-181)
+    "today": "datetime(pe.published_at) >= datetime('now', 'localtime', '-1 day')",
+    "week": "datetime(pe.published_at) >= datetime('now', 'localtime', '-7 days')",
+}
+FOLGENSORTIERUNG = {"published_at", "title", "duration"}
+ABOARTEN = ("podcast", "hoerspiel")
+
+
 def _bilder_dir(podcast_id: int) -> Path:
     """Cover sind Zwischenspeicher (jederzeit neu ladbar) und liegen im Cache, nicht in der Ablage."""
     return get_cache_dir() / "podcast-bilder" / str(podcast_id)
@@ -149,6 +162,10 @@ class PodcastService:
     def reset_refresh_timer(self):
         from datetime import timedelta
         self._next_refresh_at = datetime.now() + timedelta(seconds=self.refresh_interval)
+
+    async def netz(self) -> httpx.AsyncClient:
+        """Der gemeinsame Client für Anfragen ins Netz (auch für die Coversuche, RAD-181)."""
+        return await self._get_client()
 
     async def _get_client(self) -> httpx.AsyncClient:
         if not self.client:
@@ -292,13 +309,13 @@ class PodcastService:
             return False
         c.execute('''INSERT OR IGNORE INTO podcast_episodes
             (podcast_id, guid, title, description, audio_url, duration,
-             published_at, image_url, transcript_url, chapters_url)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
+             published_at, image_url, transcript_url, chapters_url, kapitel)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
             (podcast_id, ep["guid"], ep["title"],
              ep["description"][:2000] if ep["description"] else "",
              ep["audio_url"], ep.get("duration", 0),
              ep.get("published_at"), ep.get("image_url", ""),
-             ep.get("transcript_url", ""), ep.get("chapters_url", "")))
+             ep.get("transcript_url", ""), ep.get("chapters_url", ""), ep.get("kapitel", "")))
         return c.rowcount > 0
 
     def sammlung_anlegen(self, titel: str, autor: str = "", beschreibung: str = "") -> int:
@@ -375,13 +392,17 @@ class PodcastService:
         return EigenesBild(inhalt=bytes(row["inhalt"]), typ=row["typ"]) if row else None
 
     @staticmethod
+    def bildtyp(inhalt: bytes) -> Optional[str]:
+        """Bildformat nach den ersten Bytes (PNG, JPEG, WebP, GIF), None für alles andere."""
+        typ = next((t for kopf, t in BILDKOEPFE if inhalt.startswith(kopf)), None)
+        return None if typ == "image/webp" and inhalt[8:12] != b"WEBP" else typ
+
+    @staticmethod
     def eigenes_bild_setzen(podcast_id: int, inhalt: bytes) -> EigenesBild:
         """PodcastFehler 404 ohne Abo, 413 zu groß, 415 kein Bild in einem der Formate der Oberfläche."""
         if len(inhalt) > EIGENES_BILD_HOECHSTENS:
             raise PodcastFehler(f"Das Bild ist größer als {EIGENES_BILD_HOECHSTENS // 1_000_000} MB", 413)
-        typ = next((t for kopf, t in BILDKOEPFE if inhalt.startswith(kopf)), None)
-        if typ == "image/webp" and inhalt[8:12] != b"WEBP":
-            typ = None
+        typ = PodcastService.bildtyp(inhalt)
         if typ is None:
             raise PodcastFehler("Kein Bild als PNG, JPEG, WebP oder GIF", 415)
         with db_session() as conn:
@@ -601,6 +622,13 @@ class PodcastService:
             c = conn.execute("UPDATE podcast_subscriptions SET angeheftet = ? WHERE id = ?", (1 if an else 0, podcast_id))
             return c.rowcount > 0
 
+    async def art_setzen(self, podcast_id: int, art: str) -> bool:
+        """Art des Abos (RAD-181): Podcast oder Hörspiel, bestimmt den Menüpunkt. False ohne Abo."""
+        if art not in ABOARTEN:
+            raise PodcastFehler(f"Unbekannte Art: {art}", 422)
+        with db_session() as conn:
+            return conn.execute("UPDATE podcast_subscriptions SET art = ? WHERE id = ?", (art, podcast_id)).rowcount > 0
+
     async def sortierung_setzen(self, podcast_id: int, sortierung: str) -> bool:
         """Sortierung der Folgen dieses Abos merken (neu, alt, titel, laenge; leer: die der Ansicht)."""
         with db_session() as conn:
@@ -621,46 +649,21 @@ class PodcastService:
     async def get_episodes(self, podcast_id: int, limit: int = 50, offset: int = 0,
                            filter_status: str = "all", sort_by: str = "published_at",
                            sort_order: str = "desc") -> dict:
-        """Episoden mit Filter und Sortierung"""
-        allowed_sort = {"published_at", "title", "duration"}
-        if sort_by not in allowed_sort:
-            sort_by = "published_at"
-        if sort_order not in ("asc", "desc"):
-            sort_order = "desc"
-
-        where = "WHERE podcast_id = ?"
-        params = [podcast_id]
-
-        if filter_status == "unplayed":
-            where += " AND is_played = 0"
-        elif filter_status == "downloaded":
-            where += " AND is_downloaded = 1"
-        elif filter_status == "played":
-            where += " AND is_played = 1"
-        elif filter_status == "today":
-            where += " AND datetime(published_at) >= datetime('now', 'localtime', '-1 day')"
-        elif filter_status == "week":
-            where += " AND datetime(published_at) >= datetime('now', 'localtime', '-7 days')"
-
-        with db_session() as conn:
-            c = conn.cursor()
-            c.execute(f'''SELECT pe.*, {FOLGEN_SPALTEN} FROM podcast_episodes pe
-                {where} ORDER BY {sort_by} {sort_order} LIMIT ? OFFSET ?''',
-                params + [limit, offset])
-            episodes = [dict(row) for row in c.fetchall()]
-
-            c.execute(f"SELECT COUNT(*) FROM podcast_episodes {where}", params)
-            total = c.fetchone()[0]
-
-        return {"episodes": episodes, "total": total}
+        """Episoden eines Abos mit Filter und Sortierung (wie über alle Abos, ohne die Angaben des Abos je Folge)"""
+        seite = await self.get_all_episodes(limit=limit, offset=offset, filter_status=filter_status, sort_by=sort_by,
+                                            sort_order=sort_order, podcast_ids=[podcast_id])
+        for folge in seite["episodes"]:
+            folge.pop("podcast_title", None)
+            folge.pop("podcast_image_url", None)
+        return seite
 
     async def get_all_episodes(self, limit: int = 50, offset: int = 0,
                                filter_status: str = "all", sort_by: str = "published_at",
                                sort_order: str = "desc", podcast_ids: Optional[List[int]] = None,
-                               suchtext: Optional[str] = None) -> dict:
-        """Episoden über alle Abos, mit optionalem Podcast-Filter und Suchtext (Titel, Beschreibung, Transkript)"""
-        allowed_sort = {"published_at", "title", "duration"}
-        if sort_by not in allowed_sort:
+                               suchtext: Optional[str] = None, art: Optional[str] = None) -> dict:
+        """Episoden über alle Abos, mit optionalem Podcast-Filter, Art der Abos (RAD-181) und Suchtext (Titel,
+        Beschreibung, Transkript)"""
+        if sort_by not in FOLGENSORTIERUNG:
             sort_by = "published_at"
         if sort_order not in ("asc", "desc"):
             sort_order = "desc"
@@ -673,20 +676,16 @@ class PodcastService:
             where_clauses.append(f"pe.podcast_id IN ({placeholders})")
             params.extend(podcast_ids)
 
+        if art:
+            where_clauses.append("ps.art = ?")
+            params.append(art)
+
         if suchtext and len(suchtext.strip()) >= 2:
             where_clauses.append("(pe.title LIKE ? OR pe.description LIKE ? OR pe.transcript LIKE ?)")
             params.extend([f"%{suchtext.strip()}%"] * 3)
 
-        if filter_status == "unplayed":
-            where_clauses.append("pe.is_played = 0")
-        elif filter_status == "downloaded":
-            where_clauses.append("pe.is_downloaded = 1")
-        elif filter_status == "played":
-            where_clauses.append("pe.is_played = 1")
-        elif filter_status == "today":
-            where_clauses.append("datetime(pe.published_at) >= datetime('now', 'localtime', '-1 day')")
-        elif filter_status == "week":
-            where_clauses.append("datetime(pe.published_at) >= datetime('now', 'localtime', '-7 days')")
+        if filter_status in FOLGENFILTER:
+            where_clauses.append(FOLGENFILTER[filter_status])
 
         where = "WHERE " + " AND ".join(where_clauses) if where_clauses else ""
 

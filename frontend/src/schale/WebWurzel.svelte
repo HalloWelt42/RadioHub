@@ -21,7 +21,7 @@
   import { starten as aktualisierungStarten } from "../lib/aktualisierung.svelte.js";
   import { geraetespracheAnwenden } from "../lib/sprache";
 
-  const BEREICHE = ["radio", "podcasts", "settings"] as const;
+  const BEREICHE = ["radio", "podcasts", "hoerspiele", "settings"] as const;
   // ohne Server: Sprache dieses Geräts (RAD-28)
   geraetespracheAnwenden();
   const TELEFON = { podcasts: true, aufnahmen: false, wecker: true, backend: false };
@@ -63,8 +63,8 @@
     <main class="rh-mitte">
       {#if appState.activeTab === "settings"}
         <EinstellungenSeite bereichszahl={BEREICHE.length} />
-      {:else if appState.activeTab === "podcasts"}
-        <PodcastAnsicht />
+      {:else if appState.activeTab === "podcasts" || appState.activeTab === "hoerspiele"}
+        {#key appState.activeTab}<PodcastAnsicht />{/key}
       {:else}
         <RadioAnsicht />
       {/if}

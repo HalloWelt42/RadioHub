@@ -155,6 +155,7 @@
 
   const titel = $derived(
     appState.activeTab === 'podcasts' ? t('telefon.podcasts')
+      : appState.activeTab === 'hoerspiele' ? t('telefon.hoerspiele')
       : appState.activeTab === 'recordings' ? t('aufnahmenAnsicht.telefon.aufnahmen')
       : appState.activeTab === 'wecker' ? t('telefon.wecker') : t('telefon.radio')
   );
@@ -188,8 +189,9 @@
          Liste der Wecker wächst noch als Ganzes (rh-alt) -->
     <main class="t-inhalt" class:rh-alt={appState.activeTab === "wecker"}
           class:tf-radio-inhalt={appState.activeTab !== "wecker"} data-rahmen="inhalt">
-      {#if appState.activeTab === 'podcasts' && angebot.podcasts}
-        <TelefonPodcasts />
+      {#if (appState.activeTab === 'podcasts' || appState.activeTab === 'hoerspiele') && angebot.podcasts}
+        <!-- Podcasts und Hörspiele: dieselbe Ansicht, nach der Art der Abos gefiltert (RAD-181) -->
+        {#key appState.activeTab}<TelefonPodcasts />{/key}
       {:else if appState.activeTab === 'recordings' && angebot.aufnahmen}
         <TelefonAufnahmen />
       {:else if appState.activeTab === 'wecker' && angebot.wecker}
@@ -214,6 +216,9 @@
       {/if}
       <button class:aktiv={appState.activeTab === 'podcasts'} onclick={() => actions.navigateTo('/podcasts')}>
         <i class="fa-solid fa-podcast"></i><span class="t-reiter-name">{t('telefon.podcasts')}</span>
+      </button>
+      <button class:aktiv={appState.activeTab === 'hoerspiele'} onclick={() => actions.navigateTo('/hoerspiele')}>
+        <i class="fa-solid fa-masks-theater"></i><span class="t-reiter-name">{t('telefon.hoerspiele')}</span>
       </button>
     </nav>
     {/if}

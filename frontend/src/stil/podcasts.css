@@ -204,3 +204,30 @@ button.rh-abo-oeffnen:hover { color: var(--text); }
 /* Treffer, die der Browser nicht laden darf (Webversion): blass, mit Grund */
 .rh-fund.gesperrt, .tp-abo.gesperrt { opacity: .6; }
 .rh-fund-grund { display: inline-flex; gap: 6px; align-items: baseline; color: var(--text-3); }
+
+/* Art des Abos im Kopf (RAD-181): Segment über den Schaltern, gleich breit */
+.rh-abo-art { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+/* Coversuche (RAD-181): Vorschläge als Raster quadratischer Bilder */
+.rh-coversuche { inline-size: min(640px, 100%); max-block-size: min(86vh, 760px); }
+.rh-coversuche-feld { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.rh-coversuche-funde { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; overflow-y: auto; min-block-size: 0; }
+.rh-coversuche-fund { position: relative; display: grid; gap: 4px; padding: 6px; border: 0; border-radius: var(--r1); background: var(--mulde); color: var(--text-2); cursor: pointer; text-align: start; }
+.rh-coversuche-fund:hover { background: var(--flaeche-2, var(--mulde)); color: var(--text); }
+.rh-coversuche-fund img { inline-size: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--r1); background: var(--flaeche); }
+.rh-coversuche-fund small { font-size: var(--klein); }
+.rh-coversuche-fund > i { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.6rem; color: var(--akzent); }
+.rh-fehler { color: var(--rot, var(--text)); }
+/* Kapitel einer Folge als Sprungmarken (RAD-181) */
+.rh-kapitel h4 { margin: 8px 0 4px; font-size: var(--klein); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+.rh-kapitel ol { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 2px 12px; }
+.rh-kapitel button { inline-size: 100%; display: grid; grid-template-columns: 5.5ch minmax(0, 1fr); gap: 8px; padding: 4px 6px; border: 0; border-radius: var(--r1);
+  background: transparent; color: var(--text-2); text-align: start; cursor: pointer; font: inherit; }
+.rh-kapitel button span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rh-kapitel button:hover { color: var(--text); background: var(--mulde); }
+.rh-kapitel button.hier { color: var(--akzent); font-weight: 600; }
+.rh-kapitel .zeit { font-family: var(--schrift-zahl); font-variant-numeric: tabular-nums; text-align: end; color: var(--text-3); }
+/* Weiterhören in der Seitenleiste (RAD-181): Serie und Stand in zwei Zeilen, Anteil rechts */
+.rh-weiter .rh-abo-name { display: grid; min-inline-size: 0; }
+.rh-weiter .rh-abo-name > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rh-weiter small { font-size: var(--klein); color: var(--text-3); }
+.rh-weiter-anteil { font-family: var(--schrift-zahl); font-variant-numeric: tabular-nums; color: var(--text-2); }

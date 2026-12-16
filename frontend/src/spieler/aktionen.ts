@@ -9,6 +9,7 @@ import { tonelement } from "./tonelement";
 import { puffer } from "./puffer.svelte";
 import { blaetternInAufnahme, springtTitel, ZURUECK_SCHWELLE_S } from "./kanzel";
 import { nachbarstelle } from "../lib/reihenfolge.js";
+import { ARTEN } from "../lib/podcasts/arten";
 import { bitratenwahlLesen, bitratenwahlSetzen } from "../lib/bitratenwahl.js";
 import type { Bitratenwahl } from "./kanzel";
 
@@ -134,7 +135,8 @@ export function zurQuelle(varianten = false): void {
   if (app.currentEpisode && (modus === "podcast" || modus === "hls")) {
     const podcast = app.podcastPlaylistPodcast;
     app.sourceJumpRequest = { type: "podcast", id: podcast?.id, ts };
-    actions.navigateTo(podcast?.id ? `/podcasts/${podcast.id}` : "/podcasts");
+    const basis = ARTEN[podcast?.art === "hoerspiel" ? "hoerspiel" : "podcast"].pfad;    // Hörspiele unter ihrem Menüpunkt (RAD-181)
+    actions.navigateTo(podcast?.id ? `${basis}/${podcast.id}` : basis);
   } else if (modus === "hls" || modus === "direct") {
     const uuid = app.currentStation?.uuid;
     app.sourceJumpRequest = { type: "radio", id: uuid, ts, varianten };

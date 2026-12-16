@@ -78,6 +78,9 @@ export default {
     ohneAbos: 'Ei vielä tilauksia',
     ohneAbosHilfe: 'Tässä näkyvät tilaustesi jaksot.',
     ohneAbosWeiter: 'Etsi podcast',
+    ohneHoerspiele: "Ei vielä kuunnelmia",
+    ohneHoerspieleHilfe: "Tilauksesta tulee kuunnelma, kun asetat tyypin sen otsakkeessa.",
+    ohneHoerspieleWeiter: "Podcasteihin",
     suche: 'Ei jaksoa haulle "{text}"',
     sucheHilfe: 'Haettu tilauksistasi.',
     sucheWeiter: 'Tyhjennä haku',
@@ -193,4 +196,5 @@ export default {
   },
   vertonung: { fertig: 'Versio kielellä {sprache} on valmis', umschalten: 'Ääni ja teksti kielellä {sprache} tai alkuperäisenä', neu: 'Luo uudelleen nykyisillä esiasetuksilla' },
   neues: { tag: 'Uutta 24 tunnissa: {n}', woche: 'Uutta 7 päivässä: {n}', monat: 'Uutta 30 päivässä: {n}' },
+  hoerspiel: { weiterhoeren: "Jatka kuuntelua", gruppe: "Kuunnelmat", alle: "Kaikki kuunnelmat", leer: "Ei vielä kuunnelmia. Aseta tilauksen tyypiksi kuunnelma sen otsakkeessa.", art: "Tyyppi", artHilfe: "Minkä valikon alla tilaus näkyy", art_podcast: "Podcast", art_hoerspiel: "Kuunnelma", kapitel: "{n} lukua", kapitelStand: "Luku {k}/{n}", kapitelListe: "Luvut", coverSuchen: "Etsi kansikuva", coverHilfe: "Etsi kansikuva verkosta ja käytä sitä", coverSuche: "Hakusana", coverKeine: "Ei löytynyt", coverLaedt: "Haetaan ...", coverUebernommen: "Kansikuva otettu käyttöön" },
 };

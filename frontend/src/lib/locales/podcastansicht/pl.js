@@ -78,6 +78,9 @@ export default {
     ohneAbos: 'Brak subskrypcji',
     ohneAbosHilfe: 'Tu pojawiają się odcinki twoich subskrypcji.',
     ohneAbosWeiter: 'Szukaj podcastu',
+    ohneHoerspiele: "Brak słuchowisk",
+    ohneHoerspieleHilfe: "Subskrypcja staje się słuchowiskiem, gdy ustawisz typ w jej nagłówku.",
+    ohneHoerspieleWeiter: "Do podcastów",
     suche: 'Brak odcinka dla "{text}"',
     sucheHilfe: 'Szukano w twoich subskrypcjach.',
     sucheWeiter: 'Wyczyść wyszukiwanie',
@@ -193,4 +196,5 @@ export default {
   },
   vertonung: { fertig: 'Wersja w języku {sprache} jest gotowa', umschalten: 'Dźwięk i tekst w języku {sprache} lub oryginał', neu: 'Utwórz ponownie z obecnymi ustawieniami' },
   neues: { tag: 'Nowe w 24 godziny: {n}', woche: 'Nowe w 7 dni: {n}', monat: 'Nowe w 30 dni: {n}' },
+  hoerspiel: { weiterhoeren: "Słuchaj dalej", gruppe: "Słuchowiska", alle: "Wszystkie słuchowiska", leer: "Brak słuchowisk. Ustaw typ słuchowisko w nagłówku subskrypcji.", art: "Typ", artHilfe: "W którym menu jest ta subskrypcja", art_podcast: "Podcast", art_hoerspiel: "Słuchowisko", kapitel: "Rozdziały: {n}", kapitelStand: "Rozdział {k} z {n}", kapitelListe: "Rozdziały", coverSuchen: "Szukaj okładki", coverHilfe: "Wyszukaj okładkę w sieci i użyj jej", coverSuche: "Wyszukiwanie", coverKeine: "Nic nie znaleziono", coverLaedt: "Szukanie ...", coverUebernommen: "Okładka ustawiona" },
 };

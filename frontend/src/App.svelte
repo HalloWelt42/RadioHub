@@ -61,7 +61,7 @@
   }
 
   // Tastatur am Rechner (lib/tastatur.ts): die Ziffern wählen die Bereiche in der Reihenfolge der Navigation
-  const BEREICHE = ["radio", "recordings", "podcasts", "settings"] as const;
+  const BEREICHE = ["radio", "recordings", "podcasts", "hoerspiele", "settings"] as const;
   function taste(e: KeyboardEvent) {
     if (!geraet.telefon) tasteDerApp(e, BEREICHE);
   }
@@ -79,8 +79,9 @@
         <RadioAnsicht />
       {:else if appState.activeTab === "recordings"}
         <AufnahmenAnsicht />
-      {:else if appState.activeTab === "podcasts"}
-        <PodcastAnsicht />
+      {:else if appState.activeTab === "podcasts" || appState.activeTab === "hoerspiele"}
+        <!-- Podcasts und Hörspiele sind dieselbe Seite, nach der Art der Abos gefiltert (RAD-181) -->
+        {#key appState.activeTab}<PodcastAnsicht />{/key}
       {:else if appState.activeTab === "settings"}
         <SettingsTab bereichszahl={BEREICHE.length} />
       {/if}

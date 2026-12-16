@@ -6,7 +6,7 @@
 import { NichtGefunden, Quellfehler } from "../../radio/statisch/fehler";
 import type { Speicher } from "../../radio/statisch/speicher";
 import type { Folgenwiedergabe, GeteilteFolge, Podcastfaehigkeiten, Podcastquelle, Teilempfang } from "../quelle";
-import type { Abo, Aktualisierungsstand, Folge, Folgenabfrage, Folgenfilter, Folgenseite, Folgensortierung, Fundstueck, Ordner,
+import type { Abo, Aboart, Aktualisierungsstand, Covervorschlag, Folge, Folgenabfrage, Folgenfilter, Folgenseite, Folgensortierung, Fundstueck, Ordner,
   Podcastsortierung } from "../typen";
 import { ablageLesen, ablageSchreiben, kennung, type AboDaten, type Podcastablage } from "./ablage";
 import { Feedfehler, feedLesen, type FeedFolge, type Feedinhalt } from "./feed";
@@ -105,7 +105,7 @@ const NICHT_HIER = "In der Webversion nicht verfügbar";
 
 export class BrowserPodcastquelle implements Podcastquelle, Teilempfang {
   readonly faehig: Podcastfaehigkeiten = { abonnieren: true, speichern: false, herunterladen: true, herunterladenInListen: false,
-                                           automatisch: false, werbung: false, transkript: false };
+                                           automatisch: false, werbung: false, transkript: false, cover: false };
   private readonly speicher: Speicher;
   private readonly abruf: typeof fetch;
   private readonly parser: () => DOMParser;
@@ -271,7 +271,7 @@ export class BrowserPodcastquelle implements Podcastquelle, Teilempfang {
     const ungehoert = folgen.filter((f) => !this.stand(f.id)?.gehoert);
     const juenger = (ms: number) => ungehoert.filter((f) => f.datum && jetzt - Date.parse(f.datum) < ms).length;
     return {
-      id: d.id, titel: d.titel || d.feed, autor: d.autor, beschreibung: d.beschreibung, bild: d.bild, feed: d.feed,
+      id: d.id, art: d.art ?? "podcast", titel: d.titel || d.feed, autor: d.autor, beschreibung: d.beschreibung, bild: d.bild, feed: d.feed,
       autoLaden: false, angeheftet: d.angeheftet, sortierung: d.sortierung, ordnerId: d.ordnerId, aktualisiert: d.aktualisiert,
       folgen: folgen.length, gespeichert: 0, ungehoert: ungehoert.length, heuteUngehoert: juenger(TAG_MS), wocheUngehoert: juenger(7 * TAG_MS), monatUngehoert: juenger(30 * TAG_MS),
       dauerGesamt: folgen.reduce((s, f) => s + f.dauer, 0), werbungUeberspringen: false, werbungPruefen: false, werbungFolgen: 0,
@@ -282,7 +282,7 @@ export class BrowserPodcastquelle implements Podcastquelle, Teilempfang {
     const s = this.stand(e.id);
     const abo = this.ablage.abos.find((a) => a.id === e.aboId);
     return {
-      id: e.id, aboId: e.aboId, titel: e.titel, beschreibung: e.beschreibung, dauer: e.dauer, datum: e.datum,
+      id: e.id, aboId: e.aboId, titel: e.titel, beschreibung: e.beschreibung, dauer: e.dauer, datum: e.datum, kapitel: [],
       stelle: s?.stelle ?? 0, gehoert: !!s?.gehoert, gespeichert: false, ablagePfad: "", groesse: e.groesse,
       bild: e.bild || abo?.bild || "", werbung: { anzahl: 0, dauer: 0 },
       ...(mitAbo && abo ? { aboTitel: abo.titel || abo.feed } : {}),
@@ -297,6 +297,7 @@ export class BrowserPodcastquelle implements Podcastquelle, Teilempfang {
       case "woche": return alter < 7 * TAG_MS;
       case "ungehoert": return !gehoert;
       case "gehoert": return gehoert;
+      case "angefangen": return !gehoert && (this.stand(e.id)?.stelle ?? 0) > 0;
       case "gespeichert": return false;
       default: return true;
     }
@@ -309,7 +310,7 @@ export class BrowserPodcastquelle implements Podcastquelle, Teilempfang {
   }
 
   private async auswahl(a: Folgenabfrage, suche = ""): Promise<Folgenseite> {
-    const ids = a.abos?.length ? a.abos : this.ablage.abos.map((x) => x.id);
+    const ids = a.abos?.length ? a.abos : this.ablage.abos.filter((x) => !a.art || (x.art ?? "podcast") === a.art).map((x) => x.id);
     await this.alleHolen(ids);
     // ein gewähltes Abo, dessen Feed nicht lesbar ist: Hinweis statt einer leeren Liste (über alle Abos fehlt es nur)
     const problem = a.abos?.length === 1 ? this.feeds.get(ids[0])?.problem : null;
@@ -404,6 +405,19 @@ export class BrowserPodcastquelle implements Podcastquelle, Teilempfang {
   async anheften(id: number, an: boolean): Promise<void> {
     this.aboDaten(id);
     this.aendern((a) => void (a.abos.find((x) => x.id === id)!.angeheftet = an));
+  }
+
+  async artSetzen(id: number, art: Aboart): Promise<void> {
+    this.aboDaten(id);
+    this.aendern((a) => void (a.abos.find((x) => x.id === id)!.art = art));
+  }
+
+  async coverVorschlaege(): Promise<Covervorschlag[]> {
+    throw new Quellfehler(NICHT_HIER, 501);
+  }
+
+  async coverUebernehmen(): Promise<void> {
+    throw new Quellfehler(NICHT_HIER, 501);
   }
 
   async sortierungSetzen(id: number, sortierung: Podcastsortierung | ""): Promise<void> {

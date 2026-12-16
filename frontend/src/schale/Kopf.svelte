@@ -8,9 +8,10 @@
   import { t } from "../lib/i18n.svelte.js";
   import KopfBedienung from "./KopfBedienung.svelte";
   import { PRO_QUELLCODE, type Ausgabe } from "../lib/ausgabe";
+  import { ARTEN } from "../lib/podcasts/arten";
 
-  type Bereich = "radio" | "recordings" | "podcasts" | "settings";
-  let { bereiche = ["radio", "recordings", "podcasts", "settings"], ausgabe = "pro" }: {
+  type Bereich = "radio" | "recordings" | "podcasts" | "hoerspiele" | "settings";
+  let { bereiche = ["radio", "recordings", "podcasts", "hoerspiele", "settings"], ausgabe = "pro" }: {
     /** angebotene Bereiche in der Navigation */
     bereiche?: Bereich[];
     /** PRO mit Backend (Konto), Basic als Webversion ohne */
@@ -18,21 +19,29 @@
   } = $props();
   const backend = $derived(ausgabe === "pro");
 
+  // Einstellungen nur als Symbol, damit die Leiste mit Hörspielen (und später Musik) nicht zu eng wird (RAD-181)
   const ALLE = [
-    { id: "radio", text: "schale.radio", symbol: "fa-radio" },
-    { id: "recordings", text: "schale.aufnahmen", symbol: "fa-circle-dot" },
-    { id: "podcasts", text: "schale.podcasts", symbol: "fa-podcast" },
-    { id: "settings", text: "schale.einstellungen", symbol: "fa-sliders" },
+    { id: "radio", text: "schale.radio", symbol: "fa-radio", nurSymbol: false },
+    { id: "recordings", text: "schale.aufnahmen", symbol: "fa-circle-dot", nurSymbol: false },
+    { id: "podcasts", text: ARTEN.podcast.text, symbol: ARTEN.podcast.symbol, nurSymbol: false },
+    { id: "hoerspiele", text: ARTEN.hoerspiel.text, symbol: ARTEN.hoerspiel.symbol, nurSymbol: false },
+    { id: "settings", text: "schale.einstellungen", symbol: "fa-sliders", nurSymbol: true },
   ] as const;
   const BEREICHE = $derived(ALLE.filter((b) => bereiche.includes(b.id)));
 
   // welcher Bereich die laufende Wiedergabe trägt
   const spielt = $derived(
     !appState.isPlaying && !appState.isPaused ? null
-      : appState.playerMode === "podcast" ? "podcasts"
+      : appState.playerMode === "podcast" ? ARTEN[artDerFolge()].bereich
       : appState.playerMode === "recording" ? "recordings"
       : appState.playerMode === "hls" || appState.playerMode === "direct" ? "radio" : null,
   );
+
+  /** Art des Abos der laufenden Folge: das Licht steht bei Podcasts oder Hörspielen */
+  function artDerFolge() {
+    const art = (appState.podcastPlaylistPodcast as { art?: string } | null)?.art;
+    return art === "hoerspiel" ? "hoerspiel" : "podcast";
+  }
 
   function licht(id: string): { farbe: "rot" | "blau" | "gruen"; zustand: "an" | "aus" | "blinkt" } {
     if (id === "radio" && appState.isRecording) return { farbe: "rot", zustand: "blinkt" };
@@ -54,9 +63,10 @@
   <nav class="rh-nav" aria-label={t("schale.bereiche")}><div class="rh-nav-schiene">
     {#each BEREICHE as b, i (b.id)}
       {@const l = licht(b.id)}
-      <button class="rh-nav-knopf" type="button" aria-current={aktiv(b.id) ? "page" : undefined} title="{t(b.text)} ({i + 1})"
+      <button class="rh-nav-knopf" class:nur-symbol={b.nurSymbol} type="button" aria-current={aktiv(b.id) ? "page" : undefined}
+              title="{t(b.text)} ({i + 1})" aria-label={b.nurSymbol ? t(b.text) : undefined}
               onclick={() => { actions.setTab(b.id); }}>
-        <ak-led art="schlitz" farbe={l.farbe} zustand={l.zustand}></ak-led><i class="fa-solid {b.symbol}"></i><span>{t(b.text)}</span>
+        <ak-led art="schlitz" farbe={l.farbe} zustand={l.zustand}></ak-led><i class="fa-solid {b.symbol}"></i>{#if !b.nurSymbol}<span>{t(b.text)}</span>{/if}
       </button>
     {/each}
   </div></nav>

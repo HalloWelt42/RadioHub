@@ -75,6 +75,9 @@ export default {
     ohneAbos: '还没有订阅',
     ohneAbosHilfe: '你订阅的节目单集会显示在这里。',
     ohneAbosWeiter: '查找播客',
+    ohneHoerspiele: "还没有广播剧",
+    ohneHoerspieleHilfe: "在订阅的标题栏设置类型后，它就会成为广播剧。",
+    ohneHoerspieleWeiter: "前往播客",
     suche: '没有与 "{text}" 匹配的单集',
     sucheHilfe: '已在你的订阅中搜索。',
     sucheWeiter: '清除搜索',
@@ -185,4 +188,5 @@ export default {
   },
   vertonung: { fertig: '{sprache}版本已完成', umschalten: '{sprache}或原声的音频与文本', neu: '用当前预设重新生成' },
   neues: { tag: '24 小时内新增: {n}', woche: '7 天内新增: {n}', monat: '30 天内新增: {n}' },
+  hoerspiel: { weiterhoeren: "继续收听", gruppe: "广播剧", alle: "全部广播剧", leer: "还没有广播剧。在订阅的标题栏把类型设为广播剧。", art: "类型", artHilfe: "此订阅显示在哪个菜单下", art_podcast: "播客", art_hoerspiel: "广播剧", kapitel: "{n} 个章节", kapitelStand: "第 {k} 章，共 {n} 章", kapitelListe: "章节", coverSuchen: "查找封面", coverHilfe: "在网上查找封面并使用", coverSuche: "搜索词", coverKeine: "未找到", coverLaedt: "正在搜索 ...", coverUebernommen: "封面已应用" },
 };

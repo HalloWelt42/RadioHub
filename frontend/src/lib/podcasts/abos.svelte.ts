@@ -71,6 +71,21 @@ export class Aboliste {
     await this.laden();
   }
 
+  /** Art des Abos (RAD-181): danach steht es unter Podcasts oder Hörspielen */
+  async artSetzen(id: number, art: Abo["art"]): Promise<void> {
+    if (this.abo(id)?.art === art) return;
+    await this.quelle.artSetzen(id, art);
+    this.aendern(id, { art });
+  }
+
+  /** ein Cover aus dem Netz als eigenes übernehmen; das Bild des Abos lädt danach neu */
+  async coverUebernehmen(id: number, bild: string): Promise<void> {
+    await this.quelle.coverUebernehmen(id, bild);
+    await this.laden();
+    const abo = this.abo(id);
+    if (abo?.bild) this.aendern(id, { bild: `${abo.bild}?v=${Date.now()}` });       // gleiche Adresse, neues Bild
+  }
+
   async sortierungSetzen(id: number, sortierung: Abo["sortierung"]): Promise<void> {
     if (this.abo(id)?.sortierung === sortierung) return;
     await this.quelle.sortierungSetzen(id, sortierung);

@@ -32,6 +32,13 @@ export function standVon(f: Folge): { art: Standart; anteil: number; rest: numbe
   return { art: "laeuft", anteil: f.dauer ? Math.min(1, f.stelle / f.dauer) : 0, rest: Math.max(0, f.dauer - f.stelle) };
 }
 
+/** das Kapitel an einer Stelle (RAD-181): Nummer ab 1 und Zahl der Kapitel; null ohne Kapitel */
+export function kapitelBei(f: Pick<Folge, "kapitel" | "stelle">, stelle = f.stelle): { nummer: number; von: number } | null {
+  if (!f.kapitel.length) return null;
+  const nummer = Math.max(1, f.kapitel.filter((k) => k.start <= stelle + 0.5).length);
+  return { nummer, von: f.kapitel.length };
+}
+
 /** Gibt es eine Stelle zum Weiterhören, auch bei einer als gehört markierten Folge (RAD-162)? */
 export const weiterAb = (f: Folge): boolean => weiterhoerbar(f.stelle, f.dauer);
 

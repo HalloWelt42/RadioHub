@@ -75,6 +75,9 @@ export default {
     ohneAbos: 'Még nincs feliratkozás',
     ohneAbosHilfe: 'Itt jelennek meg a feliratkozásaid epizódjai.',
     ohneAbosWeiter: 'Podcast keresése',
+    ohneHoerspiele: "Még nincs hangjáték",
+    ohneHoerspieleHilfe: "Egy előfizetés hangjáték lesz, ha a fejlécében így állítod be a típusát.",
+    ohneHoerspieleWeiter: "A podcastokhoz",
     suche: 'Nincs epizód erre: "{text}"',
     sucheHilfe: 'A feliratkozásaid között keresve.',
     sucheWeiter: 'Keresés törlése',
@@ -185,4 +188,5 @@ export default {
   },
   vertonung: { fertig: 'A(z) {sprache} változat elkészült', umschalten: 'Hang és szöveg {sprache} nyelven vagy eredetiben', neu: 'Újra a jelenlegi alapbeállításokkal' },
   neues: { tag: 'Új 24 órán belül: {n}', woche: 'Új 7 napon belül: {n}', monat: 'Új 30 napon belül: {n}' },
+  hoerspiel: { weiterhoeren: "Folytatás", gruppe: "Hangjátékok", alle: "Összes hangjáték", leer: "Még nincs hangjáték. Állítsa egy előfizetés típusát hangjátékra a fejlécében.", art: "Típus", artHilfe: "Melyik menüben szerepel az előfizetés", art_podcast: "Podcast", art_hoerspiel: "Hangjáték", kapitel: "{n} fejezet", kapitelStand: "{k}. fejezet / {n}", kapitelListe: "Fejezetek", coverSuchen: "Borító keresése", coverHilfe: "Borító keresése a weben és használata", coverSuche: "Keresőszó", coverKeine: "Nincs találat", coverLaedt: "Keresés ...", coverUebernommen: "Borító beállítva" },
 };

@@ -78,6 +78,9 @@ export default {
     ohneAbos: 'Ancora nessun abbonamento',
     ohneAbosHilfe: 'Qui compaiono gli episodi dei tuoi abbonamenti.',
     ohneAbosWeiter: 'Cerca podcast',
+    ohneHoerspiele: "Ancora nessun radiodramma",
+    ohneHoerspieleHilfe: "Un abbonamento diventa radiodramma quando ne imposti il tipo nell'intestazione.",
+    ohneHoerspieleWeiter: "Vai ai podcast",
     suche: 'Nessun episodio per "{text}"',
     sucheHilfe: 'Cercato nei tuoi abbonamenti.',
     sucheWeiter: 'Cancella ricerca',
@@ -193,4 +196,5 @@ export default {
   },
   vertonung: { fertig: 'La versione in {sprache} è pronta', umschalten: 'Audio e testo in {sprache} o originale', neu: 'Crea di nuovo con le preimpostazioni attuali' },
   neues: { tag: 'Nuovi in 24 ore: {n}', woche: 'Nuovi in 7 giorni: {n}', monat: 'Nuovi in 30 giorni: {n}' },
+  hoerspiel: { weiterhoeren: "Riprendi", gruppe: "Radiodrammi", alle: "Tutti i radiodrammi", leer: "Ancora nessun radiodramma. Imposta il tipo radiodramma nell'intestazione di un abbonamento.", art: "Tipo", artHilfe: "In quale menu compare questo abbonamento", art_podcast: "Podcast", art_hoerspiel: "Radiodramma", kapitel: "{n} capitoli", kapitelStand: "Capitolo {k} di {n}", kapitelListe: "Capitoli", coverSuchen: "Cerca copertina", coverHilfe: "Cerca una copertina sul web e usala", coverSuche: "Ricerca", coverKeine: "Nessun risultato", coverLaedt: "Ricerca ...", coverUebernommen: "Copertina applicata" },
 };

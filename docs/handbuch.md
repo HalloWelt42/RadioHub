@@ -248,6 +248,20 @@ Liegt das Cover eines Abos nirgends mehr, bekommt es ein eigenes: `PUT /api/podc
 (PNG, JPEG, WebP oder GIF, höchstens 5 MB). Es geht dem Cover aus dem Feed vor, liegt in der Datenbank und kommt mit ihr in
 die Sicherung; `DELETE /api/podcasts/<Abo>/bild` nimmt es wieder weg. Auch das geht für jedes Abo.
 
+Hörspiele (RAD-181) sind dieselbe Seite wie die Podcasts, nur nach der Art der Abos gefiltert: jedes Abo ist entweder
+Podcast oder Hörspiel (im Kopf eines gewählten Abos umzuschalten, `PUT /api/podcasts/<Abo>/art` mit `{"art": "hoerspiel"}`)
+und steht danach unter `/podcasts` oder `/hoerspiele`. Was je Art anders ist, steht an einer Stelle
+(`frontend/src/lib/podcasts/arten.ts`): Hörspiele zeigen die Folgen in Reihe (älteste zuerst), oben in der Seitenleiste
+"Weiterhören" mit der angefangenen Folge je Serie (Filter `filter_status=started`), und keine Schalter der Werbung. Die
+Folgenliste fragt mit `art=` nur Folgen der Abos dieser Art ab. Einstellungen stehen in der Navigation nur noch als Symbol.
+Eine Folge kann Kapitel als Sprungmarken haben (Spalte `kapitel`, JSON `[{"start": Sekunden, "titel": ...}]`), etwa eine
+aus Kapiteldateien zusammengefügte Hörspielfolge; nachgetragen mit `"kapitel"` in `POST /api/podcasts/<Abo>/folgen`. Die
+Zeile zeigt dann die Zahl der Kapitel und beim Hören "Kapitel k von n", aufgeklappt die Kapitel zum Anspringen.
+Fehlt ein Cover, sucht "Cover suchen" im Kopf eines Abos im Netz (`GET /api/podcasts/<Abo>/cover-vorschlaege?q=`, Quellen
+in `backend/app/services/coversuche.py`: der iTunes-Katalog mit Alben und Hörbüchern sowie die Wikipedia). Die Vorschau
+kommt über die App (`/api/podcasts/cover-vorschau`), übernommen wird mit `POST /api/podcasts/<Abo>/bild-aus-netz`
+als eigenes Cover; beides nur von den Bildservern dieser Quellen.
+
 Aufnahmen am Rechner (RAD-17, wie die Podcasts): links oben die Quelle, eigene Aufnahmen oder die ganze Kellerwolke.
 Bei den Aufnahmen die Ordner mit Zahl; das rote Licht und der Kreis zeigen, wohin neue Aufnahmen gehen (ein Klick auf
 den Kreis macht einen Ordner zum Ziel), umbenennen an Ort und Stelle, löschen nur leer. Oben Zählwerk, Suche nach

@@ -78,6 +78,9 @@ export default {
     ohneAbos: 'Noch keine Abos',
     ohneAbosHilfe: 'Hier stehen die Folgen deiner Abos.',
     ohneAbosWeiter: 'Podcast suchen',
+    ohneHoerspiele: "Noch keine Hörspiele",
+    ohneHoerspieleHilfe: "Ein Abo wird zum Hörspiel, wenn du es im Kopf unter Art so einordnest.",
+    ohneHoerspieleWeiter: "Zu den Podcasts",
     suche: 'Keine Folge zu "{text}"',
     sucheHilfe: 'Gesucht wurde in deinen Abos.',
     sucheWeiter: 'Suche leeren',
@@ -193,4 +196,5 @@ export default {
   },
   vertonung: { fertig: 'Die Fassung in {sprache} ist fertig', umschalten: 'Ton und Text in {sprache} oder im Original', neu: 'Neu entstehen lassen, mit den jetzigen Voreinstellungen' },
   neues: { tag: 'Neu in 24 Stunden: {n}', woche: 'Neu in 7 Tagen: {n}', monat: 'Neu in 30 Tagen: {n}' },
+  hoerspiel: { weiterhoeren: "Weiterhören", gruppe: "Hörspiele", alle: "Alle Hörspiele", leer: "Noch keine Hörspiele. Ein Abo im Kopf unter Art als Hörspiel einordnen.", art: "Art", artHilfe: "Unter welchem Menüpunkt dieses Abo steht", art_podcast: "Podcast", art_hoerspiel: "Hörspiel", kapitel: "{n} Kapitel", kapitelStand: "Kapitel {k} von {n}", kapitelListe: "Kapitel", coverSuchen: "Cover suchen", coverHilfe: "Ein Cover im Netz suchen und als eigenes übernehmen", coverSuche: "Suchbegriff", coverKeine: "Nichts gefunden", coverLaedt: "Sucht ...", coverUebernommen: "Cover übernommen" },
 };

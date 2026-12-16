@@ -2,7 +2,7 @@
 // Folgen wissen und ändern. Die volle App setzt sie gegen das Backend um (backend.ts). Was eine Umsetzung nicht kann,
 // meldet sie in `faehig`; die Ansichten zeigen den Teil dann nicht (keine toten Knöpfe), wie bei der Senderquelle.
 // Die Webversion liest alles im Browser (browser/browser-quelle.ts, RAD-102); welche gilt, sagt das Bauziel ($ziel/podcasts).
-import type { Abo, Aktualisierungsstand, Folge, Folgenabfrage, Folgendatei, Folgenseite, Fundstueck, Ordner, Podcastsortierung } from "./typen";
+import type { Abo, Aboart, Aktualisierungsstand, Covervorschlag, Folge, Folgenabfrage, Folgendatei, Folgenseite, Fundstueck, Ordner, Podcastsortierung } from "./typen";
 
 export interface Podcastfaehigkeiten {
   /** im Verzeichnis suchen und abonnieren */
@@ -19,6 +19,8 @@ export interface Podcastfaehigkeiten {
   werbung: boolean;
   /** Transkripte der Folgen lesen und transkribieren lassen (RAD-22) */
   transkript: boolean;
+  /** Cover aus dem Netz suchen und als eigenes übernehmen (RAD-181) */
+  cover: boolean;
 }
 
 /** Was der Spieler zum Abspielen einer Folge braucht (in seinem Format). Jede Quelle legt `guid` an die Folge und
@@ -45,6 +47,12 @@ export interface Podcastquelle {
   autoLaden(id: number, an: boolean): Promise<void>;
   /** oben anheften oder lösen */
   anheften(id: number, an: boolean): Promise<void>;
+  /** Art des Abos (RAD-181): unter welchem Menüpunkt es steht */
+  artSetzen(id: number, art: Aboart): Promise<void>;
+  /** Covervorschläge aus dem Netz, gesucht nach `suche` oder dem Titel (nur mit `faehig.cover`) */
+  coverVorschlaege(id: number, suche?: string): Promise<Covervorschlag[]>;
+  /** einen Vorschlag als eigenes Cover übernehmen */
+  coverUebernehmen(id: number, bild: string): Promise<void>;
   /** Sortierung der Folgen dieses Abos merken; leer nimmt die der Ansicht */
   sortierungSetzen(id: number, sortierung: Podcastsortierung | ""): Promise<void>;
   // ----- Ordner (Gruppierung der Abos) ------------------------------------------------------------------------------

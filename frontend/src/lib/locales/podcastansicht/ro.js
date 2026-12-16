@@ -75,6 +75,9 @@ export default {
     ohneAbos: 'Încă nu există abonamente',
     ohneAbosHilfe: 'Aici apar episoadele abonamentelor tale.',
     ohneAbosWeiter: 'Caută podcast',
+    ohneHoerspiele: "Încă nu există teatru radiofonic",
+    ohneHoerspieleHilfe: "Un abonament devine teatru radiofonic când îi setați tipul în antet.",
+    ohneHoerspieleWeiter: "La podcasturi",
     suche: 'Niciun episod pentru "{text}"',
     sucheHilfe: 'Căutat în abonamentele tale.',
     sucheWeiter: 'Șterge căutarea',
@@ -185,4 +188,5 @@ export default {
   },
   vertonung: { fertig: 'Versiunea în {sprache} este gata', umschalten: 'Sunet și text în {sprache} sau original', neu: 'Creează din nou cu presetările actuale' },
   neues: { tag: 'Noi în 24 de ore: {n}', woche: 'Noi în 7 zile: {n}', monat: 'Noi în 30 de zile: {n}' },
+  hoerspiel: { weiterhoeren: "Continuă", gruppe: "Teatru radiofonic", alle: "Tot teatrul radiofonic", leer: "Încă nu există teatru radiofonic. Setați tipul în antetul unui abonament.", art: "Tip", artHilfe: "În ce meniu apare abonamentul", art_podcast: "Podcast", art_hoerspiel: "Teatru radiofonic", kapitel: "{n} capitole", kapitelStand: "Capitolul {k} din {n}", kapitelListe: "Capitole", coverSuchen: "Caută copertă", coverHilfe: "Caută o copertă pe web și folosește-o", coverSuche: "Termen de căutare", coverKeine: "Nimic găsit", coverLaedt: "Se caută ...", coverUebernommen: "Copertă aplicată" },
 };

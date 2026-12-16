@@ -75,6 +75,9 @@ export default {
     ohneAbos: 'No subscriptions yet',
     ohneAbosHilfe: 'The episodes of your subscriptions appear here.',
     ohneAbosWeiter: 'Find a podcast',
+    ohneHoerspiele: "No audio dramas yet",
+    ohneHoerspieleHilfe: "A subscription becomes an audio drama when you set its type in its header.",
+    ohneHoerspieleWeiter: "Go to podcasts",
     suche: 'No episode for "{text}"',
     sucheHilfe: 'Searched in your subscriptions.',
     sucheWeiter: 'Clear search',
@@ -188,4 +191,5 @@ export default {
   },
   vertonung: { fertig: 'The version in {sprache} is ready', umschalten: 'Audio and text in {sprache} or original', neu: 'Create again with the current presets' },
   neues: { tag: 'New in 24 hours: {n}', woche: 'New in 7 days: {n}', monat: 'New in 30 days: {n}' },
+  hoerspiel: { weiterhoeren: "Continue", gruppe: "Audio dramas", alle: "All audio dramas", leer: "No audio dramas yet. Set a subscription's type to audio drama in its header.", art: "Type", artHilfe: "Which menu this subscription appears under", art_podcast: "Podcast", art_hoerspiel: "Audio drama", kapitel: "{n} chapters", kapitelStand: "Chapter {k} of {n}", kapitelListe: "Chapters", coverSuchen: "Find cover", coverHilfe: "Search the web for a cover and use it", coverSuche: "Search term", coverKeine: "Nothing found", coverLaedt: "Searching ...", coverUebernommen: "Cover applied" },
 };

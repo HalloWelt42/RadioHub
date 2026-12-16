@@ -78,6 +78,9 @@ export default {
     ohneAbos: 'Aún no hay suscripciones',
     ohneAbosHilfe: 'Aquí aparecen los episodios de tus suscripciones.',
     ohneAbosWeiter: 'Buscar podcast',
+    ohneHoerspiele: "Aún no hay radioteatro",
+    ohneHoerspieleHilfe: "Una suscripción pasa a radioteatro cuando eliges ese tipo en su cabecera.",
+    ohneHoerspieleWeiter: "Ir a los pódcasts",
     suche: 'Ningún episodio para "{text}"',
     sucheHilfe: 'Se buscó en tus suscripciones.',
     sucheWeiter: 'Borrar búsqueda',
@@ -193,4 +196,5 @@ export default {
   },
   vertonung: { fertig: 'La versión en {sprache} está lista', umschalten: 'Audio y texto en {sprache} u original', neu: 'Crear de nuevo con los ajustes actuales' },
   neues: { tag: 'Nuevo en 24 horas: {n}', woche: 'Nuevo en 7 días: {n}', monat: 'Nuevo en 30 días: {n}' },
+  hoerspiel: { weiterhoeren: "Seguir escuchando", gruppe: "Radioteatro", alle: "Todo el radioteatro", leer: "Aún no hay radioteatro. Marca una suscripción como radioteatro en su cabecera.", art: "Tipo", artHilfe: "En qué menú aparece esta suscripción", art_podcast: "Pódcast", art_hoerspiel: "Radioteatro", kapitel: "{n} capítulos", kapitelStand: "Capítulo {k} de {n}", kapitelListe: "Capítulos", coverSuchen: "Buscar portada", coverHilfe: "Buscar una portada en la web y usarla", coverSuche: "Búsqueda", coverKeine: "Nada encontrado", coverLaedt: "Buscando ...", coverUebernommen: "Portada aplicada" },
 };

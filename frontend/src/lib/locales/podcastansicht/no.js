@@ -78,6 +78,9 @@ export default {
     ohneAbos: 'Ingen abonnementer ennå',
     ohneAbosHilfe: 'Her vises episodene fra abonnementene dine.',
     ohneAbosWeiter: 'Søk etter podkast',
+    ohneHoerspiele: "Ingen hørespill ennå",
+    ohneHoerspieleHilfe: "Et abonnement blir hørespill når du setter typen i hodet.",
+    ohneHoerspieleWeiter: "Til podkastene",
     suche: 'Ingen episode for "{text}"',
     sucheHilfe: 'Søkt i abonnementene dine.',
     sucheWeiter: 'Tøm søk',
@@ -193,4 +196,5 @@ export default {
   },
   vertonung: { fertig: 'Versjonen på {sprache} er klar', umschalten: 'Lyd og tekst på {sprache} eller original', neu: 'Lag på nytt med gjeldende forvalg' },
   neues: { tag: 'Nytt på 24 timer: {n}', woche: 'Nytt på 7 dager: {n}', monat: 'Nytt på 30 dager: {n}' },
+  hoerspiel: { weiterhoeren: "Lytt videre", gruppe: "Hørespill", alle: "Alle hørespill", leer: "Ingen hørespill ennå. Sett et abonnements type til hørespill i hodet.", art: "Type", artHilfe: "Under hvilken meny abonnementet står", art_podcast: "Podkast", art_hoerspiel: "Hørespill", kapitel: "{n} kapitler", kapitelStand: "Kapittel {k} av {n}", kapitelListe: "Kapitler", coverSuchen: "Finn omslag", coverHilfe: "Søk etter et omslag på nettet og bruk det", coverSuche: "Søkeord", coverKeine: "Ingenting funnet", coverLaedt: "Søker ...", coverUebernommen: "Omslag tatt i bruk" },
 };

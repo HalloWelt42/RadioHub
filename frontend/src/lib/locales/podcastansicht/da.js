@@ -77,6 +77,9 @@ export default {
     ohneAbos: 'Ingen abonnementer endnu',
     ohneAbosHilfe: 'Her vises afsnittene fra dine abonnementer.',
     ohneAbosWeiter: 'Søg podcast',
+    ohneHoerspiele: "Endnu ingen hørespil",
+    ohneHoerspieleHilfe: "Et abonnement bliver til hørespil, når du sætter typen i dets hoved.",
+    ohneHoerspieleWeiter: "Til podcasts",
     suche: 'Intet afsnit for "{text}"',
     sucheHilfe: 'Søgt i dine abonnementer.',
     sucheWeiter: 'Ryd søgning',
@@ -192,4 +195,5 @@ export default {
   },
   vertonung: { fertig: 'Versionen på {sprache} er klar', umschalten: 'Lyd og tekst på {sprache} eller original', neu: 'Lav igen med de nuværende forvalg' },
   neues: { tag: 'Nyt på 24 timer: {n}', woche: 'Nyt på 7 dage: {n}', monat: 'Nyt på 30 dage: {n}' },
+  hoerspiel: { weiterhoeren: "Lyt videre", gruppe: "Hørespil", alle: "Alle hørespil", leer: "Endnu ingen hørespil. Sæt et abonnements type til hørespil i dets hoved.", art: "Type", artHilfe: "Under hvilken menu abonnementet står", art_podcast: "Podcast", art_hoerspiel: "Hørespil", kapitel: "{n} kapitler", kapitelStand: "Kapitel {k} af {n}", kapitelListe: "Kapitler", coverSuchen: "Find cover", coverHilfe: "Søg et cover på nettet og brug det", coverSuche: "Søgeord", coverKeine: "Intet fundet", coverLaedt: "Søger ...", coverUebernommen: "Cover overtaget" },
 };

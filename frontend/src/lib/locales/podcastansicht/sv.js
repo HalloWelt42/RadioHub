@@ -76,6 +76,9 @@ export default {
     ohneAbos: 'Inga prenumerationer än',
     ohneAbosHilfe: 'Här visas avsnitten från dina prenumerationer.',
     ohneAbosWeiter: 'Sök podcast',
+    ohneHoerspiele: "Inga hörspel än",
+    ohneHoerspieleHilfe: "Ett abonnemang blir hörspel när du anger typen i dess huvud.",
+    ohneHoerspieleWeiter: "Till poddarna",
     suche: 'Inget avsnitt för "{text}"',
     sucheHilfe: 'Sökt i dina prenumerationer.',
     sucheWeiter: 'Rensa sökning',
@@ -186,4 +189,5 @@ export default {
   },
   vertonung: { fertig: 'Versionen på {sprache} är klar', umschalten: 'Ljud och text på {sprache} eller original', neu: 'Skapa på nytt med nuvarande förval' },
   neues: { tag: 'Nytt på 24 timmar: {n}', woche: 'Nytt på 7 dagar: {n}', monat: 'Nytt på 30 dagar: {n}' },
+  hoerspiel: { weiterhoeren: "Lyssna vidare", gruppe: "Hörspel", alle: "Alla hörspel", leer: "Inga hörspel än. Ange typen hörspel i ett abonnemangs huvud.", art: "Typ", artHilfe: "Under vilken meny abonnemanget står", art_podcast: "Podd", art_hoerspiel: "Hörspel", kapitel: "{n} kapitel", kapitelStand: "Kapitel {k} av {n}", kapitelListe: "Kapitel", coverSuchen: "Sök omslag", coverHilfe: "Sök ett omslag på webben och använd det", coverSuche: "Sökord", coverKeine: "Inget hittades", coverLaedt: "Söker ...", coverUebernommen: "Omslag använt" },
 };

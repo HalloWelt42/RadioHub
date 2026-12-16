@@ -23,6 +23,8 @@
   import { hoerenAb } from "../../spieler/aktionen";
   import { werbesprung } from "../../spieler/werbesprung.svelte";
   import Leerhinweis from "./Leerhinweis.svelte";
+  import { ARTEN, abosDerArt, ordnerDerArt, reihenfolgeEinsetzen } from "../../lib/podcasts/arten";
+  import CoverSuche from "./CoverSuche.svelte";
 
   const liste = new Folgenliste(podcastquelle);
   // die Liste folgt dem Stand der Folgen, wie ihn Wiedergabe und Haken ändern (RAD-163)
@@ -35,16 +37,39 @@
   let aktualisiert = $state(false);
 
   const ansicht = $derived(podcastzustand.ansicht);
+  // dieselbe Seite für Podcasts und Hörspiele: nur die Abos der Art dieser Ansicht (RAD-181)
+  const art = $derived(ARTEN[ansicht.art]);
+  const abos = $derived(abosDerArt(aboliste.abos, ansicht.art));
+  const ordner = $derived(ordnerDerArt(aboliste.ordner, aboliste.abos, ansicht.art));
+  /** neue Reihenfolge der Abos dieser Art, eingesetzt in die aller Abos */
+  const alleIn = (ids: number[]) => reihenfolgeEinsetzen(aboliste.abos.map((a) => a.id), ids);
   const einAbo = $derived(ansicht.abos.length === 1 ? aboliste.abo(ansicht.abos[0]) : undefined);
+  let coverFuer = $state<number | null>(null);
+
+  // Weiterhören (RAD-181): je Abo dieser Art die früheste angefangene Folge, oben in der Seitenleiste
+  let weiter = $state<Folge[]>([]);
+  async function weiterLaden() {
+    if (!art.weiterhoeren) { weiter = []; return; }
+    const seite = await podcastquelle.folgen({ art: ansicht.art, filter: "angefangen", sortierung: "datum", absteigend: false, anzahl: 200 }).catch(() => null);
+    if (!seite) return;
+    const je = new Map<number, Folge>();
+    for (const f of seite.folgen) if (!je.has(f.aboId)) je.set(f.aboId, f);
+    weiter = [...je.values()];
+  }
+  $effect(() => {
+    void spielend;
+    void art;
+    untrack(() => void weiterLaden());
+  });
   const spielend = $derived(laufendeFolge());
   const ungehoert = $derived(ansicht.abos.length ? ansicht.abos.reduce((s, id) => s + (aboliste.abo(id)?.ungehoert ?? 0), 0)
-    : aboliste.abos.reduce((s, a) => s + a.ungehoert, 0));
+    : abos.reduce((s, a) => s + a.ungehoert, 0));
 
   onMount(() => {
     podcastzustand.oeffnen();
     if (!aboliste.geladen) void aboliste.laden();
     void podcastquelle.aktualisierungsstand().then((s) => (stand = s)).catch(() => (stand = null));
-    const zurueck = () => { if (appPfad().startsWith("/podcasts")) podcastzustand.ausAdresse(); };
+    const zurueck = () => { if (appPfad().startsWith(ARTEN[ansicht.art].pfad)) podcastzustand.ausAdresse(); };
     window.addEventListener("popstate", zurueck);
     return () => window.removeEventListener("popstate", zurueck);
   });
@@ -245,24 +270,24 @@
 </script>
 
 <div class="rh-radio rh-podcasts">
-  <PodcastLeiste abos={aboliste.abos} ordner={aboliste.ordner} gewaehlt={ansicht.abos} wahl={ansicht.wahl} offen={leisteOffen}
+  <PodcastLeiste {abos} {ordner} art={ansicht.art} {weiter} onweiter={(f) => void spielen(f)} gewaehlt={ansicht.abos} wahl={ansicht.wahl} offen={leisteOffen}
                  uebernimmt={aboaustausch.stand} onsichern={() => aboaustausch.sichern()} onuebernehmen={() => void uebernehmen()}
                  onwahl={(w) => aendern((a) => ({ ...a, wahl: w, offen: null }))}
                  onabos={(ids) => aendern((a) => ({ ...a, abos: ids, offen: null, verzeichnis: false }))}
-                 onordnen={(ids) => void sicher(() => aboliste.ordnen(ids))}
+                 onordnen={(ids) => void sicher(() => aboliste.ordnen(alleIn(ids)))}
                  onanheften={(id, an) => void sicher(() => aboliste.anheften(id, an))}
                  onordnerneu={(name) => void sicher(async () => { await aboliste.ordnerAnlegen(name); })}
                  onordneraendern={(id, teil) => void sicher(() => aboliste.ordnerAendern(id, teil))}
                  onordnerloeschen={(id) => sicher(() => aboliste.ordnerLoeschen(id))}
                  onordnerordnen={(ids) => void sicher(() => aboliste.ordnerOrdnen(ids))}
-                 onzuordnen={(abo, ordner, ids) => void sicher(() => aboliste.zuordnen(abo, ordner, ids))}
+                 onzuordnen={(abo, ordner, ids) => void sicher(() => aboliste.zuordnen(abo, ordner, alleIn(ids)))}
                  onabonnieren={() => { leisteOffen = false; aendern((a) => ({ ...a, verzeichnis: true })); }}
                  onzu={() => (leisteOffen = false)} />
   <button class="rh-schleier" class:offen={leisteOffen} type="button" aria-label={t("radio.schliessen")} tabindex="-1"
           onclick={() => (leisteOffen = false)}></button>
 
   <main class="rh-haupt">
-    <PodcastWerkzeug {ansicht} abos={aboliste.abos} gesamt={liste.gesamt} {ungehoert} stand={kann.automatisch ? stand : null} laedt={aktualisiert} {leisteOffen}
+    <PodcastWerkzeug {ansicht} {abos} gesamt={liste.gesamt} {ungehoert} stand={kann.automatisch ? stand : null} laedt={aktualisiert} {leisteOffen}
                      onaendern={aendern} onleiste={() => (leisteOffen = true)} onaktualisieren={() => void aktualisieren()}
                      onabonnieren={() => aendern((a) => ({ ...a, verzeichnis: true, offen: null }))}
                      oneinstellungen={() => actions.navigateTo("/einstellungen/podcasts")} />
@@ -274,7 +299,10 @@
                      onzu={() => aendern((a) => ({ ...a, verzeichnis: false }))} />
       {:else}
         {#if einAbo}
-          <AboKopf abo={einAbo} {auftrag} arbeitet={aktualisiert} kannSpeichern={kann.speichern} kannWerbung={kann.werbung} onauto={(an) => void sicher(() => aboliste.autoLaden(einAbo.id, an))}
+          <AboKopf abo={einAbo} {auftrag} arbeitet={aktualisiert} kannSpeichern={kann.speichern} kannWerbung={kann.werbung} kannCover={kann.cover}
+                   onart={(neu) => void sicher(async () => { await aboliste.artSetzen(einAbo.id, neu);
+                     meldung(ARTEN[neu].symbol, einAbo.titel, t(ARTEN[neu].text)); })}
+                   oncover={() => (coverFuer = einAbo.id)} onauto={(an) => void sicher(() => aboliste.autoLaden(einAbo.id, an))}
                    onaktualisieren={() => void aktualisieren(einAbo.id)} onallespeichern={() => void alleSpeichern(einAbo.id)}
                    onanheften={() => void sicher(() => aboliste.anheften(einAbo.id, !einAbo.angeheftet))}
                    onabbestellen={() => abbestellen(einAbo.id)}
@@ -294,12 +322,12 @@
           <span class="rechts">{@render sortspalte(t("podcastAnsicht.laenge"), "laenge", false, ansicht.sortierung === "laenge", "laenge")}</span>
           <span class="rh-ohne-sort"></span></div>
         {#if !liste.geladen}
-          <div class="rh-ohne-treffer"><i class="fa-solid fa-spinner fa-spin"></i><b>{aboliste.abos.length ? t(aboliste.abos.length === 1 ? "podcastAnsicht.laedtAbo" : "podcastAnsicht.laedtAbos", { n: aboliste.abos.length }) : t("podcastAnsicht.laedt")}</b></div>
+          <div class="rh-ohne-treffer"><i class="fa-solid fa-spinner fa-spin"></i><b>{abos.length ? t(abos.length === 1 ? "podcastAnsicht.laedtAbo" : "podcastAnsicht.laedtAbos", { n: abos.length }) : t("podcastAnsicht.laedt")}</b></div>
         {:else if liste.fehler && !liste.folgen.length}
           <div class="rh-ohne-treffer"><i class="fa-solid fa-triangle-exclamation"></i><b>{t("podcastAnsicht.ladenFehler")}</b><span>{liste.fehler}</span>
             <button class="knopf" type="button" onclick={() => void liste.laden(zuAbfrage(ansicht), ansicht.suche)}><i class="fa-solid fa-rotate"></i>{t("podcastAnsicht.nochmal")}</button></div>
         {:else if !liste.folgen.length}
-          {@const leer = leerhinweis(aboliste.abos.length, ansicht)}
+          {@const leer = leerhinweis(abos.length, ansicht)}
           <Leerhinweis hinweis={leer} suche={ansicht.suche} onweiter={() => leer.grund === "ohneFolgen" ? void aktualisieren() : aendern(leer.weiter)} />
         {:else}
           {#each liste.folgen as f, i (f.id)}
@@ -319,3 +347,7 @@
   </main>
 </div>
 <Band bind:inhalt={band} />
+{#if coverFuer !== null && aboliste.abo(coverFuer)}
+  <CoverSuche abo={aboliste.abo(coverFuer)!} onzu={() => (coverFuer = null)}
+              onfertig={(text) => { const a = aboliste.abo(coverFuer!); coverFuer = null; meldung("fa-image", a?.titel ?? "", text); }} />
+{/if}

@@ -1,0 +1,53 @@
+// Arten der Abos (RAD-181): Podcasts und Hörspiele sind dieselbe Seite, nur nach der Art der Abos gefiltert. Was je Art
+// anders ist, steht nur hier: Pfad und Bereich der Navigation, Symbol, Vorgabe der Sortierung und ob die Seitenleiste
+// "Weiterhören" zeigt. Eine neue Art ist ein Eintrag hier (und in der Datenbank), kein zweiter Code.
+import type { Aboart, Podcastsortierung } from "./typen";
+
+export interface Arteigenschaften {
+  /** Pfad der Seite und Bereich der Navigation (router.js) */
+  pfad: string;
+  bereich: "podcasts" | "hoerspiele";
+  symbol: string;
+  /** Schlüssel der Bezeichnung (i18n) */
+  text: string;
+  /** Vorgabe der Sortierung der Folgen: Hörspiele in Reihe (älteste zuerst) */
+  sortierung: Podcastsortierung;
+  /** angefangene Folgen je Abo oben in der Seitenleiste */
+  weiterhoeren: boolean;
+  /** Schalter der Werbung im Kopf eines Abos (Hörspiele haben keine) */
+  werbung: boolean;
+}
+
+export const ARTEN: Record<Aboart, Arteigenschaften> = {
+  podcast: { pfad: "/podcasts", bereich: "podcasts", symbol: "fa-podcast", text: "schale.podcasts", sortierung: "neu", weiterhoeren: false, werbung: true },
+  hoerspiel: { pfad: "/hoerspiele", bereich: "hoerspiele", symbol: "fa-masks-theater", text: "schale.hoerspiele", sortierung: "alt", weiterhoeren: true, werbung: false },
+};
+
+/** die Art zu einem Pfad der App (/hoerspiele/...), sonst Podcast */
+export function artVonPfad(pfad: string): Aboart {
+  return (Object.keys(ARTEN) as Aboart[]).find((a) => pfad === ARTEN[a].pfad || pfad.startsWith(`${ARTEN[a].pfad}/`)) ?? "podcast";
+}
+
+/** die Art zu einem Bereich der Navigation, null für andere Bereiche */
+export function artVonBereich(bereich: string): Aboart | null {
+  return (Object.keys(ARTEN) as Aboart[]).find((a) => ARTEN[a].bereich === bereich) ?? null;
+}
+
+/** die Abos einer Art; ein Abo ohne Angabe ist ein Podcast */
+export function abosDerArt<T extends { art?: Aboart }>(abos: readonly T[], art: Aboart): T[] {
+  return abos.filter((a) => (a.art ?? "podcast") === art);
+}
+
+/** neue Reihenfolge der Abos einer Art in die aller Abos einsetzen: deren Plätze bleiben, nur ihre Abfolge ändert sich,
+ *  die Abos anderer Arten bleiben, wo sie sind */
+export function reihenfolgeEinsetzen(alle: readonly number[], teil: readonly number[]): number[] {
+  const drin = new Set(teil);
+  const neu = [...teil];
+  return [...alle.map((id) => (drin.has(id) ? neu.shift()! : id)), ...neu];
+}
+
+/** Ordner, die eine Art zeigt: die mit Abos dieser Art; leere nur bei Podcasts (dort legt man sie an) */
+export function ordnerDerArt<O extends { id: string }>(ordner: readonly O[], abos: readonly { art?: Aboart; ordnerId: string | null }[], art: Aboart): O[] {
+  const belegt = (o: O, a?: Aboart) => abos.some((x) => x.ordnerId === o.id && (a === undefined || (x.art ?? "podcast") === a));
+  return ordner.filter((o) => belegt(o, art) || (art === "podcast" && !belegt(o)));
+}

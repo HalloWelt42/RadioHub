@@ -2,7 +2,7 @@
 // Seiten zählt das Backend ab einer Stelle (offset); der Zeiger der nächsten Seite ist diese Stelle als Text.
 // Bilder kommen über die eigene App, nie direkt von fremden Servern.
 import type { Folgenwiedergabe, Podcastfaehigkeiten, Podcastquelle } from "./quelle";
-import { PODCASTSORTIERUNG, type Abo, type Aktualisierungsstand, type Folge, type Folgenabfrage, type Folgendatei, type Folgenfilter, type Folgenseite,
+import { ABOARTEN, PODCASTSORTIERUNG, type Abo, type Aboart, type Covervorschlag, type Kapitel, type Aktualisierungsstand, type Folge, type Folgenabfrage, type Folgendatei, type Folgenfilter, type Folgenseite,
   type Folgensortierung, type Fundstueck, type Ordner, type Podcastsortierung } from "./typen";
 
 /** der Teil von lib/api.js, den die Quelle braucht */
@@ -14,8 +14,19 @@ export interface Anfrager {
 type Roh = Record<string, any>;
 
 const FILTER: Record<Folgenfilter, string> = {
-  alle: "all", heute: "today", woche: "week", ungehoert: "unplayed", gespeichert: "downloaded", gehoert: "played",
+  alle: "all", heute: "today", woche: "week", ungehoert: "unplayed", gespeichert: "downloaded", gehoert: "played", angefangen: "started",
 };
+
+/** Kapitel aus der Spalte `kapitel` (JSON), leer bei fehlenden oder kaputten */
+function kapitelAus(w: unknown): Kapitel[] {
+  if (typeof w !== "string" || !w) return [];
+  try {
+    const liste = JSON.parse(w);
+    return Array.isArray(liste) ? liste.filter((k) => typeof k?.start === "number").map((k) => ({ start: k.start, titel: text(k.titel) })) : [];
+  } catch {
+    return [];
+  }
+}
 const SORTIERUNG: Record<Folgensortierung, string> = { datum: "published_at", titel: "title", dauer: "duration" };
 export const SEITE = 50;
 
@@ -24,7 +35,7 @@ const zahl = (w: unknown) => (typeof w === "number" && Number.isFinite(w) ? w : 
 
 export class BackendPodcastquelle implements Podcastquelle {
   readonly faehig: Podcastfaehigkeiten = { abonnieren: true, speichern: true, herunterladen: true, herunterladenInListen: true,
-                                           automatisch: true, werbung: true, transkript: true };
+                                           automatisch: true, werbung: true, transkript: true, cover: true };
   /** zuletzt gesehene Rohdaten je Kennung: der Spieler braucht sie in seinem Format */
   private rohFolgen = new Map<number, Roh>();
   private rohAbos = new Map<number, Roh>();
@@ -48,7 +59,7 @@ export class BackendPodcastquelle implements Podcastquelle {
   private abo(r: Roh): Abo {
     this.rohAbos.set(r.id, r);
     return {
-      id: r.id, titel: text(r.title), autor: text(r.author), beschreibung: text(r.description), bild: r.hat_bild === false ? "" : this.aboBild(r.id),
+      id: r.id, art: ABOARTEN.includes(r.art) ? r.art : "podcast", titel: text(r.title), autor: text(r.author), beschreibung: text(r.description), bild: r.hat_bild === false ? "" : this.aboBild(r.id),
       feed: text(r.feed_url), autoLaden: !!r.auto_download, angeheftet: !!r.angeheftet,
       sortierung: PODCASTSORTIERUNG.includes(r.sortierung) ? r.sortierung : "", ordnerId: r.ordner_id || null, aktualisiert: text(r.last_updated),
       folgen: zahl(r.episode_count), gespeichert: zahl(r.downloaded_count), ungehoert: zahl(r.unplayed_count), heuteUngehoert: zahl(r.today_unplayed),
@@ -62,7 +73,7 @@ export class BackendPodcastquelle implements Podcastquelle {
     this.rohFolgen.set(r.id, r);
     return {
       id: r.id, aboId: r.podcast_id, titel: text(r.title), beschreibung: text(r.description), dauer: zahl(r.duration),
-      datum: text(r.published_at), stelle: zahl(r.resume_position), gehoert: !!r.is_played, gespeichert: !!r.is_downloaded,
+      datum: text(r.published_at), kapitel: kapitelAus(r.kapitel), stelle: zahl(r.resume_position), gehoert: !!r.is_played, gespeichert: !!r.is_downloaded,
       ablagePfad: r.is_downloaded ? text(r.local_path) : "",
       groesse: zahl(r.file_size), werbung: { anzahl: zahl(r.werbung_anzahl), dauer: zahl(r.werbung_dauer) }, bild: r.image_url || r.local_image_path ? this.folgenBild(r.id) : this.coverVon(r.podcast_id),
       ...(r.podcast_title ? { aboTitel: text(r.podcast_title) } : {}),
@@ -82,6 +93,7 @@ export class BackendPodcastquelle implements Podcastquelle {
       limit: String(a.anzahl ?? SEITE), offset: String(stelle), filter_status: FILTER[a.filter ?? "alle"],
       sort_by: SORTIERUNG[a.sortierung ?? "datum"], sort_order: a.absteigend === false ? "asc" : "desc",
     });
+    if (a.art) suche.set("art", a.art);
     return { stelle, suche };
   }
 
@@ -116,6 +128,21 @@ export class BackendPodcastquelle implements Podcastquelle {
 
   async anheften(id: number, an: boolean): Promise<void> {
     await this.api.fetch(`/api/podcasts/${id}/anheften`, { method: "PUT", body: JSON.stringify({ an }) });
+  }
+
+  async artSetzen(id: number, art: Aboart): Promise<void> {
+    await this.api.fetch(`/api/podcasts/${id}/art`, { method: "PUT", body: JSON.stringify({ art }) });
+  }
+
+  async coverVorschlaege(id: number, suche?: string): Promise<Covervorschlag[]> {
+    const q = suche ? `?${new URLSearchParams({ q: suche })}` : "";
+    return ((await this.api.fetch(`/api/podcasts/${id}/cover-vorschlaege${q}`)) ?? [])
+      .map((v: Roh) => ({ quelle: text(v.quelle), titel: text(v.titel), bild: text(v.bild),
+        vorschau: `${this.api.baseUrl}/api/podcasts/cover-vorschau?${new URLSearchParams({ adresse: text(v.bild) })}` }));
+  }
+
+  async coverUebernehmen(id: number, bild: string): Promise<void> {
+    await this.api.fetch(`/api/podcasts/${id}/bild-aus-netz`, { method: "POST", body: JSON.stringify({ adresse: bild }) });
   }
 
   async sortierungSetzen(id: number, sortierung: Podcastsortierung | ""): Promise<void> {

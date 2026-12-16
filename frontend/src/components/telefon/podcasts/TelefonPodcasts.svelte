@@ -26,6 +26,7 @@
   import TVerzeichnis from "./TVerzeichnis.svelte";
   import { tonelement } from "../../../spieler/tonelement";
   import { werbesprung } from "../../../spieler/werbesprung.svelte";
+  import { ARTEN, abosDerArt, ordnerDerArt } from "../../../lib/podcasts/arten";
 
   const verlaufFolgen = new Suchverlauf("radiohub_podcast_suche");
   const verlaufAbos = new Suchverlauf("radiohub_podcast_abosuche");
@@ -38,6 +39,9 @@
   let arbeitet = $state(false);
 
   const ansicht = $derived(podcastzustand.ansicht);
+  // dieselbe Ansicht für Podcasts und Hörspiele: nur die Abos ihrer Art (RAD-181)
+  const abos = $derived(abosDerArt(aboliste.abos, ansicht.art));
+  const ordner = $derived(ordnerDerArt(aboliste.ordner, aboliste.abos, ansicht.art));
   const einAbo = $derived(ansicht.abos.length === 1 ? aboliste.abo(ansicht.abos[0]) : undefined);
   const spielend = $derived(laufendeFolge());
   const offen = $derived(ansicht.offen === null ? null : (liste.folgen.find((f) => f.id === ansicht.offen) ?? null));
@@ -45,7 +49,7 @@
   onMount(() => {
     podcastzustand.oeffnen();
     if (!aboliste.geladen) void aboliste.laden();
-    const zurueck = () => { if (appPfad().startsWith("/podcasts")) podcastzustand.ausAdresse(); };
+    const zurueck = () => { if (appPfad().startsWith(ARTEN[podcastzustand.ansicht.art].pfad)) podcastzustand.ausAdresse(); };
     window.addEventListener("popstate", zurueck);
     return () => window.removeEventListener("popstate", zurueck);
   });
@@ -164,9 +168,9 @@
   // Übersicht der Abos: nach den eigenen Ordnern, danach die losen; die Suche filtert Titel und Autor
   const gruppen = $derived.by(() => {
     const s = aboSuche.trim().toLowerCase();
-    const passend = aboliste.abos.filter((a) => !s || `${a.titel} ${a.autor}`.toLowerCase().includes(s));
-    const mitOrdner = aboliste.ordner.map((o) => ({ name: o.name, symbol: "fa-folder", abos: passend.filter((a) => a.ordnerId === o.id) }));
-    const lose = { name: t("podcastAnsicht.telefon.ohneOrdner"), symbol: "fa-inbox", abos: passend.filter((a) => !a.ordnerId || !aboliste.ordner.some((o) => o.id === a.ordnerId)) };
+    const passend = abos.filter((a) => !s || `${a.titel} ${a.autor}`.toLowerCase().includes(s));
+    const mitOrdner = ordner.map((o) => ({ name: o.name, symbol: "fa-folder", abos: passend.filter((a) => a.ordnerId === o.id) }));
+    const lose = { name: t("podcastAnsicht.telefon.ohneOrdner"), symbol: "fa-inbox", abos: passend.filter((a) => !a.ordnerId || !ordner.some((o) => o.id === a.ordnerId)) };
     return [...mitOrdner, lose].filter((g) => g.abos.length);
   });
 </script>
@@ -200,7 +204,7 @@
                   beschriftung={t("podcastAnsicht.telefon.inFolgenSuchen")} hilfe={t("podcastAnsicht.sucheHilfe")} onsuche={(s) => aendern((a) => ({ ...a, suche: s }))} />{/key}
       {/if}
       <span class="t-treffer" title={ansicht.aboUebersicht ? t("podcastAnsicht.telefon.abos") : t("podcastAnsicht.folgenHilfe")}>
-        <ak-segmente art="7" stellen="5" farbe="gruen" text={ansicht.aboUebersicht ? zahl(aboliste.abos.length) : liste.gesamt === null ? "-----" : zahl(liste.gesamt)}></ak-segmente>
+        <ak-segmente art="7" stellen="5" farbe="gruen" text={ansicht.aboUebersicht ? zahl(abos.length) : liste.gesamt === null ? "-----" : zahl(liste.gesamt)}></ak-segmente>
         <span class="tp-treffer-wort">{ansicht.aboUebersicht ? t("podcastAnsicht.telefon.abosZahl") : t("podcastAnsicht.telefon.folgenZahl")}</span></span>
       {#if kann.abonnieren}
         <button class="rund" type="button" aria-label={t("podcastAnsicht.abonnieren")} title={t("podcastAnsicht.abonnierenHilfe")}
@@ -212,7 +216,7 @@
     </div></div>
     <div class="tf-liste">
       {#if ansicht.aboUebersicht}
-        {#if aboliste.abos.length}<p class="tp-neues-alle">{t("podcastAnsicht.alleAbos")} <Neuzahl abos={aboliste.abos} alle /></p>{/if}
+        {#if abos.length}<p class="tp-neues-alle">{t(ansicht.art === "hoerspiel" ? "podcastAnsicht.hoerspiel.alle" : "podcastAnsicht.alleAbos")} <Neuzahl {abos} alle /></p>{/if}
         {#each gruppen as g (g.name)}
           <p class="tp-ordner"><i class="fa-solid {g.symbol}"></i>{g.name}</p>
           {#each g.abos as a (a.id)}
@@ -255,11 +259,11 @@
 
 {#snippet folgenliste(mitAbo: boolean)}
   {#if !liste.geladen}
-    <p class="tf-hinweis tp-laedt"><i class="fa-solid fa-spinner fa-spin"></i>{aboliste.abos.length ? t(aboliste.abos.length === 1 ? "podcastAnsicht.laedtAbo" : "podcastAnsicht.laedtAbos", { n: aboliste.abos.length }) : t("podcastAnsicht.laedt")}</p>
+    <p class="tf-hinweis tp-laedt"><i class="fa-solid fa-spinner fa-spin"></i>{abos.length ? t(abos.length === 1 ? "podcastAnsicht.laedtAbo" : "podcastAnsicht.laedtAbos", { n: abos.length }) : t("podcastAnsicht.laedt")}</p>
   {:else if liste.fehler && !liste.folgen.length}
     <p class="tf-hinweis">{liste.fehler}</p>
   {:else if !liste.folgen.length}
-    {@const leer = leerhinweis(mitAbo ? aboliste.abos.length : 1, ansicht)}
+    {@const leer = leerhinweis(mitAbo ? abos.length : 1, ansicht)}
     <Leerhinweis hinweis={leer} suche={ansicht.suche} telefon onweiter={() => leer.grund !== "ohneFolgen" ? gehen(leer.weiter) : einAbo ? void aktualisieren(einAbo)
                   : void sicher(async () => { await aboliste.aktualisieren(); void liste.laden(zuAbfrage(ansicht), ansicht.suche); })} />
   {:else}

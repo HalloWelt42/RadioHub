@@ -622,8 +622,16 @@ CREATE TABLE abo_bilder (
 );
 """
 
+# Stufe 16 (RAD-181): die Art eines Abos legt fest, unter welchem Menüpunkt es steht (Podcasts oder Hörspiele; die Seite ist
+# dieselbe, nur danach gefiltert). Kapitel einer Folge als JSON-Liste [{"start": Sekunden, "titel": Text}], leer ohne:
+# etwa eine aus Kapiteldateien zusammengefügte Hörspielfolge
+STUFE_16 = """
+ALTER TABLE podcast_subscriptions ADD COLUMN art TEXT NOT NULL DEFAULT 'podcast' CHECK (art IN ('podcast', 'hoerspiel'));
+ALTER TABLE podcast_episodes ADD COLUMN kapitel TEXT NOT NULL DEFAULT '';
+"""
+
 STUFEN: list[str] = [STUFE_1, STUFE_2, STUFE_3, STUFE_4, STUFE_5, STUFE_6, STUFE_7, STUFE_8, STUFE_9, STUFE_10, STUFE_11, STUFE_12, STUFE_13,
-                     STUFE_14, STUFE_15]
+                     STUFE_14, STUFE_15, STUFE_16]
 
 # Spalten, die der frühere Start einem älteren Bestand per ALTER nachgetragen hat (Tabelle, Spalte, Festlegung).
 NACHTRAEGE: list[tuple[str, str, str]] = [

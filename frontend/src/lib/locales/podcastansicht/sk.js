@@ -77,6 +77,9 @@ export default {
     ohneAbos: 'Zatiaľ žiadne odbery',
     ohneAbosHilfe: 'Tu sa zobrazujú epizódy tvojich odberov.',
     ohneAbosWeiter: 'Hľadať podcast',
+    ohneHoerspiele: "Zatiaľ žiadne rozhlasové hry",
+    ohneHoerspieleHilfe: "Odber sa stane rozhlasovou hrou, keď mu v hlavičke nastavíte typ.",
+    ohneHoerspieleWeiter: "K podcastom",
     suche: 'Žiadna epizóda pre "{text}"',
     sucheHilfe: 'Hľadané v tvojich odberoch.',
     sucheWeiter: 'Vymazať hľadanie',
@@ -192,4 +195,5 @@ export default {
   },
   vertonung: { fertig: 'Verzia v jazyku {sprache} je hotová', umschalten: 'Zvuk a text v jazyku {sprache} alebo originál', neu: 'Vytvoriť znova s terajším prednastavením' },
   neues: { tag: 'Nové za 24 hodín: {n}', woche: 'Nové za 7 dní: {n}', monat: 'Nové za 30 dní: {n}' },
+  hoerspiel: { weiterhoeren: "Počúvať ďalej", gruppe: "Rozhlasové hry", alle: "Všetky rozhlasové hry", leer: "Zatiaľ žiadne rozhlasové hry. Nastavte v hlavičke odberu typ rozhlasová hra.", art: "Typ", artHilfe: "Pod ktorou ponukou je odber", art_podcast: "Podcast", art_hoerspiel: "Rozhlasová hra", kapitel: "Kapitoly: {n}", kapitelStand: "Kapitola {k} z {n}", kapitelListe: "Kapitoly", coverSuchen: "Hľadať obal", coverHilfe: "Vyhľadať obal na webe a použiť ho", coverSuche: "Hľadaný výraz", coverKeine: "Nič sa nenašlo", coverLaedt: "Hľadá sa ...", coverUebernommen: "Obal prevzatý" },
 };

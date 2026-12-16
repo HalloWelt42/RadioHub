@@ -183,8 +183,63 @@ describe("Adresse der Podcast-Ansicht", async () => {
 
   it("übersetzt die Ansicht in die Abfrage der Folgen", () => {
     expect(zuAbfrage({ ...leer(), abos: [3], wahl: "ungehoert", sortierung: "laenge" }))
-      .toEqual({ abos: [3], filter: "ungehoert", sortierung: "dauer", absteigend: false });
+      .toEqual({ art: "podcast", abos: [3], filter: "ungehoert", sortierung: "dauer", absteigend: false });
     expect(zuAbfrage(leer())).toMatchObject({ sortierung: "datum", absteigend: true });
+  });
+});
+
+describe("Hörspiele: dieselbe Seite, nach Art gefiltert (RAD-181)", async () => {
+  const { ARTEN, artVonPfad, reihenfolgeEinsetzen, ordnerDerArt, abosDerArt } = await import("../src/lib/podcasts/arten");
+  const { kapitelBei } = await import("../src/lib/podcasts/anzeige");
+  const { Podcastzustand, ausAdresse, zuAdresse, zuAbfrage, leer } = await import("../src/lib/podcasts/ansicht.svelte");
+
+  it("liest die Art aus dem Pfad, Hörspiele in Reihe (älteste zuerst)", () => {
+    expect(artVonPfad("/hoerspiele/4")).toBe("hoerspiel");
+    expect(artVonPfad("/hoerspielexyz")).toBe("podcast");
+    expect(artVonPfad("/podcasts")).toBe("podcast");
+    const a = ausAdresse("/hoerspiele/4/9", "", "hoerspiel");
+    expect(a).toMatchObject({ art: "hoerspiel", abos: [4], offen: 9, sortierung: "alt" });
+    expect(zuAdresse(a, 4)).toBe("/hoerspiele/4/9");
+    expect(zuAdresse({ ...leer("hoerspiel"), sortierung: "neu" })).toBe("/hoerspiele?sort=neu");
+    expect(zuAbfrage(leer("hoerspiel"))).toMatchObject({ art: "hoerspiel", sortierung: "datum", absteigend: false });
+    expect(ARTEN.hoerspiel.weiterhoeren && !ARTEN.podcast.weiterhoeren).toBe(true);
+  });
+
+  it("merkt sich je Art den Zustand: der Wechsel kehrt dorthin zurück", () => {
+    let pfad = "/podcasts/3";
+    const ort = { pfad: () => pfad, abfrage: () => "", ersetzen: (p: string) => (pfad = p), neu: (p: string) => (pfad = p) };
+    const z = new Podcastzustand(ort);
+    z.oeffnen();
+    expect(z.ansicht).toMatchObject({ art: "podcast", abos: [3] });
+    pfad = "/hoerspiele";
+    z.oeffnen();
+    expect(z.ansicht).toMatchObject({ art: "hoerspiel", abos: [] });
+    z.aendern((a) => ({ ...a, abos: [8] }));
+    expect(pfad).toBe("/hoerspiele/8");
+    pfad = "/podcasts";
+    z.oeffnen();
+    expect(z.ansicht.abos).toEqual([3]);
+    expect(pfad).toBe("/podcasts/3");
+  });
+
+  it("ordnet nur die Abos einer Art um, die anderen bleiben an ihrem Platz", () => {
+    expect(reihenfolgeEinsetzen([1, 2, 3, 4, 5], [4, 2])).toEqual([1, 4, 3, 2, 5]);
+    expect(reihenfolgeEinsetzen([1, 2], [2, 1, 9])).toEqual([2, 1, 9]);
+  });
+
+  it("zeigt Ordner mit Abos der Art; leere nur bei Podcasts", () => {
+    const ordner = [{ id: "a" }, { id: "b" }, { id: "c" }];
+    const abos = [{ art: "hoerspiel" as const, ordnerId: "a" }, { ordnerId: "b" }];
+    expect(ordnerDerArt(ordner, abos, "hoerspiel").map((o) => o.id)).toEqual(["a"]);
+    expect(ordnerDerArt(ordner, abos, "podcast").map((o) => o.id)).toEqual(["b", "c"]);
+    expect(abosDerArt(abos, "podcast")).toEqual([{ ordnerId: "b" }]);
+  });
+
+  it("nennt das Kapitel an einer Stelle", () => {
+    const f = { kapitel: [{ start: 0, titel: "a" }, { start: 60, titel: "b" }, { start: 120, titel: "c" }], stelle: 61 };
+    expect(kapitelBei(f)).toEqual({ nummer: 2, von: 3 });
+    expect(kapitelBei(f, 0)).toEqual({ nummer: 1, von: 3 });
+    expect(kapitelBei({ kapitel: [], stelle: 5 })).toBeNull();
   });
 });
 

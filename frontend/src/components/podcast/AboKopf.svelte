@@ -1,21 +1,27 @@
 <script lang="ts">
   // Kopf eines gewählten Abos über der Liste (Entwurf podcasts.html): Bild, Titel, Autor, Beschreibung, Zahlen; der
   // Schalter "Neue speichern" (flacher Taster wie "Nur Favoriten"), Aktualisieren, Alle speichern, Anheften,
-  // Abbestellen; darunter der Fortschritt von "Alle speichern" (in der Kellerwolke).
+  // Abbestellen; darunter der Fortschritt von "Alle speichern" (in der Kellerwolke). Oben in der Schalterspalte die Art
+  // (Podcast oder Hörspiel, RAD-181), neben den Knöpfen "Cover suchen".
   import Schalter from "../bausteine/Schalter.svelte";
   import { t } from "../../lib/i18n.svelte.js";
   import { dauerText, textAus } from "../../lib/podcasts/anzeige";
-  import type { Abo, Speicherauftrag } from "../../lib/podcasts";
+  import { ABOARTEN, type Abo, type Aboart, type Speicherauftrag } from "../../lib/podcasts";
+  import { ARTEN } from "../../lib/podcasts/arten";
   import AboBild from "./AboBild.svelte";
   import Langtext from "../radio/Langtext.svelte";
 
-  let { abo, auftrag, arbeitet, kannSpeichern, kannWerbung, onauto, onaktualisieren, onallespeichern, onanheften, onabbestellen, onwerbung }: {
+  let { abo, auftrag, arbeitet, kannSpeichern, kannWerbung, kannCover, onart, oncover, onauto, onaktualisieren, onallespeichern, onanheften, onabbestellen, onwerbung }: {
     abo: Abo;
     auftrag: Speicherauftrag;
     kannSpeichern: boolean;
     /** Werbestellen gibt es nur in der vollen App (RAD-102) */
     kannWerbung: boolean;
+    /** Cover aus dem Netz suchen (nur mit Backend, RAD-181) */
+    kannCover: boolean;
     arbeitet: boolean;
+    onart: (art: Aboart) => void;
+    oncover: () => void;
     onauto: (an: boolean) => void;
     onaktualisieren: () => void;
     onallespeichern: () => void;
@@ -27,6 +33,7 @@
 
   const speichertHier = $derived(auftrag.laeuft && auftrag.aboId === abo.id);
   const beschreibung = $derived(textAus(abo.beschreibung));
+  const werbung = $derived(kannWerbung && ARTEN[abo.art].werbung);
 </script>
 
 <section class="rh-abo-kopf">
@@ -51,22 +58,26 @@
     </div>
   </div>
   <!-- die Schalter gleich breit rechts außen untereinander, die Knöpfe in einer Reihe darunter (Nutzer 22.11.2026, RAD-70) -->
-  {#if kannSpeichern || kannWerbung}
   <div class="rh-abo-schalter">
+    <div class="segment rh-abo-art" role="group" aria-label={t("podcastAnsicht.hoerspiel.art")} title={t("podcastAnsicht.hoerspiel.artHilfe")}>
+      {#each ABOARTEN as art (art)}
+        <button type="button" class:aktiv={abo.art === art} aria-pressed={abo.art === art} onclick={() => onart(art)}>{t(`podcastAnsicht.hoerspiel.art_${art}`)}</button>
+      {/each}
+    </div>
     {#if kannSpeichern}
       <Schalter an={abo.autoLaden} text={t("podcastAnsicht.neueSpeichern")} hilfe={t("podcastAnsicht.neueSpeichernHilfe")} onwechsel={onauto} />
     {/if}
-    {#if kannWerbung}
+    {#if werbung}
     <Schalter an={abo.werbungUeberspringen} farbe="bernstein" text={t("podcastAnsicht.werbung.aboUeberspringen")} hilfe={t("podcastAnsicht.werbung.aboUeberspringenHilfe")}
               onwechsel={(an) => onwerbung({ ueberspringen: an })} />
     <Schalter an={abo.werbungPruefen} farbe="bernstein" text={t("podcastAnsicht.werbung.aboPruefen")} hilfe={t("podcastAnsicht.werbung.aboPruefenHilfe")}
               onwechsel={(an) => onwerbung({ pruefen: an })} />
     {/if}
   </div>
-  {/if}
   <div class="rh-detail-knoepfe rh-abo-knoepfe">
     <button class="knopf" type="button" disabled={arbeitet} onclick={onaktualisieren}><i class="fa-solid fa-rotate" class:fa-spin={arbeitet}></i>{t("podcastAnsicht.aktualisieren")}</button>
     {#if kannSpeichern}<button class="knopf" type="button" disabled={auftrag.laeuft} onclick={onallespeichern}><i class="fa-solid fa-cloud-arrow-up"></i>{t("podcastAnsicht.alleSpeichern")}</button>{/if}
+    {#if kannCover}<button class="knopf" type="button" title={t("podcastAnsicht.hoerspiel.coverHilfe")} onclick={oncover}><i class="fa-solid fa-image"></i>{t("podcastAnsicht.hoerspiel.coverSuchen")}</button>{/if}
     <button class="knopf" type="button" aria-pressed={abo.angeheftet} title={abo.angeheftet ? t("podcastAnsicht.loesenHilfe") : t("podcastAnsicht.anheftenHilfe")} onclick={onanheften}>
       <i class="fa-solid fa-thumbtack" class:rh-angeheftet={abo.angeheftet}></i>{abo.angeheftet ? t("podcastAnsicht.loesen") : t("podcastAnsicht.anheften")}</button>
     <button class="knopf" type="button" onclick={onabbestellen}><i class="fa-solid fa-trash-can rh-loeschen"></i>{t("podcastAnsicht.abbestellen")}</button>

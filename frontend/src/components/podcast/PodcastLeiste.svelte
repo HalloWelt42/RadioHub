@@ -6,17 +6,24 @@
   // Gezogen wird an der Griffleiste: das gezogene bleibt blass sichtbar, ein gestrichelter Platzhalter mit seinem Namen
   // steht dort, wo es landet (Nutzer 20.11.2026: "man dockt immer blind an"). Ein Abo kommt per Ziehen auf einen
   // Ordnerkopf oder zwischen dessen Abos in den Ordner, per Ziehen auf "Ohne Ordner" wieder heraus; angeheftete bleiben
-  // unter sich. Ordner lassen sich ebenso umsortieren.
+  // unter sich. Ordner lassen sich ebenso umsortieren. Bei Hörspielen (RAD-181) steht ganz oben "Weiterhören": je Serie
+  // die angefangene Folge mit Kapitel und Anteil; ein Klick hört dort weiter.
   import { t } from "../../lib/i18n.svelte.js";
-  import { angeboteneWahl, podcastquelle, type Abo, type Folgenwahl, type Ordner } from "../../lib/podcasts";
+  import { angeboteneWahl, podcastquelle, type Abo, type Aboart, type Folge, type Folgenwahl, type Ordner } from "../../lib/podcasts";
+  import { kapitelBei, standVon } from "../../lib/podcasts/anzeige";
   import AboBild from "./AboBild.svelte";
   import OrdnerKopf from "./OrdnerKopf.svelte";
   import Neuzahl from "./Neuzahl.svelte";
 
-  let { abos, ordner, gewaehlt, wahl, offen, uebernimmt, onwahl, onabos, onordnen, onanheften, onabonnieren, onsichern, onuebernehmen, onzu,
+  let { abos, ordner, art = "podcast", weiter = [], onweiter, gewaehlt, wahl, offen, uebernimmt, onwahl, onabos, onordnen, onanheften, onabonnieren, onsichern, onuebernehmen, onzu,
         onordnerneu, onordneraendern, onordnerloeschen, onordnerordnen, onzuordnen }: {
     abos: Abo[];
     ordner: Ordner[];
+    /** Art der Abos dieser Seite: Bezeichnungen der Gruppe (RAD-181) */
+    art?: Aboart;
+    /** angefangene Folgen zum Weiterhören, je Abo eine (nur Hörspiele) */
+    weiter?: Folge[];
+    onweiter?: (f: Folge) => void;
     gewaehlt: number[];
     wahl: Folgenwahl;
     offen: boolean;
@@ -175,6 +182,23 @@
       <i class="fa-solid fa-xmark"></i></button>
   </div>
   <div class="rh-filter-rollt">
+    {#if weiter.length && onweiter}
+      <section class="rh-gruppe">
+        <div class="rh-gruppe-kopf"><h3>{t("podcastAnsicht.hoerspiel.weiterhoeren")}</h3></div>
+        <div class="rh-facetten rh-abos">
+          {#each weiter as f (f.id)}
+            {@const a = abos.find((x) => x.id === f.aboId)}
+            {@const k = kapitelBei(f)}
+            <button class="rh-facette rh-abo rh-weiter" type="button" title={f.titel} onclick={() => onweiter(f)}>
+              {#if a}<AboBild abo={a} klein />{/if}
+              <span class="rh-abo-name"><span>{a?.titel ?? f.aboTitel ?? ""}</span>
+                <small>{f.titel}{#if k} · {t("podcastAnsicht.hoerspiel.kapitelStand", { k: k.nummer, n: k.von })}{/if}</small></span>
+              <span class="rh-abo-ende rh-weiter-anteil">{Math.round(standVon(f).anteil * 100)} %</span>
+            </button>
+          {/each}
+        </div>
+      </section>
+    {/if}
     {#if angeheftet.length}
       <section class="rh-gruppe">
         <div class="rh-gruppe-kopf"><h3>{t("podcastAnsicht.angeheftet")}</h3></div>
@@ -182,7 +206,7 @@
       </section>
     {/if}
     <section class="rh-gruppe">
-      <div class="rh-gruppe-kopf"><h3>{t("podcastAnsicht.abos")}</h3>
+      <div class="rh-gruppe-kopf"><h3>{t(art === "hoerspiel" ? "podcastAnsicht.hoerspiel.gruppe" : "podcastAnsicht.abos")}</h3>
         {#if abos.length}<button type="button" title={t("podcastAnsicht.ordnerAnlegenHilfe")} onclick={() => (legtAn = true)}>{t("podcastAnsicht.ordnerAnlegen")}</button>{/if}
         <a href="/podcasts?verzeichnis=1" title={t("podcastAnsicht.abonnierenHilfe")} onclick={(e) => { e.preventDefault(); onabonnieren(); }}>{t("podcastAnsicht.abonnieren")}</a>
         <!-- Abos sichern und übernehmen (RAD-102, Wahl A) -->
@@ -192,7 +216,7 @@
       {#if abos.length}
         <div class="rh-facetten rh-abos">
           <button class="rh-facette rh-alle-abos" class:an={!gewaehlt.length} type="button" aria-pressed={!gewaehlt.length} onclick={() => onabos([])}>
-            <span class="rh-abo-name">{t("podcastAnsicht.alleAbos")}</span><Neuzahl {abos} alle />
+            <span class="rh-abo-name">{t(art === "hoerspiel" ? "podcastAnsicht.hoerspiel.alle" : "podcastAnsicht.alleAbos")}</span><Neuzahl {abos} alle />
           </button>
           {#if legtAn}
             <span class="rh-ordner-eingabe rh-ordner-neu">
@@ -227,6 +251,8 @@
           {#each lose as a (a.id)}{@render zeile(a)}{/each}
         </div>
         <p class="rh-still rh-abos-hinweis"><i class="fa-solid fa-grip-vertical"></i>{t(ordner.length ? "podcastAnsicht.ordnerHinweis" : "podcastAnsicht.ordnenHinweis")}</p>
+      {:else if art === "hoerspiel"}
+        <p class="rh-still rh-abos-hinweis">{t("podcastAnsicht.hoerspiel.leer")}</p>
       {:else}
         <button class="rh-leer-facette rh-leerverweis" type="button" onclick={onabonnieren}><i class="fa-solid fa-plus"></i>{t("podcastAnsicht.leer.ohneAbosWeiter")}</button>
       {/if}

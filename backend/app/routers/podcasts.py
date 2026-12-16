@@ -4,9 +4,11 @@ RadioHub v0.2.4 - Podcasts Router
 Podcast-Suche, Abonnements, Episoden, Downloads, Cover-Art, Statistiken.
 """
 import hashlib
+import json
 import uuid
 from urllib.parse import quote, unquote
 
+import httpx
 from fastapi import APIRouter, Header, HTTPException, Query, Request
 from fastapi.responses import FileResponse, Response
 from starlette.background import BackgroundTask
@@ -18,8 +20,8 @@ from typing import List, Literal, Optional
 from ..ablage import orte
 from ..ablage.wiedergabe import ausliefern
 from ..config import get_arbeit_dir
-from ..services import ausschnitt, durchleiter, tondatei
-from ..services.podcast import PodcastFehler, podcast_service
+from ..services import ausschnitt, coversuche, durchleiter, tondatei
+from ..services.podcast import EIGENES_BILD_HOECHSTENS, PodcastFehler, podcast_service
 
 router = APIRouter(prefix="/api/podcasts", tags=["podcasts"])
 
@@ -46,6 +48,10 @@ class ReorderRequest(BaseModel):
 
 class AnheftenUpdate(BaseModel):
     an: bool
+
+class ArtUpdate(BaseModel):
+    art: Literal["podcast", "hoerspiel"]
+
 
 class SortierungUpdate(BaseModel):
     sortierung: Literal["", "neu", "alt", "titel", "laenge"]
@@ -160,6 +166,22 @@ async def unsubscribe(podcast_id: int):
     return {"success": True}
 
 
+@router.get("/cover-vorschau")
+async def cover_vorschau(adresse: str = Query(min_length=8, max_length=2000)) -> Response:
+    """Vorschaubild eines Covervorschlags über die eigene App (der Browser lädt nie direkt von fremden Servern);
+    nur von den Bildservern der Coversuche."""
+    try:
+        inhalt = await coversuche.laden(await podcast_service.netz(), adresse, EIGENES_BILD_HOECHSTENS)
+    except ValueError as f:
+        raise HTTPException(422, str(f)) from f
+    except httpx.HTTPError as f:
+        raise HTTPException(502, "Das Bild ließ sich nicht laden") from f
+    typ = podcast_service.bildtyp(inhalt)
+    if not typ:
+        raise HTTPException(415, "Kein Bild")
+    return Response(inhalt, media_type=typ, headers={"Cache-Control": "private, max-age=3600"})
+
+
 @router.get("/{podcast_id}")
 async def get_podcast(podcast_id: int):
     podcast = await podcast_service.get_subscription(podcast_id)
@@ -194,6 +216,14 @@ async def reorder_subscriptions(req: ReorderRequest):
 async def anheften(podcast_id: int, req: AnheftenUpdate):
     """Abo oben anheften oder lösen (RAD-17)."""
     if not await podcast_service.anheften(podcast_id, req.an):
+        raise HTTPException(404, "Podcast nicht gefunden")
+    return {"success": True}
+
+
+@router.put("/{podcast_id}/art")
+async def art_setzen(podcast_id: int, req: ArtUpdate):
+    """Art des Abos (RAD-181): Podcast oder Hörspiel; legt fest, unter welchem Menüpunkt es steht."""
+    if not await podcast_service.art_setzen(podcast_id, req.art):
         raise HTTPException(404, "Podcast nicht gefunden")
     return {"success": True}
 
@@ -271,6 +301,41 @@ async def eigenes_bild_setzen(podcast_id: int, request: Request) -> EigenesBildS
     return EigenesBildStand(typ=bild.typ, groesse=len(bild.inhalt))
 
 
+class Covervorschlag(BaseModel):
+    quelle: str
+    titel: str
+    bild: str
+
+
+class BildAusNetz(BaseModel):
+    adresse: str = Field(min_length=8, max_length=2000)
+
+
+@router.get("/{podcast_id}/cover-vorschlaege")
+async def cover_vorschlaege(podcast_id: int, q: Optional[str] = Query(None, max_length=200)) -> List[Covervorschlag]:
+    """Covervorschläge aus dem Netz (RAD-181), gesucht nach `q` oder dem Titel des Abos."""
+    abo = await podcast_service.get_subscription(podcast_id)
+    if not abo:
+        raise HTTPException(404, "Podcast nicht gefunden")
+    funde = await coversuche.vorschlaege(await podcast_service.netz(), (q or abo["title"]).strip())
+    return [Covervorschlag(quelle=v.quelle, titel=v.titel, bild=v.bild) for v in funde]
+
+
+@router.post("/{podcast_id}/bild-aus-netz")
+async def bild_aus_netz(podcast_id: int, req: BildAusNetz) -> EigenesBildStand:
+    """Einen Covervorschlag als eigenes Cover übernehmen; nur von den Bildservern der Coversuche."""
+    try:
+        inhalt = await coversuche.laden(await podcast_service.netz(), req.adresse, EIGENES_BILD_HOECHSTENS)
+        bild = podcast_service.eigenes_bild_setzen(podcast_id, inhalt)
+    except ValueError as f:
+        raise HTTPException(422, str(f)) from f
+    except PodcastFehler as f:
+        raise HTTPException(f.status, str(f)) from f
+    except httpx.HTTPError as f:
+        raise HTTPException(502, "Das Bild ließ sich nicht laden") from f
+    return EigenesBildStand(typ=bild.typ, groesse=len(bild.inhalt))
+
+
 @router.delete("/{podcast_id}/bild")
 async def eigenes_bild_entfernen(podcast_id: int) -> dict:
     """Eigenes Cover entfernen; danach gilt wieder das aus dem Feed."""
@@ -279,14 +344,22 @@ async def eigenes_bild_entfernen(podcast_id: int) -> dict:
     return {"success": True}
 
 
+class Kapitel(BaseModel):
+    """Sprungmarke in einer Folge (RAD-181)"""
+    start: float = Field(ge=0)
+    titel: str = Field(min_length=1, max_length=300)
+
+
 class NachgetrageneFolge(BaseModel):
-    """Eine Folge, die der Feed nicht mehr führt (RAD-176). `kennung` (guid) fehlt meist; dann gilt die Tonadresse."""
+    """Eine Folge, die der Feed nicht mehr führt (RAD-176). `kennung` (guid) fehlt meist; dann gilt die Tonadresse.
+    `kapitel`: Sprungmarken, etwa einer aus Kapiteldateien zusammengefügten Hörspielfolge (RAD-181)."""
     titel: str = Field(min_length=1, max_length=500)
     erschienen: datetime
     ton: str = Field("", pattern=r"^(https?://.*)?$")
     beschreibung: str = ""
     dauer_s: int = Field(0, ge=0)
     kennung: str = ""
+    kapitel: List[Kapitel] = []
 
 
 class SammlungNeu(BaseModel):
@@ -311,7 +384,9 @@ async def folgen_nachtragen(podcast_id: int, folgen: List[NachgetrageneFolge]) -
     try:
         neu = podcast_service.folgen_nachtragen(podcast_id, [
             {"guid": f.kennung or f.ton, "title": f.titel, "description": f.beschreibung, "audio_url": f.ton,
-             "duration": f.dauer_s, "published_at": f.erschienen.isoformat()} for f in folgen])
+             "duration": f.dauer_s, "published_at": f.erschienen.isoformat(),
+             "kapitel": json.dumps([k.model_dump() for k in f.kapitel], ensure_ascii=False) if f.kapitel else ""}
+            for f in folgen])
     except PodcastFehler as f:
         raise HTTPException(f.status, str(f)) from f
     return NachtragStand(neu=neu)
@@ -327,7 +402,8 @@ async def get_all_episodes(
     sort_by: str = Query("published_at"),
     sort_order: str = Query("desc"),
     podcast_ids: Optional[str] = Query(None, description="Komma-getrennte Podcast-IDs"),
-    q: Optional[str] = Query(None, min_length=2, max_length=200, description="Suchtext in Titel, Beschreibung, Transkript")
+    q: Optional[str] = Query(None, min_length=2, max_length=200, description="Suchtext in Titel, Beschreibung, Transkript"),
+    art: Optional[Literal["podcast", "hoerspiel"]] = Query(None, description="nur Abos dieser Art (RAD-181)"),
 ):
     """Episoden über alle Abos; mit `q` nur die passenden, mit Abos, Filter und Sortierung wie ohne (RAD-44)"""
     pid_list = None
@@ -339,7 +415,7 @@ async def get_all_episodes(
 
     return await podcast_service.get_all_episodes(
         limit=limit, offset=offset, filter_status=filter_status,
-        sort_by=sort_by, sort_order=sort_order, podcast_ids=pid_list, suchtext=q
+        sort_by=sort_by, sort_order=sort_order, podcast_ids=pid_list, suchtext=q, art=art
     )
 
 

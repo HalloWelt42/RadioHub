@@ -5,7 +5,7 @@
  * Routen-Schema: /bereich/segment1/segment2
  * Beispiele:
  *   /radio, /radio/<sender-uuid>, /radio/search/<suche>
- *   /podcasts, /podcasts/<abo>, /podcasts/<abo>/<folge>
+ *   /podcasts, /podcasts/<abo>, /podcasts/<abo>/<folge>; ebenso /hoerspiele (dieselbe Seite, RAD-181)
  *   /aufnahmen, /einstellungen/radio/regeln, /wecker
  *
  * Alte Adressen (#/tuner, #/podcast/3 ...) aus Lesezeichen werden beim Start auf den neuen Pfad umgeleitet.
@@ -33,6 +33,7 @@ const TAB_TO_ROUTE = {
   radio: 'radio',
   recordings: 'aufnahmen',
   podcasts: 'podcasts',
+  hoerspiele: 'hoerspiele',
   settings: 'einstellungen',
   wecker: 'wecker'
 };

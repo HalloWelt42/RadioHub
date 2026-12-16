@@ -78,6 +78,9 @@ export default {
     ohneAbos: 'Pas encore d\'abonnements',
     ohneAbosHilfe: 'Les épisodes de tes abonnements apparaissent ici.',
     ohneAbosWeiter: 'Chercher un podcast',
+    ohneHoerspiele: "Pas encore de fiction audio",
+    ohneHoerspieleHilfe: "Un abonnement devient une fiction audio quand vous choisissez ce type dans son en-tête.",
+    ohneHoerspieleWeiter: "Aller aux podcasts",
     suche: 'Aucun épisode pour "{text}"',
     sucheHilfe: 'Recherche dans tes abonnements.',
     sucheWeiter: 'Effacer la recherche',
@@ -193,4 +196,5 @@ export default {
   },
   vertonung: { fertig: 'La version en {sprache} est prête', umschalten: 'Son et texte en {sprache} ou version originale', neu: 'Recréer avec les préréglages actuels' },
   neues: { tag: 'Nouveau en 24 heures: {n}', woche: 'Nouveau en 7 jours: {n}', monat: 'Nouveau en 30 jours: {n}' },
+  hoerspiel: { weiterhoeren: "Reprendre", gruppe: "Fictions audio", alle: "Toutes les fictions audio", leer: "Pas encore de fiction audio. Choisissez le type fiction audio dans l'en-tête d'un abonnement.", art: "Type", artHilfe: "Sous quel menu cet abonnement apparaît", art_podcast: "Podcast", art_hoerspiel: "Fiction audio", kapitel: "{n} chapitres", kapitelStand: "Chapitre {k} sur {n}", kapitelListe: "Chapitres", coverSuchen: "Chercher une pochette", coverHilfe: "Chercher une pochette sur le web et l'utiliser", coverSuche: "Recherche", coverKeine: "Rien trouvé", coverLaedt: "Recherche ...", coverUebernommen: "Pochette appliquée" },
 };

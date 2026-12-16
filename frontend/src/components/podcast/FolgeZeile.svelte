@@ -3,7 +3,7 @@
   // Stand, Länge; Speichern (in der Kellerwolke), Herunterladen (als Datei auf dieses Gerät), Gehört, Details. Eine
   // gespeicherte Folge zu löschen fragt vorher und nennt die Datei (Nutzerdatei, kommt in den Papierkorb).
   import { t } from "../../lib/i18n.svelte.js";
-  import { datumKurz, megabyte, minuten, restAngabe, standVon, stelleText, weiterAb, tageHer, textAus } from "../../lib/podcasts/anzeige";
+  import { datumKurz, kapitelBei, megabyte, minuten, restAngabe, standVon, stelleText, weiterAb, tageHer, textAus } from "../../lib/podcasts/anzeige";
   import { untrack } from "svelte";
   import { podcastquelle, type Abo, type Folge } from "../../lib/podcasts";
   import { Folgenwerbung } from "../../spieler/folgenwerbung.svelte";
@@ -42,6 +42,7 @@
   } = $props();
 
   const stand = $derived(standVon(folge));
+  const kapitel = $derived(kapitelBei(folge));
   const gehoert = $derived(stand.art === "gehoert");
   const aboTitel = $derived(abo?.titel ?? folge.aboTitel ?? "");
   const tage = $derived(tageHer(folge.datum));
@@ -76,13 +77,15 @@
     <AboBild abo={{ titel: aboTitel, bild: folge.bild }} />
     <div class="name"><b>{folge.titel}</b>
       <div class="meta"><span>{aboTitel}</span><span>{datum}</span>
+        {#if kapitel}<span>{t("podcastAnsicht.hoerspiel.kapitel", { n: kapitel.von })}</span>{/if}
         {#if folge.gespeichert}<span class="rh-gespeichert" title={t("podcastAnsicht.gespeichertHilfe")}><i class="fa-solid fa-cloud"></i>{t("podcastAnsicht.gespeichert")}</span>{/if}
         {#if folge.werbung.anzahl}<span class="rh-werbemarke-text" title={t(folge.werbung.anzahl === 1 ? "podcastAnsicht.werbung.markeHilfeEins" : "podcastAnsicht.werbung.markeHilfe", { n: folge.werbung.anzahl, zeit: stelleText(folge.werbung.dauer) })}>
           <i class="fa-solid fa-forward"></i>{t("podcastAnsicht.werbung.marke", { n: folge.werbung.anzahl, zeit: stelleText(folge.werbung.dauer) })}</span>{/if}</div></div>
     <div class="stand-zelle">
       {#if stand.art === "gehoert"}<span class="rh-stand fertig"><i class="fa-solid fa-check"></i>{t("podcastAnsicht.gehoert")}</span>
       {:else if stand.art === "neu"}<span class="rh-stand neu">{t("podcastAnsicht.neu")}</span>
-      {:else}<span class="rh-stand"><span class="balken"><span style:width="{Math.round(stand.anteil * 100)}%"></span></span>{t(restAngabe(folge).schluessel, restAngabe(folge).werte)}</span>{/if}
+      {:else}<span class="rh-stand"><span class="balken"><span style:width="{Math.round(stand.anteil * 100)}%"></span></span>{kapitel
+        ? t("podcastAnsicht.hoerspiel.kapitelStand", { k: kapitel.nummer, n: kapitel.von }) : t(restAngabe(folge).schluessel, restAngabe(folge).werte)}</span>{/if}
     </div>
     <div class="laenge">{folge.dauer ? t("podcastAnsicht.minuten", { n: minuten(folge.dauer) }) : ""}</div>
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
@@ -126,6 +129,18 @@
           {#if aboTitel}<a class="knopf still" href="/podcasts/{folge.aboId}" onclick={(e) => { e.preventDefault(); onabo(); }}><i class="fa-solid fa-podcast"></i>{aboTitel}</a>{/if}
         </div>
         <Werbeteil {werbung} {folge} {onanhoeren} />
+        {#if folge.kapitel.length}
+          <!-- Kapitel als Sprungmarken (RAD-181): ein Klick hört ab dem Kapitel -->
+          <section class="rh-kapitel" aria-label={t("podcastAnsicht.hoerspiel.kapitelListe")}>
+            <h4>{t("podcastAnsicht.hoerspiel.kapitelListe")}</h4>
+            <ol>
+              {#each folge.kapitel as k, i (i)}
+                <li><button type="button" class:hier={kapitel?.nummer === i + 1 && stand.art === "laeuft"} onclick={() => onanhoeren(k.start)}>
+                  <span class="zeit">{stelleText(k.start)}</span><span>{k.titel}</span></button></li>
+              {/each}
+            </ol>
+          </section>
+        {/if}
       {/if}
     </div>
   {/if}
