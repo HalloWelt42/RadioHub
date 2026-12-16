@@ -35,6 +35,8 @@ class Archivattrappe:
         self.seite = 1000
         self.stoerungen = 0
         self.status_datei: int | None = None
+        self.weitere: dict[str, list[tuple[str, int]]] = {}          # Original -> weitere Aufnahmen (Zeitstempel, Länge)
+        self.liefert_nicht: set[str] = set()                         # Zeitstempel, deren Speicher gerade 404 liefert
         self.anfragen: list[httpx.Request] = []
 
     def datei(self, name: str, inhalt: bytes, zeit: str = "20200101000000", laenge: int | None = None,
@@ -64,6 +66,8 @@ class Archivattrappe:
             return httpx.Response(200, content=b"\xff\xd8bild", headers={"content-type": "image/jpeg"})
         if self.status_datei:
             return httpx.Response(self.status_datei)
+        if zeit in self.liefert_nicht:
+            return httpx.Response(404)
         inhalt = next((d[2] for o, d in self.dateien.items() if archiv.schluessel(o) == archiv.schluessel(original)), None)
         if inhalt is None:
             return httpx.Response(404)
@@ -74,13 +78,17 @@ class Archivattrappe:
                               headers={"content-range": f"bytes {ab}-{len(inhalt) - 1}/{len(inhalt)}"})
 
     def _index(self, werte: httpx.QueryParams) -> httpx.Response:
-        felder = werte["fl"].split(",")
+        felder = werte.get("fl", archiv.FELDER).split(",")
         if werte.get("matchType") == "prefix":
             zeilen = [{"original": o, "timestamp": z, "statuscode": "200", "mimetype": "audio/mpeg", "length": str(n)}
                       for o, (z, n, _) in self.dateien.items() if archiv.schluessel(o).startswith(werte["url"])]
         else:
             zeilen = [{"original": o, "timestamp": z, "statuscode": "200", "mimetype": "text/xml", "length": str(n)}
                       for z, (o, n, _) in self.feeds.items() if archiv.schluessel(o) == werte["url"]]
+            zeilen += [{"original": o, "timestamp": z, "statuscode": "200", "mimetype": "audio/mpeg", "length": str(n)}
+                       for o, (z, n, _) in self.dateien.items() if archiv.schluessel(o) == werte["url"]]
+            zeilen += [{"original": o, "timestamp": z, "statuscode": "200", "mimetype": "audio/mpeg", "length": str(n)}
+                       for o, liste in self.weitere.items() if archiv.schluessel(o) == werte["url"] for z, n in liste]
         ab = int(werte.get("resumeKey", "0"))
         seite = [[z[f] for f in felder] for z in zeilen[ab:ab + self.seite]]
         weiter = [[], [str(ab + self.seite)]] if ab + self.seite < len(zeilen) else []
@@ -333,6 +341,46 @@ async def test_404_einer_verzeichneten_datei_heisst_spaeter(attrappe):
     assert g1["stand"] == "spaeter" and "404" in g1["fehler"]
 
 
+async def test_404_versucht_die_naechste_aufnahme(attrappe):
+    """Liefert der Speicher der besten Aufnahme nicht, kommt die Folge gleich mit der nächsten Aufnahme derselben Datei
+    wieder dran; sind alle einmal versucht, wartet sie wie sonst."""
+    a = attrappe
+    _braincast(a)
+    original = a.adresse("eins.mp3")
+    a.weitere[original] = [("20180101000000", len(MP3))]
+    a.liefert_nicht.add("20200101000000")                    # die beste Aufnahme liefert gerade nicht
+    await podcast_service.archiv_anlegen(a.feed_url)
+    folge_id = _folgen(a.feed_url)["g1"]["id"]
+    sicherung = Archivsicherung()
+    sicherung.transport = httpx.MockTransport(a)
+    with pytest.raises(AuftragFehler, match="anderen Aufnahme"):
+        await sicherung._sichern(Kontext(folge_id))
+    g1 = _folgen(a.feed_url)["g1"]
+    assert g1["stand"] == "offen" and "20180101000000" in g1["adresse"]
+    assert not sicherung._stoerung                           # eine fehlende Datei ist keine Störung des Archivs
+    ergebnis = await sicherung._sichern(Kontext(folge_id))  # die andere Aufnahme liefert
+    assert ergebnis.groesse == len(MP3)
+
+
+async def test_stoerung_aussitzen_fragt_bis_das_archiv_antwortet(attrappe, monkeypatch):
+    a = attrappe
+    a.stoerungen = 2
+    schlaefe = []
+
+    async def schlafen(s):
+        schlaefe.append(s)
+
+    monkeypatch.setattr("app.services.archivsicherung.asyncio.sleep", schlafen)
+    gemeldet = []
+
+    async def melden(ereignis, text):
+        gemeldet.append(text)
+
+    await Archivsicherung()._stoerung_aussitzen(melden)
+    assert schlaefe == [600.0, 1200.0, 2400.0]             # wachsende Abstände bis zur Antwort
+    assert len(gemeldet) == 1 and "wieder" in gemeldet[0]
+
+
 async def test_falsche_groesse_heisst_verloren(attrappe):
     a = attrappe
     _braincast(a)
@@ -407,12 +455,24 @@ async def test_taktgeber_reiht_nur_eine_folge_ein(attrappe):
     async def scheitern():
         laufend = asyncio.create_task(takt.durchgang(warteschlange, melden))
         await asyncio.sleep(0.05)
+        takt._stoerung = stoerung                                     # so endete der Auftrag
         for x in warteschlange.alle.values():
             x.zustand = "fehler" if x.zustand == "wartet" else x.zustand
         return await laufend
 
-    assert [await scheitern() for _ in range(3)] == [15.0, 15.0, 10800.0]
-    assert len(gemeldet) == 1 and "lange Pause" in gemeldet[0]
+    ausgesessen = []
+
+    async def aussitzen(melden):
+        ausgesessen.append(True)
+
+    takt._stoerung_aussitzen = aussitzen
+    # fehlt nur eine einzelne Datei, zählt das nicht als Störung des Archivs
+    stoerung = False
+    assert [await scheitern() for _ in range(5)] == [15.0] * 5 and not ausgesessen
+    # nach zu vielen Störungen hintereinander (Vorgabe vier) ruht er, bis das Archiv antwortet
+    stoerung = True
+    assert [await scheitern() for _ in range(4)] == [15.0] * 4
+    assert ausgesessen == [True] and len(gemeldet) == 1 and "Störung" in gemeldet[0]
 
     # ausgeschaltet: nichts mehr fällig
     await podcast_service.archiv_sichern(podcast_id, False)

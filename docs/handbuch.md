@@ -210,10 +210,12 @@ regelmäßige Abruf lässt Archiv-Abos aus. Hören, Herunterladen, Ausschnitt un
 Folge, die dort fehlt, meldet "Folge ist nicht im Archiv". `PUT /api/podcasts/<Abo>/archiv-sichern` mit `{"an": true}`
 sichert alle Folgen in die Kellerwolke, älteste zuerst und immer nur eine als Auftrag ("Folge aus dem Archiv sichern"),
 damit Transkripte und Vertonungen nicht warten. Ein Abruf setzt nach einem Abbruch fort, Größe und Dateikopf werden
-geprüft; drosselt das Archiv oder liefert sein Speicher eine verzeichnete Datei gerade nicht (dann antwortet es 404),
-kommt die Folge später wieder dran, jedes Mal mit doppelter Wartezeit; verloren ist nur, was falsch groß oder keine
-Tondatei ist. Nach mehreren
-Fehlschlägen hintereinander ruht das Sichern länger. Pausen, Wartezeiten und Lesefrist stehen unter Einstellungen >
+geprüft. Liefert der Speicher eine verzeichnete Datei gerade nicht (dann antwortet es 404), kommt die Folge gleich mit
+der nächsten Aufnahme derselben Datei wieder dran; sind alle einmal versucht, wartet sie wie bei einer Drosselung,
+jedes Mal doppelt so lange, und die übrigen Folgen laufen weiter. Verloren ist nur, was falsch groß oder keine Tondatei
+ist. Scheitern mehrere Folgen hintereinander an einer Störung des ganzen Archivs (drosselt, fällt aus, schweigt), ruht
+das Sichern und fragt in wachsenden Abständen mit einer kleinen Anfrage nach, bis das Archiv wieder antwortet; eine
+einzelne fehlende Datei löst das nicht aus. Pausen, Wartezeiten und Lesefrist stehen unter Einstellungen >
 Podcasts (`archiv_*`). `GET /api/podcasts/<Abo>/archiv` nennt den Stand: gesamt, im Archiv, gesichert, offen, später,
 verloren, nächster Versuch und die laufende Folge. Wer eine gesicherte Folge löscht, während Sichern an ist, bekommt sie
 wieder. Eine Datei, die das Archiv nicht hat, lässt sich übernehmen: `POST /api/podcasts/episodes/<Folge>/datei-uebernehmen`

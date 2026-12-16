@@ -91,6 +91,12 @@ class Webarchiv(Protocol):
     async def lesen(self, adresse: str) -> bytes:
         """Inhalt einer Abrufadresse (etwa des Feeds), geduldig wiederholt."""
 
+    async def aufnahmen(self, adresse: str) -> list[Aufnahme]:
+        """Alle Aufnahmen einer Datei, die beste zuerst (eine liefert vielleicht, wenn der Speicher einer anderen ruht)."""
+
+    async def erreichbar(self) -> bool:
+        """Eine kleine Anfrage an den Index, ohne Wiederholung: antwortet das Archiv gerade?"""
+
     def abrufadresse(self, aufnahme: Aufnahme) -> str:
         """Adresse, unter der die Aufnahme unverändert zu holen ist."""
 
@@ -130,6 +136,19 @@ class Wayback:
 
     async def lesen(self, adresse: str) -> bytes:
         return (await self._holen(adresse)).content
+
+    async def aufnahmen(self, adresse: str) -> list[Aufnahme]:
+        zeilen = await self._index({"url": schluessel(adresse), "filter": "statuscode:200"})
+        return sorted((_aufnahme(z) for z in zeilen), key=lambda a: a.rang, reverse=True)
+
+    async def erreichbar(self) -> bool:
+        try:
+            async with self._client() as client:
+                antwort = await client.get(f"{self._basis}/cdx/search/cdx",
+                                           params={"url": "archive.org", "limit": "1", "output": "json"})
+        except httpx.HTTPError:
+            return False
+        return antwort.status_code == 200 and antwort.content.lstrip().startswith(b"[")
 
     def abrufadresse(self, aufnahme: Aufnahme) -> str:
         return f"{self._basis}/web/{aufnahme.zeitstempel}id_/{aufnahme.original}"

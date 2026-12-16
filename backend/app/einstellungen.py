@@ -175,12 +175,18 @@ class AppEinstellungen(Grundeinstellungen):
     archiv_hoechste_wartezeit_s: int = Field(21600, ge=60, le=7 * 86400, title="Längste Wartezeit nach Fehlern",
                                              json_schema_extra={**PODCASTS, "einheit": "s", "schritt": 3600},
                                              description="Länger wartet eine Folge nie auf ihren nächsten Versuch.")
-    archiv_fehlschlaege: int = Field(4, ge=1, le=100, title="Fehlschläge bis zur langen Pause", json_schema_extra=PODCASTS,
-                                     description="Nach so vielen Fehlschlägen hintereinander legt das Sichern die lange "
-                                                 "Pause ein, um das Archiv zu schonen.")
+    archiv_fehlschlaege: int = Field(4, ge=1, le=100, title="Störungen bis zur Pause", json_schema_extra=PODCASTS,
+                                     description="Scheitern so viele Folgen hintereinander an einer Störung des Archivs "
+                                                 "(drosselt, fällt aus, schweigt), ruht das Sichern, bis es wieder antwortet. "
+                                                 "Fehlt nur eine einzelne Datei, zählt das nicht.")
+    archiv_pruefabstand_s: int = Field(600, ge=60, le=86400, title="Erste Nachfrage bei Störung",
+                                       json_schema_extra={**PODCASTS, "einheit": "s", "schritt": 60},
+                                       description="Während einer Störung fragt das Sichern nach dieser Zeit mit einer "
+                                                   "kleinen Anfrage nach, ob das Archiv wieder antwortet; jede weitere "
+                                                   "Nachfrage wartet doppelt so lange, höchstens die lange Pause.")
     archiv_lange_pause_s: int = Field(10800, ge=60, le=7 * 86400, title="Lange Pause",
                                       json_schema_extra={**PODCASTS, "einheit": "s", "schritt": 3600},
-                                      description="So lange ruht das Sichern nach zu vielen Fehlschlägen hintereinander.")
+                                      description="Längster Abstand zwischen zwei Nachfragen während einer Störung des Archivs.")
     archiv_lesefrist_s: int = Field(900, ge=30, le=7200, title="Lesefrist beim Archiv",
                                     json_schema_extra={**PODCASTS, "einheit": "s", "schritt": 60},
                                     description="So lange darf das Archiv schweigen, bevor ein Abruf als abgebrochen gilt; "
@@ -267,6 +273,8 @@ def regeln_pruefen(alt: AppEinstellungen, neu: AppEinstellungen) -> str | None:
         return "Breite und Länge des Orts gehören zusammen: beide angeben oder beide leer lassen."
     if neu.archiv_wartezeit_s > neu.archiv_hoechste_wartezeit_s:
         return "Die erste Wartezeit nach einem Fehler darf nicht länger sein als die längste."
+    if neu.archiv_pruefabstand_s > neu.archiv_lange_pause_s:
+        return "Die erste Nachfrage bei einer Störung darf nicht später kommen als die lange Pause."
     return None
 
 _gebunden: Einstellungen[AppEinstellungen] | None = None

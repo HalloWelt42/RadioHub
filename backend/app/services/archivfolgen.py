@@ -104,6 +104,20 @@ def verloren(folge_id: int, fehler: str) -> None:
                      (fehler, folge_id))
 
 
+def umlenken(folge_id: int, adresse: str) -> None:
+    """Die Folge auf eine andere Aufnahme derselben Datei setzen (die bisherige lieferte nicht); sie kommt gleich wieder
+    dran, die Zahl der Versuche bleibt."""
+    with db_session() as conn:
+        conn.execute("UPDATE archiv_folgen SET adresse = ?, stand = 'offen', naechster_versuch = NULL WHERE folge_id = ?",
+                     (adresse, folge_id))
+
+
+def versuche(folge_id: int) -> int:
+    with db_session() as conn:
+        zeile = conn.execute("SELECT versuche FROM archiv_folgen WHERE folge_id = ?", (folge_id,)).fetchone()
+    return int(zeile["versuche"]) if zeile else 0
+
+
 def erwartete_groesse(folge_id: int) -> int:
     """Größe der Datei laut Feed eines Archiv-Abos; 0: unbekannt (auch bei Folgen gewöhnlicher Abos)."""
     with db_session() as conn:

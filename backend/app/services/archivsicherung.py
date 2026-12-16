@@ -4,11 +4,13 @@ Der Auftrag `archiv_folge_sichern` lädt genau eine Folge aus dem Archiv: in den
 vorhandene `.part` setzt er per Range fort. Danach prüft er Größe (laut Feed und laut Archiv) und Dateikopf und legt
 die Folge ab wie ein Download. Scheitert das vorübergehend (Drosselung, Ausfall, Frist, Abbruch der Verbindung), kommt
 die Folge später wieder dran, nach einer Wartezeit, die sich mit jedem Versuch verdoppelt; die `.part` bleibt liegen.
-Taugt die Datei im Archiv nicht, gilt die Folge als verloren.
+Liefert der Speicher eine verzeichnete Datei nicht (404), nimmt sie beim nächsten Mal eine andere Aufnahme derselben
+Datei, solange es eine ungeprüfte gibt. Taugt die Datei im Archiv nicht, gilt die Folge als verloren.
 
 Aufträge laufen in der App nur einer zur Zeit. Darum reiht der Taktgeber (`takt`, eine Hintergrundaufgabe des Betriebs)
-immer nur eine Folge ein, wartet ihr Ende ab und macht dann seine Pause; nach mehreren Fehlschlägen hintereinander eine
-lange. So wartet ein Transkript oder eine Vertonung nie hinter tagelangem Sichern. Wer das Sichern eines Abos
+immer nur eine Folge ein, wartet ihr Ende ab und macht dann seine Pause. Scheitern mehrere Folgen hintereinander an
+einer Störung des Archivs (drosselt, fällt aus, schweigt; eine einzelne fehlende Datei zählt nicht), ruht er und fragt
+in wachsenden Abständen mit einer kleinen Anfrage nach, bis das Archiv wieder antwortet. So wartet ein Transkript oder eine Vertonung nie hinter tagelangem Sichern. Wer das Sichern eines Abos
 einschaltet, weckt ihn (`wecken`). Alle Zeiten stehen in den Einstellungen (Gruppe Podcasts, archiv_*).
 """
 from __future__ import annotations
@@ -62,7 +64,19 @@ class LaufendeFolge(BaseModel):
 
 
 class _Voruebergehend(Exception):
-    """Ein späterer Versuch kann gelingen."""
+    """Ein späterer Versuch kann gelingen. `stoerung`: das Archiv als Ganzes liefert nicht (drosselt, fällt aus, schweigt),
+    nicht nur diese eine Datei."""
+
+    def __init__(self, text: str, *, stoerung: bool = True) -> None:
+        super().__init__(text)
+        self.stoerung = stoerung
+
+
+class _DateiFehlt(_Voruebergehend):
+    """Das Verzeichnis führt die Datei, ihr Speicher liefert sie gerade nicht (404): eine andere Aufnahme versuchen."""
+
+    def __init__(self, text: str) -> None:
+        super().__init__(text, stoerung=False)
 
 
 class _Dauerhaft(Exception):
@@ -94,6 +108,8 @@ class Archivsicherung:
         self.blick_s = BLICK_S
         self._wecker = asyncio.Event()
         self._fehlschlaege = 0
+        #: ob die zuletzt gescheiterte Folge an einer Störung des Archivs scheiterte (gesetzt von _sichern)
+        self._stoerung = False
 
     def wecken(self) -> None:
         """Ein Abo hat das Sichern bekommen oder eine Folge ist wieder offen: nicht erst nach der Ruhe nachsehen."""
@@ -121,6 +137,7 @@ class Archivsicherung:
         endung = tondatei.endung(folge.get("audio_url") or adresse)
         teil = get_arbeit_dir("archiv") / f"{e.folge_id}{endung}.part"
         erwartet = archivfolgen.erwartete_groesse(e.folge_id)
+        self._stoerung = False
         try:
             await k.fortschritt(None, "Verbinden", phase="laden")
             gesamt = await self._laden(k, adresse, teil, erwartet)
@@ -137,11 +154,35 @@ class Archivsicherung:
         except _Dauerhaft as f:
             archivfolgen.verloren(e.folge_id, str(f))
             raise AuftragFehler(f"{f}; die Folge gilt als verloren") from f
+        except _DateiFehlt as f:
+            termin = self._spaeter(e.folge_id, str(f))
+            andere = await self._andere_aufnahme(folge, adresse)
+            if andere:
+                archivfolgen.umlenken(e.folge_id, andere)
+                raise AuftragFehler(f"{f}; nächster Versuch gleich mit einer anderen Aufnahme") from f
+            raise AuftragFehler(f"{f}; nächster Versuch {_uhrzeit(termin)}") from f
         except (_Voruebergehend, AblageFehler) as f:
+            self._stoerung = isinstance(f, _Voruebergehend) and f.stoerung
             termin = self._spaeter(e.folge_id, str(f))
             raise AuftragFehler(f"{f}; nächster Versuch {_uhrzeit(termin)}") from f
         teil.unlink(missing_ok=True)
         return Ergebnis(pfad=pfad, groesse=groesse)
+
+    @staticmethod
+    async def _andere_aufnahme(folge: dict, adresse: str) -> str:
+        """Die nächste Aufnahme derselben Datei im Archiv, reihum nach der Zahl der Versuche; leer, wenn alle einmal dran
+        waren (dann wartet die Folge wie sonst) oder der Index gerade nicht antwortet."""
+        wa = archiv.webarchiv()
+        try:
+            aufnahmen = await wa.aufnahmen(folge.get("audio_url") or "")
+        except archiv.ArchivFehler:
+            return ""
+        adressen = [wa.abrufadresse(a) for a in aufnahmen]
+        versuche = archivfolgen.versuche(int(folge["id"]))
+        if len(adressen) < 2 or versuche % len(adressen) == 0:
+            return ""
+        andere = adressen[versuche % len(adressen)]
+        return andere if andere != adresse else ""
 
     @staticmethod
     def _spaeter(folge_id: int, fehler: str) -> datetime:
@@ -159,7 +200,7 @@ class Archivsicherung:
         if erwartet and vorhanden == erwartet:
             return vorhanden                                # schon ganz geladen, nur noch nicht abgelegt
         if shutil.disk_usage(teil.parent).free < max(0, erwartet - vorhanden) + RESERVE:
-            raise _Voruebergehend("Nicht genug Platz im Arbeitsordner")
+            raise _Voruebergehend("Nicht genug Platz im Arbeitsordner", stoerung=False)
         try:
             async with self._client() as client:
                 async with client.stream("GET", adresse, headers={"Range": f"bytes={vorhanden}-"}) as antwort:
@@ -175,12 +216,12 @@ class Archivsicherung:
             return gesamt                                   # schon ganz da
         if antwort.status_code == 416 or (antwort.status_code == 206 and anfang != vorhanden):
             teil.unlink(missing_ok=True)                    # das Archiv setzt hier nicht fort: beim nächsten Mal von vorn
-            raise _Voruebergehend(f"Das Archiv setzt den Abruf nicht fort ({antwort.status_code})")
+            raise _Voruebergehend(f"Das Archiv setzt den Abruf nicht fort ({antwort.status_code})", stoerung=False)
         if antwort.status_code == 404:
             # Gesichert wird nur, was das Verzeichnis des Archivs führt. Ein 404 heißt dann: der Speicher, der die Aufnahme
             # hält, liefert gerade nicht (das Archiv liegt teils auf langsamen oder zeitweise abgeschalteten Speichern;
             # gemessen am 16.12.2026 bei Braincast 16 und 21). Darum später wieder, nie verloren.
-            raise _Voruebergehend("Der Speicher des Archivs liefert die Datei gerade nicht (404), obwohl sein Verzeichnis sie führt")
+            raise _DateiFehlt("Der Speicher des Archivs liefert die Datei gerade nicht (404), obwohl sein Verzeichnis sie führt")
         if antwort.status_code >= 400:
             text = f"Das Archiv antwortet {antwort.status_code}"
             raise (_Voruebergehend if archiv.voruebergehend(antwort.status_code) else _Dauerhaft)(text)
@@ -232,16 +273,27 @@ class Archivsicherung:
                                                 titel=f"Aus dem Archiv sichern: {folge.titel or folge.folge_id}")
         ende = await self._abwarten(auftraege, auftrag.id)
         e = einstellungen_stand()
-        if ende is not None and ende.zustand in ("fehler", "unterbrochen"):
-            self._fehlschlaege += 1
-        elif ende is not None and ende.zustand == "fertig":
+        if ende is not None and ende.zustand == "fertig":
             self._fehlschlaege = 0
+        elif ende is not None and ende.zustand in ("fehler", "unterbrochen") and self._stoerung:
+            self._fehlschlaege += 1
         if self._fehlschlaege >= e.archiv_fehlschlaege:
             self._fehlschlaege = 0
-            await melden("radio.archiv", f"{e.archiv_fehlschlaege} Folgen hintereinander nicht aus dem Archiv gesichert, "
-                                         f"lange Pause ({e.archiv_lange_pause_s // 60} Minuten)")
-            return float(e.archiv_lange_pause_s)
+            await melden("radio.archiv", f"{e.archiv_fehlschlaege} Folgen hintereinander an einer Störung des Archivs "
+                                         "gescheitert; das Sichern wartet, bis es wieder antwortet")
+            await self._stoerung_aussitzen(melden)
         return float(e.archiv_pause_s)
+
+    async def _stoerung_aussitzen(self, melden: Melden) -> None:
+        """Ruhen, bis das Archiv wieder antwortet: nachfragen nach archiv_pruefabstand_s, dann jeweils doppelt so lange,
+        höchstens archiv_lange_pause_s. Eine Nachfrage ist eine einzige kleine Anfrage an den Index."""
+        abstand = float(einstellungen_stand().archiv_pruefabstand_s)
+        while True:
+            await asyncio.sleep(abstand)
+            if await archiv.webarchiv().erreichbar():
+                await melden("radio.archiv", "Das Archiv antwortet wieder; das Sichern geht weiter")
+                return
+            abstand = min(abstand * 2, float(einstellungen_stand().archiv_lange_pause_s))
 
     @staticmethod
     async def _offener(auftraege: Auftraege) -> Auftrag | None:
