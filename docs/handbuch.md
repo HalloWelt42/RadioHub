@@ -226,8 +226,8 @@ Seiten gibt es Seitenquellen: abonniert wird die Adresse der Seite, Abonnieren u
 statt eines Feeds. Bekannt ist CC2 (`https://cc2.tv/daten/20161213180453.php`): welche Folgen es gibt, sagt das
 Dateiverzeichnis des Spiegels, Datum und Themen die Seite (Titel "Folge N - erstes Thema"); eine Folge ohne Eintrag liegt
 zeitlich zwischen ihren Nachbarn. Ebenso das ganze Audioportal freie-radios.net (RAD-177): abonniert wird
-`https://www.freie-radios.net/portal/archiv.php`, die Archivliste nach Beitragsnummer absteigend, 200 Beiträge je Seite,
-rund 450 Seiten. Ein Abruf liest höchstens so viele Seiten wie die Einstellung `seitenquelle_seiten_je_abruf` sagt
+`https://www.freie-radios.net/portal/archiv.php`, die Archivliste nach Beitragsnummer absteigend, 100 Beiträge je Seite (das Portal antwortet sehr ungleich schnell),
+rund 900 Seiten. Das Abonnieren liest nur die erste Seite, jeder weitere Abruf höchstens so viele Seiten wie die Einstellung `seitenquelle_seiten_je_abruf` sagt
 (Vorgabe 10), erst das Neue oben, dann weiter, wo der Bestand endet; so füllt sich das Abo über viele Abrufe. Kennung einer
 Folge ist die Beitragsadresse (`https://www.freie-radios.net/<Nummer>`), der Ton kommt beim Abspielen über
 `download.php?id=<Nummer>`. Beiträge, die nur für Radios freigegeben sind oder zu denen das Portal keine Datei hat, stehen

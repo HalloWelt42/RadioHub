@@ -161,7 +161,10 @@ class CC2Audiosendungen:
 
 FRN_ARCHIV = "https://www.freie-radios.net/portal/archiv.php"
 FRN_BASIS = "https://www.freie-radios.net"
-FRN_JE_SEITE = 200
+FRN_JE_SEITE = 100                 # 200 je Seite brauchen beim Portal zeitweise über 30 s, 100 meist 3 s (gemessen 16.12.2026)
+FRN_FRIST = httpx.Timeout(30.0, read=120.0)
+FRN_VERSUCHE = 2
+FRN_UEBERLAPPUNG = 20               # so viele Beiträge liest der Abruf unten doppelt, falls das Portal welche entfernt hat
 log = logging.getLogger("radiohub.seitenquellen")
 
 _FRN_KARTE = re.compile(r'<div class="card mx-2 my-2">(.*?)</div>\s*</div>', re.S)
@@ -256,8 +259,10 @@ def frn_folgen(beitraege: list[FrnBeitrag]) -> list[dict]:
 
 
 class FreieRadiosPortal:
-    """Alle Beiträge des Portals als ein Abo: die Archivliste nach Kennung absteigend, 200 je Seite. Je Abruf erst das
-    Neue (bis eine Seite nur Bekanntes zeigt), dann weiter ab dem Ende des Bestands; höchstens `seiten` Seiten."""
+    """Alle Beiträge des Portals als ein Abo: die Archivliste nach Kennung absteigend, FRN_JE_SEITE je Seite. Je Abruf
+    erst das Neue (bis eine Seite nur Bekanntes zeigt), dann weiter ab dem Ende des Bestands; höchstens `seiten` Seiten,
+    beim Abonnieren (noch nichts bekannt) nur eine, damit es schnell geht. Das Portal antwortet sehr ungleich schnell:
+    jede Seite hat eine lange Lesefrist und einen zweiten Versuch; scheitert eine trotzdem, bleibt, was gelesen ist."""
     name = "freie-radios.net Portal"
 
     def passt(self, adresse: str) -> bool:
@@ -270,29 +275,38 @@ class FreieRadiosPortal:
     async def lesen(self, client: httpx.AsyncClient, adresse: str, feed_zerlegen: FeedZerleger,
                     bekannt: frozenset[str] = frozenset(), seiten: int = 10) -> Optional[dict]:
         gelesen: list[FrnBeitrag] = []
-        rest = max(1, seiten)
+        rest = max(1, seiten) if bekannt else 1
 
         async def seite(ab: int) -> list[FrnBeitrag] | None:
-            antwort = await client.get(self._seitenadresse(ab), follow_redirects=True)
-            return frn_beitraege(antwort.text) if antwort.status_code == 200 else None
+            for versuch in range(FRN_VERSUCHE):
+                try:
+                    antwort = await client.get(self._seitenadresse(ab), follow_redirects=True, timeout=FRN_FRIST)
+                    if antwort.status_code == 200:
+                        return frn_beitraege(antwort.text)
+                except httpx.HTTPError as f:
+                    log.info("freie-radios.net: Seite ab %d, Versuch %d: %s", ab, versuch + 1, type(f).__name__)
+            return None
 
         # 1. das Neue oben
         ab = 0
+        neu = 0
         while rest > 0:
             teil = await seite(ab)
             rest -= 1
             if teil is None:
                 return None if not gelesen and not bekannt else self._angaben(gelesen)
             gelesen += teil
-            if not teil or all(b.guid in bekannt for b in teil):
+            frisch = sum(b.guid not in bekannt for b in teil)
+            neu += frisch
+            if not teil or not frisch:
                 break
             ab += FRN_JE_SEITE
-        # 2. weiter unten, wo der Bestand endet (eine Seite Überlappung, falls Neues ihn verschoben hat)
-        ab = max(ab + FRN_JE_SEITE, (len(bekannt) // FRN_JE_SEITE - 1) * FRN_JE_SEITE)
+        # 2. weiter unten, wo der Bestand endet: hinter allem Bekannten und dem Neuen von oben, mit etwas Überlappung
+        ab = max(ab + FRN_JE_SEITE, len(bekannt) + neu - FRN_UEBERLAPPUNG)
         while rest > 0 and bekannt:
             teil = await seite(ab)
             rest -= 1
-            if not teil:
+            if not teil:                    # Ende der Liste oder die Seite kam nicht: beim nächsten Abruf weiter
                 break
             gelesen += teil
             ab += FRN_JE_SEITE

@@ -118,18 +118,35 @@ async def test_portal_liest_schrittweise():
         ab = int(request.url.params["dl"])
         abrufe.append(ab)
         oben = gesamt - ab
-        return httpx.Response(200, text=_liste(range(oben, max(0, oben - 200), -1)))
+        return httpx.Response(200, text=_liste(range(oben, max(0, oben - 100), -1)))
 
     client = httpx.AsyncClient(transport=httpx.MockTransport(antwort))
     quelle = seitenquellen.FreieRadiosPortal()
-    erst = await quelle.lesen(client, seitenquellen.FRN_ARCHIV, lambda _: None, frozenset(), 2)
-    assert abrufe == [0, 200] and len(erst["episodes"]) == 400
+    erst = await quelle.lesen(client, seitenquellen.FRN_ARCHIV, lambda _: None, frozenset(), 5)
+    assert abrufe == [0] and len(erst["episodes"]) == 100        # beim Abonnieren nur eine Seite
     bekannt = frozenset(f["guid"] for f in erst["episodes"])
+    abrufe.clear()
+    zweit = await quelle.lesen(client, seitenquellen.FRN_ARCHIV, lambda _: None, bekannt, 3)
+    assert abrufe == [0, 100, 200]                                 # oben nichts Neues, dann weiter unten
+    bekannt |= {f["guid"] for f in zweit["episodes"]}
+    assert len(bekannt) == 300
     abrufe.clear()
     gesamt = 1050                                                   # 50 neue Beiträge oben
     weiter = await quelle.lesen(client, seitenquellen.FRN_ARCHIV, lambda _: None, bekannt, 3)
-    assert abrufe == [0, 200, 400]
+    assert abrufe == [0, 100, 330]                                 # 300 bekannt + 50 neu - 20 Überlappung
     neu = {f["guid"] for f in weiter["episodes"]} - bekannt
-    # das Neue oben (1001 bis 1050) und unten weiter ab dem Ende des Bestands (600 bis 451; die Seite überlappt um 50,
-    # weil das Neue die Liste verschoben hat)
-    assert neu == {f"https://www.freie-radios.net/{k}" for k in [*range(1001, 1051), *range(451, 601)]}
+    # das Neue oben (1001 bis 1050) und unten weiter, wo der Bestand endet (700 bis 621)
+    assert neu == {f"https://www.freie-radios.net/{k}" for k in [*range(1001, 1051), *range(621, 701)]}
+
+
+async def test_portal_behaelt_gelesenes_wenn_eine_seite_scheitert():
+    def antwort(request: httpx.Request) -> httpx.Response:
+        ab = int(request.url.params["dl"])
+        if ab >= 100:
+            raise httpx.ReadTimeout("zu langsam")
+        return httpx.Response(200, text=_liste(range(1000 - ab, 900 - ab, -1)))
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(antwort))
+    bekannt = frozenset({"https://www.freie-radios.net/1"})
+    teil = await seitenquellen.FreieRadiosPortal().lesen(client, seitenquellen.FRN_ARCHIV, lambda _: None, bekannt, 5)
+    assert len(teil["episodes"]) == 100
