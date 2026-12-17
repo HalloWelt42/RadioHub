@@ -6,13 +6,15 @@ Künstler oder Album fehlen). Verlustfreie Formate zuerst, damit die beste Fassu
 (JSON-Zeilen) hält jede Datei mit Größe, Änderungszeit und Ergebnis fest; ein neuer Lauf überspringt, was dort schon steht,
 und macht nach einem Abbruch weiter. Die Quelle wird nur gelesen; Originale räumt der Lauf nie weg.
 
-Die Anmeldung kommt aus der Umgebung (RADIOHUB_SITZUNG, Token einer angemeldeten Sitzung) oder aus einer Datei
-(--sitzung-datei); sie wird nie ausgegeben.
+Anmelden: einmal mit einem Kopplungscode aus der Kellerwolke (Einstellungen, Geräte) koppeln (--koppeln CODE); das Werkzeug
+ist dann ein eigenes Gerät (in der Kellerwolke wieder zu trennen) und legt seinen Token mit Rechten 600 in --sitzung-datei
+ab. Spätere Läufe lesen ihn dort (oder aus RADIOHUB_SITZUNG). Der Token wird nie ausgegeben.
 
     tools/musik_uebernahme.py /Volumes/Backup-Festplatte/Musik --adresse https://radio.pi5.lan \\
         --protokoll ~/.local/state/radiohub/musik-uebernahme.jsonl --sitzung-datei <datei>
     ... --probe 20        nur die ersten 20 offenen Dateien
     ... --stand           nur zählen, was das Protokoll schon hat
+    ... --koppeln CODE    vorher als eigenes Gerät koppeln
 """
 from __future__ import annotations
 
@@ -92,6 +94,19 @@ def senden(client: httpx.Client, adresse: str, quelle: Path, d: Path) -> dict:
     return r.json()
 
 
+def koppeln(adresse: str, code: str, ziel: Path) -> None:
+    """Als Gerät "Musikübernahme" koppeln und den Token geschützt ablegen."""
+    r = httpx.post(f"{adresse}/api/v1/anmeldung/koppeln", json={"code": code.strip(), "name": "Musikübernahme", "art": "browser"},
+                   verify=tls(), timeout=30)
+    if r.status_code != 201:
+        raise SystemExit(f"Koppeln abgewiesen ({r.status_code}): {r.text[:200]}")
+    ziel.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(ziel, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    os.write(fd, r.json()["token"].encode())
+    os.close(fd)
+    print(f"Gekoppelt als Gerät Musikübernahme, Token liegt in {ziel}", flush=True)
+
+
 def main() -> int:
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("quelle", type=Path)
@@ -102,7 +117,12 @@ def main() -> int:
     a.add_argument("--parallel", type=int, default=3)
     a.add_argument("--probe", type=int, default=0)
     a.add_argument("--stand", action="store_true")
+    a.add_argument("--koppeln", metavar="CODE")
     w = a.parse_args()
+    if w.koppeln:
+        if not w.sitzung_datei:
+            a.error("--koppeln braucht --sitzung-datei")
+        koppeln(w.adresse, w.koppeln, w.sitzung_datei)
 
     quelle = w.quelle.resolve()
     alle = dateien(quelle, w.ohne)
