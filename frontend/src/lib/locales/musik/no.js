@@ -132,5 +132,7 @@ export default {
   feld_jahr: "År",
   feld_nummer: "Spor",
   feld_scheibe: "Plate",
-  feld_titel: "Skrivemåte",
+  feld_titel: "Tittel",
+  feld_kuenstler: "Artist",
+  feld_gaeste: "Gjester",
 };

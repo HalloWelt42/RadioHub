@@ -33,9 +33,10 @@ export interface Bereinigung {
   alben_ohne_bild: number; kuenstler_ohne_bild: number; alben: number; abgeglichen: number; vorschlaege: number;
   auftrag_bilder: string | null; auftrag_abgleich: string | null;
 }
-export type Vorschlagsfeld = "jahr" | "nummer" | "scheibe" | "titel";
+export type Vorschlagsfeld = "jahr" | "nummer" | "scheibe" | "titel" | "kuenstler" | "gaeste";
 export interface Aenderung { id: string; feld: Vorschlagsfeld; titel_id: string | null; titel: string; alt: string; neu: string }
-export interface Albumvorschlag { album_id: string; album: string; kuenstler: string; aenderungen: Aenderung[] }
+/** Vorschläge eines Albums oder, für Titel ohne Albumbezug, eines Künstlers (gruppe ist dann seine Kennung) */
+export interface Vorschlagsgruppe { gruppe: string; art: "album" | "kuenstler"; name: string; kuenstler: string; aenderungen: Aenderung[] }
 
 const q = (werte: Record<string, string | number>) => new URLSearchParams(Object.entries(werte).map(([k, v]) => [k, String(v)])).toString();
 const json = (methode: string, daten?: unknown): RequestInit => ({ method: methode, body: daten === undefined ? undefined : JSON.stringify(daten) });
@@ -76,7 +77,7 @@ export const musikquelle = {
   bereinigung: (): Promise<Bereinigung> => api.fetch(`${P}/bereinigung`),
   bilderSuchen: (): Promise<{ id: string }> => api.fetch(`${P}/bilder-suchen`, json("POST")),
   abgleichen: (alle = false): Promise<{ id: string }> => api.fetch(`${P}/abgleichen`, json("POST", { alle })),
-  vorschlaege: (): Promise<Albumvorschlag[]> => api.fetch(`${P}/vorschlaege`),
+  vorschlaege: (): Promise<Vorschlagsgruppe[]> => api.fetch(`${P}/vorschlaege`),
   vorschlaegeAnnehmen: (ids: string[]) => api.fetch(`${P}/vorschlaege/annehmen`, json("POST", { ids })),
   vorschlaegeVerwerfen: (ids: string[]) => api.fetch(`${P}/vorschlaege/verwerfen`, json("POST", { ids })),
   /** Adressen für Bild und Ton (Sitzung über den Keks wie bei den Podcasts) */

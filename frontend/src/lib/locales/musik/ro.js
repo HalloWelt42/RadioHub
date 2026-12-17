@@ -132,5 +132,7 @@ export default {
   feld_jahr: "An",
   feld_nummer: "Piesă",
   feld_scheibe: "Disc",
-  feld_titel: "Scriere",
+  feld_titel: "Titlu",
+  feld_kuenstler: "Artist",
+  feld_gaeste: "Invitați",
 };

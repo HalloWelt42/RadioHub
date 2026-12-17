@@ -132,5 +132,7 @@ export default {
   feld_jahr: "Ano",
   feld_nummer: "Faixa",
   feld_scheibe: "Disco",
-  feld_titel: "Grafia",
+  feld_titel: "Título",
+  feld_kuenstler: "Artista",
+  feld_gaeste: "Convidados",
 };

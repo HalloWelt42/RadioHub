@@ -1,7 +1,7 @@
 // Bereinigung der Musik (RAD-182): Stand (fehlende Bilder, abgeglichene Alben, offene Vorschläge) und die zwei Aufträge,
 // die im Hintergrund laufen (Bilder suchen, Albumangaben abgleichen). Einem schon laufenden folgt die Ansicht beim Öffnen.
 import { hole, type Auftrag } from "appkern-oberflaeche";
-import { musikquelle, type Albumvorschlag, type Bereinigung } from "./quelle";
+import { musikquelle, type Bereinigung, type Vorschlagsgruppe } from "./quelle";
 import { musik } from "./zustand.svelte";
 
 const TAKT_MS = 2000;
@@ -10,7 +10,7 @@ const laeuft = (a: Auftrag | null): boolean => a?.zustand === "wartet" || a?.zus
 
 class Bereinigungsstand {
   stand = $state<Bereinigung | null>(null);
-  vorschlaege = $state<Albumvorschlag[]>([]);
+  vorschlaege = $state<Vorschlagsgruppe[]>([]);
   auftraege = $state<Record<Lauf, Auftrag | null>>({ bilder: null, abgleich: null });
   private uhren: Partial<Record<Lauf, ReturnType<typeof setTimeout>>> = {};
 

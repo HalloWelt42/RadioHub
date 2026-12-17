@@ -132,5 +132,7 @@ export default {
   feld_jahr: "Año",
   feld_nummer: "Pista",
   feld_scheibe: "Disco",
-  feld_titel: "Escritura",
+  feld_titel: "Título",
+  feld_kuenstler: "Artista",
+  feld_gaeste: "Invitados",
 };

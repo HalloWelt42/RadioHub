@@ -132,5 +132,7 @@ export default {
   feld_jahr: "Année",
   feld_nummer: "Piste",
   feld_scheibe: "Disque",
-  feld_titel: "Orthographe",
+  feld_titel: "Titre",
+  feld_kuenstler: "Artiste",
+  feld_gaeste: "Invités",
 };

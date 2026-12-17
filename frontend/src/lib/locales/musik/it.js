@@ -132,5 +132,7 @@ export default {
   feld_jahr: "Anno",
   feld_nummer: "Traccia",
   feld_scheibe: "Disco",
-  feld_titel: "Grafia",
+  feld_titel: "Titolo",
+  feld_kuenstler: "Artista",
+  feld_gaeste: "Ospiti",
 };

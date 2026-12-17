@@ -132,5 +132,7 @@ export default {
   feld_jahr: "Év",
   feld_nummer: "Sáv",
   feld_scheibe: "Lemez",
-  feld_titel: "Írásmód",
+  feld_titel: "Cím",
+  feld_kuenstler: "Előadó",
+  feld_gaeste: "Vendégek",
 };

@@ -132,5 +132,7 @@ export default {
   feld_jahr: "Year",
   feld_nummer: "Track",
   feld_scheibe: "Disc",
-  feld_titel: "Spelling",
+  feld_titel: "Title",
+  feld_kuenstler: "Artist",
+  feld_gaeste: "Guests",
 };

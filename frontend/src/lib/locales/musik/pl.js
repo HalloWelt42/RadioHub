@@ -132,5 +132,7 @@ export default {
   feld_jahr: "Rok",
   feld_nummer: "Ścieżka",
   feld_scheibe: "Płyta",
-  feld_titel: "Pisownia",
+  feld_titel: "Tytuł",
+  feld_kuenstler: "Wykonawca",
+  feld_gaeste: "Goście",
 };

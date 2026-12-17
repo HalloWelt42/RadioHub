@@ -6,6 +6,7 @@ import json
 import re
 from pathlib import Path
 
+from . import dateiname as dateinamen
 from .kodierung import reparieren
 from .schluessel import kuenstler_zerlegen, ohne_spurnummer, titel_zerlegen
 from .modell import Angaben
@@ -51,20 +52,19 @@ def deuten(probe: dict, dateiname: str = "", ordner: tuple[str, ...] = ()) -> An
     rate = _zahl(ton.get("sample_rate")) or None
     kbit = round(_zahl(ton.get("bit_rate") or form.get("bit_rate")) / 1000) or None
     stamm = Path(dateiname).stem
-    titel = tags.get("title", "").strip()
+    titel = dateinamen.ohne_anhaengsel(tags.get("title", ""))
     kuenstler = tags.get("artist", "").strip()
-    if not titel:
-        stamm = re.sub(r"^\d+[\s.\-_]+", "", stamm)
-        if not kuenstler and " - " in stamm:
-            kuenstler, stamm = (t.strip() for t in stamm.split(" - ", 1))
-        titel = stamm.strip()
+    nummer_datei = 0
+    if not titel:   # ohne Angaben gilt der Dateiname (Regeln in dateiname.py)
+        aus_name, titel, nummer_datei = dateinamen.deuten(stamm)
+        kuenstler = kuenstler or aus_name
     kuenstler_ordner = ordner[0] if ordner and not ordner[0].startswith("_") else ""
     kuenstler = kuenstler or (tags.get("album_artist") or tags.get("albumartist") or "").strip() or kuenstler_ordner
     if not tags.get("album", "").strip() and len(ordner) == 2:
         tags["album"] = ordner[1]
     # Spurnummer, die vor dem Künstler steht ("(01) And One"), gehört nicht zum Namen
     kuenstler, nummer_vorn = ohne_spurnummer(kuenstler)
-    nummer = _zahl(tags.get("track")) or nummer_vorn
+    nummer = _zahl(tags.get("track")) or nummer_vorn or nummer_datei
     titel = _ohne_nummer(titel, nummer)
     # Zusätze (RAD-182): Gäste aus Titel und Künstler, Art der Fassung aus dem Titel
     titel, zusatz, gaeste_titel = titel_zerlegen(titel)

@@ -6,46 +6,28 @@ ohne Klammerzusätze, genau gleich bevorzugt) und vergleicht, vorsichtig, weil d
 - Spur und Scheibe: nur, wenn der Albumname genau passt (eine Deluxe-Ausgabe ordnet anders)
 - Schreibweise eines Titels: nur, wenn sie sich bloß in Groß- und Kleinschreibung oder Satzzeichen unterscheidet und
   keine Satzzeichen verliert ("Nothing S Impossible" wird "Nothing's Impossible", "Mirror I: Birth" bleibt)
-Geändert wird nichts von selbst: Unterschiede werden Vorschläge (musik_vorschlag), die man annimmt oder verwirft. Ein
-verworfener Vorschlag kommt beim nächsten Abgleich nicht wieder, solange der Dienst dasselbe sagt.
+Geändert wird nichts von selbst: Unterschiede werden Vorschläge (vorschlaege.py).
 """
 from __future__ import annotations
 
 import asyncio
 import logging
-import uuid
-from typing import Literal, Optional
+from collections import Counter
+from typing import Optional
 
 import httpx
 from appkern.auftraege import Art, Kontext, Phase
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from ...database import db_session
 from . import netzbilder
-from collections import Counter
 
 from .schluessel import schluessel, titel_zerlegen, titelschluessel
+from .vorschlaege import vorschlagen
 
 log = logging.getLogger(__name__)
 
 ART_ABGLEICH = "musik_abgleichen"
-Feld = Literal["jahr", "nummer", "scheibe", "titel"]
-
-
-class Aenderung(BaseModel):
-    id: str
-    feld: Feld
-    titel_id: Optional[str] = None
-    titel: str = Field("", description="Name des Titels (leer beim Jahr des Albums)")
-    alt: str
-    neu: str
-
-
-class Albumvorschlag(BaseModel):
-    album_id: str
-    album: str
-    kuenstler: str
-    aenderungen: list[Aenderung]
 
 
 class AbgleichEingabe(BaseModel):
@@ -57,20 +39,6 @@ class AbgleichErgebnis(BaseModel):
     geprueft: int
     gefunden: int
     vorschlaege: int
-
-
-def _vorschlagen(conn, album_id: str, titel_id: Optional[str], feld: str, alt: str, neu: str) -> bool:
-    """Neuer oder geänderter Vorschlag; ein verworfener mit demselben Wert bleibt verworfen."""
-    da = conn.execute("SELECT id, neu, stand FROM musik_vorschlag WHERE album_id = ? AND titel_id IS ? AND feld = ?",
-                      (album_id, titel_id, feld)).fetchone()
-    if da and da["neu"] == neu:
-        return False
-    if da:
-        conn.execute("UPDATE musik_vorschlag SET alt = ?, neu = ?, stand = 'offen' WHERE id = ?", (alt, neu, da["id"]))
-    else:
-        conn.execute("INSERT INTO musik_vorschlag (id, album_id, titel_id, feld, alt, neu) VALUES (?, ?, ?, ?, ?, ?)",
-                     (uuid.uuid4().hex, album_id, titel_id, feld, alt, neu))
-    return True
 
 
 def _zeichen(text: str) -> Counter[str]:
@@ -91,7 +59,7 @@ def vergleichen(album_id: str, jahr: Optional[int], spuren: list[dict], genau: b
         if a is None:
             return 0
         if jahr and (not a["jahr"] or jahr < a["jahr"]):
-            neu += _vorschlagen(conn, album_id, None, "jahr", str(a["jahr"] or ""), str(jahr))
+            neu += vorschlagen(conn, album_id, None, "jahr", str(a["jahr"] or ""), str(jahr))
         nach_schluessel = {titelschluessel(titel_zerlegen(s.get("title") or "")[0]): s for s in spuren}
         for p in conn.execute("""SELECT p.titel_id, p.scheibe, p.nummer, t.titel, t.schluessel FROM musik_albumplatz p
                                  JOIN musik_titel t ON t.id = p.titel_id WHERE p.album_id = ?""", (album_id,)).fetchall():
@@ -100,56 +68,13 @@ def vergleichen(album_id: str, jahr: Optional[int], spuren: list[dict], genau: b
                 continue
             nummer, scheibe = int(s.get("track_position") or 0), int(s.get("disk_number") or 1)
             if genau and nummer and nummer != p["nummer"]:
-                neu += _vorschlagen(conn, album_id, p["titel_id"], "nummer", str(p["nummer"] or ""), str(nummer))
+                neu += vorschlagen(conn, album_id, p["titel_id"], "nummer", str(p["nummer"] or ""), str(nummer))
             if genau and scheibe != p["scheibe"]:
-                neu += _vorschlagen(conn, album_id, p["titel_id"], "scheibe", str(p["scheibe"]), str(scheibe))
+                neu += vorschlagen(conn, album_id, p["titel_id"], "scheibe", str(p["scheibe"]), str(scheibe))
             name = titel_zerlegen(s.get("title") or "")[0]
             if bessere_schreibweise(p["titel"], name):
-                neu += _vorschlagen(conn, album_id, p["titel_id"], "titel", p["titel"], name)
+                neu += vorschlagen(conn, album_id, p["titel_id"], "titel", p["titel"], name)
     return neu
-
-
-def vorschlaege() -> list[Albumvorschlag]:
-    with db_session() as conn:
-        zeilen = conn.execute("""SELECT v.id, v.album_id, v.titel_id, v.feld, v.alt, v.neu, a.titel AS album,
-                                        COALESCE(k.name, '') AS kuenstler, COALESCE(t.titel, '') AS titel
-                                 FROM musik_vorschlag v JOIN musik_album a ON a.id = v.album_id
-                                 LEFT JOIN musik_kuenstler k ON k.id = a.kuenstler_id
-                                 LEFT JOIN musik_titel t ON t.id = v.titel_id
-                                 LEFT JOIN musik_albumplatz p ON p.album_id = v.album_id AND p.titel_id = v.titel_id
-                                 WHERE v.stand = 'offen'
-                                 ORDER BY k.sortname, a.titel, v.titel_id IS NOT NULL, p.scheibe, p.nummer, v.feld""").fetchall()
-    alben: dict[str, Albumvorschlag] = {}
-    for z in zeilen:
-        a = alben.setdefault(z["album_id"], Albumvorschlag(album_id=z["album_id"], album=z["album"], kuenstler=z["kuenstler"],
-                                                           aenderungen=[]))
-        a.aenderungen.append(Aenderung(id=z["id"], feld=z["feld"], titel_id=z["titel_id"], titel=z["titel"], alt=z["alt"], neu=z["neu"]))
-    return list(alben.values())
-
-
-def annehmen(ids: list[str]) -> int:
-    """Vorschläge übernehmen; liefert, wie viele es waren."""
-    with db_session() as conn:
-        n = 0
-        for v in conn.execute(f"SELECT * FROM musik_vorschlag WHERE stand = 'offen' AND id IN ({','.join('?' * len(ids))})",
-                              ids).fetchall():
-            if v["feld"] == "jahr":
-                conn.execute("UPDATE musik_album SET jahr = ? WHERE id = ?", (int(v["neu"]), v["album_id"]))
-            elif v["feld"] in ("nummer", "scheibe"):
-                conn.execute(f"UPDATE musik_albumplatz SET {v['feld']} = ? WHERE album_id = ? AND titel_id = ?",
-                             (int(v["neu"]), v["album_id"], v["titel_id"]))
-            else:
-                conn.execute("UPDATE musik_titel SET titel = ?, schluessel = ? WHERE id = ?",
-                             (v["neu"], titelschluessel(v["neu"]), v["titel_id"]))
-            conn.execute("DELETE FROM musik_vorschlag WHERE id = ?", (v["id"],))
-            n += 1
-    return n
-
-
-def verwerfen(ids: list[str]) -> int:
-    with db_session() as conn:
-        return conn.execute(f"UPDATE musik_vorschlag SET stand = 'verworfen' WHERE stand = 'offen' AND id IN ({','.join('?' * len(ids))})",
-                            ids).rowcount
 
 
 def zu_pruefen(alle: bool) -> list[tuple[str, str, str]]:

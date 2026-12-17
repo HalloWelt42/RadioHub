@@ -335,21 +335,31 @@ def test_zusaetze_beim_uebernehmen(client, tmp_path):
     assert zusaetze == ["", "Radio Edit"]
 
 
-def test_zusaetze_im_bestand_trennen(client, tmp_path):
-    from app.services.musik import bestand
+def test_bestand_pruefen_schlaegt_vor_und_aendert_erst_beim_annehmen(client, tmp_path):
+    from app.services.musik import bestand, pruefung, vorschlaege
     a = _hoch(client, _ton(tmp_path / "a.mp3", kuenstler="Nena", titel="Leuchtturm", sekunden=4))
-    with db_session() as conn:   # so stand es vor der Trennung in der Sammlung
+    with db_session() as conn:   # so stand es vor den neuen Regeln in der Sammlung
         kid, sch = bestand.kuenstler_fuer(conn, "Nena feat. Udo")
         alt, _ = bestand.titel_fuer(conn, kid, sch, "Leuchtturm", 4)
         conn.execute("UPDATE musik_titel SET titel = 'Leuchtturm (Remastered 2009)', schluessel = 'x', gespielt = 3 WHERE id = ?", (alt,))
         conn.execute("""INSERT INTO musik_fassung (id, titel_id, pfad, pruefsumme, format, groesse) VALUES ('f2', ?, 'Musik/x.mp3', 's2', 'MP3', 1)""", (alt,))
-    assert bestand.zusaetze_trennen() >= 2
-    assert bestand.zusaetze_trennen() == 0                               # nichts mehr zu tun
+        uid, usch = bestand.kuenstler_fuer(conn, "Unbekannt")
+        bestand.titel_fuer(conn, uid, usch, "Alison Wonderland \u2013 Run (Official Video) (192 kbit_s)", 100)
+    assert pruefung.bestand_pruefen() == 5          # Künstler, Titel, Gast; Künstler und Titel des Unbekannten
+    assert pruefung.bestand_pruefen() == 0          # nichts doppelt
+    with db_session() as conn:                     # noch nichts geändert
+        assert conn.execute("SELECT COUNT(*) FROM musik_titel").fetchone()[0] == 3
+    gruppen = client.get("/api/musik/vorschlaege").json()
+    ids = [x["id"] for g in gruppen for x in g["aenderungen"]]
+    assert {x["neu"] for g in gruppen for x in g["aenderungen"]} == {"Nena", "Leuchtturm", "Udo", "Alison Wonderland", "Run"}
+    assert client.post("/api/musik/vorschlaege/annehmen", json={"ids": ids}).status_code == 200
     with db_session() as conn:
-        zeilen = conn.execute("SELECT id, titel, gaeste, gespielt FROM musik_titel").fetchall()
-        assert [(z["id"], z["titel"], z["gespielt"]) for z in zeilen] == [(a["titel_id"], "Leuchtturm", 3)]
+        zeilen = conn.execute("SELECT t.id, t.titel, t.gaeste, t.gespielt, k.name FROM musik_titel t JOIN musik_kuenstler k ON k.id = t.kuenstler_id ORDER BY k.name").fetchall()
+        assert [(z["titel"], z["name"]) for z in zeilen] == [("Run", "Alison Wonderland"), ("Leuchtturm", "Nena")]
+        assert zeilen[1]["id"] == a["titel_id"] and zeilen[1]["gespielt"] == 3 and zeilen[1]["gaeste"] == "Udo"
         assert conn.execute("SELECT zusatz FROM musik_fassung WHERE id = 'f2'").fetchone()[0] == "Remastered 2009"
-        assert conn.execute("SELECT COUNT(*) FROM musik_kuenstler").fetchone()[0] == 1
+        assert sorted(z[0] for z in conn.execute("SELECT name FROM musik_kuenstler")) == ["Alison Wonderland", "Nena"]
+    assert vorschlaege.offen() == 0
 
 
 def test_bilder_aus_dem_netz(client, tmp_path, monkeypatch):
@@ -439,9 +449,28 @@ def test_spurnummer_vor_dem_kuenstler(client, tmp_path):
             tid, _ = bestand.titel_fuer(conn, kid, sch, titel, 100)
             aid = bestand.album_fuer(conn, "The Captain And The Kid", kid, sch, 2006)
             bestand.platz_setzen(conn, aid, tid, 1, 0)
-    assert bestand.zusaetze_trennen() >= 3
+    from app.services.musik import pruefung, vorschlaege
+    assert pruefung.bestand_pruefen() >= 2
+    vorschlaege.annehmen([x.id for g in vorschlaege.liste() for x in g.aenderungen])
     with db_session() as conn:
         assert sorted(z[0] for z in conn.execute("SELECT name FROM musik_kuenstler")) == ["And One", "Elton John"]
         alben = conn.execute("SELECT id FROM musik_album WHERE titel = 'The Captain And The Kid'").fetchall()
         assert len(alben) == 1
         assert sorted(z[0] for z in conn.execute("SELECT nummer FROM musik_albumplatz WHERE album_id = ?", (alben[0][0],))) == [3, 4]
+
+
+@pytest.mark.parametrize("stamm, erwartet", [
+    ("Alison Wonderland \u2013 Run (Official Video) (192 kbit_s)", ("Alison Wonderland", "Run", 0)),
+    ("and one- no song for you (256 kbit_s)", ("and one", "no song for you", 0)),
+    ("Adel Tawil _Unsere Lieder_ (Lyric Video) (192 kbit_s)", ("Adel Tawil", "Unsere Lieder", 0)),
+    ("ANNA LOOS \u2013 Das alles geht hier (Offizielles Video) (192 kbit", ("ANNA LOOS", "Das alles geht hier", 0)),
+    ("5 Seconds Of Summer - Hey Everybody! (192 kbit_s)", ("5 Seconds Of Summer", "Hey Everybody!", 0)),
+    ("50 Cent - Candy Shop", ("50 Cent", "Candy Shop", 0)),
+    ("07 - Depeche Mode - Halo", ("Depeche Mode", "Halo", 7)),
+    ("03 Depeche Mode - Enjoy the Silence", ("Depeche Mode", "Enjoy the Silence", 3)),
+    ("12 Halo", ("", "Halo", 12)),
+    ("Jay-Z", ("", "Jay-Z", 0)),
+])
+def test_dateiname_deuten(stamm, erwartet):
+    from app.services.musik.dateiname import deuten as aus_dateiname
+    assert aus_dateiname(stamm) == erwartet

@@ -132,5 +132,7 @@ export default {
   feld_jahr: "Jaar",
   feld_nummer: "Nummer",
   feld_scheibe: "Schijf",
-  feld_titel: "Spelling",
+  feld_titel: "Titel",
+  feld_kuenstler: "Artiest",
+  feld_gaeste: "Gasten",
 };

@@ -132,5 +132,7 @@ export default {
   feld_jahr: "Yıl",
   feld_nummer: "Parça",
   feld_scheibe: "Disk",
-  feld_titel: "Yazım",
+  feld_titel: "Başlık",
+  feld_kuenstler: "Sanatçı",
+  feld_gaeste: "Konuklar",
 };

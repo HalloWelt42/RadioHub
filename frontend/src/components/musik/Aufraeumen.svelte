@@ -93,9 +93,10 @@
     <div class="mu-abschnitt" style="margin-top:14px"><h3>{t("musik.vorschlaege")} · {vorschlagszahl}</h3>
       <span class="mu-akt"><button type="button" class="rund" title={t("musik.alleAnnehmen")} aria-label={t("musik.alleAnnehmen")}
         onclick={() => entscheiden(true, bereinigung.vorschlaege.flatMap((a) => a.aenderungen.map((x) => x.id)))}><i class="fa-solid fa-check-double"></i></button></span></div>
-    {#each bereinigung.vorschlaege as a (a.album_id)}
+    {#each bereinigung.vorschlaege as a (a.art + a.gruppe)}
       <div class="mu-gruppe">
-        <div class="mu-z"><button type="button" class="mu-chip link mu-kopf-zurueck" style="padding:0;background:none" onclick={() => actions.navigateTo(`/musik/album/${a.album_id}`)}><b>{a.kuenstler} - {a.album}</b></button>
+        <div class="mu-z"><button type="button" class="mu-chip link mu-kopf-zurueck" style="padding:0;background:none"
+          onclick={() => actions.navigateTo(a.art === "album" ? `/musik/album/${a.gruppe}` : `/musik/kuenstler/${a.gruppe}`)}><b>{a.art === "album" && a.kuenstler ? `${a.kuenstler} - ${a.name}` : a.name}</b></button>
           <span class="mu-akt">
             <button type="button" class="rund" title={t("musik.annehmen")} aria-label={t("musik.annehmen")} onclick={() => entscheiden(true, a.aenderungen.map((x) => x.id))}><i class="fa-solid fa-check"></i></button>
             <button type="button" class="rund" title={t("musik.verwerfen")} aria-label={t("musik.verwerfen")} onclick={() => entscheiden(false, a.aenderungen.map((x) => x.id))}><i class="fa-solid fa-xmark"></i></button>

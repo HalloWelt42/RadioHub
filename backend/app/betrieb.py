@@ -40,6 +40,7 @@ from .services.aufnahmen import aufnahmen
 from .services.musik import bestand as musikbestand
 from .services.musik import liedtext as musikliedtext
 from .services.musik import abgleich as musikabgleich
+from .services.musik import pruefung as musikpruefung
 from .services.musik import netzbilder as musiknetzbilder
 from .services.empfang import empfaenge, mitschnitte_raeumen
 from .services.folgentranskript import folgentranskripte
@@ -133,8 +134,8 @@ class Radiobetrieb(Begleiter):
         aufnahmen.aufraeumen()          # alte Arbeitskopien
         if repariert := await asyncio.to_thread(musikbestand.namen_reparieren):   # falsch gelesene Zeichen (RAD-182)
             await self._eintragen("radio.musik", f"{repariert} Namen der Musik mit falsch gelesenen Zeichen gerichtet")
-        if getrennt := await asyncio.to_thread(musikbestand.zusaetze_trennen):   # feat. und Fassungszusätze (RAD-182)
-            await self._eintragen("radio.musik", f"{getrennt} Künstler und Titel der Musik von Zusätzen getrennt")
+        if vorgeschlagen := await asyncio.to_thread(musikpruefung.bestand_pruefen):   # nur Vorschläge, ändert nichts (RAD-182)
+            await self._eintragen("radio.musik", f"{vorgeschlagen} neue Vorschläge zur Bereinigung der Musik")
         messung.lage = rec_manager.messlage
         self._aufgaben = [asyncio.create_task(messung.laufen(), name="messung"),
                           asyncio.create_task(self._podcasts_abrufen(), name="podcast-abruf"),

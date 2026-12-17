@@ -300,14 +300,18 @@ Zeile ist hervorgehoben und bleibt in der Mitte, ein Tipp auf eine Zeile springt
 (eingebetteter Text in den ersten Bytes der besten Fassung) oder vom Liedtextdienst der Einstellungen (Dienste,
 "Liedtextdienst", frei ohne Schlüssel; leer heißt nur Texte aus den Dateien), gemerkt in `musik_liedtext`, auch wenn
 nichts gefunden wurde; "Neu suchen" fragt erneut (`GET /api/musik/titel/<id>/liedtext?neu=true`). Texte ohne Zeitmarken
-stehen still da. Bereinigung: Beim Übernehmen und einmal beim Start für den Bestand trennt RadioHub Zusätze ab. "feat. X"
-in Titel oder Künstler wird zu Gästen des Titels (angezeigt als "mit X"), "Remastered", "Radio Edit", "Single Version"
-und ähnliche werden zur Art der Fassung desselben Titels (Spalte `zusatz` der Fassung, auch bei anderer Länge). Live,
-Remix und Akustik bleiben eigene Titel. An Album und Künstler sucht die Lupe Bilder im Netz zur Wahl, passende zuerst
+stehen still da. Bereinigung: Beim Übernehmen trennt RadioHub Zusätze ab. "feat. X" in Titel oder Künstler wird zu
+Gästen des Titels (angezeigt als "mit X"), "Remastered", "Radio Edit", "Single Version" und ähnliche werden zur Art der
+Fassung desselben Titels (Spalte `zusatz` der Fassung, auch bei anderer Länge); Live, Remix und Akustik bleiben eigene
+Titel. Eine Spurnummer vor dem Künstler ("(01) And One", "004 Elton John") wird zur Spur. Dateien ohne Angaben deutet
+RadioHub nach dem Namen (`services/musik/dateiname.py`): Datenrate und Videovermerke fallen weg, Künstler und Titel
+trennt ein Strich (auch der lange). Den vorhandenen Bestand ändert RadioHub nie von selbst: Beim Start prüft es ihn
+nach denselben Regeln und legt Unterschiede als Vorschläge ab (`POST /api/musik/bestand-pruefen` auf Wunsch). An Album und Künstler sucht die Lupe Bilder im Netz zur Wahl, passende zuerst
 markiert (Musikdienst, Katalog, Wikipedia, ohne Schlüssel; Vorschau über die eigene App). Unter Aufräumen, Bereinigung,
 laufen zwei Aufträge: "Fehlende Bilder suchen" übernimmt nur Cover und Künstlerbilder, bei denen Künstler und Album
 eindeutig passen; "Albumangaben abgleichen" vergleicht Jahr, Spur und Schreibweise mit dem Musikdienst und legt
-Unterschiede als Vorschläge ab, die man einzeln, je Album oder alle annimmt oder verwirft. Vorgeschlagen wird nur ein
+Unterschiede als Vorschläge ab. Alle Vorschläge (Abgleich und Prüfung) stehen dort je Album oder Künstler und werden
+einzeln, je Gruppe oder alle angenommen oder verworfen; beim Annehmen gehen gleiche Titel und Alben ineinander auf. Vorgeschlagen wird nur ein
 früheres Jahr, Spurnummern nur bei genau gleichem Albumnamen, Schreibweisen nur ohne verlorene Satzzeichen; Verworfenes
 kommt nicht wieder. MIDI gehört nicht zur Musik
 und hat einen eigenen Bereich.

@@ -817,7 +817,7 @@ CREATE TABLE musik_liedtext (
 """
 
 # Bereinigung der Musik (RAD-182, 17.12.2026): eigene Künstlerbilder, Gäste eines Titels (feat.), Zusatz einer Fassung
-# (Remastered, Radio Edit), Vorschläge aus dem Abgleich der Albumangaben
+# (Remastered, Radio Edit), Vorschläge aus Abgleich und Prüfung des Bestands (geändert wird erst beim Annehmen)
 STUFE_28 = """
 CREATE TABLE musik_kuenstlerbild (
     kuenstler_id TEXT PRIMARY KEY REFERENCES musik_kuenstler(id) ON DELETE CASCADE,
@@ -828,9 +828,9 @@ ALTER TABLE musik_titel ADD COLUMN gaeste TEXT NOT NULL DEFAULT '';
 ALTER TABLE musik_fassung ADD COLUMN zusatz TEXT NOT NULL DEFAULT '';
 CREATE TABLE musik_vorschlag (
     id TEXT PRIMARY KEY,
-    album_id TEXT NOT NULL REFERENCES musik_album(id) ON DELETE CASCADE,
+    album_id TEXT REFERENCES musik_album(id) ON DELETE CASCADE,
     titel_id TEXT REFERENCES musik_titel(id) ON DELETE CASCADE,
-    feld TEXT NOT NULL CHECK (feld IN ('jahr', 'nummer', 'scheibe', 'titel')),
+    feld TEXT NOT NULL CHECK (feld IN ('jahr', 'nummer', 'scheibe', 'titel', 'kuenstler', 'gaeste')),
     alt TEXT NOT NULL,
     neu TEXT NOT NULL,
     stand TEXT NOT NULL DEFAULT 'offen' CHECK (stand IN ('offen', 'verworfen')),

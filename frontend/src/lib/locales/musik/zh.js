@@ -132,5 +132,7 @@ export default {
   feld_jahr: "年份",
   feld_nummer: "音轨",
   feld_scheibe: "碟",
-  feld_titel: "写法",
+  feld_titel: "标题",
+  feld_kuenstler: "艺人",
+  feld_gaeste: "客串",
 };

@@ -132,5 +132,7 @@ export default {
   feld_jahr: "Rok",
   feld_nummer: "Stopa",
   feld_scheibe: "Disk",
-  feld_titel: "Zápis",
+  feld_titel: "Názov",
+  feld_kuenstler: "Interpret",
+  feld_gaeste: "Hostia",
 };

@@ -132,5 +132,7 @@ export default {
   feld_jahr: "Vuosi",
   feld_nummer: "Raita",
   feld_scheibe: "Levy",
-  feld_titel: "Kirjoitusasu",
+  feld_titel: "Nimi",
+  feld_kuenstler: "Artisti",
+  feld_gaeste: "Vieraat",
 };

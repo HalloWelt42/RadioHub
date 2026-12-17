@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 from ..ablage.wiedergabe import ausliefern
 from ..config import get_arbeit_dir
 from ..database import db_session
-from ..services.musik import abgleich, bestand, liedtext, netzbilder, uebernahme
+from ..services.musik import abgleich, bestand, liedtext, netzbilder, pruefung, uebernahme, vorschlaege
 from ..services.musik.liedtext import Liedtext
 from ..services.musik.bestand import MusikFehler
 from ..services.musik.modell import (Album, AlbumMitTiteln, Doppel, Ergebnis, Fassung, Folge, Kuenstler, KuenstlerSeite, Liste, ListeMitTiteln,
@@ -352,8 +352,15 @@ async def abgleichen(request: Request, eingabe: abgleich.AbgleichEingabe) -> Auf
 
 
 @router.get("/vorschlaege")
-def vorschlaege() -> list[abgleich.Albumvorschlag]:
-    return abgleich.vorschlaege()
+def vorschlagsliste() -> list[vorschlaege.Vorschlagsgruppe]:
+    return vorschlaege.liste()
+
+
+@router.post("/bestand-pruefen")
+def bestand_pruefen() -> Ok:
+    """Den Bestand nach den Regeln der Übernahme prüfen; Unterschiede werden Vorschläge (ändert nichts)."""
+    pruefung.bestand_pruefen()
+    return Ok()
 
 
 class Vorschlagswahl(BaseModel):
@@ -362,13 +369,13 @@ class Vorschlagswahl(BaseModel):
 
 @router.post("/vorschlaege/annehmen")
 def vorschlaege_annehmen(wahl: Vorschlagswahl) -> Ok:
-    abgleich.annehmen(wahl.ids)
+    vorschlaege.annehmen(wahl.ids)
     return Ok()
 
 
 @router.post("/vorschlaege/verwerfen")
 def vorschlaege_verwerfen(wahl: Vorschlagswahl) -> Ok:
-    abgleich.verwerfen(wahl.ids)
+    vorschlaege.verwerfen(wahl.ids)
     return Ok()
 
 

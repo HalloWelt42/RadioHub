@@ -132,5 +132,7 @@ export default {
   feld_jahr: "Год",
   feld_nummer: "Дорожка",
   feld_scheibe: "Диск",
-  feld_titel: "Написание",
+  feld_titel: "Название",
+  feld_kuenstler: "Исполнитель",
+  feld_gaeste: "Гости",
 };

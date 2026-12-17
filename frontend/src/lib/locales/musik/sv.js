@@ -132,5 +132,7 @@ export default {
   feld_jahr: "År",
   feld_nummer: "Spår",
   feld_scheibe: "Skiva",
-  feld_titel: "Stavning",
+  feld_titel: "Titel",
+  feld_kuenstler: "Artist",
+  feld_gaeste: "Gäster",
 };

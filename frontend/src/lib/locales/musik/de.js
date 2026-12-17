@@ -132,5 +132,7 @@ export default {
   feld_jahr: "Jahr",
   feld_nummer: "Spur",
   feld_scheibe: "CD",
-  feld_titel: "Schreibweise",
+  feld_titel: "Titel",
+  feld_kuenstler: "Künstler",
+  feld_gaeste: "Gäste",
 };

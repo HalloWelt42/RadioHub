@@ -132,5 +132,7 @@ export default {
   feld_jahr: "年",
   feld_nummer: "トラック",
   feld_scheibe: "ディスク",
-  feld_titel: "表記",
+  feld_titel: "タイトル",
+  feld_kuenstler: "アーティスト",
+  feld_gaeste: "ゲスト",
 };

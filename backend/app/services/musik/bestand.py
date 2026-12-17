@@ -12,7 +12,7 @@ from ...database import db_session
 from .modell import (Album, AlbumMitTiteln, Doppel, Fassung, Kuenstler, KuenstlerSeite, Liste, ListeMitTiteln, OffeneZuordnung,
                      Schreibweise, Sperre, Stand, Titel)
 from .kodierung import reparieren
-from .schluessel import kuenstler_zerlegen, ohne_spurnummer, schluessel, sortname, sperrschluessel, titel_zerlegen, titelschluessel
+from .schluessel import schluessel, sortname, sperrschluessel, titelschluessel
 
 #: Ein Titel gleichen Namens beim selben Künstler gilt als derselbe, wenn die Längen höchstens so weit auseinander liegen
 DAUER_SPIEL_S = 4.0
@@ -374,7 +374,7 @@ def fassung(fassung_id: str) -> Fassung:
 
 # ----- Ändern ----------------------------------------------------------------------------------------------------------
 
-def _aufraeumen(conn: sqlite3.Connection) -> None:
+def aufraeumen(conn: sqlite3.Connection) -> None:
     """Alben ohne Titel und Künstler ohne Titel, Alben und Schreibweisen von Hand verschwinden."""
     conn.execute("DELETE FROM musik_album WHERE id NOT IN (SELECT album_id FROM musik_albumplatz)")
     conn.execute("""DELETE FROM musik_kuenstler WHERE id NOT IN (SELECT kuenstler_id FROM musik_titel)
@@ -419,54 +419,6 @@ def titel_vereinen(conn: sqlite3.Connection, von: str, nach: str) -> None:
     conn.execute("DELETE FROM musik_titel WHERE id = ?", (von,))
 
 
-def zusaetze_trennen() -> int:
-    """Zusätze in vorhandenen Namen trennen (RAD-182), wie es die Übernahme bei neuen Dateien tut: "A feat. B" als
-    Künstler wird A (die Schreibweise zeigt künftig auf A), Gäste und Art der Fassung ("(Remastered 2009)") verlassen
-    den Titel; ein so frei gewordener Titel geht in den gleichnamigen des Künstlers auf, wenn er eine Fassung ist oder
-    gleich lang. Liefert, wie viele Künstler und Titel sich geändert haben; ändert nichts, wenn alles getrennt ist."""
-    geaendert = 0
-    with db_session() as conn:
-        for k in conn.execute("SELECT id, name FROM musik_kuenstler").fetchall():
-            ohne, nummer = ohne_spurnummer(k["name"])
-            haupt, gast = kuenstler_zerlegen(ohne)
-            if not (gast or nummer) or not haupt:
-                continue
-            hid, _ = kuenstler_fuer(conn, haupt)
-            if hid == k["id"]:
-                continue
-            if nummer:   # die Nummer war die Spur: wo ein Titel dieses Eintrags ohne Spurnummer auf einem Album steht
-                conn.execute("""UPDATE musik_albumplatz SET nummer = ? WHERE nummer = 0
-                                AND titel_id IN (SELECT id FROM musik_titel WHERE kuenstler_id = ?)""", (nummer, k["id"]))
-            conn.execute("UPDATE musik_titel SET kuenstler_id = ?, gaeste = CASE WHEN gaeste = '' THEN ? ELSE gaeste END "
-                         "WHERE kuenstler_id = ?", (hid, gast, k["id"]))
-            conn.execute("UPDATE musik_album SET kuenstler_id = ? WHERE kuenstler_id = ?", (hid, k["id"]))
-            conn.execute("UPDATE musik_schreibweise SET kuenstler_id = ? WHERE kuenstler_id = ?", (hid, k["id"]))
-            geaendert += 1
-        geaendert += alben_vereinen(conn)
-        for t in conn.execute("SELECT id, kuenstler_id, titel, schluessel, gaeste, dauer_s FROM musik_titel").fetchall():
-            grund, zusatz, gaeste = titel_zerlegen(t["titel"])
-            if zusatz:
-                conn.execute("UPDATE musik_fassung SET zusatz = ? WHERE titel_id = ? AND zusatz = ''", (zusatz, t["id"]))
-            sch = titelschluessel(grund)
-            ziel = None
-            for z in conn.execute("""SELECT id, dauer_s, EXISTS (SELECT 1 FROM musik_fassung f WHERE f.titel_id = musik_titel.id
-                                       AND f.zusatz <> '') AS fassung FROM musik_titel
-                                     WHERE kuenstler_id = ? AND schluessel = ? AND id <> ?""", (t["kuenstler_id"], sch, t["id"])):
-                if zusatz or z["fassung"] or not t["dauer_s"] or not z["dauer_s"] or abs(z["dauer_s"] - t["dauer_s"]) <= DAUER_SPIEL_S:
-                    ziel = z["id"]
-                    break
-            if ziel and (zusatz or grund != t["titel"] or sch == t["schluessel"]):
-                titel_vereinen(conn, t["id"], ziel)
-                geaendert += 1
-            elif grund != t["titel"] or (gaeste and not t["gaeste"]):
-                conn.execute("UPDATE musik_titel SET titel = ?, schluessel = ?, gaeste = CASE WHEN gaeste = '' THEN ? ELSE gaeste END "
-                             "WHERE id = ?", (grund, sch, gaeste, t["id"]))
-                geaendert += 1
-        if geaendert:
-            _aufraeumen(conn)
-    return geaendert
-
-
 def namen_reparieren() -> int:
     """Namen mit falsch gelesenen Zeichen (kodierung.reparieren) in Künstlern, Schreibweisen, Alben und Titeln richten;
     liefert, wie viele Einträge sich geändert haben. Wird eine Schreibweise dabei zu einer schon bekannten, gehen ihre
@@ -503,7 +455,7 @@ def namen_reparieren() -> int:
                 geaendert += 1
                 conn.execute("UPDATE musik_titel SET titel = ?, schluessel = ? WHERE id = ?", (titel, titelschluessel(titel), t["id"]))
         if geaendert:
-            _aufraeumen(conn)
+            aufraeumen(conn)
     return geaendert
 
 
@@ -537,7 +489,7 @@ def zuordnen(text: str, kuenstler_id: Optional[str]) -> KuenstlerSeite:
         if da and da["kuenstler_id"] != kuenstler_id:
             conn.execute("""DELETE FROM musik_kuenstler WHERE id = ? AND id NOT IN (SELECT kuenstler_id FROM musik_schreibweise)""",
                          (da["kuenstler_id"],))
-        _aufraeumen(conn)
+        aufraeumen(conn)
     return kuenstler_seite(kuenstler_id)
 
 
@@ -551,7 +503,7 @@ def titel_entfernen(titel_id: str) -> list[str]:
             raise MusikFehler("Titel nicht gefunden", 404)
         fass = conn.execute("SELECT pfad FROM musik_fassung WHERE titel_id = ?", (titel_id,)).fetchall()
         conn.execute("DELETE FROM musik_titel WHERE id = ?", (titel_id,))
-        _aufraeumen(conn)
+        aufraeumen(conn)
     return [f["pfad"] for f in fass]
 
 
