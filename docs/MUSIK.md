@@ -65,7 +65,9 @@ vor; Alben, Künstlerseiten, Best-of und Wiedergabelisten verweisen nur auf sie.
 ## Entwürfe (Stufe 1)
 
 Entwurf 01 (Nummern 1 bis 8) am 17.12.2026 abgenommen: "Passt so". Bilder und Skript in
-00_Private/Entwürfe/RadioHub/RAD-182 Musik/01, an RAD-182. Offen ist nur Nummer 9 (Telefon).
+00_Private/Entwürfe/RadioHub/RAD-182 Musik/01, an RAD-182. Entwurf 02 (Ordner 02) ersetzt Nummer 4, die Zuordnung: links offene Namen als Karten, rechts Künstler als
+Ablagefächer, Ziehen und Ablegen oder Vorschlag mit Haken. Farbmarken sind überall seitliche Schlitz-LEDs wie in den
+Tasten. Abgenommen am 17.12.2026. Offen ist nur Nummer 9 (Telefon).
 
 1. Musik, Übersicht: Künstler, Alben, Titel, Listen, MIDI als Reiter; Suche; Stand der Sammlung.
 2. Künstlerseite: Bild und Angaben, Top-Titel, Best-of, Studioalben in richtiger Reihenfolge, Schreibweisen.
