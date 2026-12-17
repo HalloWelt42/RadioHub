@@ -130,7 +130,7 @@
 .mu-zeile, .mu-titelzeile { cursor: default; }
 .mu-zeile.spielt, .mu-titelzeile.spielt { background: color-mix(in srgb, var(--akzent) 12%, var(--rh-zeile-auf-geraet, transparent)); }
 .mu-kopf-zurueck { cursor: pointer; border: 0; font: inherit; }
-.mu-menue { position: fixed; z-index: 60; min-width: 230px; padding: 6px; border-radius: 6px; background: var(--rh-geraet, #26262a);
+.mu-menue { position: fixed; z-index: 60; min-width: 230px; max-width: min(420px, calc(100vw - 8px)); overflow-wrap: anywhere; padding: 6px; border-radius: 6px; background: var(--rh-geraet, #26262a);
   box-shadow: 0 12px 30px rgba(0,0,0,.5); display: grid; gap: 2px; }
 .mu-menue > button { display: grid; grid-template-columns: 22px minmax(0,1fr); gap: 8px; align-items: center; text-align: left; padding: 8px 10px;
   border: 0; border-radius: 4px; background: none; color: var(--text); font: inherit; cursor: pointer; }

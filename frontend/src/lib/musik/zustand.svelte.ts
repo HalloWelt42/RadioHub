@@ -3,8 +3,8 @@
 import type { Titel } from "./quelle";
 
 class Musikzustand {
-  /** offenes Menü eines Titels an einer Stelle des Bildschirms */
-  menue = $state<{ titel: Titel; x: number; y: number } | null>(null);
+  /** offenes Menü eines Titels und der Knopf, an dem es hängt (Lage im Fenster) */
+  menue = $state<{ titel: Titel; anker: DOMRect } | null>(null);
   /** steigt nach jeder Änderung an der Sammlung */
   fassung = $state(0);
 
@@ -13,8 +13,7 @@ class Musikzustand {
   }
 
   menueOeffnen(titel: Titel, e: MouseEvent): void {
-    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    this.menue = { titel, x: Math.min(r.right, window.innerWidth - 250), y: Math.min(r.bottom + 4, window.innerHeight - 320) };
+    this.menue = { titel, anker: (e.currentTarget as HTMLElement).getBoundingClientRect() };
   }
 }
 

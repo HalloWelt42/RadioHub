@@ -20,6 +20,29 @@
 
   const zu = () => (musik.menue = null);
 
+  /** Abstand zum Knopf und zum Fensterrand */
+  const LUFT = 4;
+  let feld: HTMLElement | undefined = $state();
+  let lage = $state({ links: 0, oben: 0 });
+
+  // nach der echten Größe ausrichten: rechtsbündig unter dem Knopf, passt es unten nicht, darüber; nie aus dem Fenster.
+  // Neu gemessen bei jeder Größenänderung (Listen kommen nach, die Rückfrage ist breiter).
+  function ausrichten() {
+    if (!feld) return;
+    const a = m.anker, b = feld.offsetWidth, h = feld.offsetHeight;
+    const links = Math.max(LUFT, Math.min(a.right - b, innerWidth - b - LUFT));
+    const unten = a.bottom + LUFT;
+    const oben = unten + h <= innerHeight - LUFT ? unten : Math.max(LUFT, a.top - LUFT - h);
+    lage = { links, oben };
+  }
+
+  $effect(() => {
+    if (!feld) return;
+    const beobachter = new ResizeObserver(ausrichten);
+    beobachter.observe(feld);
+    return () => beobachter.disconnect();
+  });
+
   async function loeschenFragen() {
     try {
       hinweis = await loeschvorschau(m.titel);
@@ -37,7 +60,7 @@
 </script>
 
 <div class="mu-schleier" role="presentation" onclick={zu}></div>
-<div class="mu-menue" role="menu" style:left="{m.x - 230}px" style:top="{m.y}px">
+<div class="mu-menue" role="menu" bind:this={feld} style:left="{lage.links}px" style:top="{lage.oben}px">
   {#if hinweis}
     <Rueckfrage frage={t("musik.loeschenFrage", { titel: m.titel.titel })} {hinweis}
       knopf={t("musik.loeschenKnopf")} {beschaeftigt} onabbrechen={() => (hinweis = null)} onja={loeschenJa} />
