@@ -55,7 +55,6 @@ export default {
   verlustbehaftet: "非可逆",
   verlustfreiVon: "{von} 件中 {n} 件がロスレス",
   erstAufnahmeBeenden: "先に録音を終了してください",
-  alsNaechstes: "次に再生",
   zurListe: "プレイリストに追加",
   inListe: "プレイリスト {name} 内",
   titelLoeschen: "削除",

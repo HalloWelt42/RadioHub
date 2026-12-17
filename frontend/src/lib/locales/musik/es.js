@@ -55,7 +55,6 @@ export default {
   verlustbehaftet: "Con pérdida",
   verlustfreiVon: "{n} de {von} sin pérdida",
   erstAufnahmeBeenden: "Primero detén la grabación",
-  alsNaechstes: "Reproducir a continuación",
   zurListe: "Añadir a lista",
   inListe: "En la lista {name}",
   titelLoeschen: "Eliminar",

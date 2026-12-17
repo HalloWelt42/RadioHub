@@ -44,15 +44,19 @@ export function spielen(reihe: Titel[], start?: Titel, mischen = false): void {
   void actions.playRecording(erster);
 }
 
-/** Titel gleich nach dem laufenden einreihen; ohne laufende Musik spielt er sofort */
-export function alsNaechstes(x: Titel): void {
+/** Bevor ein Titel gelöscht wird (Nutzer 17.12.2026): er verlässt die Spielreihe; läuft er gerade, spielt vorher der
+ *  nächste der Reihe an (sonst hält die Wiedergabe an), damit die verschwindende Datei die Kanzel nicht woanders hinwirft */
+export function ausReiheNehmen(id: string): void {
   const reihe = (appState.recordingPlaylist as Spieleintrag[] | null) ?? [];
-  const jetzt = laufenderTitel();
-  if (!jetzt) { spielen([x]); return; }
-  const ohne = reihe.filter((e) => e.path !== PRAEFIX + x.id);
-  const stelle = ohne.findIndex((e) => e.path === PRAEFIX + jetzt);
-  ohne.splice(stelle + 1, 0, eintrag(x));
+  const pfad = PRAEFIX + id;
+  if (!reihe.some((e) => e.path === pfad)) return;
+  const stelle = reihe.findIndex((e) => e.path === pfad);
+  const ohne = reihe.filter((e) => e.path !== pfad);
   appState.recordingPlaylist = ohne;
+  if (laufenderTitel() !== id) return;
+  const naechster = ohne[stelle] ?? null;
+  if (naechster) void actions.playRecording(naechster);
+  else actions.stop();
 }
 
 let gezaehlt: string | null = null;

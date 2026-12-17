@@ -55,7 +55,6 @@ export default {
   verlustbehaftet: "Met verlies",
   verlustfreiVon: "{n} van {von} verliesvrij",
   erstAufnahmeBeenden: "Stop eerst de opname",
-  alsNaechstes: "Hierna afspelen",
   zurListe: "Aan playlist toevoegen",
   inListe: "In de playlist {name}",
   titelLoeschen: "Verwijderen",

@@ -55,7 +55,6 @@ export default {
   verlustbehaftet: "Lossy",
   verlustfreiVon: "{n} of {von} lossless",
   erstAufnahmeBeenden: "Stop the recording first",
-  alsNaechstes: "Play next",
   zurListe: "Add to playlist",
   inListe: "In the playlist {name}",
   titelLoeschen: "Delete",

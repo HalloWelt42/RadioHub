@@ -55,7 +55,6 @@ export default {
   verlustbehaftet: "Veszteséges",
   verlustfreiVon: "{n} / {von} veszteségmentes",
   erstAufnahmeBeenden: "Előbb állítsd le a felvételt",
-  alsNaechstes: "Következőként",
   zurListe: "Listához adás",
   inListe: "A(z) {name} listában",
   titelLoeschen: "Törlés",

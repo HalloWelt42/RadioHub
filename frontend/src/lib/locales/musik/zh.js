@@ -55,7 +55,6 @@ export default {
   verlustbehaftet: "有损",
   verlustfreiVon: "{von} 个中 {n} 个无损",
   erstAufnahmeBeenden: "请先结束录音",
-  alsNaechstes: "下一首播放",
   zurListe: "添加到歌单",
   inListe: "在歌单 {name} 中",
   titelLoeschen: "删除",

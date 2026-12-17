@@ -55,7 +55,6 @@ export default {
   verlustbehaftet: "Med tab",
   verlustfreiVon: "{n} af {von} tabsfri",
   erstAufnahmeBeenden: "Stop optagelsen først",
-  alsNaechstes: "Afspil som næste",
   zurListe: "Føj til playliste",
   inListe: "I playlisten {name}",
   titelLoeschen: "Slet",

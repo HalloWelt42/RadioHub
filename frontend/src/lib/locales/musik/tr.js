@@ -55,7 +55,6 @@ export default {
   verlustbehaftet: "Kayıplı",
   verlustfreiVon: "{von} içinden {n} kayıpsız",
   erstAufnahmeBeenden: "Önce kaydı bitir",
-  alsNaechstes: "Sıradaki olarak çal",
   zurListe: "Listeye ekle",
   inListe: "{name} listesinde",
   titelLoeschen: "Sil",

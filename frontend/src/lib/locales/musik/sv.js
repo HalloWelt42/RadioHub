@@ -55,7 +55,6 @@ export default {
   verlustbehaftet: "Med förlust",
   verlustfreiVon: "{n} av {von} förlustfria",
   erstAufnahmeBeenden: "Stoppa inspelningen först",
-  alsNaechstes: "Spela härnäst",
   zurListe: "Lägg till i spellista",
   inListe: "I spellistan {name}",
   titelLoeschen: "Radera",

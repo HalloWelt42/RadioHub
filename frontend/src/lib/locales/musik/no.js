@@ -55,7 +55,6 @@ export default {
   verlustbehaftet: "Med tap",
   verlustfreiVon: "{n} av {von} tapsfrie",
   erstAufnahmeBeenden: "Stopp opptaket først",
-  alsNaechstes: "Spill neste",
   zurListe: "Legg til i spilleliste",
   inListe: "I spillelisten {name}",
   titelLoeschen: "Slett",

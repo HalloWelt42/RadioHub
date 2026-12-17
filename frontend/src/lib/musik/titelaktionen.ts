@@ -2,6 +2,7 @@
 // meldet ihr Ergebnis und sagt den Ansichten, dass sich die Sammlung geändert hat.
 import { actions } from "../store.svelte.js";
 import { t } from "../i18n.svelte.js";
+import { ausReiheNehmen } from "./spielen.svelte";
 import { musikquelle, type Album, type Liste, type Titel } from "./quelle";
 import { musik } from "./zustand.svelte";
 import { listenName } from "./listen";
@@ -36,7 +37,10 @@ export const ausListe = (l: Liste, stelle: number) =>
 
 /** nimmt den Titel aus der Sammlung, alle Fassungen gehen in den Papierkorb der Kellerwolke (ohne Sperre, Nutzer 17.12.2026) */
 export const titelLoeschen = (x: Titel) =>
-  ausfuehren(() => musikquelle.titelLoeschen(x.id), t("musik.geloescht", { titel: x.titel }));
+  ausfuehren(() => {
+    ausReiheNehmen(x.id);
+    return musikquelle.titelLoeschen(x.id);
+  }, t("musik.geloescht", { titel: x.titel }));
 
 /** Hinweis vor dem Löschen: welche Dateien in den Papierkorb gehen */
 export async function loeschvorschau(x: Titel): Promise<string> {

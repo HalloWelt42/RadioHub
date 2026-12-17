@@ -55,7 +55,6 @@ export default {
   verlustbehaftet: "Verlustbehaftet",
   verlustfreiVon: "{n} von {von} verlustfrei",
   erstAufnahmeBeenden: "Erst die Aufnahme beenden",
-  alsNaechstes: "Als Nächstes",
   zurListe: "Zur Liste",
   inListe: "In der Liste {name}",
   titelLoeschen: "Löschen",

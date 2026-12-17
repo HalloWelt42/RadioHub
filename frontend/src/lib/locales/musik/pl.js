@@ -55,7 +55,6 @@ export default {
   verlustbehaftet: "Stratne",
   verlustfreiVon: "{n} z {von} bezstratnie",
   erstAufnahmeBeenden: "Najpierw zakończ nagrywanie",
-  alsNaechstes: "Odtwórz następne",
   zurListe: "Dodaj do playlisty",
   inListe: "Na playliście {name}",
   titelLoeschen: "Usuń",

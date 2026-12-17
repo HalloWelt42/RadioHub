@@ -55,7 +55,6 @@ export default {
   verlustbehaftet: "Häviöllinen",
   verlustfreiVon: "{n}/{von} häviöttömiä",
   erstAufnahmeBeenden: "Lopeta ensin tallennus",
-  alsNaechstes: "Toista seuraavaksi",
   zurListe: "Lisää soittolistaan",
   inListe: "Soittolistassa {name}",
   titelLoeschen: "Poista",

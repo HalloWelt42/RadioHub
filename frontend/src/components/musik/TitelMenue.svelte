@@ -1,12 +1,12 @@
 <script lang="ts">
-  // Menü an einem Titel (RAD-182, Entwurf 01): als Nächstes, zur Liste, Favorit, löschen (auch in einer Liste; aus der Liste nehmen geht dort über das X). Löschen zeigt erst,
+  // Menü an einem Titel (RAD-182, Entwurf 01): zur Liste und löschen; Favorit steht als Taste an der Zeile, aus einer Liste
+  // nimmt dort das X. Löschen zeigt erst,
   // welche Dateien in den Papierkorb der Kellerwolke gehen, und wartet auf die Bestätigung.
   import { Rueckfrage } from "appkern-oberflaeche";
   import { actions } from "../../lib/store.svelte.js";
   import { t } from "../../lib/i18n.svelte.js";
   import { musikquelle, type Liste } from "../../lib/musik/quelle";
-  import { alsNaechstes } from "../../lib/musik/spielen.svelte";
-  import { favoritUmschalten, titelLoeschen, loeschvorschau, zurListe } from "../../lib/musik/titelaktionen";
+  import { titelLoeschen, loeschvorschau, zurListe } from "../../lib/musik/titelaktionen";
   import { eigene } from "../../lib/musik/listen";
   import { musik } from "../../lib/musik/zustand.svelte";
 
@@ -66,17 +66,13 @@
     <Rueckfrage frage={t("musik.loeschenFrage", { titel: m.titel.titel })} {hinweis}
       knopf={t("musik.loeschenKnopf")} {beschaeftigt} onabbrechen={() => (hinweis = null)} onja={loeschenJa} />
   {:else}
-    <button type="button" role="menuitem" onclick={() => { alsNaechstes(m.titel); zu(); }}><i class="fa-solid fa-forward"></i>{t("musik.alsNaechstes")}</button>
-    <button type="button" role="menuitem" onclick={() => { const titel = m.titel; zu(); void favoritUmschalten(titel); }}>
-      <i class="fa-{m.titel.favorit ? 'solid' : 'regular'} fa-heart"></i>{t(m.titel.favorit ? "musik.favoritAus" : "musik.favoritAn")}</button>
     {#if listen?.length}
-      <div class="trenner"></div>
       <div class="unter">{t("musik.zurListe")}</div>
       {#each listen as l (l.id)}
         <button type="button" role="menuitem" onclick={() => { const titel = m.titel; zu(); void zurListe(titel, l); }}><i class="fa-solid fa-list-ul"></i>{l.name}</button>
       {/each}
+      <div class="trenner"></div>
     {/if}
-    <div class="trenner"></div>
     <button type="button" role="menuitem" class="gefahr" onclick={loeschenFragen}><i class="fa-solid fa-trash-can"></i>{t("musik.titelLoeschen")}</button>
   {/if}
 </div>

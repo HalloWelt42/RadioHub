@@ -55,7 +55,6 @@ export default {
   verlustbehaftet: "Con perdita",
   verlustfreiVon: "{n} di {von} senza perdita",
   erstAufnahmeBeenden: "Prima termina la registrazione",
-  alsNaechstes: "Riproduci dopo",
   zurListe: "Aggiungi a playlist",
   inListe: "Nella playlist {name}",
   titelLoeschen: "Elimina",

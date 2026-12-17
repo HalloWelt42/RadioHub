@@ -55,7 +55,6 @@ export default {
   verlustbehaftet: "Cu pierderi",
   verlustfreiVon: "{n} din {von} fără pierderi",
   erstAufnahmeBeenden: "Oprește întâi înregistrarea",
-  alsNaechstes: "Redă în continuare",
   zurListe: "Adaugă în playlist",
   inListe: "În playlistul {name}",
   titelLoeschen: "Șterge",

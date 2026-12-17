@@ -55,7 +55,6 @@ export default {
   verlustbehaftet: "Ztrátové",
   verlustfreiVon: "{n} z {von} bezeztrátově",
   erstAufnahmeBeenden: "Nejprve ukončete nahrávání",
-  alsNaechstes: "Přehrát jako další",
   zurListe: "Přidat do playlistu",
   inListe: "V playlistu {name}",
   titelLoeschen: "Smazat",

@@ -55,7 +55,6 @@ export default {
   verlustbehaftet: "Avec perte",
   verlustfreiVon: "{n} sur {von} sans perte",
   erstAufnahmeBeenden: "Arrêtez d'abord l'enregistrement",
-  alsNaechstes: "Lire ensuite",
   zurListe: "Ajouter à la playlist",
   inListe: "Dans la playlist {name}",
   titelLoeschen: "Supprimer",

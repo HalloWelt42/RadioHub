@@ -55,7 +55,6 @@ export default {
   verlustbehaftet: "С потерями",
   verlustfreiVon: "{n} из {von} без потерь",
   erstAufnahmeBeenden: "Сначала остановите запись",
-  alsNaechstes: "Играть следующим",
   zurListe: "В плейлист",
   inListe: "В плейлисте {name}",
   titelLoeschen: "Удалить",
