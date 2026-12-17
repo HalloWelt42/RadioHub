@@ -212,15 +212,26 @@ sichert alle Folgen in die Kellerwolke, älteste zuerst und immer nur eine als A
 damit Transkripte und Vertonungen nicht warten. Ein Abruf setzt nach einem Abbruch fort, Größe und Dateikopf werden
 geprüft. Liefert der Speicher eine verzeichnete Datei gerade nicht (dann antwortet es 404), kommt die Folge gleich mit
 der nächsten Aufnahme derselben Datei wieder dran; sind alle einmal versucht, wartet sie wie bei einer Drosselung,
-jedes Mal doppelt so lange, und die übrigen Folgen laufen weiter. Verloren ist nur, was falsch groß oder keine Tondatei
-ist. Scheitern mehrere Folgen hintereinander an einer Störung des ganzen Archivs (drosselt, fällt aus, schweigt), ruht
+jedes Mal doppelt so lange, und die übrigen Folgen laufen weiter. Passt der Dateikopf nicht, wird der Ton erst
+herausgeholt: die Art am Kopf gilt (etwa Ogg unter .mp3), MP3-Ton hinter Füllbytes oder in einer WAV-Hülle kommt ohne
+Neukodierung heraus. Auch eine Datei ohne Ton, mit falscher Größe oder eine, die die Quelle verweigert, kommt mit
+wachsender Wartezeit wieder dran; verloren ist eine Folge erst nach `archiv_versuche_bis_verloren` (Vorgabe 5) solchen
+Versuchen. Scheitern mehrere Folgen hintereinander an einer Störung des ganzen Archivs (drosselt, fällt aus, schweigt), ruht
 das Sichern und fragt in wachsenden Abständen mit einer kleinen Anfrage nach, bis das Archiv wieder antwortet; eine
 einzelne fehlende Datei löst das nicht aus. Pausen, Wartezeiten und Lesefrist stehen unter Einstellungen >
 Podcasts (`archiv_*`). `GET /api/podcasts/<Abo>/archiv` nennt den Stand: gesamt, im Archiv, gesichert, offen, später,
 verloren, nächster Versuch und die laufende Folge. Wer eine gesicherte Folge löscht, während Sichern an ist, bekommt sie
-wieder. Eine Datei, die das Archiv nicht hat, lässt sich übernehmen: `POST /api/podcasts/episodes/<Folge>/datei-uebernehmen`
+wieder.
+
+Schonendes Sichern für gewöhnliche Abos (RAD-194): Dieselbe Sicherung gibt es für jedes Abo mit einer Quelle, etwa das
+Portal freie-radios.net mit rund 90.000 Beiträgen. `PUT /api/podcasts/<Abo>/archiv-sichern` mit `{"an": true,
+"pause_s": 240}` trägt alle Folgen ein und holt sie von ihrer Adresse im Feed, älteste zuerst, eine nach der anderen;
+nach jeder fertigen Folge wartet es `pause_s` Sekunden (hier 4 Minuten, also knapp 300 am Tag), mindestens aber
+`archiv_pause_s`. Ohne `pause_s` bleibt die Pause, wie sie war; 0 heißt die allgemeine. Folgen, die das Aktualisieren
+neu bringt, kommen von selbst dazu. Bei einer Störung fragt es die Quelle selbst nach (das erste Byte der zuletzt
+gescheiterten Datei). "Neue speichern" lädt nur die Folgen, die ein Abruf neu bringt, nie den ganzen Bestand. Eine Datei, die das Archiv nicht hat, lässt sich übernehmen: `POST /api/podcasts/episodes/<Folge>/datei-uebernehmen`
 mit der Datei als Körper und ihrem Namen im Kopf `X-Dateiname` (etwa `curl --data-binary @folge.mp3 -H 'X-Dateiname:
-folge.mp3'`); geprüft wird wie beim Sichern, abgelegt wie ein Download. Das geht für jede Folge, nicht nur im Archiv-Abo.
+folge.mp3'`); geprüft und aufbereitet wird wie beim Sichern, abgelegt wie ein Download. Das geht für jede Folge, nicht nur im Archiv-Abo.
 Manche Sendungen führen im Feed nur die letzten Folgen, die ganze Reihe aber offen auf ihrer Seite (RAD-176). Für solche
 Seiten gibt es Seitenquellen: abonniert wird die Adresse der Seite, Abonnieren und Aktualisieren lesen dann die Seite
 statt eines Feeds. Bekannt ist CC2 (`https://cc2.tv/daten/20161213180453.php`): welche Folgen es gibt, sagt das

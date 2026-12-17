@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import asyncio
 import re
+import shutil
+import subprocess
 import uuid
 from datetime import datetime, timedelta
 from types import SimpleNamespace
@@ -15,7 +17,7 @@ from appkern.auftraege import AuftragFehler
 
 from app.config import get_arbeit_dir
 from app.database import db_session
-from app.services import archiv, archivfolgen
+from app.services import archiv, archivfolgen, tondatei
 from app.services.archivsicherung import Archivsicherung, Eingabe, archivsicherung
 from app.services.podcast import PodcastFehler, podcast_service
 
@@ -381,7 +383,8 @@ async def test_stoerung_aussitzen_fragt_bis_das_archiv_antwortet(attrappe, monke
     assert len(gemeldet) == 1 and "wieder" in gemeldet[0]
 
 
-async def test_falsche_groesse_heisst_verloren(attrappe):
+async def test_falsche_groesse_erst_nach_den_versuchen_verloren(attrappe):
+    """Was schiefgeht, kommt wieder dran; verloren erst nach archiv_versuche_bis_verloren (Vorgabe 5) Versuchen (RAD-194)."""
     a = attrappe
     _braincast(a)
     a.dateien[a.adresse("eins.mp3")] = ("20200101000000", 10, MP3[:100])     # das Archiv hat nur ein Stück
@@ -389,6 +392,11 @@ async def test_falsche_groesse_heisst_verloren(attrappe):
     folge_id = _folgen(a.feed_url)["g1"]["id"]
     sicherung = Archivsicherung()
     sicherung.transport = httpx.MockTransport(a)
+    with pytest.raises(AuftragFehler, match="nächster Versuch"):
+        await sicherung._sichern(Kontext(folge_id))
+    assert _folgen(a.feed_url)["g1"]["stand"] == "spaeter"
+    with db_session() as conn:
+        conn.execute("UPDATE archiv_folgen SET versuche = 4, naechster_versuch = NULL WHERE folge_id = ?", (folge_id,))
     with pytest.raises(AuftragFehler, match="verloren"):
         await sicherung._sichern(Kontext(folge_id))
     g1 = _folgen(a.feed_url)["g1"]
@@ -522,12 +530,19 @@ def test_sichern_schalten_und_stand(attrappe, client, monkeypatch):
     with db_session() as conn:
         gewoehnlich = conn.execute("INSERT INTO podcast_subscriptions (feed_url, title) VALUES (?, 'x')",
                                    (f"https://feed.test/{uuid.uuid4().hex}",)).lastrowid
+    sammlung = podcast_service.sammlung_anlegen("Eigene")
     try:
-        assert client.get(f"/api/podcasts/{gewoehnlich}/archiv").status_code == 404
-        assert client.put(f"/api/podcasts/{gewoehnlich}/archiv-sichern", json={"an": True}).status_code == 404
+        # ein gewöhnliches Abo lässt sich seit RAD-194 auch sichern, mit eigener Pause; eine eigene Sammlung nicht
+        stand = client.put(f"/api/podcasts/{gewoehnlich}/archiv-sichern", json={"an": True, "pause_s": 240}).json()
+        assert stand["sichern"] is True and stand["sichern_pause_s"] == 240 and stand["archiv_feed"] == ""
+        stand = client.put(f"/api/podcasts/{gewoehnlich}/archiv-sichern", json={"an": False}).json()
+        assert stand["sichern"] is False and stand["sichern_pause_s"] == 240              # die Pause bleibt
+        assert client.get(f"/api/podcasts/{gewoehnlich}/archiv").status_code == 200
+        assert client.put(f"/api/podcasts/{sammlung}/archiv-sichern", json={"an": True}).status_code == 404
+        assert client.put("/api/podcasts/999999/archiv-sichern", json={"an": True}).status_code == 404
     finally:
         with db_session() as conn:
-            conn.execute("DELETE FROM podcast_subscriptions WHERE id = ?", (gewoehnlich,))
+            conn.execute("DELETE FROM podcast_subscriptions WHERE id IN (?, ?)", (gewoehnlich, sammlung))
 
 
 def test_eigenes_cover_geht_vor_und_laesst_sich_entfernen(client):
@@ -618,3 +633,127 @@ async def test_kennung_mit_http_statt_https_ist_dieselbe_folge(attrappe, monkeyp
         assert podcast_service._folge_einfuegen(c, abo["id"], eintrag) is False
         assert podcast_service._folge_einfuegen(c, abo["id"], {**eintrag, "guid": "https://beispiel.test/g9"}) is True
         assert c.execute("SELECT COUNT(*) FROM podcast_episodes WHERE podcast_id = ?", (abo["id"],)).fetchone()[0] == 2
+
+
+# ----- Gewöhnliche Abos schonend sichern (RAD-194) --------------------------------------------------------------------
+
+def _ffmpeg_mp3(ordner) -> bytes:
+    """Eine Sekunde echter MP3-Ton (braucht ffmpeg)."""
+    if not shutil.which("ffmpeg"):
+        pytest.skip("ffmpeg fehlt")
+    ziel = ordner / "ton.mp3"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=440:duration=1", "-c:a",
+                    "libmp3lame", "-b:a", "64k", str(ziel)], check=True)
+    return ziel.read_bytes()
+
+
+def test_aufbereiten_holt_den_ton_statt_zu_verwerfen(tmp_path):
+    mp3 = _ffmpeg_mp3(tmp_path)
+    # passt: bleibt, wie sie ist
+    gut = tmp_path / "gut.part"
+    gut.write_bytes(mp3)
+    assert tondatei.aufbereiten(gut, ".mp3") == (gut, ".mp3")
+    # Ogg unter .mp3: die Art am Kopf gilt
+    ogg = tmp_path / "ogg.part"
+    ogg.write_bytes(b"OggS" + b"\x00" * 400)
+    assert tondatei.aufbereiten(ogg, ".mp3") == (ogg, ".ogg")
+    # Füllbytes vor dem MP3-Ton: ohne Neukodierung herausgeholt
+    fuell = tmp_path / "fuell.part"
+    fuell.write_bytes(b"\x00" * 3000 + mp3)
+    ton = tondatei.aufbereiten(fuell, ".mp3")
+    assert ton.endung == ".mp3" and ton.datei != fuell and tondatei.art(ton.datei.read_bytes()[:16]) == "mpeg"
+    # MP3 in einer WAV-Hülle
+    huelle = tmp_path / "huelle.wav"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(gut), "-c", "copy", "-f", "wav", str(huelle)], check=True)
+    ton = tondatei.aufbereiten(huelle, ".mp3")
+    assert ton.endung == ".mp3" and ton.datei != huelle and tondatei.art(ton.datei.read_bytes()[:16]) == "mpeg"
+    # kein Ton: untauglich
+    seite = tmp_path / "seite.part"
+    seite.write_bytes(b"<html>Nicht gefunden</html>" * 20)
+    with pytest.raises(tondatei.Untauglich):
+        tondatei.aufbereiten(seite, ".mp3")
+    with pytest.raises(tondatei.Untauglich, match="Größe"):
+        tondatei.aufbereiten(gut, ".mp3", erwartet=len(mp3) + 1)
+
+
+@pytest.fixture
+def portal(speicher, tmp_path):
+    """Ein gewöhnliches Abo eines Portals mit drei Folgen: echtes MP3, Ogg unter .mp3, eine Fehlerseite."""
+    rechner = f"portal-{uuid.uuid4().hex[:8]}.test"
+    mp3 = _ffmpeg_mp3(tmp_path)
+    inhalte = {"/a.mp3": mp3, "/b.mp3": b"OggS" + b"\x01" * 500, "/c.mp3": b"<html>Wartung</html>" * 10}
+
+    def antworten(request: httpx.Request) -> httpx.Response:
+        inhalt = inhalte.get(request.url.path)
+        return httpx.Response(200, content=inhalt) if inhalt is not None else httpx.Response(404)
+
+    with db_session() as conn:
+        pid = conn.execute("INSERT INTO podcast_subscriptions (feed_url, title) VALUES (?, 'Portal')",
+                           (f"https://{rechner}/archiv.php",)).lastrowid
+        ids = {}
+        for tag, name in ((1, "a"), (2, "b"), (3, "c")):
+            ids[name] = conn.execute("""INSERT INTO podcast_episodes (podcast_id, guid, title, audio_url, published_at)
+                VALUES (?, ?, ?, ?, ?)""", (pid, f"https://{rechner}/{name}", f"Beitrag {name}",
+                                            f"https://{rechner}/{name}.mp3", f"2005-01-0{tag}T10:00:00")).lastrowid
+    yield SimpleNamespace(id=pid, folgen=ids, transport=httpx.MockTransport(antworten), mp3=mp3)
+    with db_session() as conn:
+        conn.execute("DELETE FROM podcast_episodes WHERE podcast_id = ?", (pid,))
+        conn.execute("DELETE FROM podcast_subscriptions WHERE id = ?", (pid,))
+
+
+def _stand(folge_id: int) -> dict:
+    with db_session() as conn:
+        return dict(conn.execute("SELECT * FROM archiv_folgen WHERE folge_id = ?", (folge_id,)).fetchone())
+
+
+async def test_gewoehnliches_abo_schonend_sichern(portal, speicher):
+    assert await podcast_service.archiv_sichern(portal.id, True, 240)
+    assert {_stand(f)["stand"] for f in portal.folgen.values()} == {"offen"}
+    assert archivfolgen.pause_nach(portal.folgen["a"]) == 240
+    sicherung = Archivsicherung()
+    sicherung.transport = portal.transport
+
+    eins = await sicherung._sichern(Kontext(portal.folgen["a"]))
+    assert speicher.dateien[eins.pfad] == portal.mp3 and _stand(portal.folgen["a"])["stand"] == "gesichert"
+    zwei = await sicherung._sichern(Kontext(portal.folgen["b"]))
+    assert zwei.pfad.endswith(".ogg")                                        # die Art am Kopf gilt
+    # eine Fehlerseite statt Ton: wieder dran, nicht gleich verloren
+    with pytest.raises(AuftragFehler, match="nächster Versuch"):
+        await sicherung._sichern(Kontext(portal.folgen["c"]))
+    assert _stand(portal.folgen["c"])["stand"] == "spaeter"
+
+    # der Taktgeber pausiert nach jeder Folge so lange, wie das Abo es will
+    with db_session() as conn:
+        conn.execute("UPDATE archiv_folgen SET stand = 'offen', naechster_versuch = NULL WHERE folge_id = ?",
+                     (portal.folgen["c"],))
+    takt, warteschlange = Archivsicherung(), Auftraege()
+    takt.blick_s = 0.01
+
+    async def melden(ereignis, text):
+        pass
+
+    durchgang = asyncio.create_task(takt.durchgang(warteschlange, melden))
+    await asyncio.sleep(0.05)
+    assert warteschlange.eingereiht == [portal.folgen["c"]]
+    next(iter(warteschlange.alle.values())).zustand = "fertig"
+    assert await durchgang == 240.0
+    await podcast_service.archiv_sichern(portal.id, False)
+
+
+async def test_neue_folgen_kommen_dazu_und_nur_sie_werden_gespeichert(portal, monkeypatch):
+    """Neue speichern lädt nur, was der Abruf neu brachte, nie den ganzen Bestand (RAD-194)."""
+    await podcast_service.archiv_sichern(portal.id, True)
+    with db_session() as conn:
+        bis = conn.execute("SELECT MAX(id) FROM podcast_episodes").fetchone()[0]
+        neu = conn.execute("""INSERT INTO podcast_episodes (podcast_id, guid, title, audio_url, published_at)
+            VALUES (?, 'neu', 'Neu', 'https://x.test/neu.mp3', '2026-12-17T10:00:00')""", (portal.id,)).lastrowid
+        assert archivfolgen.feedfolgen_eintragen(conn, portal.id) == 1      # nur die neue bekommt eine Zeile
+    geladen = []
+
+    async def laden(ids):
+        geladen.extend(ids)
+
+    monkeypatch.setattr(podcast_service, "download_episodes_batch", laden)
+    await podcast_service._auto_download_new(portal.id, bis)
+    assert geladen == [neu]
+    await podcast_service.archiv_sichern(portal.id, False)

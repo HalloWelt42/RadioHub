@@ -1,5 +1,6 @@
 """Archiv-Abos (RAD-175): Podcasts, deren Server abgeschaltet ist, aus dem Webarchiv. Anlegen oder ein bestehendes Abo
-umwandeln, das schonende Sichern aller Folgen ein- und ausschalten, Stand lesen."""
+umwandeln, das schonende Sichern aller Folgen ein- und ausschalten, Stand lesen. Sichern und Stand gelten seit RAD-194
+für jedes Abo mit einer Quelle (nicht für eigene Sammlungen), etwa das Portal freie-radios.net."""
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
@@ -8,7 +9,7 @@ from pydantic import BaseModel, Field
 from ..services import archivfolgen
 from ..services.archiv import ArchivFehler
 from ..services.archivsicherung import LaufendeFolge, archivsicherung
-from ..services.podcast import PodcastFehler, podcast_service
+from ..services.podcast import PodcastFehler, ist_sammlung, podcast_service
 
 router = APIRouter(prefix="/api/podcasts", tags=["archivabos"])
 
@@ -20,6 +21,8 @@ class ArchivAnlegen(BaseModel):
 
 class ArchivSichern(BaseModel):
     an: bool
+    #: eigene Pause nach jeder gesicherten Folge in Sekunden (0: die allgemeine; weggelassen: bleibt)
+    pause_s: int | None = Field(None, ge=0, le=86400)
 
 
 class ArchivStand(archivfolgen.Zahlen):
@@ -27,6 +30,7 @@ class ArchivStand(archivfolgen.Zahlen):
     #: Abrufadresse der Aufnahme des Feeds im Archiv
     archiv_feed: str
     sichern: bool
+    sichern_pause_s: int = 0
     #: die Folge des Abos, die gerade gesichert wird oder wartet
     laufend: LaufendeFolge | None = None
 
@@ -48,10 +52,18 @@ async def _abo(podcast_id: int) -> dict:
     return abo
 
 
+async def _sicherbar(podcast_id: int) -> dict:
+    """Ein Abo, dessen Folgen sich sichern lassen: jedes mit einer Quelle, keine eigene Sammlung (RAD-194)."""
+    abo = await podcast_service.get_subscription(podcast_id)
+    if not abo or ist_sammlung(abo["feed_url"]):
+        raise HTTPException(404, "Kein Abo mit einer Quelle")
+    return abo
+
+
 async def _stand(abo: dict, request: Request) -> ArchivStand:
     laufend = await archivsicherung.laufend(request.app.state.geruest.auftraege, abo["id"])
     return ArchivStand(**archivfolgen.zahlen(abo["id"]).model_dump(), podcast_id=abo["id"], archiv_feed=abo["archiv_feed"],
-                       sichern=abo["archiv_sichern"], laufend=laufend)
+                       sichern=abo["archiv_sichern"], sichern_pause_s=abo["sichern_pause_s"], laufend=laufend)
 
 
 @router.post("/archiv")
@@ -70,14 +82,15 @@ async def archiv_anlegen(req: ArchivAnlegen, request: Request) -> ArchivAbo:
 
 @router.put("/{podcast_id}/archiv-sichern")
 async def archiv_sichern(podcast_id: int, req: ArchivSichern, request: Request) -> ArchivStand:
-    """Alle Folgen schonend in die Ablage sichern, eine nach der anderen (ausschalten hält nach der laufenden an)."""
-    await _abo(podcast_id)
-    await podcast_service.archiv_sichern(podcast_id, req.an)
+    """Alle Folgen schonend in die Ablage sichern, eine nach der anderen, nach jeder die Pause (ausschalten hält nach der
+    laufenden an)."""
+    await _sicherbar(podcast_id)
+    await podcast_service.archiv_sichern(podcast_id, req.an, req.pause_s)
     if req.an:
         archivsicherung.wecken()
-    return await _stand(await _abo(podcast_id), request)
+    return await _stand(await _sicherbar(podcast_id), request)
 
 
 @router.get("/{podcast_id}/archiv")
 async def archiv_stand(podcast_id: int, request: Request) -> ArchivStand:
-    return await _stand(await _abo(podcast_id), request)
+    return await _stand(await _sicherbar(podcast_id), request)

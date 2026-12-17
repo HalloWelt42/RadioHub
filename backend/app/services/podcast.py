@@ -9,6 +9,7 @@ Archiv-Abos (RAD-175): ein Abo, dessen Server abgeschaltet ist, liest Feed, Folg
 Feeds; ein Abo wird zum Archiv-Abo, ohne Hörstände zu verlieren. Woher der Ton einer Folge kommt, sagt allein
 `tonquelle`; ihren Stand im Archiv führt `archivfolgen`.
 """
+import asyncio
 import logging
 import httpx
 import hashlib
@@ -434,9 +435,11 @@ class PodcastService:
 
     @staticmethod
     def _mit_archivangabe(abo: dict) -> dict:
-        """archiv: das Abo liest nur noch das Webarchiv; archiv_sichern: es sichert alle Folgen in die Ablage (RAD-175)."""
+        """archiv: das Abo liest nur noch das Webarchiv; archiv_sichern: es sichert alle Folgen schonend in die Ablage
+        (RAD-175, auch gewöhnliche Abos seit RAD-194); sichern_pause_s: seine Pause nach jeder Folge (0: die allgemeine)."""
         abo["archiv"] = bool(abo.get("archiv_feed"))
         abo["archiv_sichern"] = bool(abo.get("archiv_sichern"))
+        abo["sichern_pause_s"] = int(abo.get("sichern_pause_s") or 0)
         return abo
 
     async def get_subscription(self, podcast_id: int) -> Optional[dict]:
@@ -475,6 +478,8 @@ class PodcastService:
         new_episodes = 0
         with db_session() as conn:
             c = conn.cursor()
+            # was danach eine höhere ID hat, ist in diesem Abruf neu (für "Neue speichern", RAD-194)
+            bis_jetzt = c.execute("SELECT COALESCE(MAX(id), 0) FROM podcast_episodes").fetchone()[0]
 
             # Podcast-Metadaten aktualisieren
             c.execute('''UPDATE podcast_subscriptions SET
@@ -504,10 +509,14 @@ class PodcastService:
             except Exception:
                 pass
 
+        if sub.get("archiv_sichern") and new_episodes > 0:   # neue Folgen schonend mitsichern (RAD-194)
+            with db_session() as conn:
+                archivfolgen.feedfolgen_eintragen(conn, podcast_id)
+
         # Auto-Download für neue Episoden
         if sub.get("auto_download") and new_episodes > 0:
             try:
-                await self._auto_download_new(podcast_id)
+                await self._auto_download_new(podcast_id, bis_jetzt)
             except Exception as e:
                 logger.warning(f"Auto-Download fehlgeschlagen: {e}")
 
@@ -615,12 +624,19 @@ class PodcastService:
             await self.download_image(feed_data["image_url"], podcast_id)   # über das Archiv (_bildquelle)
         return neu
 
-    async def archiv_sichern(self, podcast_id: int, an: bool) -> bool:
-        """Schalter eines Archiv-Abos: alle Folgen schonend in die Ablage sichern. False, wenn es kein Archiv-Abo ist."""
+    async def archiv_sichern(self, podcast_id: int, an: bool, pause_s: Optional[int] = None) -> bool:
+        """Schalter eines Abos: alle Folgen schonend in die Ablage sichern, eine nach der anderen (RAD-175, für gewöhnliche
+        Abos RAD-194; deren Folgen bekommen dabei ihre Zeile). `pause_s`: eigene Pause nach jeder Folge (None: bleibt).
+        False, wenn es das Abo nicht gibt oder es eine eigene Sammlung ist (sie hat keine Quelle)."""
         with db_session() as conn:
-            c = conn.execute("UPDATE podcast_subscriptions SET archiv_sichern = ? WHERE id = ? AND archiv_feed != ''",
-                             (1 if an else 0, podcast_id))
-            return c.rowcount > 0
+            abo = conn.execute("SELECT feed_url, archiv_feed FROM podcast_subscriptions WHERE id = ?", (podcast_id,)).fetchone()
+            if abo is None or ist_sammlung(abo["feed_url"]):
+                return False
+            conn.execute("UPDATE podcast_subscriptions SET archiv_sichern = ?, sichern_pause_s = COALESCE(?, sichern_pause_s) "
+                         "WHERE id = ?", (1 if an else 0, pause_s, podcast_id))
+            if an and not abo["archiv_feed"]:
+                archivfolgen.feedfolgen_eintragen(conn, podcast_id)
+            return True
 
     async def update_subscription_categories(self, podcast_id: int, categories: str) -> bool:
         with db_session() as conn:
@@ -990,7 +1006,14 @@ class PodcastService:
                         f.write(chunk)
                         file_size += len(chunk)
 
-            ziel, groesse = await self.folge_ablegen(episode, target, ext)
+            try:
+                ton = await asyncio.to_thread(tondatei.aufbereiten, target, ext)
+            except tondatei.Untauglich as f:
+                return {"success": False, "error": str(f), "status": 422}
+            try:
+                ziel, groesse = await self.folge_ablegen(episode, ton.datei, ton.endung)
+            finally:
+                ton.datei.unlink(missing_ok=True)
             return {"success": True, "path": ziel, "size": groesse}
 
         except Exception as e:
@@ -1035,10 +1058,15 @@ class PodcastService:
         if episode.get("is_downloaded") and episode.get("local_path"):
             raise PodcastFehler("Die Folge ist schon gespeichert; erst die gespeicherte löschen", 409)
         endung = tondatei.endung(name, tondatei.endung(episode.get("audio_url") or ""))
-        mangel = tondatei.pruefen(datei, endung, archivfolgen.erwartete_groesse(episode_id))
-        if mangel:
-            raise PodcastFehler(mangel, 422)
-        return await self.folge_ablegen(episode, datei, endung)
+        try:
+            ton = await asyncio.to_thread(tondatei.aufbereiten, datei, endung, archivfolgen.erwartete_groesse(episode_id))
+        except tondatei.Untauglich as f:
+            raise PodcastFehler(str(f), 422) from f
+        try:
+            return await self.folge_ablegen(episode, ton.datei, ton.endung)
+        finally:
+            if ton.datei != datei:
+                ton.datei.unlink(missing_ok=True)
 
     async def download_episodes_batch(self, episode_ids: List[int]) -> dict:
         """Mehrere Episoden herunterladen"""
@@ -1091,13 +1119,14 @@ class PodcastService:
             row = c.fetchone()
             return row[0] if row and row[0] else None
 
-    async def _auto_download_new(self, podcast_id: int):
-        """Neue (ungehörte, nicht heruntergeladene) Episoden automatisch laden"""
+    async def _auto_download_new(self, podcast_id: int, nach_id: int):
+        """Die eben neu eingetragenen Folgen (ID über `nach_id`) laden, die noch nicht gespeichert und ungehört sind. Nur
+        diese: früher lud es jede ungespeicherte Folge des Abos, bei einem großen Portal zehntausende am Stück (RAD-194)."""
         with db_session() as conn:
             c = conn.cursor()
             c.execute('''SELECT id FROM podcast_episodes
-                WHERE podcast_id = ? AND is_downloaded = 0 AND is_played = 0
-                ORDER BY published_at DESC''', (podcast_id,))
+                WHERE podcast_id = ? AND id > ? AND is_downloaded = 0 AND is_played = 0
+                ORDER BY published_at DESC''', (podcast_id, nach_id))
             episode_ids = [row[0] for row in c.fetchall()]
 
         if episode_ids:

@@ -1,14 +1,18 @@
-"""Folgen eines Archiv-Abos schonend in die Ablage sichern (RAD-175).
+"""Folgen eines Abos schonend in die Ablage sichern (RAD-175): eines Archiv-Abos aus dem Webarchiv, eines gewöhnlichen
+Abos (RAD-194, etwa das Portal freie-radios.net) von der Adresse im Feed.
 
 Der Auftrag `archiv_folge_sichern` lädt genau eine Folge aus dem Archiv: in den Arbeitsordner als `.part`, eine
 vorhandene `.part` setzt er per Range fort. Danach prüft er Größe (laut Feed und laut Archiv) und Dateikopf und legt
-die Folge ab wie ein Download. Scheitert das vorübergehend (Drosselung, Ausfall, Frist, Abbruch der Verbindung), kommt
+die Folge ab wie ein Download; passt der Dateikopf nicht, wird der Ton erst herausgeholt (`tondatei.aufbereiten`).
+Scheitert das vorübergehend (Drosselung, Ausfall, Frist, Abbruch der Verbindung), kommt
 die Folge später wieder dran, nach einer Wartezeit, die sich mit jedem Versuch verdoppelt; die `.part` bleibt liegen.
 Liefert der Speicher eine verzeichnete Datei nicht (404), nimmt sie beim nächsten Mal eine andere Aufnahme derselben
-Datei, solange es eine ungeprüfte gibt. Taugt die Datei im Archiv nicht, gilt die Folge als verloren.
+Datei, solange es eine ungeprüfte gibt. Taugt die Datei nicht (kein Ton, falsche Größe, Quelle verweigert sie), kommt
+die Folge ebenso wieder dran; erst nach `archiv_versuche_bis_verloren` Versuchen gilt sie als verloren (RAD-194).
 
 Aufträge laufen in der App nur einer zur Zeit. Darum reiht der Taktgeber (`takt`, eine Hintergrundaufgabe des Betriebs)
-immer nur eine Folge ein, wartet ihr Ende ab und macht dann seine Pause. Scheitern mehrere Folgen hintereinander an
+immer nur eine Folge ein, wartet ihr Ende ab und macht dann seine Pause (die längere aus `archiv_pause_s` und der
+eigenen Pause des Abos, `sichern_pause_s`). Scheitern mehrere Folgen hintereinander an
 einer Störung des Archivs (drosselt, fällt aus, schweigt; eine einzelne fehlende Datei zählt nicht), ruht er und fragt
 in wachsenden Abständen mit einer kleinen Anfrage nach, bis das Archiv wieder antwortet. So wartet ein Transkript oder eine Vertonung nie hinter tagelangem Sichern. Wer das Sichern eines Abos
 einschaltet, weckt ihn (`wecken`). Alle Zeiten stehen in den Einstellungen (Gruppe Podcasts, archiv_*).
@@ -80,7 +84,7 @@ class _DateiFehlt(_Voruebergehend):
 
 
 class _Dauerhaft(Exception):
-    """Die Datei im Archiv taugt nicht."""
+    """Die Datei taugt nicht; nach genug Versuchen gilt die Folge als verloren."""
 
 
 def _bereich(kopf: str | None) -> tuple[int | None, int | None]:
@@ -108,8 +112,11 @@ class Archivsicherung:
         self.blick_s = BLICK_S
         self._wecker = asyncio.Event()
         self._fehlschlaege = 0
-        #: ob die zuletzt gescheiterte Folge an einer Störung des Archivs scheiterte (gesetzt von _sichern)
+        #: ob die zuletzt gescheiterte Folge an einer Störung der Quelle scheiterte (gesetzt von _sichern)
         self._stoerung = False
+        #: Adresse der zuletzt geladenen Datei und ob sie aus dem Webarchiv kam; danach fragt _stoerung_aussitzen
+        self._quelle = ""
+        self._aus_archiv = True
 
     def wecken(self) -> None:
         """Ein Abo hat das Sichern bekommen oder eine Folge ist wieder offen: nicht erst nach der Ruhe nachsehen."""
@@ -118,9 +125,9 @@ class Archivsicherung:
     # --- Auftrag: eine Folge sichern --------------------------------------------------------------------------------
 
     def art(self) -> Art:
-        return Art(name=ART, titel="Folge aus dem Archiv sichern", arbeit=self._sichern, eingabe=Eingabe, fortsetzbar=True,
+        return Art(name=ART, titel="Folge schonend sichern", arbeit=self._sichern, eingabe=Eingabe, fortsetzbar=True,
                    nach_neustart="fortsetzen", hoechstens=1, gegenstand=lambda e: f"archivfolge:{e.get('folge_id')}",
-                   phasen=[Phase(schluessel="laden", titel="Aus dem Archiv laden", symbol="cloud-arrow-down"),
+                   phasen=[Phase(schluessel="laden", titel="Laden", symbol="cloud-arrow-down"),
                            Phase(schluessel="ablegen", titel="Prüfen und ablegen", symbol="cloud-arrow-up")])
 
     async def _sichern(self, k: Kontext) -> Ergebnis:
@@ -138,25 +145,33 @@ class Archivsicherung:
         teil = get_arbeit_dir("archiv") / f"{e.folge_id}{endung}.part"
         erwartet = archivfolgen.erwartete_groesse(e.folge_id)
         self._stoerung = False
+        self._quelle, self._aus_archiv = adresse, bool(folge.get("archiv_feed"))
+        ton: tondatei.Tondatei | None = None
         try:
             await k.fortschritt(None, "Verbinden", phase="laden")
             gesamt = await self._laden(k, adresse, teil, erwartet)
             await k.fortschritt(None, "Prüfen", phase="ablegen")
-            mangel = (f"Das Archiv hat {gesamt} Bytes, der Feed nennt {erwartet}" if erwartet and gesamt != erwartet
-                      else tondatei.pruefen(teil, endung, gesamt))
-            if mangel:
+            if erwartet and gesamt != erwartet:
                 teil.unlink(missing_ok=True)
-                raise _Dauerhaft(mangel)
-            pfad, groesse = await podcast_service.folge_ablegen(folge, teil, endung)
+                raise _Dauerhaft(f"Die Quelle hat {gesamt} Bytes, der Feed nennt {erwartet}")
+            try:
+                ton = await asyncio.to_thread(tondatei.aufbereiten, teil, endung, gesamt)
+            except tondatei.Untauglich as f:
+                teil.unlink(missing_ok=True)
+                raise _Dauerhaft(str(f)) from f
+            pfad, groesse = await podcast_service.folge_ablegen(folge, ton.datei, ton.endung)
         except AuftragAbgebrochen:
             self._spaeter(e.folge_id, "Abgebrochen")
             raise
         except _Dauerhaft as f:
-            archivfolgen.verloren(e.folge_id, str(f))
-            raise AuftragFehler(f"{f}; die Folge gilt als verloren") from f
+            if archivfolgen.versuche(e.folge_id) + 1 >= einstellungen_stand().archiv_versuche_bis_verloren:
+                archivfolgen.verloren(e.folge_id, str(f))
+                raise AuftragFehler(f"{f}; die Folge gilt als verloren") from f
+            termin = self._spaeter(e.folge_id, str(f))
+            raise AuftragFehler(f"{f}; nächster Versuch {_uhrzeit(termin)}") from f
         except _DateiFehlt as f:
             termin = self._spaeter(e.folge_id, str(f))
-            andere = await self._andere_aufnahme(folge, adresse)
+            andere = await self._andere_aufnahme(folge, adresse) if self._aus_archiv else ""
             if andere:
                 archivfolgen.umlenken(e.folge_id, andere)
                 raise AuftragFehler(f"{f}; nächster Versuch gleich mit einer anderen Aufnahme") from f
@@ -166,6 +181,8 @@ class Archivsicherung:
             termin = self._spaeter(e.folge_id, str(f))
             raise AuftragFehler(f"{f}; nächster Versuch {_uhrzeit(termin)}") from f
         teil.unlink(missing_ok=True)
+        if ton is not None:
+            ton.datei.unlink(missing_ok=True)
         return Ergebnis(pfad=pfad, groesse=groesse)
 
     @staticmethod
@@ -270,7 +287,7 @@ class Archivsicherung:
             if folge is None:
                 return None
             auftrag = await auftraege.einreihen(ART, Eingabe(folge_id=folge.folge_id), von="RadioHub",
-                                                titel=f"Aus dem Archiv sichern: {folge.titel or folge.folge_id}")
+                                                titel=f"Folge sichern: {folge.titel or folge.folge_id}")
         ende = await self._abwarten(auftraege, auftrag.id)
         e = einstellungen_stand()
         if ende is not None and ende.zustand == "fertig":
@@ -279,21 +296,32 @@ class Archivsicherung:
             self._fehlschlaege += 1
         if self._fehlschlaege >= e.archiv_fehlschlaege:
             self._fehlschlaege = 0
-            await melden("radio.archiv", f"{e.archiv_fehlschlaege} Folgen hintereinander an einer Störung des Archivs "
-                                         "gescheitert; das Sichern wartet, bis es wieder antwortet")
+            await melden("radio.archiv", f"{e.archiv_fehlschlaege} Folgen hintereinander an einer Störung der Quelle "
+                                         "gescheitert; das Sichern wartet, bis sie wieder antwortet")
             await self._stoerung_aussitzen(melden)
-        return float(e.archiv_pause_s)
+        return float(max(e.archiv_pause_s, archivfolgen.pause_nach(int(auftrag.eingabe.get("folge_id") or 0))))
 
     async def _stoerung_aussitzen(self, melden: Melden) -> None:
-        """Ruhen, bis das Archiv wieder antwortet: nachfragen nach archiv_pruefabstand_s, dann jeweils doppelt so lange,
-        höchstens archiv_lange_pause_s. Eine Nachfrage ist eine einzige kleine Anfrage an den Index."""
+        """Ruhen, bis die Quelle wieder antwortet: nachfragen nach archiv_pruefabstand_s, dann jeweils doppelt so lange,
+        höchstens archiv_lange_pause_s. Eine Nachfrage ist eine einzige kleine Anfrage (beim Archiv an den Index, sonst
+        das erste Byte der zuletzt gescheiterten Datei)."""
         abstand = float(einstellungen_stand().archiv_pruefabstand_s)
         while True:
             await asyncio.sleep(abstand)
-            if await archiv.webarchiv().erreichbar():
-                await melden("radio.archiv", "Das Archiv antwortet wieder; das Sichern geht weiter")
+            if await self._quelle_antwortet():
+                await melden("radio.archiv", "Die Quelle antwortet wieder; das Sichern geht weiter")
                 return
             abstand = min(abstand * 2, float(einstellungen_stand().archiv_lange_pause_s))
+
+    async def _quelle_antwortet(self) -> bool:
+        if self._aus_archiv or not self._quelle:
+            return await archiv.webarchiv().erreichbar()
+        try:
+            async with self._client() as client:
+                antwort = await client.get(self._quelle, headers={"Range": "bytes=0-0"})
+        except httpx.HTTPError:
+            return False
+        return antwort.status_code < 500 and antwort.status_code != 429
 
     @staticmethod
     async def _offener(auftraege: Auftraege) -> Auftrag | None:

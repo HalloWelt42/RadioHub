@@ -88,7 +88,7 @@ services/tondatei.py        Endung, Art am Dateikopf, Größe: was als Folge in 
 services/archivsicherung.py Auftrag archiv_folge_sichern (eine Folge, Fortsetzen per Range, später mit Verdopplung)
                             und Taktgeber (Hintergrundaufgabe in betrieb.py): reiht immer nur eine Folge ein, wartet
                             ihr Ende ab, dann Pause; so belegt das Sichern nie die Warteschlange (gleichzeitig=1)
-routers/archivabos.py       POST /api/podcasts/archiv, PUT /{id}/archiv-sichern, GET /{id}/archiv
+routers/archivabos.py       POST /api/podcasts/archiv, PUT /{id}/archiv-sichern, GET /{id}/archiv (Sichern für jedes Abo mit Quelle)
 ```
 
 Was das Gerüst des Appkerns übernimmt: Einstellungen (`einstellungen.AppEinstellungen`, eine Quelle: gespeichert, dann

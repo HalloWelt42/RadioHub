@@ -24,6 +24,10 @@ def _folge(abo: str, titel: str) -> int:
         return c.lastrowid
 
 
+#: Kopf einer MP3-Datei; ohne ihn legt der Download nichts ab (RAD-194)
+ID3 = b"ID3\x04\x00\x00\x00\x00\x00\x00"
+
+
 def _quelle(inhalt: bytes):
     def antwort(request: httpx.Request) -> httpx.Response:
         assert request.url.host == "audio.test"
@@ -32,7 +36,7 @@ def _quelle(inhalt: bytes):
 
 
 async def test_download_landet_in_der_ablage(client, speicher):
-    inhalt = bytes(range(256)) * 40
+    inhalt = ID3 + bytes(range(256)) * 40
     _quelle(inhalt)
     episode_id = _folge("Zeitfragen: Wissen", "Folge 1: Anfang?")
     ergebnis = await podcast_service.download_episode(episode_id)
@@ -55,7 +59,7 @@ async def test_download_landet_in_der_ablage(client, speicher):
 
 
 async def test_gleicher_name_bekommt_einen_zaehler(speicher):
-    _quelle(b"a" * 100)
+    _quelle(ID3 + b"a" * 100)
     erste = await podcast_service.download_episode(_folge("Doppelt", "Gleich"))
     zweite_id = _folge("Doppelt", "Gleich")
     zweite = await podcast_service.download_episode(zweite_id)
@@ -64,7 +68,7 @@ async def test_gleicher_name_bekommt_einen_zaehler(speicher):
 
 
 async def test_gehoerte_downloads_loeschen(speicher):
-    _quelle(b"b" * 100)
+    _quelle(ID3 + b"b" * 100)
     episode_id = _folge("Gehört", "Schon gehört")
     pfad = (await podcast_service.download_episode(episode_id))["path"]
     await podcast_service.mark_played(episode_id)
@@ -152,7 +156,7 @@ def test_abo_anheften_und_sortierung_merken(client):
 
 
 async def test_folge_als_datei_aufs_geraet(client, speicher, monkeypatch):
-    inhalt = b"c" * 300
+    inhalt = ID3 + b"c" * 300
     _quelle(inhalt)
     gespeichert = _folge("Datei", "Gespeichert?")
     await podcast_service.download_episode(gespeichert)

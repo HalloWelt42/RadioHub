@@ -1,6 +1,6 @@
-"""Stand der Folgen eines Archiv-Abos (RAD-175), Tabelle archiv_folgen: wo die Datei im Archiv liegt, wie groß sie
-ist und wie weit das Sichern ist. Eine Zeile je Folge eines Archiv-Abos; Folgen gewöhnlicher Abos haben keine, für
-sie ändern die Funktionen hier nichts.
+"""Stand des schonenden Sicherns je Folge (RAD-175), Tabelle archiv_folgen: wo die Datei liegt, wie groß sie ist und wie
+weit das Sichern ist. Eine Zeile je Folge eines Archiv-Abos (Adresse im Webarchiv) und je Folge eines gewöhnlichen Abos,
+für das Sichern eingeschaltet wurde (Adresse aus dem Feed, RAD-194); Folgen ohne Zeile ändern die Funktionen hier nicht.
 
 Stände: offen (im Archiv, noch nicht gesichert), gesichert (liegt in der Ablage, wie `is_downloaded`), spaeter (ein
 Versuch ist vorübergehend gescheitert, der nächste kommt zu `naechster_versuch`), verloren (nicht im Archiv, oder die
@@ -71,6 +71,26 @@ def eintragen(conn: sqlite3.Connection, folge_id: int, adresse: str, groesse: in
                  (folge_id, adresse, groesse, stand, NICHT_IM_ARCHIV if stand == "verloren" else ""))
 
 
+def feedfolgen_eintragen(conn: sqlite3.Connection, podcast_id: int) -> int:
+    """Folgen eines gewöhnlichen Abos, die noch keine Zeile haben, zum Sichern eintragen (RAD-194): Adresse aus dem Feed,
+    Größe unbekannt. Gespeicherte gelten als gesichert, Folgen ohne Adresse als verloren. Liefert die Zahl neuer Zeilen."""
+    return conn.execute("""INSERT OR IGNORE INTO archiv_folgen (folge_id, adresse, groesse, stand, fehler)
+        SELECT id, COALESCE(audio_url, ''), 0,
+               CASE WHEN is_downloaded = 1 AND local_path IS NOT NULL THEN 'gesichert'
+                    WHEN COALESCE(audio_url, '') = '' THEN 'verloren' ELSE 'offen' END,
+               CASE WHEN COALESCE(audio_url, '') = '' AND NOT (is_downloaded = 1 AND local_path IS NOT NULL)
+                    THEN 'Die Folge hat keine Tonadresse' ELSE '' END
+        FROM podcast_episodes WHERE podcast_id = ?""", (podcast_id,)).rowcount
+
+
+def pause_nach(folge_id: int) -> int:
+    """Eigene Pause des Abos einer Folge nach jeder gesicherten Folge in Sekunden (0: keine eigene)."""
+    with db_session() as conn:
+        zeile = conn.execute("""SELECT ps.sichern_pause_s FROM podcast_episodes pe
+            JOIN podcast_subscriptions ps ON ps.id = pe.podcast_id WHERE pe.id = ?""", (folge_id,)).fetchone()
+    return int(zeile["sichern_pause_s"]) if zeile else 0
+
+
 def gesichert(conn: sqlite3.Connection, folge_id: int) -> None:
     """Die Folge liegt jetzt in der Ablage (Sichern, Herunterladen oder Übernehmen einer Datei)."""
     conn.execute("UPDATE archiv_folgen SET stand = 'gesichert', versuche = 0, naechster_versuch = NULL, fehler = '' "
@@ -127,7 +147,7 @@ def erwartete_groesse(folge_id: int) -> int:
 
 _ZU_SICHERN = """FROM archiv_folgen af JOIN podcast_episodes pe ON pe.id = af.folge_id
     JOIN podcast_subscriptions ps ON ps.id = pe.podcast_id
-    WHERE ps.archiv_sichern = 1 AND ps.archiv_feed != '' AND af.adresse != '' AND pe.is_downloaded = 0
+    WHERE ps.archiv_sichern = 1 AND af.adresse != '' AND pe.is_downloaded = 0
       AND af.stand IN ('offen', 'spaeter')"""
 
 

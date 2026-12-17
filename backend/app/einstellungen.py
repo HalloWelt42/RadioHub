@@ -172,8 +172,8 @@ class AppEinstellungen(Grundeinstellungen):
     # --- Archiv-Abos (RAD-175): Folgen abgeschalteter Podcasts schonend aus dem Webarchiv sichern ---
     archiv_pause_s: int = Field(15, ge=0, le=3600, title="Pause zwischen Archivfolgen",
                                 json_schema_extra={**PODCASTS, "einheit": "s", "schritt": 5},
-                                description="So lange wartet das Sichern eines Archiv-Abos nach jeder Folge, bevor es die "
-                                            "nächste aus dem Archiv holt.")
+                                description="So lange wartet das Sichern nach jeder Folge mindestens, bevor es die "
+                                            "nächste holt; ein Abo kann eine längere Pause haben (RAD-194).")
     archiv_wartezeit_s: int = Field(120, ge=10, le=86400, title="Erste Wartezeit nach Fehler",
                                     json_schema_extra={**PODCASTS, "einheit": "s", "schritt": 30},
                                     description="Gelingt eine Folge nicht, weil das Archiv drosselt oder ausfällt, kommt sie "
@@ -185,6 +185,11 @@ class AppEinstellungen(Grundeinstellungen):
                                      description="Scheitern so viele Folgen hintereinander an einer Störung des Archivs "
                                                  "(drosselt, fällt aus, schweigt), ruht das Sichern, bis es wieder antwortet. "
                                                  "Fehlt nur eine einzelne Datei, zählt das nicht.")
+    archiv_versuche_bis_verloren: int = Field(5, ge=1, le=100, title="Versuche bis verloren", json_schema_extra=PODCASTS,
+                                              description="Liefert die Quelle eine Datei, in der kein Ton steckt oder die "
+                                                          "nicht passt, kommt die Folge trotzdem wieder dran (mit wachsender "
+                                                          "Wartezeit). Erst nach so vielen gleichen Fehlschlägen gilt sie als "
+                                                          "verloren (RAD-194).")
     archiv_pruefabstand_s: int = Field(600, ge=60, le=86400, title="Erste Nachfrage bei Störung",
                                        json_schema_extra={**PODCASTS, "einheit": "s", "schritt": 60},
                                        description="Während einer Störung fragt das Sichern nach dieser Zeit mit einer "

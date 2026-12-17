@@ -682,8 +682,14 @@ STUFE_22 = """
 ALTER TABLE podcast_ordner ADD COLUMN eltern_id TEXT;
 """
 
+# Stufe 23 (RAD-194): schonendes Sichern auch für gewöhnliche Abos (etwa das Portal freie-radios.net); je Abo die Pause
+# nach jeder gesicherten Folge (0: die allgemeine aus den Einstellungen)
+STUFE_23 = """
+ALTER TABLE podcast_subscriptions ADD COLUMN sichern_pause_s INTEGER NOT NULL DEFAULT 0;
+"""
+
 STUFEN: list[str] = [STUFE_1, STUFE_2, STUFE_3, STUFE_4, STUFE_5, STUFE_6, STUFE_7, STUFE_8, STUFE_9, STUFE_10, STUFE_11, STUFE_12, STUFE_13,
-                     STUFE_14, STUFE_15, STUFE_16, STUFE_17, STUFE_18, STUFE_19, STUFE_20, STUFE_21, STUFE_22]
+                     STUFE_14, STUFE_15, STUFE_16, STUFE_17, STUFE_18, STUFE_19, STUFE_20, STUFE_21, STUFE_22, STUFE_23]
 
 # Spalten, die der frühere Start einem älteren Bestand per ALTER nachgetragen hat (Tabelle, Spalte, Festlegung).
 NACHTRAEGE: list[tuple[str, str, str]] = [
