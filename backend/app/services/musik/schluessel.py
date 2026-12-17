@@ -69,3 +69,15 @@ def kuenstler_zerlegen(name: str) -> tuple[str, str]:
     if m := _GAST_IM_KUENSTLER.search(name or ""):
         return name[:m.start()].strip(), m.group(1).strip()
     return (name or "").strip(), ""
+
+
+#: Spurnummer vor dem Künstler ("(01) And One", "004 Elton John"); echte Namen mit Zahl ("2 Unlimited", "50 Cent")
+#: beginnen nie mit einer Null oder einer Klammer
+_NUMMER_VORN = re.compile(r"^(?:\((\d{1,3})\)\s*|(0\d{1,2})\s+)(?=\S)")
+
+
+def ohne_spurnummer(name: str) -> tuple[str, int]:
+    """(Name, Nummer): "(01) And One" = ("And One", 1); ohne Nummer vorn bleibt der Name, Nummer 0."""
+    if m := _NUMMER_VORN.match(name or ""):
+        return name[m.end():].strip(), int(m.group(1) or m.group(2))
+    return (name or "").strip(), 0

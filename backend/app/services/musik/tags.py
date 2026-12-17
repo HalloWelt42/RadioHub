@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 
 from .kodierung import reparieren
-from .schluessel import kuenstler_zerlegen, titel_zerlegen
+from .schluessel import kuenstler_zerlegen, ohne_spurnummer, titel_zerlegen
 from .modell import Angaben
 
 #: Formate ohne Verlust; alles andere zählt nach Datenrate
@@ -62,14 +62,16 @@ def deuten(probe: dict, dateiname: str = "", ordner: tuple[str, ...] = ()) -> An
     kuenstler = kuenstler or (tags.get("album_artist") or tags.get("albumartist") or "").strip() or kuenstler_ordner
     if not tags.get("album", "").strip() and len(ordner) == 2:
         tags["album"] = ordner[1]
-    nummer = _zahl(tags.get("track"))
+    # Spurnummer, die vor dem Künstler steht ("(01) And One"), gehört nicht zum Namen
+    kuenstler, nummer_vorn = ohne_spurnummer(kuenstler)
+    nummer = _zahl(tags.get("track")) or nummer_vorn
     titel = _ohne_nummer(titel, nummer)
     # Zusätze (RAD-182): Gäste aus Titel und Künstler, Art der Fassung aus dem Titel
     titel, zusatz, gaeste_titel = titel_zerlegen(titel)
     kuenstler, gaeste_kuenstler = kuenstler_zerlegen(kuenstler)
     gaeste = ", ".join(g for g in (gaeste_kuenstler, gaeste_titel) if g)
     jahr = _zahl(tags.get("date") or tags.get("year")) or None
-    return Angaben(kuenstler=kuenstler, albumkuenstler=(tags.get("album_artist") or tags.get("albumartist") or "").strip(),
+    return Angaben(kuenstler=kuenstler, albumkuenstler=ohne_spurnummer(tags.get("album_artist") or tags.get("albumartist") or "")[0],
                    album=tags.get("album", "").strip(), titel=titel, gaeste=gaeste, zusatz=zusatz, nummer=nummer,
                    scheibe=_zahl(tags.get("disc")) or 1, jahr=jahr if jahr and 1000 < jahr < 3000 else None,
                    format=_NAME.get(codec, "WAV" if codec.startswith("pcm_") else codec.upper()), verlustfrei=verlustfrei,

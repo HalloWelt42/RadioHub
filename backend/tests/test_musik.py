@@ -420,3 +420,28 @@ def test_bessere_schreibweise():
     assert not bessere_schreibweise("Mirror I: Birth", "Mirror I Birth")          # verlöre den Doppelpunkt
     assert not bessere_schreibweise("Theremin [Club Edit]", "Theremin (Club Edit)")
     assert not bessere_schreibweise("Halo", "Policy of Truth")                     # anderer Titel
+
+
+def test_spurnummer_vor_dem_kuenstler(client, tmp_path):
+    """ "(01) And One" und "004 Elton John" sind Spurnummern vor dem Namen; "2 Unlimited" bleibt."""
+    from app.services.musik import bestand
+    from app.services.musik.schluessel import ohne_spurnummer
+    assert ohne_spurnummer("(01) And One") == ("And One", 1)
+    assert ohne_spurnummer("004 Elton John") == ("Elton John", 4)
+    assert ohne_spurnummer("2 Unlimited") == ("2 Unlimited", 0) and ohne_spurnummer("00tz 00tz") == ("00tz 00tz", 0)
+    neu = _hoch(client, _ton(tmp_path / "n.mp3", kuenstler="(07) And One", titel="Military Fashion Show", album="Bodypop"))
+    with db_session() as conn:
+        assert [z[0] for z in conn.execute("SELECT name FROM musik_kuenstler")] == ["And One"]
+        assert conn.execute("SELECT nummer FROM musik_albumplatz WHERE titel_id = ?", (neu["titel_id"],)).fetchone()[0] == 7
+        # so stand es vor der Trennung: jede Nummer ein eigener Künstler mit eigenem gleichnamigem Album
+        for n, titel in ((3, "Song A"), (4, "Song B")):
+            kid, sch = bestand.kuenstler_fuer(conn, f"00{n} Elton John")
+            tid, _ = bestand.titel_fuer(conn, kid, sch, titel, 100)
+            aid = bestand.album_fuer(conn, "The Captain And The Kid", kid, sch, 2006)
+            bestand.platz_setzen(conn, aid, tid, 1, 0)
+    assert bestand.zusaetze_trennen() >= 3
+    with db_session() as conn:
+        assert sorted(z[0] for z in conn.execute("SELECT name FROM musik_kuenstler")) == ["And One", "Elton John"]
+        alben = conn.execute("SELECT id FROM musik_album WHERE titel = 'The Captain And The Kid'").fetchall()
+        assert len(alben) == 1
+        assert sorted(z[0] for z in conn.execute("SELECT nummer FROM musik_albumplatz WHERE album_id = ?", (alben[0][0],))) == [3, 4]

@@ -12,7 +12,7 @@ from ...database import db_session
 from .modell import (Album, AlbumMitTiteln, Doppel, Fassung, Kuenstler, KuenstlerSeite, Liste, ListeMitTiteln, OffeneZuordnung,
                      Schreibweise, Sperre, Stand, Titel)
 from .kodierung import reparieren
-from .schluessel import kuenstler_zerlegen, schluessel, sortname, sperrschluessel, titel_zerlegen, titelschluessel
+from .schluessel import kuenstler_zerlegen, ohne_spurnummer, schluessel, sortname, sperrschluessel, titel_zerlegen, titelschluessel
 
 #: Ein Titel gleichen Namens beim selben Künstler gilt als derselbe, wenn die Längen höchstens so weit auseinander liegen
 DAUER_SPIEL_S = 4.0
@@ -382,6 +382,27 @@ def _aufraeumen(conn: sqlite3.Connection) -> None:
                     AND id NOT IN (SELECT kuenstler_id FROM musik_schreibweise WHERE herkunft = 'hand')""")
 
 
+def alben_vereinen(conn: sqlite3.Connection) -> int:
+    """Gleichnamige Alben desselben Künstlers werden eins (nach dem Zusammenführen von Künstlern): das mit Cover, sonst
+    das älteste bleibt, Titelplätze und ein fehlendes Cover wandern dorthin. Liefert, wie viele aufgingen."""
+    weg = 0
+    for gruppe in conn.execute("""SELECT kuenstler_id, schluessel FROM musik_album WHERE kuenstler_id IS NOT NULL
+                                  GROUP BY kuenstler_id, schluessel HAVING COUNT(*) > 1""").fetchall():
+        ids = [z[0] for z in conn.execute(
+            """SELECT a.id FROM musik_album a WHERE a.kuenstler_id = ? AND a.schluessel = ?
+               ORDER BY EXISTS (SELECT 1 FROM musik_albumbild b WHERE b.album_id = a.id) DESC, a.angelegt, a.id""", tuple(gruppe))]
+        ziel = ids[0]
+        for von in ids[1:]:
+            conn.execute("""INSERT OR IGNORE INTO musik_albumplatz (album_id, titel_id, scheibe, nummer)
+                            SELECT ?, titel_id, scheibe, nummer FROM musik_albumplatz WHERE album_id = ?""", (ziel, von))
+            conn.execute("UPDATE OR IGNORE musik_albumbild SET album_id = ? WHERE album_id = ?", (ziel, von))
+            conn.execute("""UPDATE musik_album SET jahr = COALESCE(jahr, (SELECT jahr FROM musik_album WHERE id = ?))
+                            WHERE id = ?""", (von, ziel))
+            conn.execute("DELETE FROM musik_album WHERE id = ?", (von,))
+            weg += 1
+    return weg
+
+
 def titel_vereinen(conn: sqlite3.Connection, von: str, nach: str) -> None:
     """Titel `von` geht in `nach` auf: Fassungen, Albumplätze, Listen und Zählungen wandern mit, `von` verschwindet."""
     a = conn.execute("SELECT favorit, gespielt, zuletzt_gespielt, gaeste FROM musik_titel WHERE id = ?", (von,)).fetchone()
@@ -406,17 +427,22 @@ def zusaetze_trennen() -> int:
     geaendert = 0
     with db_session() as conn:
         for k in conn.execute("SELECT id, name FROM musik_kuenstler").fetchall():
-            haupt, gast = kuenstler_zerlegen(k["name"])
-            if not gast or not haupt:
+            ohne, nummer = ohne_spurnummer(k["name"])
+            haupt, gast = kuenstler_zerlegen(ohne)
+            if not (gast or nummer) or not haupt:
                 continue
             hid, _ = kuenstler_fuer(conn, haupt)
             if hid == k["id"]:
                 continue
+            if nummer:   # die Nummer war die Spur: wo ein Titel dieses Eintrags ohne Spurnummer auf einem Album steht
+                conn.execute("""UPDATE musik_albumplatz SET nummer = ? WHERE nummer = 0
+                                AND titel_id IN (SELECT id FROM musik_titel WHERE kuenstler_id = ?)""", (nummer, k["id"]))
             conn.execute("UPDATE musik_titel SET kuenstler_id = ?, gaeste = CASE WHEN gaeste = '' THEN ? ELSE gaeste END "
                          "WHERE kuenstler_id = ?", (hid, gast, k["id"]))
             conn.execute("UPDATE musik_album SET kuenstler_id = ? WHERE kuenstler_id = ?", (hid, k["id"]))
             conn.execute("UPDATE musik_schreibweise SET kuenstler_id = ? WHERE kuenstler_id = ?", (hid, k["id"]))
             geaendert += 1
+        geaendert += alben_vereinen(conn)
         for t in conn.execute("SELECT id, kuenstler_id, titel, schluessel, gaeste, dauer_s FROM musik_titel").fetchall():
             grund, zusatz, gaeste = titel_zerlegen(t["titel"])
             if zusatz:
