@@ -162,7 +162,36 @@ def kuenstler_liste(suche: str = "", grenze: int = 200, ab: int = 0) -> list[Kue
     return [Kuenstler(**dict(z)) for z in zeilen]
 
 
-def kuenstler_seite(kuenstler_id: str, top: int = 30) -> KuenstlerSeite:
+_GEHOERT = "t.favorit DESC, t.gespielt DESC, t.titel COLLATE NOCASE"
+#: ORDER BY je Folge; "original" nach dem frühesten Album des Titels (Jahr, Scheibe, Nummer), Titel ohne Album am Ende
+_FOLGE: dict[str, str] = {
+    "gehoert": _GEHOERT,
+    "original": """(SELECT printf('%d|%04d|%s|%03d|%04d', a.jahr IS NULL, COALESCE(a.jahr, 0), a.titel, p.scheibe, p.nummer)
+                    FROM musik_albumplatz p JOIN musik_album a ON a.id = p.album_id WHERE p.titel_id = t.id
+                    ORDER BY a.jahr IS NULL, a.jahr, a.titel LIMIT 1) IS NULL,
+                   (SELECT printf('%d|%04d|%s|%03d|%04d', a.jahr IS NULL, COALESCE(a.jahr, 0), a.titel, p.scheibe, p.nummer)
+                    FROM musik_albumplatz p JOIN musik_album a ON a.id = p.album_id WHERE p.titel_id = t.id
+                    ORDER BY a.jahr IS NULL, a.jahr, a.titel LIMIT 1), t.titel COLLATE NOCASE""",
+    "name": "t.titel COLLATE NOCASE",
+    "eigene": f"""(SELECT f.platz FROM musik_kuenstlerfolge f WHERE f.titel_id = t.id AND f.kuenstler_id = t.kuenstler_id) IS NULL,
+                 (SELECT f.platz FROM musik_kuenstlerfolge f WHERE f.titel_id = t.id AND f.kuenstler_id = t.kuenstler_id), {_GEHOERT}""",
+}
+
+
+def folge_setzen(kuenstler_id: str, titel_ids: list[str]) -> None:
+    """Eigene Reihenfolge der Titel eines Künstlers; Titel anderer Künstler werden abgewiesen."""
+    with db_session() as conn:
+        if conn.execute("SELECT 1 FROM musik_kuenstler WHERE id = ?", (kuenstler_id,)).fetchone() is None:
+            raise MusikFehler("Künstler nicht gefunden", 404)
+        eigene = {z[0] for z in conn.execute("SELECT id FROM musik_titel WHERE kuenstler_id = ?", (kuenstler_id,))}
+        if not set(titel_ids) <= eigene:
+            raise MusikFehler("Titel gehört nicht zu diesem Künstler", 422)
+        conn.execute("DELETE FROM musik_kuenstlerfolge WHERE kuenstler_id = ?", (kuenstler_id,))
+        conn.executemany("INSERT OR REPLACE INTO musik_kuenstlerfolge (titel_id, kuenstler_id, platz) VALUES (?, ?, ?)",
+                         [(tid, kuenstler_id, i) for i, tid in enumerate(titel_ids)])
+
+
+def kuenstler_seite(kuenstler_id: str, folge: str = "gehoert", top: int = 500) -> KuenstlerSeite:
     with db_session() as conn:
         k = conn.execute(f"SELECT {_KUENSTLER_SPALTEN} FROM musik_kuenstler k WHERE k.id = ?", (kuenstler_id,)).fetchone()
         if k is None:
@@ -172,10 +201,10 @@ def kuenstler_seite(kuenstler_id: str, top: int = 30) -> KuenstlerSeite:
         alben = conn.execute(f"""SELECT {_ALBUM_SPALTEN} FROM musik_album a LEFT JOIN musik_kuenstler k ON k.id = a.kuenstler_id
                                  WHERE a.kuenstler_id = ? ORDER BY a.jahr IS NULL, a.jahr, a.titel""", (kuenstler_id,)).fetchall()
         titel = conn.execute(f"""SELECT {_TITEL_SPALTEN} FROM musik_titel t JOIN musik_kuenstler k ON k.id = t.kuenstler_id
-                                 WHERE t.kuenstler_id = ? ORDER BY t.favorit DESC, t.gespielt DESC, t.titel LIMIT ?""",
+                                 WHERE t.kuenstler_id = ? ORDER BY {_FOLGE[folge]} LIMIT ?""",
                              (kuenstler_id, top)).fetchall()
     return KuenstlerSeite(**dict(k), schreibweisen=[Schreibweise(**dict(s)) for s in schreib],
-                          alben=[_album(a) for a in alben], top=[_titel(t) for t in titel])
+                          alben=[_album(a) for a in alben], top=[_titel(t) for t in titel], folge=folge)
 
 
 def album(album_id: str) -> AlbumMitTiteln:

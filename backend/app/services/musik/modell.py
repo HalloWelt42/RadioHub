@@ -92,10 +92,16 @@ class Kuenstler(BaseModel):
     bild_album_id: Optional[str] = Field(None, description="Album, dessen Cover für den Künstler steht")
 
 
+#: Reihenfolge der Titel auf der Künstlerseite: nach deinem Hören, wie auf den Alben, nach Namen oder deine eigene
+Folge = Literal["gehoert", "original", "name", "eigene"]
+
+
 class KuenstlerSeite(Kuenstler):
     schreibweisen: list[Schreibweise]
     alben: list[Album]
+    #: die Titel des Künstlers in der gewählten Folge
     top: list[Titel]
+    folge: Folge = "gehoert"
 
 
 class Sperre(BaseModel):

@@ -40,14 +40,16 @@
   let { offen = $bindable(false), zeit = 0, dauer = 0, steuerung, bedienung } = $props();
 
   const lokal = $derived(beschreibung(appState));
+  /** spielt (oder pausiert) hier etwas? Ein nur gewählter Sender zählt nicht, sonst verdeckte er, was woanders läuft */
+  const hierAktiv = $derived(!!lokal && (appState.isPlaying || appState.isPaused));
   /** spielt hier nichts, zeigt die Leiste, was woanders läuft; antippen steuert dieses Gerät */
-  const vorschau = $derived(!fern.aktiv && !lokal ? (geraete.spielenWoanders[0] ?? null) : null);
+  const vorschau = $derived(!fern.aktiv && !hierAktiv ? (geraete.spielenWoanders[0] ?? null) : null);
   const fremd = $derived(fern.aktiv || !!vorschau);
   const dort = $derived(fern.aktiv ? fern.zustand : (vorschau?.zustand ?? null));
   const ruht = $derived(fern.aktiv && !fern.erreichbar);
   const info = $derived(fremd ? fremdeBeschreibung(dort) : lokal);
   const folge = $derived(fremd ? dort?.art === 'folge' : !!appState.currentEpisode);
-  const aufnahme = $derived(fremd ? dort?.art === 'aufnahme' : !folge && !appState.currentStation && !!appState.currentRecording);
+  const aufnahme = $derived(fremd ? (dort?.art === 'aufnahme' || dort?.art === 'musik') : !folge && !appState.currentStation && !!appState.currentRecording);
   const spulbar = $derived(folge || aufnahme);
   const spielt = $derived(fremd ? !!dort?.laeuft : appState.isPlaying && !appState.isPaused);
   const tasten = $derived(fern.aktiv ? { ...steuerung, ...fernsteuerung } : steuerung);

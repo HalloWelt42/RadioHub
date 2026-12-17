@@ -59,7 +59,7 @@
     <button type="button" class="mu-listeintrag" class:magisch={!!l.magisch} class:ziel={ziel === l.id} title={l.magisch ? `${listenName(l)}: ${t("musik.magischHilfe")}` : l.name}
       onclick={() => actions.navigateTo(`/musik/listen/${l.id}`)}
       ondragover={(e) => ueber(e, l)} ondragleave={() => ziel === l.id && (ziel = null)} ondrop={(e) => ablegen(e, l)}>
-      <i class="fa-solid fa-{ziel === l.id ? 'circle-plus' : listenSymbol(l)} mu-listsymbol"></i><span>{listenName(l)}</span><span>{l.titelzahl}</span></button>
+      <i class="fa-solid fa-{(ziel === l.id || musik.gezogen) && !l.magisch ? 'circle-plus' : listenSymbol(l)} mu-listsymbol"></i><span>{listenName(l)}</span><span>{l.titelzahl}</span></button>
   {/each}
   {#if !eigene(listen).length}<div class="mu-hinweis"><i class="fa-solid fa-circle-info"></i>{t("musik.keineListen")}</div>{/if}
 </section>

@@ -12,7 +12,7 @@ from ..ablage.wiedergabe import ausliefern
 from ..config import get_arbeit_dir
 from ..services.musik import bestand, uebernahme
 from ..services.musik.bestand import MusikFehler
-from ..services.musik.modell import (Album, AlbumMitTiteln, Doppel, Ergebnis, Fassung, Kuenstler, KuenstlerSeite, Liste, ListeMitTiteln,
+from ..services.musik.modell import (Album, AlbumMitTiteln, Doppel, Ergebnis, Fassung, Folge, Kuenstler, KuenstlerSeite, Liste, ListeMitTiteln,
                                      OffeneZuordnung, Sperre, Stand, Titel)
 from ..services.podcast import EIGENES_BILD_HOECHSTENS, PodcastService
 from ..services.musik.tags import KeinTon
@@ -43,12 +43,26 @@ def kuenstler(suche: str = Query("", max_length=200), grenze: int = Query(200, g
     return bestand.kuenstler_liste(suche, grenze, ab)
 
 
+class Titelauswahl(BaseModel):
+    titel_ids: list[str] = Field(min_length=1)
+
+
 @router.get("/kuenstler/{kuenstler_id}")
-def kuenstler_seite(kuenstler_id: str) -> KuenstlerSeite:
+def kuenstler_seite(kuenstler_id: str, folge: Folge = "gehoert") -> KuenstlerSeite:
     try:
-        return bestand.kuenstler_seite(kuenstler_id)
+        return bestand.kuenstler_seite(kuenstler_id, folge)
     except MusikFehler as f:
         raise _fehler(f) from f
+
+
+@router.put("/kuenstler/{kuenstler_id}/folge")
+def folge_setzen(kuenstler_id: str, auswahl: Titelauswahl) -> Ok:
+    """Eigene Reihenfolge der Titel eines Künstlers (alle Titel in der neuen Folge)."""
+    try:
+        bestand.folge_setzen(kuenstler_id, auswahl.titel_ids)
+    except MusikFehler as f:
+        raise _fehler(f) from f
+    return Ok()
 
 
 @router.get("/alben/{album_id}")
@@ -219,10 +233,6 @@ def zuordnen(z: Zuordnung) -> KuenstlerSeite:
 
 class NeueListe(BaseModel):
     name: str = Field(min_length=1, max_length=200)
-
-
-class Titelauswahl(BaseModel):
-    titel_ids: list[str] = Field(min_length=1)
 
 
 @router.get("/listen")

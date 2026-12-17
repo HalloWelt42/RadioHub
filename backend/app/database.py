@@ -796,9 +796,19 @@ CREATE TABLE musik_zufall (
 );
 """
 
+# Eigene Reihenfolge der Titel eines Künstlers (RAD-182, 17.12.2026), per Ziehen auf der Künstlerseite
+STUFE_26 = """
+CREATE TABLE musik_kuenstlerfolge (
+    titel_id TEXT PRIMARY KEY REFERENCES musik_titel(id) ON DELETE CASCADE,
+    kuenstler_id TEXT NOT NULL REFERENCES musik_kuenstler(id) ON DELETE CASCADE,
+    platz INTEGER NOT NULL
+) WITHOUT ROWID;
+CREATE INDEX idx_musik_kuenstlerfolge ON musik_kuenstlerfolge(kuenstler_id, platz);
+"""
+
 STUFEN: list[str] = [STUFE_1, STUFE_2, STUFE_3, STUFE_4, STUFE_5, STUFE_6, STUFE_7, STUFE_8, STUFE_9, STUFE_10, STUFE_11, STUFE_12, STUFE_13,
                      STUFE_14, STUFE_15, STUFE_16, STUFE_17, STUFE_18, STUFE_19, STUFE_20, STUFE_21, STUFE_22, STUFE_23, STUFE_24,
-                     STUFE_25]
+                     STUFE_25, STUFE_26]
 
 # Spalten, die der frühere Start einem älteren Bestand per ALTER nachgetragen hat (Tabelle, Spalte, Festlegung).
 NACHTRAEGE: list[tuple[str, str, str]] = [

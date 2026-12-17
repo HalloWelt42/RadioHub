@@ -287,8 +287,15 @@ Sammlung (Künstler, Alben, Titel, Suche, Zufall), Listen, Zuordnung (Schreibwei
 Vorschlag kommt aus dem Namen) und Aufräumen (schwächere Fassungen in den Papierkorb, Sperrliste zurücknehmen).
 "Löschen" nennt vorher alle Dateien und legt sie in den Papierkorb der Kellerwolke; am Telefon muss man die Taste dafür
 lange drücken. Gesperrt wird dabei nicht mehr (seit 17.12.2026); frühere Sperren stehen unter Aufräumen zum Zurücknehmen. Gespielte Titel zählen
-(`POST /api/musik/titel/<id>/gespielt`), daraus kommen "Zuletzt gehört" und die Top-Titel eines Künstlers. MIDI gehört nicht
-zur Musik und hat einen eigenen Bereich.
+(`POST /api/musik/titel/<id>/gespielt`), daraus kommen die magischen Listen und die Top-Titel eines Künstlers. Magische
+Listen stehen in jeder Listenübersicht oben, getönt und mit eigenem Symbol, und füllen sich selbst: Zuletzt gehört und
+Meistgehört (je 50), Favoriten und Zufall (50 Titel, die "Zufall" oder "Neu würfeln" frisch zieht,
+`POST /api/musik/listen/magisch-zufall/wuerfeln`). Von Hand nehmen sie keine Titel auf und lassen sich nicht löschen.
+Titel zieht man am Rechner aus der Sammlung auf eine eigene Liste rechts; beim Ziehen leuchten alle Ziele auf, das unter
+dem Zeiger grün. Die Künstlerseite ordnet ihre Titel nach deinem Hören, wie auf den Alben, nach Namen oder in deiner
+eigenen Reihenfolge, die man dort per Ziehen setzt (`PUT /api/musik/kuenstler/<id>/folge`); die Wahl gilt für alle
+Künstler. Die Güte zeigt ein Punkt: grün verlustfrei, bernstein ab 256 kbit, grau darunter. MIDI gehört nicht zur Musik
+und hat einen eigenen Bereich.
 Eine Folge kann Kapitel als Sprungmarken haben (Spalte `kapitel`, JSON `[{"start": Sekunden, "titel": ...}]`), etwa eine
 aus Kapiteldateien zusammengefügte Hörspielfolge; nachgetragen mit `"kapitel"` in `POST /api/podcasts/<Abo>/folgen`. Die
 Zeile zeigt dann die Zahl der Kapitel und beim Hören "Kapitel k von n", aufgeklappt die Kapitel zum Anspringen.

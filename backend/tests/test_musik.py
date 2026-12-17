@@ -17,7 +17,7 @@ def leere_sammlung(request):
     if "client" in request.fixturenames:
         request.getfixturevalue("client")
         with db_session() as conn:
-            for tabelle in ("musik_zufall", "musik_listenplatz", "musik_liste", "musik_sperrsumme", "musik_sperre", "musik_fassung",
+            for tabelle in ("musik_kuenstlerfolge", "musik_zufall", "musik_listenplatz", "musik_liste", "musik_sperrsumme", "musik_sperre", "musik_fassung",
                             "musik_albumplatz", "musik_titel", "musik_album", "musik_schreibweise", "musik_kuenstler"):
                 conn.execute(f"DELETE FROM {tabelle}")
 
@@ -259,3 +259,19 @@ def test_magische_listen(client, tmp_path):
     assert client.post("/api/musik/listen/magisch-meist/titel", json={"titel_ids": [a["titel_id"]]}).status_code == 409
     assert client.delete("/api/musik/listen/magisch-zufall").status_code == 409
     assert client.get("/api/musik/listen/magisch-gibtsnicht").status_code == 404
+
+
+def test_folgen_der_kuenstlerseite(client, tmp_path):
+    b = _hoch(client, _ton(tmp_path / "b.mp3", kuenstler="ABBA", titel="Waterloo", album="Waterloo", nummer=1))
+    a = _hoch(client, _ton(tmp_path / "a.mp3", kuenstler="ABBA", titel="Chiquitita", album="Voulez-Vous", nummer=2, frequenz=500))
+    c = _hoch(client, _ton(tmp_path / "c.mp3", kuenstler="ABBA", titel="Fernando", frequenz=600))
+    client.post(f"/api/musik/titel/{c['titel_id']}/gespielt")
+    kid = client.get("/api/musik/kuenstler").json()[0]["id"]
+    namen = lambda folge: [t["titel"] for t in client.get(f"/api/musik/kuenstler/{kid}", params={"folge": folge}).json()["top"]]  # noqa: E731
+    assert namen("gehoert")[0] == "Fernando"
+    assert namen("name") == ["Chiquitita", "Fernando", "Waterloo"]
+    assert namen("original")[-1] == "Fernando"                       # ohne Album ans Ende
+    assert client.put(f"/api/musik/kuenstler/{kid}/folge", json={"titel_ids": [b["titel_id"], c["titel_id"], a["titel_id"]]}).status_code == 200
+    assert namen("eigene") == ["Waterloo", "Fernando", "Chiquitita"]
+    assert client.put(f"/api/musik/kuenstler/{kid}/folge", json={"titel_ids": ["fremd"]}).status_code == 422
+    assert client.get(f"/api/musik/kuenstler/{kid}", params={"folge": "quer"}).status_code == 422
