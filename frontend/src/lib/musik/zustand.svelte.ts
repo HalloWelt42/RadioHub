@@ -7,6 +7,8 @@ class Musikzustand {
   menue = $state<{ titel: Titel; anker: DOMRect } | null>(null);
   /** steigt nach jeder Änderung an der Sammlung */
   fassung = $state(0);
+  /** Titel, der gerade gezogen wird (zu einer Liste in der Listenleiste) */
+  gezogen = $state<Titel | null>(null);
 
   geaendert(): void {
     this.fassung++;

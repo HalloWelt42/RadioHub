@@ -7,7 +7,7 @@
   import { zahl } from "../../../lib/radio/anzeige";
   import { Suchverlauf } from "../../../lib/radio/suchverlauf";
   import { musikquelle, type Album, type Kuenstler, type KuenstlerSeite, type Liste, type ListeMitTiteln, type AlbumMitTiteln, type Stand,
-    type Titel } from "../../../lib/musik/quelle";
+    type Titel, collageWahl } from "../../../lib/musik/quelle";
   import { laufenderTitel, spielen } from "../../../lib/musik/spielen.svelte";
   import { musik } from "../../../lib/musik/zustand.svelte";
   import Suchfeld from "../../radio/Suchfeld.svelte";
@@ -123,7 +123,7 @@
   {:else if kuenstlerId && seite}
     <div class="tf-liste">
       <div class="mt-kopf">
-        <div class="mu-collage">{#each seite.alben.filter((a) => a.bild).slice(0, 4) as a (a.id)}<img alt="" src={musikquelle.albumBild(a.id)} />{/each}</div>
+        <div class="mu-collage" class:einzeln={seite.alben.filter((a) => a.bild).length < 4}>{#each collageWahl(seite.alben.filter((a) => a.bild)) as a (a.id)}<img alt="" src={musikquelle.albumBild(a.id)} />{/each}</div>
         <div><h2>{seite.name}</h2><small>{t("musik.titelZahl", { n: zahl(seite.titelzahl) })} · {t("musik.albenZahl", { n: zahl(seite.albenzahl) })}</small>
           <div class="mu-akt">
             <button class="rund" type="button" aria-label={t("musik.allesSpielen")} title={t("musik.allesSpielen")} onclick={() => allesVon(seite!.id)}><i class="fa-solid fa-play"></i></button>

@@ -89,6 +89,8 @@ export default {
   neueListe: "Yeni liste",
   anlegen: "Oluştur",
   keineListen: "Henüz liste yok",
+  listenZiehen: "Parçaları bir listeye sürükleyin",
+  listenBreite: "Liste genişliği (sürükle, çift tıklama sıfırlar)",
   listeWaehlen: "Soldan bir liste seç veya yeni oluştur",
   listeLeer: "Şarkılar kendi menüsünden listeye eklenir",
   listeLoeschen: "Listeyi sil",

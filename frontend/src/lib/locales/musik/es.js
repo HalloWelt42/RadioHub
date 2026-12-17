@@ -89,6 +89,8 @@ export default {
   neueListe: "Nueva lista",
   anlegen: "Crear",
   keineListen: "Aún no hay listas",
+  listenZiehen: "Arrastra canciones a una lista",
+  listenBreite: "Ancho de las listas (arrastrar, doble clic restablece)",
   listeWaehlen: "Elige una lista a la izquierda o crea una nueva",
   listeLeer: "Las canciones se añaden desde su menú",
   listeLoeschen: "Eliminar lista",

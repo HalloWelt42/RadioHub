@@ -89,6 +89,8 @@ export default {
   neueListe: "Playlist nou",
   anlegen: "Creează",
   keineListen: "Încă nu există playlisturi",
+  listenZiehen: "Trage piesele pe o listă",
+  listenBreite: "Lățimea listelor (trage, dublu clic resetează)",
   listeWaehlen: "Alege un playlist din stânga sau creează unul nou",
   listeLeer: "Piesele se adaugă din meniul lor",
   listeLoeschen: "Șterge playlistul",

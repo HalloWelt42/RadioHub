@@ -89,6 +89,8 @@ export default {
   neueListe: "新規プレイリスト",
   anlegen: "作成",
   keineListen: "まだプレイリストがありません",
+  listenZiehen: "曲をリストにドラッグ",
+  listenBreite: "リストの幅（ドラッグ、ダブルクリックで元に戻す）",
   listeWaehlen: "左でプレイリストを選ぶか新しく作成してください",
   listeLeer: "曲はそのメニューからプレイリストに追加できます",
   listeLoeschen: "プレイリストを削除",

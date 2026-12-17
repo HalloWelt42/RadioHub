@@ -89,6 +89,8 @@ export default {
   neueListe: "Neue Liste",
   anlegen: "Anlegen",
   keineListen: "Noch keine Listen",
+  listenZiehen: "Titel auf eine Liste ziehen",
+  listenBreite: "Breite der Listen (ziehen, Doppelklick setzt zurück)",
   listeWaehlen: "Links eine Liste wählen oder eine neue anlegen",
   listeLeer: "Titel kommen über ihr Menü in die Liste",
   listeLoeschen: "Liste löschen",

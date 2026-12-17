@@ -16,6 +16,7 @@
   import AlbumSeite from "./AlbumSeite.svelte";
   import KuenstlerSeite from "./KuenstlerSeite.svelte";
   import Listen from "./Listen.svelte";
+  import ListenLeiste from "./ListenLeiste.svelte";
   import MusikLeiste from "./MusikLeiste.svelte";
   import TitelListe from "./TitelListe.svelte";
   import TitelMenue from "./TitelMenue.svelte";
@@ -55,6 +56,37 @@
   ] as const;
 
   const zahl = (n: number) => n.toLocaleString("de-DE");
+
+  // Zweiteilung der Sammlung: rechts die Listenleiste, ihre Breite zieht man am Teiler (bleibt gespeichert)
+  const BREITE_SCHLUESSEL = "radiohub_musik_listenbreite";
+  const BREITE = { min: 220, max: 560, vorgabe: 300, schritt: 16 };
+  const begrenzt = (b: number) => Math.round(Math.min(BREITE.max, Math.max(BREITE.min, b)));
+  let listenBreite = $state(begrenzt(Number(localStorage.getItem(BREITE_SCHLUESSEL)) || BREITE.vorgabe));
+  let teilung: HTMLDivElement | undefined = $state();
+  let zieht = $state(false);
+
+  function breiteSpeichern() {
+    localStorage.setItem(BREITE_SCHLUESSEL, String(listenBreite));
+  }
+  function teilerGreifen(e: PointerEvent) {
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    zieht = true;
+  }
+  function teilerZiehen(e: PointerEvent) {
+    if (zieht && teilung) listenBreite = begrenzt(teilung.getBoundingClientRect().right - e.clientX);
+  }
+  function teilerLoslassen() {
+    if (!zieht) return;
+    zieht = false;
+    breiteSpeichern();
+  }
+  function teilerTaste(e: KeyboardEvent) {
+    const neu = { ArrowLeft: listenBreite + BREITE.schritt, ArrowRight: listenBreite - BREITE.schritt, Home: BREITE.max, End: BREITE.min }[e.key];
+    if (neu === undefined) return;
+    e.preventDefault();
+    listenBreite = begrenzt(neu);
+    breiteSpeichern();
+  }
 
   async function zufall() {
     try {
@@ -119,24 +151,39 @@
         {/if}
       </div>
     </div>
-    <div class="mu-flaeche">
-      {#if unterseite === "zuordnung"}
-        <Zuordnung onzahl={(n) => (offenZahl = n)} />
-      {:else if unterseite === "aufraeumen"}
-        <Aufraeumen />
-      {:else if unterseite === "listen"}
-        <Listen kennung={teile[1] ?? null} />
-      {:else if kuenstlerId}
-        {#key kuenstlerId}<KuenstlerSeite kennung={kuenstlerId} />{/key}
-      {:else if albumId}
-        {#key albumId}<AlbumSeite kennung={albumId} />{/key}
-      {:else if stand && !stand.titel}
-        <div class="rh-ohne-treffer"><i class="fa-solid fa-compact-disc"></i><b>{t("musik.leer")}</b><span>{t("musik.leerHilfe")}</span></div>
-      {:else}
-        <div class="mu-abschnitt"><h3>{t(suche.trim() ? "musik.treffer" : "musik.neueste")}</h3><span>{treffer.length}</span></div>
-        <TitelListe titel={treffer} />
-      {/if}
-    </div>
+    {#if unterseite === "sammlung"}
+      <div class="mu-teilung" class:zieht bind:this={teilung} style:--mu-listenbreite="{listenBreite}px">
+        <div class="mu-flaeche">
+          {#if kuenstlerId}
+            {#key kuenstlerId}<KuenstlerSeite kennung={kuenstlerId} />{/key}
+          {:else if albumId}
+            {#key albumId}<AlbumSeite kennung={albumId} />{/key}
+          {:else if stand && !stand.titel}
+            <div class="rh-ohne-treffer"><i class="fa-solid fa-compact-disc"></i><b>{t("musik.leer")}</b><span>{t("musik.leerHilfe")}</span></div>
+          {:else}
+            <div class="mu-abschnitt"><h3>{t(suche.trim() ? "musik.treffer" : "musik.neueste")}</h3><span>{treffer.length}</span></div>
+            <TitelListe titel={treffer} />
+          {/if}
+        </div>
+        <!-- fokussierbarer Fenstersplitter nach ARIA (separator mit Wert), die Prüfung kennt diese Rolle nur als statisch -->
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+        <div class="mu-teiler" role="separator" tabindex="0" aria-orientation="vertical" aria-label={t("musik.listenBreite")} title={t("musik.listenBreite")}
+             aria-valuemin={BREITE.min} aria-valuemax={BREITE.max} aria-valuenow={listenBreite}
+             onpointerdown={teilerGreifen} onpointermove={teilerZiehen} onpointerup={teilerLoslassen} onpointercancel={teilerLoslassen}
+             onkeydown={teilerTaste} ondblclick={() => { listenBreite = BREITE.vorgabe; breiteSpeichern(); }}></div>
+        <ListenLeiste />
+      </div>
+    {:else}
+      <div class="mu-flaeche">
+        {#if unterseite === "zuordnung"}
+          <Zuordnung onzahl={(n) => (offenZahl = n)} />
+        {:else if unterseite === "aufraeumen"}
+          <Aufraeumen />
+        {:else}
+          <Listen kennung={teile[1] ?? null} />
+        {/if}
+      </div>
+    {/if}
   </main>
 </div>
 {#if musik.menue}<TitelMenue />{/if}

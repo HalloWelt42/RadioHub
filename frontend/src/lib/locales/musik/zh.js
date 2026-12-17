@@ -89,6 +89,8 @@ export default {
   neueListe: "新建歌单",
   anlegen: "创建",
   keineListen: "还没有歌单",
+  listenZiehen: "将曲目拖到列表上",
+  listenBreite: "列表宽度（拖动，双击恢复）",
   listeWaehlen: "在左侧选择歌单或新建一个",
   listeLeer: "通过歌曲菜单将其加入歌单",
   listeLoeschen: "删除歌单",

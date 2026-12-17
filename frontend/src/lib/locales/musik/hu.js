@@ -89,6 +89,8 @@ export default {
   neueListe: "Új lista",
   anlegen: "Létrehozás",
   keineListen: "Még nincsenek listák",
+  listenZiehen: "Húzd a dalokat egy listára",
+  listenBreite: "Listák szélessége (húzás, dupla kattintás visszaállít)",
   listeWaehlen: "Válassz egy listát bal oldalt, vagy hozz létre újat",
   listeLeer: "A számokat a menüjükből adhatod a listához",
   listeLoeschen: "Lista törlése",

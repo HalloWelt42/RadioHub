@@ -3,9 +3,10 @@
   // Titel, rechts die Alben. Beliebtheit ist hier, wie oft du den Titel gehört hast.
   import { actions } from "../../lib/store.svelte.js";
   import { t } from "../../lib/i18n.svelte.js";
-  import { musikquelle, zeit, type KuenstlerSeite } from "../../lib/musik/quelle";
+  import { musikquelle, zeit, type KuenstlerSeite, collageWahl } from "../../lib/musik/quelle";
   import { laufenderTitel, spielen } from "../../lib/musik/spielen.svelte";
   import { musik } from "../../lib/musik/zustand.svelte";
+  import { titelZiehen } from "../../lib/musik/ziehen";
   import Cover from "./Cover.svelte";
   import Guete from "./Guete.svelte";
 
@@ -19,7 +20,8 @@
     musikquelle.kuenstlerSeite(k).then((s) => { if (k === kennung) { seite = s; fehler = ""; } }).catch((f: Error) => (fehler = f.message));
   });
 
-  const collage = $derived((seite?.alben ?? []).filter((a) => a.bild).slice(0, 4));
+  // vier Cover als 2x2, sonst nur das erste Cover über die ganze Fläche (eines oder zwei in vier Feldern würden gestaucht)
+  const collage = $derived(collageWahl((seite?.alben ?? []).filter((a) => a.bild)));
   const meist = $derived(Math.max(1, ...(seite?.top ?? []).map((x) => x.gespielt)));
   const laeuft = $derived(laufenderTitel());
 
@@ -37,7 +39,7 @@
   <div class="rh-ohne-treffer"><i class="fa-solid fa-triangle-exclamation"></i><b>{fehler}</b></div>
 {:else if seite}
   <div class="mu-kopf">
-    <div class="mu-collage">{#each collage.length ? collage : [null] as a, i (a?.id ?? i)}<Cover albumId={a?.id} />{/each}</div>
+    <div class="mu-collage" class:einzeln={collage.length < 4}>{#each collage.length ? collage : [null] as a, i (a?.id ?? i)}<Cover albumId={a?.id} />{/each}</div>
     <div><h2>{seite.name}</h2>
       <div class="mu-meta"><span>{t("musik.titelZahl", { n: seite.titelzahl })}</span><span>{t("musik.albenZahl", { n: seite.albenzahl })}</span></div>
       {#if seite.schreibweisen.length > 1}
@@ -56,7 +58,7 @@
     <section>
       <div class="mu-abschnitt"><h3>{t("musik.topTitel")}</h3><span>{t("musik.nachGehoert")}</span></div>
       {#each seite.top as x, i (x.id)}
-        <div class="mu-zeile" class:spielt={laeuft === x.id}>
+        <div class="mu-zeile" class:spielt={laeuft === x.id} class:wird-gezogen={musik.gezogen?.id === x.id} use:titelZiehen={x}>
           <span class="nr">{i + 1}</span><span class="mu-cover"><Cover albumId={x.album_id} /></span>
           <span class="titel"><b>{x.titel}</b>{#if x.favorit}<small><i class="fa-solid fa-heart"></i> {t("musik.favorit")}</small>{/if}</span>
           <span class="mu-beliebt" title={t("musik.gehoertMal", { n: x.gespielt })}><span style:width="{(x.gespielt / meist) * 100}%"></span></span>

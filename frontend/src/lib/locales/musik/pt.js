@@ -89,6 +89,8 @@ export default {
   neueListe: "Nova playlist",
   anlegen: "Criar",
   keineListen: "Ainda sem playlists",
+  listenZiehen: "Arraste faixas para uma lista",
+  listenBreite: "Largura das listas (arrastar, duplo clique repõe)",
   listeWaehlen: "Escolhe uma playlist à esquerda ou cria uma nova",
   listeLeer: "As faixas entram na playlist pelo seu menu",
   listeLoeschen: "Eliminar playlist",

@@ -1,0 +1,62 @@
+<script lang="ts">
+  // Listenleiste rechts neben der Sammlung (RAD-182, Nutzer 17.12.2026): alle Listen als Ablageziele. Ein Titel, den man
+  // auf eine Liste zieht, kommt hinten an; ein Klick öffnet die Liste. Neue Listen entstehen oben im Feld.
+  import { actions } from "../../lib/store.svelte.js";
+  import { t } from "../../lib/i18n.svelte.js";
+  import { musikquelle, type Liste } from "../../lib/musik/quelle";
+  import { TITEL_TYP } from "../../lib/musik/ziehen";
+  import { zurListe } from "../../lib/musik/titelaktionen";
+  import { musik } from "../../lib/musik/zustand.svelte";
+
+  let listen = $state<Liste[]>([]);
+  let name = $state("");
+  let ziel = $state<string | null>(null);
+
+  $effect(() => {
+    void musik.fassung;
+    void musikquelle.listen().then((l) => (listen = l)).catch((f: Error) => actions.showToast(f.message, "error"));
+  });
+
+  function ueber(e: DragEvent, id: string) {
+    if (!e.dataTransfer?.types.includes(TITEL_TYP)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "copy";
+    ziel = id;
+  }
+
+  async function ablegen(e: DragEvent, l: Liste) {
+    e.preventDefault();
+    ziel = null;
+    const titel = musik.gezogen;
+    musik.gezogen = null;
+    if (titel && e.dataTransfer?.getData(TITEL_TYP) === titel.id) await zurListe(titel, l);
+  }
+
+  async function anlegen(e: SubmitEvent) {
+    e.preventDefault();
+    if (!name.trim()) return;
+    try {
+      await musikquelle.listeAnlegen(name);
+      name = "";
+      musik.geaendert();
+    } catch (f) {
+      actions.showToast((f as Error).message, "error");
+    }
+  }
+</script>
+
+<section class="mu-listenleiste" class:zieht={!!musik.gezogen} aria-label={t("musik.listen")}>
+  <div class="mu-abschnitt"><h3>{t("musik.listen")}</h3><span>{listen.length}</span></div>
+  <form class="mu-neu-liste" onsubmit={anlegen}>
+    <div class="auswahl rh-suchfeld" style="flex:1"><label class="suche"><i class="fa-solid fa-list-ul"></i>
+      <input type="text" bind:value={name} maxlength="200" placeholder={t("musik.neueListe")} aria-label={t("musik.neueListe")} /></label></div>
+    <button type="submit" class="rund" title={t("musik.anlegen")} aria-label={t("musik.anlegen")} disabled={!name.trim()}><i class="fa-solid fa-plus"></i></button>
+  </form>
+  <div class="mu-hinweis"><i class="fa-solid fa-hand-pointer"></i>{t("musik.listenZiehen")}</div>
+  {#each listen as l (l.id)}
+    <button type="button" class="mu-listeintrag" class:ziel={ziel === l.id} title={l.name} onclick={() => actions.navigateTo(`/musik/listen/${l.id}`)}
+      ondragover={(e) => ueber(e, l.id)} ondragleave={() => ziel === l.id && (ziel = null)} ondrop={(e) => ablegen(e, l)}>
+      <i class="fa-solid fa-{ziel === l.id ? 'circle-plus' : 'list-ul'} mu-listsymbol"></i><span>{l.name}</span><span>{l.titelzahl}</span></button>
+  {/each}
+  {#if !listen.length}<div class="mu-hinweis"><i class="fa-solid fa-circle-info"></i>{t("musik.keineListen")}</div>{/if}
+</section>

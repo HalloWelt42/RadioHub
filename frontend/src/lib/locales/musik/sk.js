@@ -89,6 +89,8 @@ export default {
   neueListe: "Nový playlist",
   anlegen: "Vytvoriť",
   keineListen: "Zatiaľ žiadne playlisty",
+  listenZiehen: "Presuňte skladby na zoznam",
+  listenBreite: "Šírka zoznamov (ťahať, dvojklik obnoví)",
   listeWaehlen: "Vyberte vľavo playlist alebo vytvorte nový",
   listeLeer: "Skladby sa pridávajú cez ich ponuku",
   listeLoeschen: "Vymazať playlist",

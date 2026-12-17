@@ -5,6 +5,7 @@
   import { zeit, type Titel } from "../../lib/musik/quelle";
   import { laufenderTitel, spielen } from "../../lib/musik/spielen.svelte";
   import { musik } from "../../lib/musik/zustand.svelte";
+  import { titelZiehen } from "../../lib/musik/ziehen";
   import Cover from "./Cover.svelte";
   import Guete from "./Guete.svelte";
 
@@ -13,7 +14,7 @@
 </script>
 
 {#each titel as x, i (x.id)}
-  <div class="mu-zeile" class:spielt={laeuft === x.id} style="grid-template-columns: 22px 40px minmax(0, 1fr) 100px 44px auto">
+  <div class="mu-zeile" class:spielt={laeuft === x.id} class:wird-gezogen={musik.gezogen?.id === x.id} use:titelZiehen={x} style="grid-template-columns: 22px 40px minmax(0, 1fr) 100px 44px auto">
     <span class="nr">{i + 1}</span><span class="mu-cover"><Cover albumId={x.album_id} /></span>
     <span class="titel"><b>{x.titel}</b><small><button type="button" class="mu-chip link mu-kopf-zurueck" style="padding:0;background:none"
       onclick={() => actions.navigateTo(`/musik/kuenstler/${x.kuenstler_id}`)}>{x.kuenstler}</button></small></span>

@@ -89,6 +89,8 @@ export default {
   neueListe: "Uusi soittolista",
   anlegen: "Luo",
   keineListen: "Ei vielä soittolistoja",
+  listenZiehen: "Vedä kappaleita listalle",
+  listenBreite: "Listojen leveys (vedä, kaksoisnapsautus palauttaa)",
   listeWaehlen: "Valitse soittolista vasemmalta tai luo uusi",
   listeLeer: "Kappaleet lisätään niiden valikosta",
   listeLoeschen: "Poista soittolista",

@@ -89,6 +89,8 @@ export default {
   neueListe: "Nieuwe playlist",
   anlegen: "Aanmaken",
   keineListen: "Nog geen playlists",
+  listenZiehen: "Sleep nummers naar een lijst",
+  listenBreite: "Breedte van de lijsten (slepen, dubbelklik herstelt)",
   listeWaehlen: "Kies links een playlist of maak een nieuwe",
   listeLeer: "Nummers voeg je toe via hun menu",
   listeLoeschen: "Playlist verwijderen",

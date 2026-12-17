@@ -89,6 +89,8 @@ export default {
   neueListe: "Ny playliste",
   anlegen: "Opret",
   keineListen: "Ingen playlister endnu",
+  listenZiehen: "Træk numre over på en liste",
+  listenBreite: "Listernes bredde (træk, dobbeltklik nulstiller)",
   listeWaehlen: "Vælg en playliste til venstre eller opret en ny",
   listeLeer: "Numre tilføjes via deres menu",
   listeLoeschen: "Slet playliste",

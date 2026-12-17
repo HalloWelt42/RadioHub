@@ -89,6 +89,8 @@ export default {
   neueListe: "Nouvelle playlist",
   anlegen: "Créer",
   keineListen: "Pas encore de playlists",
+  listenZiehen: "Glissez des titres sur une liste",
+  listenBreite: "Largeur des listes (glisser, double-clic pour réinitialiser)",
   listeWaehlen: "Choisissez une playlist à gauche ou créez-en une",
   listeLeer: "Ajoutez des titres via leur menu",
   listeLoeschen: "Supprimer la playlist",

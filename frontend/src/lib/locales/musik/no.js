@@ -89,6 +89,8 @@ export default {
   neueListe: "Ny spilleliste",
   anlegen: "Opprett",
   keineListen: "Ingen spillelister ennå",
+  listenZiehen: "Dra spor til en liste",
+  listenBreite: "Bredde på listene (dra, dobbeltklikk tilbakestiller)",
   listeWaehlen: "Velg en spilleliste til venstre eller opprett en ny",
   listeLeer: "Spor legges til via menyen sin",
   listeLoeschen: "Slett spilleliste",

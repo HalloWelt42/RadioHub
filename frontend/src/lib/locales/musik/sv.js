@@ -89,6 +89,8 @@ export default {
   neueListe: "Ny spellista",
   anlegen: "Skapa",
   keineListen: "Inga spellistor än",
+  listenZiehen: "Dra låtar till en lista",
+  listenBreite: "Listornas bredd (dra, dubbelklick återställer)",
   listeWaehlen: "Välj en spellista till vänster eller skapa en ny",
   listeLeer: "Låtar läggs till via deras meny",
   listeLoeschen: "Radera spellista",

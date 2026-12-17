@@ -63,3 +63,6 @@ export function zeit(s: number): string {
   const sek = Math.round(s || 0);
   return `${Math.floor(sek / 60)}:${String(sek % 60).padStart(2, "0")}`;
 }
+
+/** Cover für die Collage eines Künstlers: vier ergeben ein 2x2-Feld, weniger nur das erste über die ganze Fläche */
+export const collageWahl = <T>(mitBild: T[]): T[] => (mitBild.length >= 4 ? mitBild.slice(0, 4) : mitBild.slice(0, 1));

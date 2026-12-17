@@ -22,6 +22,8 @@
 .mu-qual.flac { --farbe: var(--led-gruen); } .mu-qual.mp3hoch { --farbe: var(--led-bernstein); } .mu-qual.mp3tief { --farbe: var(--led-rot); }
 .mu-kopf { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 6px 0 10px; }
 .mu-collage { width: 88px; height: 88px; display: grid; grid-template-columns: 1fr 1fr; border-radius: 4px; overflow: hidden; box-shadow: var(--rh-schatten); }
+.mu-collage.einzeln { grid-template-columns: 1fr; }
+.mu-collage > *, .mu-collage .mu-ohne { min-width: 0; min-height: 0; }
 .mu-collage img, .mu-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .mu-kopf h2 { font-size: 1.6em; margin: 0 0 4px; color: var(--text); }
 .mu-meta { color: var(--text-2); display: flex; flex-wrap: wrap; gap: 6px 14px; }
@@ -197,3 +199,23 @@
 .mt-loeschen small { display: block; color: var(--text-2); margin-top: 2px; white-space: pre-line; overflow-wrap: anywhere; font-size: var(--klein); }
 .mt-loeschen .fuellung { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--led-rot); box-shadow: 0 0 8px var(--led-rot); }
 .mt-verweis { border: 0; padding: 0; background: none; font: inherit; color: var(--akzent); cursor: pointer; }
+
+/* ---- Zweiteilung der Sammlung: links Titel, rechts die Listen als Ablageziele (Nutzer 17.12.2026) ---- */
+.mu-teilung { display: grid; grid-template-columns: minmax(0, 1fr) 10px var(--mu-listenbreite, 300px); min-height: 0; }
+.mu-teilung.zieht { cursor: col-resize; user-select: none; -webkit-user-select: none; }
+.mu-teiler { position: relative; cursor: col-resize; touch-action: none; }
+.mu-teiler::before { content: ""; position: absolute; inset: 4px 4px 14px; border-radius: 1px; background: var(--rand); }
+.mu-teiler:hover::before, .mu-teiler:focus-visible::before, .mu-teilung.zieht .mu-teiler::before { background: var(--akzent); }
+.mu-teiler:focus-visible { outline: none; }
+.mu-listenleiste { overflow: auto; min-height: 0; padding: 4px 14px 14px 6px; }
+.mu-listenleiste .mu-listeintrag span:first-of-type { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mu-listenleiste .mu-listeintrag.ziel { background: color-mix(in srgb, var(--led-gruen) 22%, transparent); color: var(--text); }
+.mu-listenleiste .mu-listeintrag.ziel .mu-listsymbol { color: var(--led-gruen); }
+.mu-listenleiste.zieht .mu-listeintrag { background: color-mix(in srgb, var(--akzent) 9%, transparent); }
+.mu-listenleiste.zieht .mu-listeintrag.ziel { background: color-mix(in srgb, var(--led-gruen) 22%, transparent); }
+.mu-zeile.wird-gezogen, .mu-titelzeile.wird-gezogen { opacity: .4; }
+.mu-zeile[draggable="true"], .mu-titelzeile[draggable="true"] { cursor: grab; }
+@media (max-width: 1000px) { .mu-teilung { grid-template-columns: minmax(0, 1fr); } .mu-teiler, .mu-listenleiste { display: none; } }
+/* neben der Listenleiste ist weniger Platz: Top-Titel und Alben der Künstlerseite untereinander, sobald es eng wird */
+.mu-teilung > .mu-flaeche { container-type: inline-size; }
+@container (max-width: 1050px) { .mu-spalten { grid-template-columns: minmax(0, 1fr); } }
