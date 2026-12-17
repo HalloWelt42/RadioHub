@@ -7,6 +7,7 @@
   import { spielen } from "../../lib/musik/spielen.svelte";
   import { musik } from "../../lib/musik/zustand.svelte";
   import TitelListe from "./TitelListe.svelte";
+  import { ausListe } from "../../lib/musik/titelaktionen";
   import { eigene, listenName, listenSymbol } from "../../lib/musik/listen";
 
   let { kennung = null }: { kennung?: string | null } = $props();
@@ -92,7 +93,7 @@
       {/if}
       {#if offen.magisch}<div class="mu-hinweis"><i class="fa-solid fa-wand-magic-sparkles"></i>{t("musik.magischHilfe")}</div>
       {:else if !offen.titel_liste.length}<div class="mu-hinweis"><i class="fa-solid fa-circle-info"></i>{t("musik.listeLeer")}</div>{/if}
-      <TitelListe titel={offen.titel_liste} />
+      <TitelListe titel={offen.titel_liste} onentfernen={offen.magisch ? undefined : (stelle) => void ausListe(offen!, stelle)} />
     {:else}
       <div class="mu-hinweis"><i class="fa-solid fa-circle-info"></i>{t("musik.listeWaehlen")}</div>
     {/if}

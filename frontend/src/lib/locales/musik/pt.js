@@ -92,6 +92,7 @@ export default {
   neueListe: "Nova playlist",
   anlegen: "Criar",
   keineListen: "Ainda sem playlists",
+  ausListe: "Tirar da lista",
   magischMeist: "Mais ouvidas",
   magischFavoriten: "Favoritos",
   magischHilfe: "Preenche-se sozinha",

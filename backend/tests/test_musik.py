@@ -275,3 +275,15 @@ def test_folgen_der_kuenstlerseite(client, tmp_path):
     assert namen("eigene") == ["Waterloo", "Fernando", "Chiquitita"]
     assert client.put(f"/api/musik/kuenstler/{kid}/folge", json={"titel_ids": ["fremd"]}).status_code == 422
     assert client.get(f"/api/musik/kuenstler/{kid}", params={"folge": "quer"}).status_code == 422
+
+
+def test_aus_liste_nehmen_laesst_den_titel_in_der_sammlung(client, tmp_path):
+    a = _hoch(client, _ton(tmp_path / "a.mp3", kuenstler="Nena", titel="Irgendwie", frequenz=500))
+    b = _hoch(client, _ton(tmp_path / "b.mp3", kuenstler="Nena", titel="Leuchtturm", frequenz=600))
+    lid = client.post("/api/musik/listen", json={"name": "Abends"}).json()["id"]
+    client.post(f"/api/musik/listen/{lid}/titel", json={"titel_ids": [a["titel_id"], b["titel_id"], a["titel_id"]]})
+    r = client.delete(f"/api/musik/listen/{lid}/titel/2")
+    assert r.status_code == 200 and [t["titel"] for t in r.json()["titel_liste"]] == ["Irgendwie", "Leuchtturm"]
+    assert client.delete(f"/api/musik/listen/{lid}/titel/9").status_code == 404
+    assert client.delete("/api/musik/listen/magisch-zuletzt/titel/0").status_code == 409
+    assert len(client.get("/api/musik/titel").json()) == 2                     # beide noch in der Sammlung

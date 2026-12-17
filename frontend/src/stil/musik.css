@@ -218,7 +218,7 @@
 .mu-zeile[draggable="true"], .mu-titelzeile[draggable="true"] { cursor: grab; }
 @media (max-width: 1000px) { .mu-teilung { grid-template-columns: minmax(0, 1fr); } .mu-teiler, .mu-listenleiste { display: none; } }
 /* neben der Listenleiste ist weniger Platz: Top-Titel und Alben der Künstlerseite untereinander, sobald es eng wird */
-.mu-teilung > .mu-flaeche { container-type: inline-size; }
+.mu-flaeche { container-type: inline-size; }
 @container (max-width: 1050px) { .mu-spalten { grid-template-columns: minmax(0, 1fr); } }
 
 /* magische Listen (füllen sich selbst): oben, Symbol in der Akzentfarbe, Fläche leicht getönt, Name kursiv */
@@ -238,3 +238,9 @@
 .mu-folge button { padding: 6px 10px; }
 .mu-zeile.davor { background: linear-gradient(to bottom, color-mix(in srgb, var(--akzent) 30%, transparent) 50%, transparent 50%); }
 .mu-zeile.danach { background: linear-gradient(to top, color-mix(in srgb, var(--akzent) 30%, transparent) 50%, transparent 50%); }
+
+/* Tasten an der Zeile: Als Nächstes und Favorit nur bei genug Breite, sonst bleiben sie im Menü */
+.mu-akt .rund.an .fa-heart { color: var(--akzent); }
+@container (max-width: 760px) { .mu-akt .mu-breit { display: none; } }
+.mu-album[draggable="true"], .rh-abo[draggable="true"] { cursor: grab; }
+.mu-album.wird-gezogen { opacity: .4; }

@@ -92,6 +92,7 @@ export default {
   neueListe: "Ny spilleliste",
   anlegen: "Opprett",
   keineListen: "Ingen spillelister ennå",
+  ausListe: "Fjern fra listen",
   magischMeist: "Mest spilt",
   magischFavoriten: "Favoritter",
   magischHilfe: "Fyller seg selv",

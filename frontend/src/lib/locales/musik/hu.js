@@ -92,6 +92,7 @@ export default {
   neueListe: "Új lista",
   anlegen: "Létrehozás",
   keineListen: "Még nincsenek listák",
+  ausListe: "Eltávolítás a listáról",
   magischMeist: "Legtöbbet hallgatott",
   magischFavoriten: "Kedvencek",
   magischHilfe: "Magától töltődik",

@@ -92,6 +92,7 @@ export default {
   neueListe: "新規プレイリスト",
   anlegen: "作成",
   keineListen: "まだプレイリストがありません",
+  ausListe: "リストから外す",
   magischMeist: "よく聴く曲",
   magischFavoriten: "お気に入り",
   magischHilfe: "自動で更新",

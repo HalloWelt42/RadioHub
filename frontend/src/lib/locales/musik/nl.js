@@ -92,6 +92,7 @@ export default {
   neueListe: "Nieuwe playlist",
   anlegen: "Aanmaken",
   keineListen: "Nog geen playlists",
+  ausListe: "Uit de lijst halen",
   magischMeist: "Meest gespeeld",
   magischFavoriten: "Favorieten",
   magischHilfe: "Vult zichzelf",

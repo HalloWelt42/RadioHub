@@ -92,6 +92,7 @@ export default {
   neueListe: "新建歌单",
   anlegen: "创建",
   keineListen: "还没有歌单",
+  ausListe: "从列表移除",
   magischMeist: "最常听",
   magischFavoriten: "收藏",
   magischHilfe: "自动填充",

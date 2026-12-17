@@ -5,7 +5,7 @@ import uuid
 from typing import Optional
 from urllib.parse import unquote
 
-from fastapi import APIRouter, Header, HTTPException, Query, Request, Response
+from fastapi import APIRouter, Header, HTTPException, Path, Query, Request, Response
 from pydantic import BaseModel, Field
 
 from ..ablage.wiedergabe import ausliefern
@@ -266,6 +266,15 @@ def liste(liste_id: str) -> ListeMitTiteln:
 def liste_erweitern(liste_id: str, auswahl: Titelauswahl) -> ListeMitTiteln:
     try:
         return bestand.liste_erweitern(liste_id, auswahl.titel_ids)
+    except MusikFehler as f:
+        raise _fehler(f) from f
+
+
+@router.delete("/listen/{liste_id}/titel/{stelle}")
+def aus_liste(liste_id: str, stelle: int = Path(ge=0)) -> ListeMitTiteln:
+    """Nimmt einen Titel aus der Liste, ohne ihn aus der Sammlung zu löschen."""
+    try:
+        return bestand.aus_liste(liste_id, stelle)
     except MusikFehler as f:
         raise _fehler(f) from f
 

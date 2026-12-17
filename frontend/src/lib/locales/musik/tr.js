@@ -92,6 +92,7 @@ export default {
   neueListe: "Yeni liste",
   anlegen: "Oluştur",
   keineListen: "Henüz liste yok",
+  ausListe: "Listeden çıkar",
   magischMeist: "En çok dinlenen",
   magischFavoriten: "Favoriler",
   magischHilfe: "Kendiliğinden dolar",

@@ -546,6 +546,20 @@ def liste_erweitern(liste_id: str, titel_ids: list[str]) -> ListeMitTiteln:
     return liste(liste_id)
 
 
+def aus_liste(liste_id: str, stelle: int) -> ListeMitTiteln:
+    """Nimmt den Titel an Stelle `stelle` (ab 0, in Listenfolge) aus der Liste; er bleibt in der Sammlung."""
+    _nicht_magisch(liste_id)
+    with db_session() as conn:
+        if conn.execute("SELECT 1 FROM musik_liste WHERE id = ?", (liste_id,)).fetchone() is None:
+            raise MusikFehler("Liste nicht gefunden", 404)
+        platz = conn.execute("SELECT platz FROM musik_listenplatz WHERE liste_id = ? ORDER BY platz LIMIT 1 OFFSET ?",
+                             (liste_id, stelle)).fetchone()
+        if platz is None:
+            raise MusikFehler("Diese Stelle gibt es in der Liste nicht", 404)
+        conn.execute("DELETE FROM musik_listenplatz WHERE liste_id = ? AND platz = ?", (liste_id, platz[0]))
+    return liste(liste_id)
+
+
 def liste_loeschen(liste_id: str) -> None:
     """Nur die Liste; ihre Titel bleiben in der Sammlung."""
     _nicht_magisch(liste_id)

@@ -92,6 +92,7 @@ export default {
   neueListe: "Nový playlist",
   anlegen: "Vytvoriť",
   keineListen: "Zatiaľ žiadne playlisty",
+  ausListe: "Odobrať zo zoznamu",
   magischMeist: "Najpočúvanejšie",
   magischFavoriten: "Obľúbené",
   magischHilfe: "Plní sa sám",

@@ -6,9 +6,10 @@
   import { musikquelle, zeit, type Folge, type KuenstlerSeite, collageWahl } from "../../lib/musik/quelle";
   import { laufenderTitel, spielen } from "../../lib/musik/spielen.svelte";
   import { musik } from "../../lib/musik/zustand.svelte";
-  import { titelZiehen } from "../../lib/musik/ziehen";
+  import { albumZiehen, titelZiehen } from "../../lib/musik/ziehen";
   import Cover from "./Cover.svelte";
   import Guete from "./Guete.svelte";
+  import TitelTasten from "./TitelTasten.svelte";
 
   let { kennung }: { kennung: string } = $props();
   let seite = $state<KuenstlerSeite | null>(null);
@@ -104,10 +105,7 @@
           <span class="titel"><b>{x.titel}</b>{#if x.favorit}<small><i class="fa-solid fa-heart"></i> {t("musik.favorit")}</small>{/if}</span>
           <span class="mu-beliebt" title={t("musik.gehoertMal", { n: x.gespielt })}><span style:width="{(x.gespielt / meist) * 100}%"></span></span>
           <Guete beste={x.beste} /><span class="laenge">{zeit(x.dauer_s)}</span>
-          <span class="mu-akt">
-            <button type="button" class="rund" class:an={laeuft === x.id} title={t("musik.abspielen")} aria-label={t("musik.abspielen")} onclick={() => spielen(seite!.top, x)}><i class="fa-solid fa-{laeuft === x.id ? 'stop' : 'play'}"></i></button>
-            <button type="button" class="rund" title={t("musik.mehr")} aria-label={t("musik.mehr")} onclick={(e) => musik.menueOeffnen(x, e)}><i class="fa-solid fa-ellipsis"></i></button>
-          </span>
+          <TitelTasten titel={x} onspielen={() => spielen(seite!.top, x)} />
         </div>
       {/each}
     </section>
@@ -115,7 +113,7 @@
       <div class="mu-abschnitt"><h3>{t("musik.alben")}</h3><span>{seite.alben.length}</span></div>
       <div class="mu-alben">
         {#each seite.alben as a (a.id)}
-          <button type="button" class="mu-album" onclick={() => actions.navigateTo(`/musik/album/${a.id}`)}>
+          <button type="button" class="mu-album" class:wird-gezogen={musik.gezogenesAlbum?.id === a.id} use:albumZiehen={a} onclick={() => actions.navigateTo(`/musik/album/${a.id}`)}>
             <div class="mu-cover"><Cover albumId={a.id} bild={a.bild} /></div><b title={a.titel}>{a.titel}</b>
             <small><span>{a.jahr ?? ""}</span><span>{a.titelzahl}</span></small></button>
         {/each}

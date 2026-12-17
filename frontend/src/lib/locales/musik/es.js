@@ -92,6 +92,7 @@ export default {
   neueListe: "Nueva lista",
   anlegen: "Crear",
   keineListen: "Aún no hay listas",
+  ausListe: "Quitar de la lista",
   magischMeist: "Más escuchadas",
   magischFavoriten: "Favoritos",
   magischHilfe: "Se llena sola",

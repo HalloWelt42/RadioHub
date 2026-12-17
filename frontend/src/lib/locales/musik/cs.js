@@ -92,6 +92,7 @@ export default {
   neueListe: "Nový playlist",
   anlegen: "Vytvořit",
   keineListen: "Zatím žádné playlisty",
+  ausListe: "Odebrat ze seznamu",
   magischMeist: "Nejposlouchanější",
   magischFavoriten: "Oblíbené",
   magischHilfe: "Plní se sám",

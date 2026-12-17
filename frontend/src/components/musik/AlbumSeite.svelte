@@ -11,6 +11,7 @@
   import { titelZiehen } from "../../lib/musik/ziehen";
   import Cover from "./Cover.svelte";
   import Guete from "./Guete.svelte";
+  import TitelTasten from "./TitelTasten.svelte";
 
   let { kennung }: { kennung: string } = $props();
   let album = $state<AlbumMitTiteln | null>(null);
@@ -64,10 +65,7 @@
       <span class="nr">{x.nummer || ""}</span><span><b>{x.titel}</b>{#if x.kuenstler_id !== album.kuenstler_id}<small style="display:block;color:var(--text-3)">{x.kuenstler}</small>{/if}</span>
       <span class="auch">{#if x.auch_in.length}<i class="fa-solid fa-link"></i>{x.auch_in.join(" · ")}{/if}</span>
       <Guete beste={x.beste} /><span class="laenge" style="text-align:right;color:var(--text-2)">{zeit(x.dauer_s)}</span>
-      <span class="mu-akt">
-        <button type="button" class="rund" class:an={laeuft === x.id} title={t("musik.abspielen")} aria-label={t("musik.abspielen")} onclick={() => spielen(titel, x)}><i class="fa-solid fa-{laeuft === x.id ? 'stop' : 'play'}"></i></button>
-        <button type="button" class="rund" title={t("musik.mehr")} aria-label={t("musik.mehr")} onclick={(e) => musik.menueOeffnen(x, e)}><i class="fa-solid fa-ellipsis"></i></button>
-      </span>
+      <TitelTasten titel={x} onspielen={() => spielen(titel, x)} />
     </div>
   {/each}
 {:else}

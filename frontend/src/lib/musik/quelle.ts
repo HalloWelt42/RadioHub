@@ -50,6 +50,7 @@ export const musikquelle = {
   listeErweitern: (id: string, titelIds: string[]): Promise<ListeMitTiteln> => api.fetch(`${P}/listen/${encodeURIComponent(id)}/titel`, json("POST", { titel_ids: titelIds })),
   /** die magische Liste Zufall neu füllen (50 Titel) */
   wuerfeln: (): Promise<ListeMitTiteln> => api.fetch(`${P}/listen/magisch-zufall/wuerfeln`, json("POST")),
+  ausListe: (id: string, stelle: number) => api.fetch(`${P}/listen/${encodeURIComponent(id)}/titel/${stelle}`, { method: "DELETE" }),
   listeLoeschen: (id: string) => api.fetch(`${P}/listen/${encodeURIComponent(id)}`, json("DELETE")),
   /** Adressen für Bild und Ton (Sitzung über den Keks wie bei den Podcasts) */
   albumBild: (albumId: string) => `${api.baseUrl}${P}/alben/${encodeURIComponent(albumId)}/bild`,

@@ -92,6 +92,7 @@ export default {
   neueListe: "Новый плейлист",
   anlegen: "Создать",
   keineListen: "Плейлистов пока нет",
+  ausListe: "Убрать из списка",
   magischMeist: "Чаще всего",
   magischFavoriten: "Избранное",
   magischHilfe: "Заполняется сам",

@@ -92,6 +92,7 @@ export default {
   neueListe: "Playlist nou",
   anlegen: "Creează",
   keineListen: "Încă nu există playlisturi",
+  ausListe: "Scoate din listă",
   magischMeist: "Cele mai ascultate",
   magischFavoriten: "Favorite",
   magischHilfe: "Se umple singură",

@@ -2,7 +2,7 @@
 // meldet ihr Ergebnis und sagt den Ansichten, dass sich die Sammlung geändert hat.
 import { actions } from "../store.svelte.js";
 import { t } from "../i18n.svelte.js";
-import { musikquelle, type Liste, type Titel } from "./quelle";
+import { musikquelle, type Album, type Liste, type Titel } from "./quelle";
 import { musik } from "./zustand.svelte";
 import { listenName } from "./listen";
 
@@ -22,6 +22,17 @@ export const favoritUmschalten = (x: Titel) => ausfuehren(() => musikquelle.favo
 
 export const zurListe = (x: Titel, l: Liste) =>
   ausfuehren(() => musikquelle.listeErweitern(l.id, [x.id]), t("musik.inListe", { name: listenName(l) }));
+
+/** alle Titel eines Albums in Albumfolge hinten an die Liste */
+export const albumZurListe = (a: Album, l: Liste) =>
+  ausfuehren(async () => {
+    const titel = (await musikquelle.album(a.id)).titel_liste;
+    if (titel.length) await musikquelle.listeErweitern(l.id, titel.map((x) => x.id));
+  }, t("musik.inListe", { name: listenName(l) }));
+
+/** nimmt den Titel an Stelle `stelle` aus der Liste; er bleibt in der Sammlung */
+export const ausListe = (l: Liste, stelle: number) =>
+  ausfuehren(() => musikquelle.ausListe(l.id, stelle));
 
 /** nimmt den Titel aus der Sammlung, alle Fassungen gehen in den Papierkorb der Kellerwolke (ohne Sperre, Nutzer 17.12.2026) */
 export const titelLoeschen = (x: Titel) =>

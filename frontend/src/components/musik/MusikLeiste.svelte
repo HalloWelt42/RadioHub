@@ -1,5 +1,6 @@
 <script lang="ts">
   // Linke Leiste der Sammlung (RAD-182, Entwurf 01): Künstler oder Alben von A bis Z (zuletzt gehört ist eine magische Liste)
+  import { albumZiehen } from "../../lib/musik/ziehen";
   import { actions } from "../../lib/store.svelte.js";
   import { t } from "../../lib/i18n.svelte.js";
   import { musikquelle, type Album, type Kuenstler } from "../../lib/musik/quelle";
@@ -40,7 +41,7 @@
           {/each}
         {:else}
           {#each alben as a (a.id)}
-            <div role="button" tabindex="0" class="rh-facette rh-abo" class:aktiv={a.id === gewaehlt} aria-pressed={a.id === gewaehlt}
+            <div role="button" tabindex="0" class="rh-facette rh-abo" class:aktiv={a.id === gewaehlt} aria-pressed={a.id === gewaehlt} use:albumZiehen={a}
                  onclick={() => actions.navigateTo(`/musik/album/${a.id}`)} onkeydown={(e) => e.key === "Enter" && actions.navigateTo(`/musik/album/${a.id}`)}>
               <span class="rh-logo-bild klein mit-bild"><Cover albumId={a.id} bild={a.bild} /></span>
               <span class="rh-abo-name">{a.titel}<small style="display:block;color:var(--text-3)">{a.kuenstler ?? t("musik.sampler")}</small></span>

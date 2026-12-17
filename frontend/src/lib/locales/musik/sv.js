@@ -92,6 +92,7 @@ export default {
   neueListe: "Ny spellista",
   anlegen: "Skapa",
   keineListen: "Inga spellistor än",
+  ausListe: "Ta bort från listan",
   magischMeist: "Mest spelade",
   magischFavoriten: "Favoriter",
   magischHilfe: "Fyller sig själv",

@@ -92,6 +92,7 @@ export default {
   neueListe: "Nuova playlist",
   anlegen: "Crea",
   keineListen: "Ancora nessuna playlist",
+  ausListe: "Togli dalla lista",
   magischMeist: "Più ascoltati",
   magischFavoriten: "Preferiti",
   magischHilfe: "Si riempie da sola",

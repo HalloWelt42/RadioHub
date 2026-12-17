@@ -92,6 +92,7 @@ export default {
   neueListe: "Neue Liste",
   anlegen: "Anlegen",
   keineListen: "Noch keine Listen",
+  ausListe: "Aus der Liste nehmen",
   magischMeist: "Meistgehört",
   magischFavoriten: "Favoriten",
   magischHilfe: "Füllt sich von selbst",

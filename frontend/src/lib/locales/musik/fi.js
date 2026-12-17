@@ -92,6 +92,7 @@ export default {
   neueListe: "Uusi soittolista",
   anlegen: "Luo",
   keineListen: "Ei vielä soittolistoja",
+  ausListe: "Poista listalta",
   magischMeist: "Kuunnelluimmat",
   magischFavoriten: "Suosikit",
   magischHilfe: "Täyttyy itsestään",

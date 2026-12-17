@@ -92,6 +92,7 @@ export default {
   neueListe: "Ny playliste",
   anlegen: "Opret",
   keineListen: "Ingen playlister endnu",
+  ausListe: "Fjern fra listen",
   magischMeist: "Mest spillet",
   magischFavoriten: "Favoritter",
   magischHilfe: "Fylder sig selv",
