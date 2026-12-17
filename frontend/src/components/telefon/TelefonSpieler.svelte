@@ -33,6 +33,8 @@
   import { fern, fernsteuerung } from '../../spieler/fern.svelte';
   import Schalter from '../bausteine/Schalter.svelte';
   import { lauf, laeuft, timerTippen, plan, restUhr } from '../../lib/einschlafen.svelte';
+  import LiedtextAnsicht from '../musik/LiedtextAnsicht.svelte';
+  import { laufenderTitel } from '../../lib/musik/spielen.svelte';
   import EinschlafWahl from '../../spieler/EinschlafWahl.svelte';
   import TeilenWahl from '../../spieler/TeilenWahl.svelte';
   import { kannTeilen, teilen, umschalten as teilenUmschalten } from '../../spieler/teilen.svelte';
@@ -124,6 +126,9 @@
   const ladeHilfe = $derived(t(aufnahme ? 'aufnahmenAnsicht.laden' : 'podcastAnsicht.herunterladenHilfe'));
   /** Transkript der laufenden Folge anstelle des Bilds (RAD-22) */
   let liest = $state(false);
+  /** Liedtext zum laufenden Musiktitel (RAD-182), an derselben Stelle wie das Transkript einer Folge */
+  let singt = $state(false);
+  const kannSingen = $derived(!fremd && !!laufenderTitel());
   const kannLesen = $derived(!fremd && folge && podcastquelle.faehig.transkript && !!appState.currentEpisode?.id);
   let ziehen = $state(null);
   /** Puffer-Liste über dem Spieler (RAD-46) */
@@ -216,7 +221,12 @@
         {/if}
       </div>
     {/if}
-    {#if liest && kannLesen}
+    {#if singt && kannSingen}
+      <div class="tf-mitlesen tf-transkript tf-liedtext">
+        <div class="tf-transkript-kopf"><b>{t('musik.liedtext')}</b><Schalter an={true} farbe="blau" symbol="fa-microphone-lines" text={t('musik.liedtext')} onwechsel={() => (singt = false)} /></div>
+        <LiedtextAnsicht />
+      </div>
+    {:else if liest && kannLesen}
       <div class="tf-mitlesen tf-transkript">
         <div class="tf-transkript-kopf"><b>{info.title}</b><Schalter an={true} farbe="blau" symbol="fa-closed-captioning" text={t('podcastAnsicht.transkript.titel')} hilfe={t('podcastAnsicht.transkript.hilfe')} onwechsel={() => (liest = false)} /></div>
         {#key appState.currentEpisode.id}<Transkriptteil folgeId={appState.currentEpisode.id} {spielt} onanhoeren={(von) => steuerung.springen(von)} />{/key}
@@ -231,11 +241,13 @@
         <h2>{info.title}</h2>
         <p class="zusatz">{info.artist || (spulbar ? '' : t('telefon.live'))}</p>
       {/if}
-      {#if dateiAdresse || kannLesen}
+      {#if dateiAdresse || kannLesen || kannSingen}
         <!-- Transkript und Herunterladen unter dem Titel, rund wie die Tasten (RAD-22, RAD-102) -->
         <div class="tf-sender-aktionen">
           {#if kannLesen}<button class="rund tf-rund" type="button" onclick={() => (liest = true)}
              aria-label={t('podcastAnsicht.transkript.titel')} title={t('podcastAnsicht.transkript.hilfe')}><i class="fa-solid fa-closed-captioning"></i></button>{/if}
+          {#if kannSingen}<button class="rund tf-rund" type="button" onclick={() => (singt = true)}
+             aria-label={t('musik.liedtext')} title={t('musik.liedtext')}><i class="fa-solid fa-microphone-lines"></i></button>{/if}
           {#if dateiAdresse}
           <a class="rund tf-rund" href={dateiAdresse} download target="_blank" rel="noopener"
              aria-label={ladeHilfe} title={ladeHilfe}><i class="fa-solid fa-download"></i></a>{/if}

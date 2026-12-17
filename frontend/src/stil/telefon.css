@@ -28,6 +28,9 @@
 /* Transkript im großen Spieler (RAD-22): anstelle des Bilds, die Tasten des Spielers bleiben darunter */
 .tf-transkript { flex: 1 1 0; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: 6px; padding: 0; }
 .tf-transkript-kopf { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.tf-liedtext .mu-liedtext { padding: 0; }
+.tf-liedtext .mu-liedzeile { font-size: 1.15em; }
+.tf-liedtext .mu-liedzeile.jetzt { font-size: 1.4em; }
 .tf-transkript-kopf > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tf-transkript .rh-mitlesen { margin: 0; }
 .tf-transkript-kopf ak-taster[art="flach"] .ak-taster-knopf { min-inline-size: 0; padding-inline: 0; }

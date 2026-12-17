@@ -294,7 +294,13 @@ Meistgehört (je 50), Favoriten und Zufall (50 Titel, die "Zufall" oder "Neu wü
 An jeder Titelzeile steht Favorit als Taste, Listen und Löschen im Menü; wird der laufende Titel gelöscht, spielt vorher der nächste derselben Reihe an; in einer eigenen Liste nimmt das X den Titel nur aus der Liste (`DELETE /api/musik/listen/<id>/titel/<stelle>`), Löschen im Menü nimmt den Titel ganz aus der Sammlung. Titel und ganze Alben zieht man am Rechner aus der Sammlung auf eine eigene Liste rechts; beim Ziehen leuchten alle Ziele auf, das unter
 dem Zeiger grün. Die Künstlerseite ordnet ihre Titel nach deinem Hören, wie auf den Alben, nach Namen oder in deiner
 eigenen Reihenfolge, die man dort per Ziehen setzt (`PUT /api/musik/kuenstler/<id>/folge`); die Wahl gilt für alle
-Künstler. MIDI gehört nicht zur Musik
+Künstler. Liedtext ("Karaokemodus"): Am Rechner zeigt die rechte Spalte wahlweise
+die Listen oder den Liedtext des laufenden Titels, am Telefon öffnet ihn das Mikrofon im großen Spieler. Die aktuelle
+Zeile ist hervorgehoben und bleibt in der Mitte, ein Tipp auf eine Zeile springt dorthin. Der Text kommt aus der Datei
+(eingebetteter Text in den ersten Bytes der besten Fassung) oder vom Liedtextdienst der Einstellungen (Dienste,
+"Liedtextdienst", frei ohne Schlüssel; leer heißt nur Texte aus den Dateien), gemerkt in `musik_liedtext`, auch wenn
+nichts gefunden wurde; "Neu suchen" fragt erneut (`GET /api/musik/titel/<id>/liedtext?neu=true`). Texte ohne Zeitmarken
+stehen still da. MIDI gehört nicht zur Musik
 und hat einen eigenen Bereich.
 Eine Folge kann Kapitel als Sprungmarken haben (Spalte `kapitel`, JSON `[{"start": Sekunden, "titel": ...}]`), etwa eine
 aus Kapiteldateien zusammengefügte Hörspielfolge; nachgetragen mit `"kapitel"` in `POST /api/podcasts/<Abo>/folgen`. Die

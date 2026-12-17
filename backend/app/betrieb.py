@@ -38,6 +38,7 @@ from .services.ad_detector import seed_domain_blacklist
 from .services.archivsicherung import archivsicherung
 from .services.aufnahmen import aufnahmen
 from .services.musik import bestand as musikbestand
+from .services.musik import liedtext as musikliedtext
 from .services.empfang import empfaenge, mitschnitte_raeumen
 from .services.folgentranskript import folgentranskripte
 from .services.folgenvertonung import folgenvertonung
@@ -107,6 +108,8 @@ class Radiobetrieb(Begleiter):
         await self._config_uebernehmen()
         await self._senderbestand_pruefen()
         self._ablage_einrichten()
+        musikliedtext.dienst_von = lambda: (musikliedtext.Liedtextdienst(a) if (a := einstellungen.stand().liedtext_dienst.strip())
+                                            else None)
         mitleser.leitstelle = lambda: self.geruest.leitstelle
         mitleser.hoerdienst = lambda: einstellungen.stand().mitlesen_hoerdienst
         mitleser.modell = lambda: einstellungen.stand().mitlesen_modell

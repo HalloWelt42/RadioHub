@@ -16,7 +16,7 @@
   import AlbumSeite from "./AlbumSeite.svelte";
   import KuenstlerSeite from "./KuenstlerSeite.svelte";
   import Listen from "./Listen.svelte";
-  import ListenLeiste from "./ListenLeiste.svelte";
+  import RechteSpalte from "./RechteSpalte.svelte";
   import MusikLeiste from "./MusikLeiste.svelte";
   import TitelListe from "./TitelListe.svelte";
   import TitelMenue from "./TitelMenue.svelte";
@@ -172,7 +172,7 @@
              aria-valuemin={BREITE.min} aria-valuemax={BREITE.max} aria-valuenow={listenBreite}
              onpointerdown={teilerGreifen} onpointermove={teilerZiehen} onpointerup={teilerLoslassen} onpointercancel={teilerLoslassen}
              onkeydown={teilerTaste} ondblclick={() => { listenBreite = BREITE.vorgabe; breiteSpeichern(); }}></div>
-        <ListenLeiste />
+        <RechteSpalte />
       </div>
     {:else}
       <div class="mu-flaeche">

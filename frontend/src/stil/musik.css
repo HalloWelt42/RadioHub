@@ -214,7 +214,7 @@
 .mu-listenleiste.zieht .mu-hinweis { color: var(--akzent); }
 .mu-zeile.wird-gezogen, .mu-titelzeile.wird-gezogen { opacity: .4; }
 .mu-zeile[draggable="true"], .mu-titelzeile[draggable="true"] { cursor: grab; }
-@media (max-width: 1000px) { .mu-teilung { grid-template-columns: minmax(0, 1fr); } .mu-teiler, .mu-listenleiste { display: none; } }
+@media (max-width: 1000px) { .mu-teilung { grid-template-columns: minmax(0, 1fr); } .mu-teiler, .mu-rechts { display: none; } }
 /* neben der Listenleiste ist weniger Platz: Top-Titel und Alben der Künstlerseite untereinander, sobald es eng wird */
 .mu-flaeche { container-type: inline-size; }
 @container (max-width: 1050px) { .mu-spalten { grid-template-columns: minmax(0, 1fr); } }
@@ -241,3 +241,22 @@
 .mu-akt .rund.an .fa-heart { color: var(--akzent); }
 .mu-album[draggable="true"], .rh-abo[draggable="true"] { cursor: grab; }
 .mu-album.wird-gezogen { opacity: .4; }
+
+/* rechte Spalte: Wahl Listen oder Liedtext, darunter der Inhalt, der allein rollt */
+.mu-rechts { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+.mu-rechts-wahl { margin: 4px 14px 6px 6px; }
+.mu-rechts-wahl button { flex: 1; }
+.mu-rechts-wahl button i { margin-right: 6px; }
+/* Liedtext: aktuelle Zeile groß und hell, gesungene gedämpft, kommende normal */
+.mu-liedtext { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; padding: 0 14px 14px 6px; }
+.mu-liedkopf { display: flex; align-items: center; gap: 10px; padding: 4px 0 8px; }
+.mu-liedkopf > span { flex: 1; min-width: 0; }
+.mu-liedkopf b, .mu-liedkopf small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-liedkopf small { color: var(--text-3); }
+.mu-liedzeilen { overflow: auto; min-height: 0; position: relative; padding: 30% 0; }
+.mu-liedzeile { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 5px 4px; margin: 0;
+  font: inherit; font-size: 1.05em; line-height: 1.35; color: var(--text-2); cursor: pointer; transition: color .2s, font-size .2s; }
+.mu-liedzeile.still { cursor: default; color: var(--text); }
+.mu-liedzeile.vorbei { color: var(--text-3); }
+.mu-liedzeile.jetzt { color: var(--akzent); font-size: 1.3em; font-weight: 600; }
+.mu-liedtext .mu-hinweis { margin-top: 10px; }

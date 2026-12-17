@@ -1,0 +1,185 @@
+"""Liedtext zum mitlaufenden Lesen (RAD-182, Nutzer 17.12.2026: Karaokemodus = Liedtext mitlaufend).
+
+Woher: zuerst aus der Datei selbst (eingebetteter Text im Kopf der besten Fassung, nur die ersten Bytes werden gelesen),
+sonst vom Liedtextdienst der Einstellungen (frei, ohne Schlüssel). Das Ergebnis liegt in musik_liedtext, auch eine
+erfolglose Suche ("keiner"), damit nicht jeder Aufruf erneut sucht; "neu" sucht trotzdem.
+
+Zeitmarken im LRC-Format ([mm:ss.xx] Zeile) werden zu Zeilen mit Beginn in Sekunden; Text ohne Zeitmarken hat Zeilen
+ohne Beginn und läuft nicht mit.
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import re
+import tempfile
+from pathlib import Path
+from typing import Callable, Literal, Optional, Protocol
+
+import httpx
+from pydantic import BaseModel
+
+from ...ablage import ablage
+from ...database import db_session
+from .bestand import MusikFehler, fassungen
+
+log = logging.getLogger(__name__)
+
+#: so viel vom Dateianfang reicht für die Angaben samt eingebettetem Text
+KOPF_BYTES = 1024 * 1024
+_FRIST_S = 15
+_ZEIT = re.compile(r"\[(\d{1,3}):(\d{1,2}(?:[.:]\d{1,3})?)\]")
+_KENNUNG = "RadioHub/1.0"
+
+Herkunft = Literal["datei", "dienst", "keiner"]
+
+
+class Zeile(BaseModel):
+    #: Beginn in Sekunden; ohne Zeitmarken None
+    ab: Optional[float] = None
+    text: str
+
+
+class Liedtext(BaseModel):
+    herkunft: Herkunft
+    #: ob die Zeilen Zeitmarken tragen und mitlaufen können
+    zeitlich: bool
+    zeilen: list[Zeile]
+
+
+def zerlegen(text: str) -> list[Zeile]:
+    """LRC oder reiner Text in Zeilen; Kopfangaben ([ar:..], [ti:..]) fallen weg, eine Zeile mit mehreren Zeitmarken
+    erscheint an jeder."""
+    zeilen: list[Zeile] = []
+    for roh in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
+        marken = list(_ZEIT.finditer(roh))
+        if not marken:
+            if re.match(r"^\s*\[[a-z]+:.*\]\s*$", roh, re.I):
+                continue
+            zeilen.append(Zeile(text=roh.strip()))
+            continue
+        rest = _ZEIT.sub("", roh).strip()
+        for m in marken:
+            zeilen.append(Zeile(ab=int(m.group(1)) * 60 + float(m.group(2).replace(":", ".")), text=rest))
+    if any(z.ab is not None for z in zeilen):
+        zeilen = sorted((z for z in zeilen if z.ab is not None), key=lambda z: z.ab or 0)
+    while zeilen and not zeilen[0].text:
+        zeilen.pop(0)
+    while zeilen and not zeilen[-1].text:
+        zeilen.pop()
+    return zeilen
+
+
+def _fertig(herkunft: Herkunft, text: str) -> Liedtext:
+    zeilen = zerlegen(text) if herkunft != "keiner" else []
+    return Liedtext(herkunft=herkunft if zeilen or herkunft == "keiner" else "keiner",
+                    zeitlich=bool(zeilen) and zeilen[0].ab is not None, zeilen=zeilen)
+
+
+def aus_probe(probe: dict) -> str:
+    """Eingebetteter Liedtext aus der Ausgabe von ffprobe (ID3 USLT/SYLT als lyrics..., Vorbis LYRICS/UNSYNCEDLYRICS)."""
+    quellen = [probe.get("format", {}).get("tags") or {}] + [s.get("tags") or {} for s in probe.get("streams", [])]
+    for tags in quellen:
+        for k, v in tags.items():
+            if isinstance(v, str) and v.strip() and k.lower().split("-")[0] in {"lyrics", "unsyncedlyrics", "syncedlyrics", "uslt"}:
+                return v
+    return ""
+
+
+async def _aus_datei(pfad: str) -> str:
+    kopf = await ablage().lesen_ganz(pfad, 0, KOPF_BYTES - 1)
+    with tempfile.NamedTemporaryFile(suffix=Path(pfad).suffix) as tmp:
+        tmp.write(kopf)
+        tmp.flush()
+        prozess = await asyncio.create_subprocess_exec(
+            "ffprobe", "-v", "quiet", "-print_format", "json", "-show_format", "-show_streams", tmp.name,
+            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
+        try:
+            aus, _ = await asyncio.wait_for(prozess.communicate(), _FRIST_S)
+        except asyncio.TimeoutError:
+            prozess.kill()
+            return ""
+    try:
+        return aus_probe(json.loads(aus or b"{}"))
+    except json.JSONDecodeError:
+        return ""
+
+
+class Dienst(Protocol):
+    async def suchen(self, kuenstler: str, titel: str, album: str, dauer_s: float) -> str: ...
+
+
+class Liedtextdienst:
+    """Freier Liedtextdienst (GET /api/get mit Künstler, Titel, Album, Dauer; sonst /api/search). Liefert den Text mit
+    Zeitmarken, wenn es ihn gibt, sonst den reinen Text, sonst leer."""
+
+    def __init__(self, adresse: str, transport: httpx.AsyncBaseTransport | None = None) -> None:
+        self.adresse = adresse.rstrip("/")
+        self._transport = transport
+
+    @staticmethod
+    def _text(eintrag: dict) -> str:
+        return (eintrag.get("syncedLyrics") or eintrag.get("plainLyrics") or "").strip()
+
+    async def suchen(self, kuenstler: str, titel: str, album: str, dauer_s: float) -> str:
+        async with httpx.AsyncClient(transport=self._transport, timeout=_FRIST_S, headers={"User-Agent": _KENNUNG}) as c:
+            genau = {"artist_name": kuenstler, "track_name": titel, "album_name": album, "duration": round(dauer_s)}
+            r = await c.get(f"{self.adresse}/api/get", params={k: v for k, v in genau.items() if v})
+            if r.status_code == 200 and (text := self._text(r.json())):
+                return text
+            r = await c.get(f"{self.adresse}/api/search", params={"artist_name": kuenstler, "track_name": titel})
+            if r.status_code != 200:
+                return ""
+            treffer = [e for e in r.json() if self._text(e)]
+            # nächstliegende Länge zuerst, Zeitmarken vor reinem Text
+            treffer.sort(key=lambda e: (abs((e.get("duration") or 0) - dauer_s) > 4, not e.get("syncedLyrics"),
+                                        abs((e.get("duration") or 0) - dauer_s)))
+            return self._text(treffer[0]) if treffer else ""
+
+
+#: von betrieb.py gesetzt: liest die Einstellung bei jedem Aufruf; None heißt nur Texte aus den Dateien
+dienst_von: Callable[[], Optional[Dienst]] = lambda: None
+
+
+def _gespeichert(titel_id: str) -> Optional[Liedtext]:
+    with db_session() as conn:
+        z = conn.execute("SELECT herkunft, text FROM musik_liedtext WHERE titel_id = ?", (titel_id,)).fetchone()
+    return _fertig(z["herkunft"], z["text"]) if z else None
+
+
+def _merken(titel_id: str, herkunft: Herkunft, text: str) -> None:
+    with db_session() as conn:
+        conn.execute("""INSERT INTO musik_liedtext (titel_id, herkunft, text) VALUES (?, ?, ?)
+                        ON CONFLICT(titel_id) DO UPDATE SET herkunft = excluded.herkunft, text = excluded.text,
+                        geholt_am = CURRENT_TIMESTAMP""", (titel_id, herkunft, text))
+
+
+async def liedtext(titel_id: str, neu: bool = False) -> Liedtext:
+    if not neu and (da := _gespeichert(titel_id)):
+        return da
+    with db_session() as conn:
+        t = conn.execute("""SELECT t.titel, k.name AS kuenstler, t.dauer_s,
+                                   (SELECT a.titel FROM musik_albumplatz p JOIN musik_album a ON a.id = p.album_id
+                                     WHERE p.titel_id = t.id LIMIT 1) AS album
+                            FROM musik_titel t JOIN musik_kuenstler k ON k.id = t.kuenstler_id WHERE t.id = ?""",
+                         (titel_id,)).fetchone()
+    if t is None:
+        raise MusikFehler("Titel nicht gefunden", 404)
+    beste = fassungen(titel_id)
+    text, herkunft = "", "keiner"
+    if beste:
+        try:
+            text = await _aus_datei(beste[0].pfad)
+            herkunft = "datei" if zerlegen(text) else "keiner"
+        except Exception as f:  # Ablage nicht erreichbar: der Dienst kann trotzdem helfen
+            log.info("radio.musik: Liedtext aus der Datei nicht lesbar (%s)", f)
+    dienst = dienst_von()
+    if herkunft == "keiner" and dienst is not None:
+        try:
+            text = await dienst.suchen(t["kuenstler"], t["titel"], t["album"] or "", t["dauer_s"] or 0)
+            herkunft = "dienst" if zerlegen(text) else "keiner"
+        except (httpx.HTTPError, ValueError) as f:
+            raise MusikFehler("Der Liedtextdienst ist gerade nicht erreichbar", 503) from f
+    _merken(titel_id, herkunft, text if herkunft != "keiner" else "")
+    return _fertig(herkunft, text)

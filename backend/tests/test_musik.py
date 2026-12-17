@@ -17,7 +17,7 @@ def leere_sammlung(request):
     if "client" in request.fixturenames:
         request.getfixturevalue("client")
         with db_session() as conn:
-            for tabelle in ("musik_kuenstlerfolge", "musik_zufall", "musik_listenplatz", "musik_liste", "musik_sperrsumme", "musik_sperre", "musik_fassung",
+            for tabelle in ("musik_liedtext", "musik_kuenstlerfolge", "musik_zufall", "musik_listenplatz", "musik_liste", "musik_sperrsumme", "musik_sperre", "musik_fassung",
                             "musik_albumplatz", "musik_titel", "musik_album", "musik_schreibweise", "musik_kuenstler"):
                 conn.execute(f"DELETE FROM {tabelle}")
 
@@ -287,3 +287,37 @@ def test_aus_liste_nehmen_laesst_den_titel_in_der_sammlung(client, tmp_path):
     assert client.delete(f"/api/musik/listen/{lid}/titel/9").status_code == 404
     assert client.delete("/api/musik/listen/magisch-zuletzt/titel/0").status_code == 409
     assert len(client.get("/api/musik/titel").json()) == 2                     # beide noch in der Sammlung
+
+
+def test_liedtext_zerlegen():
+    from app.services.musik.liedtext import zerlegen
+    z = zerlegen("[ar:Nena]\n[00:12.50]Hast du etwas Zeit\n[00:15.00][01:20.00]Für mich\n")
+    assert [(x.ab, x.text) for x in z] == [(12.5, "Hast du etwas Zeit"), (15.0, "Für mich"), (80.0, "Für mich")]
+    assert [x.ab for x in zerlegen("Zeile eins\nZeile zwei")] == [None, None]
+
+
+def test_liedtext_aus_datei_dann_dienst_und_gemerkt(client, tmp_path, monkeypatch):
+    from app.services.musik import liedtext
+    a = _hoch(client, _ton(tmp_path / "a.mp3", kuenstler="Nena", titel="Irgendwie", frequenz=500))
+    gefragt: list[str] = []
+
+    class Probe:
+        async def suchen(self, kuenstler, titel, album, dauer_s):
+            gefragt.append(f"{kuenstler}/{titel}")
+            return "[00:01.00]Erste\n[00:03.00]Zweite"
+
+    monkeypatch.setattr(liedtext, "dienst_von", lambda: Probe())
+    r = client.get(f"/api/musik/titel/{a['titel_id']}/liedtext").json()
+    assert r["herkunft"] == "dienst" and r["zeitlich"] and [z["text"] for z in r["zeilen"]] == ["Erste", "Zweite"]
+    client.get(f"/api/musik/titel/{a['titel_id']}/liedtext")
+    assert gefragt == ["Nena/Irgendwie"]                                   # gemerkt, nicht erneut gefragt
+    monkeypatch.setattr(liedtext, "dienst_von", lambda: None)
+    assert client.get(f"/api/musik/titel/{a['titel_id']}/liedtext", params={"neu": True}).json()["herkunft"] == "keiner"
+    assert client.get("/api/musik/titel/fremd/liedtext").status_code == 404
+
+
+def test_liedtext_aus_den_angaben_der_datei():
+    from app.services.musik.liedtext import aus_probe
+    assert aus_probe({"format": {"tags": {"lyrics-eng": "Zeile"}}}) == "Zeile"
+    assert aus_probe({"streams": [{"tags": {"LYRICS": "[00:01.00]A"}}]}) == "[00:01.00]A"
+    assert aus_probe({"format": {"tags": {"title": "X"}}}) == ""

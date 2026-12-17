@@ -10,6 +10,9 @@ export interface Album { id: string; titel: string; kuenstler_id: string | null;
 export interface AlbumMitTiteln extends Album { titel_liste: Titel[] }
 export interface Kuenstler { id: string; name: string; titelzahl: number; albenzahl: number; bild_album_id: string | null }
 export interface Schreibweise { text: string; herkunft: "auto" | "hand" }
+/** Liedtext (RAD-182): Zeilen mit Beginn in Sekunden, wenn die Quelle Zeitmarken hat */
+export interface Liedzeile { ab: number | null; text: string }
+export interface Liedtext { herkunft: "datei" | "dienst" | "keiner"; zeitlich: boolean; zeilen: Liedzeile[] }
 export type Folge = "gehoert" | "original" | "name" | "eigene";
 export interface KuenstlerSeite extends Kuenstler { schreibweisen: Schreibweise[]; alben: Album[]; top: Titel[]; folge: Folge }
 export interface Fassung { id: string; format: string; verlustfrei: boolean; bits: number | null; rate: number | null; kbit: number | null; groesse: number; dauer_s: number; pfad: string }
@@ -30,6 +33,7 @@ export const musikquelle = {
   stand: (): Promise<Stand> => api.fetch(`${P}/stand`),
   kuenstler: (suche = "", grenze = 500): Promise<Kuenstler[]> => api.fetch(`${P}/kuenstler?${q({ suche, grenze })}`),
   kuenstlerSeite: (id: string, folge: Folge = "gehoert"): Promise<KuenstlerSeite> => api.fetch(`${P}/kuenstler/${encodeURIComponent(id)}?${q({ folge })}`),
+  liedtext: (id: string, neu = false): Promise<Liedtext> => api.fetch(`${P}/titel/${encodeURIComponent(id)}/liedtext${neu ? "?neu=true" : ""}`),
   folgeSetzen: (id: string, titelIds: string[]) => api.fetch(`${P}/kuenstler/${encodeURIComponent(id)}/folge`, json("PUT", { titel_ids: titelIds })),
   alben: (suche = "", grenze = 500): Promise<Album[]> => api.fetch(`${P}/alben?${q({ suche, grenze })}`),
   album: (id: string): Promise<AlbumMitTiteln> => api.fetch(`${P}/alben/${encodeURIComponent(id)}`),

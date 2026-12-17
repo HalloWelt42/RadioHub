@@ -113,6 +113,9 @@ class AppEinstellungen(Grundeinstellungen):
                                           description="Ob das Transkript einer Folge nennt, wer spricht.")
     podcast_hoerdienst: str = Field("", max_length=120, title="Hördienst für Folgen", json_schema_extra=DIENSTE,
                                     description="Hördienst der Leitstelle für Podcast-Folgen. Leer: der eingestellte der Transkription.")
+    liedtext_dienst: str = Field("https://lrclib.net", max_length=200, title="Liedtextdienst", json_schema_extra=DIENSTE,
+                                 description="Freier Dienst ohne Schlüssel, bei dem die Musik Liedtexte mit Zeitmarken findet, wenn "
+                                             "die Datei keinen mitbringt. Leer: nur Texte aus den Dateien.")
     # --- Propaganda-Filter (HELF-256) ---
     propaganda_filter_adresse: str = Field("", max_length=200, title="Propaganda-Filter", json_schema_extra=DIENSTE,
                                            description="Eigener Dienst, der Werbung in Ton findet (etwa beim Vergleich "

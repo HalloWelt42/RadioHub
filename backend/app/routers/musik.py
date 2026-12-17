@@ -10,7 +10,8 @@ from pydantic import BaseModel, Field
 
 from ..ablage.wiedergabe import ausliefern
 from ..config import get_arbeit_dir
-from ..services.musik import bestand, uebernahme
+from ..services.musik import bestand, liedtext, uebernahme
+from ..services.musik.liedtext import Liedtext
 from ..services.musik.bestand import MusikFehler
 from ..services.musik.modell import (Album, AlbumMitTiteln, Doppel, Ergebnis, Fassung, Folge, Kuenstler, KuenstlerSeite, Liste, ListeMitTiteln,
                                      OffeneZuordnung, Sperre, Stand, Titel)
@@ -161,6 +162,15 @@ async def titel_ton(titel_id: str, request: Request):
     if not beste:
         raise HTTPException(404, "Titel nicht gefunden")
     return await ausliefern(beste[0].pfad, request)
+
+
+@router.get("/titel/{titel_id}/liedtext")
+async def titel_liedtext(titel_id: str, neu: bool = False) -> Liedtext:
+    """Liedtext zum Mitlesen, aus der Datei oder vom Liedtextdienst; `neu` sucht erneut statt das Gemerkte zu liefern."""
+    try:
+        return await liedtext.liedtext(titel_id, neu)
+    except MusikFehler as f:
+        raise _fehler(f) from f
 
 
 @router.get("/fassungen/{fassung_id}/ton")

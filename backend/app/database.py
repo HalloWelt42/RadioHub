@@ -806,9 +806,19 @@ CREATE TABLE musik_kuenstlerfolge (
 CREATE INDEX idx_musik_kuenstlerfolge ON musik_kuenstlerfolge(kuenstler_id, platz);
 """
 
+# Liedtext je Titel (RAD-182, 17.12.2026): aus der Datei oder vom Liedtextdienst; "keiner" merkt sich die erfolglose Suche
+STUFE_27 = """
+CREATE TABLE musik_liedtext (
+    titel_id TEXT PRIMARY KEY REFERENCES musik_titel(id) ON DELETE CASCADE,
+    herkunft TEXT NOT NULL CHECK (herkunft IN ('datei', 'dienst', 'keiner')),
+    text TEXT NOT NULL DEFAULT '',
+    geholt_am TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+) WITHOUT ROWID;
+"""
+
 STUFEN: list[str] = [STUFE_1, STUFE_2, STUFE_3, STUFE_4, STUFE_5, STUFE_6, STUFE_7, STUFE_8, STUFE_9, STUFE_10, STUFE_11, STUFE_12, STUFE_13,
                      STUFE_14, STUFE_15, STUFE_16, STUFE_17, STUFE_18, STUFE_19, STUFE_20, STUFE_21, STUFE_22, STUFE_23, STUFE_24,
-                     STUFE_25, STUFE_26]
+                     STUFE_25, STUFE_26, STUFE_27]
 
 # Spalten, die der frühere Start einem älteren Bestand per ALTER nachgetragen hat (Tabelle, Spalte, Festlegung).
 NACHTRAEGE: list[tuple[str, str, str]] = [
