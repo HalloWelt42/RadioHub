@@ -4,8 +4,11 @@ angewandt, als Vorschläge (vorschlaege.py). Ändert nichts; läuft beim Start u
 - Künstler mit Spurnummer vorn ("(01) And One") oder Gast ("A feat. B"): jeder seiner Titel soll zum Künstler ohne
 - Titel mit Gast, Art der Fassung ("(Remastered 2009)") oder Anhängsel ("(Official Video) (192 kbit_s)"): Name ohne
 - Titel unter "Unbekannt": Künstler und Titel aus dem Namen deuten, wie bei einem Dateinamen
+- HTML-Zeichencodes in Namen ("&amp;") werden die Zeichen selbst
 """
 from __future__ import annotations
+
+import html
 
 from ...database import db_session
 from . import dateiname
@@ -22,7 +25,7 @@ def bestand_pruefen() -> int:
     with db_session() as conn:
         for t in conn.execute("""SELECT t.id, t.titel, t.gaeste, k.name AS kuenstler FROM musik_titel t
                                  JOIN musik_kuenstler k ON k.id = t.kuenstler_id""").fetchall():
-            name, gaeste, titel = t["kuenstler"], [], t["titel"]
+            name, gaeste, titel = html.unescape(t["kuenstler"]), [], html.unescape(t["titel"])
             if name == UNBEKANNT:
                 aus_name, titel, _ = dateiname.deuten(titel)
                 name = aus_name or name

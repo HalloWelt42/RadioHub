@@ -345,20 +345,22 @@ def test_bestand_pruefen_schlaegt_vor_und_aendert_erst_beim_annehmen(client, tmp
         conn.execute("""INSERT INTO musik_fassung (id, titel_id, pfad, pruefsumme, format, groesse) VALUES ('f2', ?, 'Musik/x.mp3', 's2', 'MP3', 1)""", (alt,))
         uid, usch = bestand.kuenstler_fuer(conn, "Unbekannt")
         bestand.titel_fuer(conn, uid, usch, "Alison Wonderland \u2013 Run (Official Video) (192 kbit_s)", 100)
-    assert pruefung.bestand_pruefen() == 5          # Künstler, Titel, Gast; Künstler und Titel des Unbekannten
+        hid, hsch = bestand.kuenstler_fuer(conn, "Louie &amp; Marc")
+        bestand.titel_fuer(conn, hid, hsch, "Ride", 100)
+    assert pruefung.bestand_pruefen() == 6          # Künstler, Titel, Gast; Künstler und Titel des Unbekannten; &amp;
     assert pruefung.bestand_pruefen() == 0          # nichts doppelt
     with db_session() as conn:                     # noch nichts geändert
-        assert conn.execute("SELECT COUNT(*) FROM musik_titel").fetchone()[0] == 3
+        assert conn.execute("SELECT COUNT(*) FROM musik_titel").fetchone()[0] == 4
     gruppen = client.get("/api/musik/vorschlaege").json()
     ids = [x["id"] for g in gruppen for x in g["aenderungen"]]
-    assert {x["neu"] for g in gruppen for x in g["aenderungen"]} == {"Nena", "Leuchtturm", "Udo", "Alison Wonderland", "Run"}
+    assert {x["neu"] for g in gruppen for x in g["aenderungen"]} == {"Nena", "Leuchtturm", "Udo", "Alison Wonderland", "Run", "Louie & Marc"}
     assert client.post("/api/musik/vorschlaege/annehmen", json={"ids": ids}).status_code == 200
     with db_session() as conn:
         zeilen = conn.execute("SELECT t.id, t.titel, t.gaeste, t.gespielt, k.name FROM musik_titel t JOIN musik_kuenstler k ON k.id = t.kuenstler_id ORDER BY k.name").fetchall()
-        assert [(z["titel"], z["name"]) for z in zeilen] == [("Run", "Alison Wonderland"), ("Leuchtturm", "Nena")]
-        assert zeilen[1]["id"] == a["titel_id"] and zeilen[1]["gespielt"] == 3 and zeilen[1]["gaeste"] == "Udo"
+        assert [(z["titel"], z["name"]) for z in zeilen] == [("Run", "Alison Wonderland"), ("Ride", "Louie & Marc"), ("Leuchtturm", "Nena")]
+        assert zeilen[2]["id"] == a["titel_id"] and zeilen[2]["gespielt"] == 3 and zeilen[2]["gaeste"] == "Udo"
         assert conn.execute("SELECT zusatz FROM musik_fassung WHERE id = 'f2'").fetchone()[0] == "Remastered 2009"
-        assert sorted(z[0] for z in conn.execute("SELECT name FROM musik_kuenstler")) == ["Alison Wonderland", "Nena"]
+        assert sorted(z[0] for z in conn.execute("SELECT name FROM musik_kuenstler")) == ["Alison Wonderland", "Louie & Marc", "Nena"]
     assert vorschlaege.offen() == 0
 
 

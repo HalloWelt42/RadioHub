@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import html
 import json
 import re
 from pathlib import Path
@@ -45,6 +46,8 @@ def deuten(probe: dict, dateiname: str = "", ordner: tuple[str, ...] = ()) -> An
     tags |= {k.lower(): v for k, v in (ton.get("tags") or {}).items() if k.lower() not in tags}
     # falsch gelesene Zeichen (alte Kodierungen) in Angaben, Dateiname und Ordnern richten
     tags = {k: reparieren(v) if isinstance(v, str) else v for k, v in tags.items()}
+    # HTML-Zeichencodes aus Webquellen ("&quot;Little&quot; Louie &amp; Marc Anthony")
+    tags = {k: html.unescape(v) if isinstance(v, str) else v for k, v in tags.items()}
     dateiname, ordner = reparieren(dateiname), tuple(reparieren(o) for o in ordner)
     codec = ton.get("codec_name", "")
     verlustfrei = codec in VERLUSTFREI
