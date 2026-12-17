@@ -476,3 +476,11 @@ def test_spurnummer_vor_dem_kuenstler(client, tmp_path):
 def test_dateiname_deuten(stamm, erwartet):
     from app.services.musik.dateiname import deuten as aus_dateiname
     assert aus_dateiname(stamm) == erwartet
+
+
+def test_deuten_mit_zahl_statt_text():
+    """WAV: ffprobe nennt bits_per_sample als Zahl."""
+    probe = {"format": {"duration": "3", "tags": {}},
+             "streams": [{"codec_type": "audio", "codec_name": "pcm_s16le", "sample_rate": "44100", "bits_per_sample": 16}]}
+    a = deuten(probe, "record.wav")
+    assert (a.titel, a.format, a.bits) == ("record", "WAV", 16)

@@ -23,8 +23,9 @@ class KeinTon(ValueError):
     """Die Datei hat keine lesbare Tonspur."""
 
 
-def _zahl(text: str | None) -> int:
-    treffer = re.match(r"\s*(\d+)", text or "")
+def _zahl(wert: str | int | None) -> int:
+    """Führende Zahl; ffprobe liefert manche Angaben als Zahl (bits_per_sample bei WAV), andere als Text."""
+    treffer = re.match(r"\s*(\d+)", "" if wert is None else str(wert))
     return int(treffer.group(1)) if treffer else 0
 
 
