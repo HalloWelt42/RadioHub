@@ -18,7 +18,7 @@ papierkorb". Vollständig an RAD-182.
 | 1 | Schrott erkennen | Beliebtheit und Albumart | Je Künstler bleiben die Top-Titel (Beliebtheit aus freien Musikdatenbanken), Best-of und Studioalben. Maxis, Remixe, Live-Doppel, Mini-Alben und EPs gelten als Schrott (Beispiel des Nutzers: die vielen Mini-Alben von Depeche Mode). Die Grenze (Vorgabe Top 30 je Künstler) steht in den Einstellungen |
 | 2 | Aussortiertes | gleich in den Papierkorb | Schrott und schwächere Fassungen kommen ohne Sammelliste in den Papierkorb; der Papierkorb wird nie geleert, alles bleibt zurückholbar |
 | 3 | Vorschau je Lauf | keine | Ein Übernahmelauf startet sofort; sein Ergebnis (übernommen, aussortiert mit Grund) steht danach im Protokoll des Laufs |
-| 4 | MIDI und Karaoke | eigene Abteilung | Die rund 96.000 MIDI-, MMF- und KAR-Dateien bekommen unter Musik eine eigene Untergruppe, getrennt vom Rest der Musik und ohne Einfluss auf die Wahl der besten Fassung |
+| 4 | MIDI und Karaoke | komplett getrennt | Die rund 96.000 MIDI-, MMF- und KAR-Dateien gehören nicht zur Musik (Nutzer 17.12.2026: "bitte midifiles nicht mit der musik mischen, das ist komplett separat"). Eigenes Datenmodell, eigene Ablage, eigener Ort in der App; kein Reiter, keine Suche und keine Liste der Musik zeigt sie. Früher: Untergruppe unter Musik (überholt) |
 | 5 | Musikvideos aus TubeVault | Ton nur, wenn er fehlt | Gibt es den Titel schon besser (FLAC, MP3 320), bleibt nur der Verweis. Fehlt er, wird der Ton herausgelöst und übernommen. Das Video bleibt in TubeVault als Video, nicht mehr als Musik |
 | 6 | Qualität | Regel, Messung bei Gleichstand | FLAC vor allem, darunter die höhere Bitrate (320 vor 128). Nur bei Gleichstand wird der Klang gemessen (echte Bandbreite im Spektrum) |
 | 7 | Ablage | echt in der Kellerwolke | Alle Dateien werden in die Kellerwolke hochgeladen und dort verwaltet wie bei jeder App. Keine Einbindung, keine Brücke: die NAS-Einbindung der Musik von TubeVault fällt weg, die alten Dateien dort werden nach der Übernahme geräumt, damit keine Leichen bleiben |
@@ -70,14 +70,14 @@ Ablagefächer, Ziehen und Ablegen oder Vorschlag mit Haken. Farbmarken sind übe
 Tasten. Abgenommen am 17.12.2026. Nummer 9 (Telefon) ebenfalls in Ordner 02, abgenommen am 17.12.2026: Musik als
 fünfter Reiter, Künstlerseite, Titelmenü mit "lange drücken: löschen und sperren". Stufe 1 ist damit abgeschlossen.
 
-1. Musik, Übersicht: Künstler, Alben, Titel, Listen, MIDI als Reiter; Suche; Stand der Sammlung.
+1. Musik, Übersicht: Künstler, Alben, Titel, Listen; Suche; Stand der Sammlung. Der Reiter MIDI aus Entwurf 01 entfällt.
 2. Künstlerseite: Bild und Angaben, Top-Titel, Best-of, Studioalben in richtiger Reihenfolge, Schreibweisen.
 3. Album: Titel nach CD und Nummer, Qualität je Titel, Cover.
 4. Zuordnung links/rechts (Großansicht): Schreibweisen zu Künstlern, Titel zu Alben, Zweifelsfälle.
 5. Übernahme und Aufräumen (Großansicht): Läufe je Quelle mit Fortschritt, Protokoll (übernommen, aussortiert, Grund),
    Doppel mit Gewinner, Sperrliste.
 6. Wiedergabelisten: Baukasten links Quelle, rechts Liste; Regel-Editor für dynamische Listen.
-7. MIDI und Karaoke als eigene Abteilung.
+7. MIDI und Karaoke: nicht Teil der Musik, eigener Bereich (Ort in der App noch offen).
 8. Aufnahmen: Farbmarke am Titel (fehlt, schon da, besser, abgelehnt) und Knopf "in die Sammlung".
 9. Telefon: stöbern, abspielen, schnell löschen und sperren.
 
@@ -96,7 +96,7 @@ fünfter Reiter, Künstlerseite, Titelmenü mit "lange drücken: löschen und sp
    und alte Dateien räumen.
 6. Aufnahmen anbinden: Farbmarke und Knopf.
 7. Dynamische Listen und Ähnlichkeit.
-8. MIDI-Abteilung.
+8. MIDI: eigener Bereich außerhalb der Musik, eigene Karte.
 
 ## Später
 

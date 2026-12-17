@@ -688,8 +688,101 @@ STUFE_23 = """
 ALTER TABLE podcast_subscriptions ADD COLUMN sichern_pause_s INTEGER NOT NULL DEFAULT 0;
 """
 
+# Stufe 24 (RAD-182): Musik. Jede Datei liegt genau einmal vor (eine Fassung, eindeutig nach Pfad und Prüfsumme); ein Titel
+# bündelt seine Fassungen (etwa FLAC und MP3), Alben und Listen verweisen nur auf Titel, so stehen Best-of und Album
+# nebeneinander, ohne dass etwas doppelt liegt. Künstler haben Schreibweisen: jede Schreibweise aus den Dateien gehört
+# genau einem Künstler, von selbst ("auto") oder von Hand ("hand"); Titel und Alben merken sich, unter welcher
+# Schreibweise sie kamen, damit eine neue Zuordnung sie mitnimmt. Die Sperrliste weist gelöschte Titel ab, wenn sie
+# wiederkommen. MIDI gehört nicht hierher (eigener Bereich, Nutzer 17.12.2026)
+STUFE_24 = """
+CREATE TABLE musik_kuenstler (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    sortname TEXT NOT NULL,
+    angelegt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_musik_kuenstler_sort ON musik_kuenstler(sortname);
+CREATE TABLE musik_schreibweise (
+    schluessel TEXT PRIMARY KEY,
+    text TEXT NOT NULL,
+    kuenstler_id TEXT NOT NULL REFERENCES musik_kuenstler(id) ON DELETE CASCADE,
+    herkunft TEXT NOT NULL DEFAULT 'auto' CHECK (herkunft IN ('auto', 'hand')),
+    angelegt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+) WITHOUT ROWID;
+CREATE INDEX idx_musik_schreibweise_kuenstler ON musik_schreibweise(kuenstler_id);
+CREATE TABLE musik_album (
+    id TEXT PRIMARY KEY,
+    titel TEXT NOT NULL,
+    schluessel TEXT NOT NULL,
+    kuenstler_id TEXT REFERENCES musik_kuenstler(id) ON DELETE SET NULL,
+    schreibweise TEXT NOT NULL DEFAULT '',
+    jahr INTEGER,
+    angelegt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_musik_album_kuenstler ON musik_album(kuenstler_id, schluessel);
+CREATE TABLE musik_titel (
+    id TEXT PRIMARY KEY,
+    kuenstler_id TEXT NOT NULL REFERENCES musik_kuenstler(id),
+    schreibweise TEXT NOT NULL,
+    titel TEXT NOT NULL,
+    schluessel TEXT NOT NULL,
+    dauer_s REAL NOT NULL DEFAULT 0,
+    favorit INTEGER NOT NULL DEFAULT 0,
+    gespielt INTEGER NOT NULL DEFAULT 0,
+    zuletzt_gespielt TEXT,
+    angelegt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_musik_titel_kuenstler ON musik_titel(kuenstler_id, schluessel);
+CREATE INDEX idx_musik_titel_schreibweise ON musik_titel(schreibweise);
+CREATE TABLE musik_albumplatz (
+    album_id TEXT NOT NULL REFERENCES musik_album(id) ON DELETE CASCADE,
+    titel_id TEXT NOT NULL REFERENCES musik_titel(id) ON DELETE CASCADE,
+    scheibe INTEGER NOT NULL DEFAULT 1,
+    nummer INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (album_id, titel_id)
+) WITHOUT ROWID;
+CREATE INDEX idx_musik_albumplatz_titel ON musik_albumplatz(titel_id);
+CREATE TABLE musik_fassung (
+    id TEXT PRIMARY KEY,
+    titel_id TEXT NOT NULL REFERENCES musik_titel(id) ON DELETE CASCADE,
+    pfad TEXT NOT NULL UNIQUE,
+    pruefsumme TEXT NOT NULL UNIQUE,
+    format TEXT NOT NULL,
+    verlustfrei INTEGER NOT NULL DEFAULT 0,
+    bits INTEGER,
+    rate INTEGER,
+    kbit INTEGER,
+    groesse INTEGER NOT NULL,
+    dauer_s REAL NOT NULL DEFAULT 0,
+    angelegt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_musik_fassung_titel ON musik_fassung(titel_id);
+CREATE TABLE musik_sperre (
+    id TEXT PRIMARY KEY,
+    kuenstler TEXT NOT NULL,
+    titel TEXT NOT NULL,
+    schluessel TEXT NOT NULL UNIQUE,
+    gesperrt_am TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE musik_sperrsumme (
+    pruefsumme TEXT PRIMARY KEY,
+    sperre_id TEXT NOT NULL REFERENCES musik_sperre(id) ON DELETE CASCADE
+) WITHOUT ROWID;
+CREATE TABLE musik_liste (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    angelegt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE musik_listenplatz (
+    liste_id TEXT NOT NULL REFERENCES musik_liste(id) ON DELETE CASCADE,
+    platz INTEGER NOT NULL,
+    titel_id TEXT NOT NULL REFERENCES musik_titel(id) ON DELETE CASCADE,
+    PRIMARY KEY (liste_id, platz)
+) WITHOUT ROWID;
+"""
+
 STUFEN: list[str] = [STUFE_1, STUFE_2, STUFE_3, STUFE_4, STUFE_5, STUFE_6, STUFE_7, STUFE_8, STUFE_9, STUFE_10, STUFE_11, STUFE_12, STUFE_13,
-                     STUFE_14, STUFE_15, STUFE_16, STUFE_17, STUFE_18, STUFE_19, STUFE_20, STUFE_21, STUFE_22, STUFE_23]
+                     STUFE_14, STUFE_15, STUFE_16, STUFE_17, STUFE_18, STUFE_19, STUFE_20, STUFE_21, STUFE_22, STUFE_23, STUFE_24]
 
 # Spalten, die der frühere Start einem älteren Bestand per ALTER nachgetragen hat (Tabelle, Spalte, Festlegung).
 NACHTRAEGE: list[tuple[str, str, str]] = [

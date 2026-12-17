@@ -1,0 +1,70 @@
+"""Angaben einer Tondatei über ffprobe: Tags (Künstler, Album, Titel, Nummer) und Tonspur (Format, Auflösung, Rate)."""
+from __future__ import annotations
+
+import asyncio
+import json
+import re
+from pathlib import Path
+
+from .modell import Angaben
+
+#: Formate ohne Verlust; alles andere zählt nach Datenrate
+VERLUSTFREI = {"flac", "alac", "wavpack", "ape", "tta"} | {f"pcm_{a}" for a in ("s16le", "s24le", "s32le", "s16be", "s24be")}
+_NAME = {"mp3": "MP3", "flac": "FLAC", "aac": "AAC", "alac": "ALAC", "vorbis": "OGG", "opus": "OPUS", "wmav2": "WMA",
+         "wmav1": "WMA", "wmapro": "WMA"}
+_FRIST_S = 60
+
+
+class KeinTon(ValueError):
+    """Die Datei hat keine lesbare Tonspur."""
+
+
+def _zahl(text: str | None) -> int:
+    treffer = re.match(r"\s*(\d+)", text or "")
+    return int(treffer.group(1)) if treffer else 0
+
+
+def deuten(probe: dict, dateiname: str = "") -> Angaben:
+    """Angaben aus der Ausgabe von ffprobe (format und streams als JSON); fehlt der Titel, gilt der Dateiname."""
+    ton = next((s for s in probe.get("streams", []) if s.get("codec_type") == "audio"), None)
+    if ton is None:
+        raise KeinTon("Keine Tonspur in der Datei")
+    form = probe.get("format", {})
+    tags = {k.lower(): v for k, v in (form.get("tags") or {}).items()}
+    tags |= {k.lower(): v for k, v in (ton.get("tags") or {}).items() if k.lower() not in tags}
+    codec = ton.get("codec_name", "")
+    verlustfrei = codec in VERLUSTFREI
+    bits = _zahl(ton.get("bits_per_raw_sample")) or _zahl(ton.get("bits_per_sample")) or None
+    rate = _zahl(ton.get("sample_rate")) or None
+    kbit = round(_zahl(ton.get("bit_rate") or form.get("bit_rate")) / 1000) or None
+    stamm = Path(dateiname).stem
+    titel = tags.get("title", "").strip()
+    kuenstler = tags.get("artist", "").strip()
+    if not titel:
+        stamm = re.sub(r"^\d+[\s.\-_]+", "", stamm)
+        if not kuenstler and " - " in stamm:
+            kuenstler, stamm = (t.strip() for t in stamm.split(" - ", 1))
+        titel = stamm.strip()
+    jahr = _zahl(tags.get("date") or tags.get("year")) or None
+    return Angaben(kuenstler=kuenstler, albumkuenstler=(tags.get("album_artist") or tags.get("albumartist") or "").strip(),
+                   album=tags.get("album", "").strip(), titel=titel, nummer=_zahl(tags.get("track")),
+                   scheibe=_zahl(tags.get("disc")) or 1, jahr=jahr if jahr and 1000 < jahr < 3000 else None,
+                   format=_NAME.get(codec, "WAV" if codec.startswith("pcm_") else codec.upper()), verlustfrei=verlustfrei,
+                   bits=bits if verlustfrei else None, rate=rate, kbit=None if verlustfrei else kbit,
+                   dauer_s=float(form.get("duration") or ton.get("duration") or 0))
+
+
+async def lesen(datei: Path, dateiname: str = "") -> Angaben:
+    prozess = await asyncio.create_subprocess_exec(
+        "ffprobe", "-v", "quiet", "-print_format", "json", "-show_format", "-show_streams", str(datei),
+        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
+    try:
+        aus, _ = await asyncio.wait_for(prozess.communicate(), _FRIST_S)
+    except asyncio.TimeoutError:
+        prozess.kill()
+        raise KeinTon("Die Datei ließ sich nicht rechtzeitig lesen") from None
+    try:
+        probe = json.loads(aus or b"{}")
+    except json.JSONDecodeError:
+        raise KeinTon("Die Datei ist keine lesbare Tondatei") from None
+    return deuten(probe, dateiname or datei.name)

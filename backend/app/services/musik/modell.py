@@ -1,0 +1,129 @@
+"""Modelle der Musik, die Router und Dienste austauschen."""
+from __future__ import annotations
+
+from typing import Literal, Optional
+
+from pydantic import BaseModel, Field
+
+Herkunft = Literal["auto", "hand"]
+
+
+class Angaben(BaseModel):
+    """Was eine Tondatei über sich sagt (Tags und Tonspur)."""
+    kuenstler: str = ""
+    albumkuenstler: str = ""
+    album: str = ""
+    titel: str = ""
+    nummer: int = 0
+    scheibe: int = 1
+    jahr: Optional[int] = None
+    format: str
+    verlustfrei: bool
+    bits: Optional[int] = None
+    rate: Optional[int] = None
+    kbit: Optional[int] = None
+    dauer_s: float = 0
+
+
+class Fassung(BaseModel):
+    id: str
+    format: str
+    verlustfrei: bool
+    bits: Optional[int] = None
+    rate: Optional[int] = None
+    kbit: Optional[int] = None
+    groesse: int
+    dauer_s: float
+    pfad: str
+
+    @property
+    def rang(self) -> tuple:
+        """Je größer, desto besser: verlustfrei vor verlustbehaftet, dann Auflösung, dann Datenrate."""
+        return (self.verlustfrei, (self.bits or 0) * (self.rate or 0), self.kbit or 0)
+
+    @property
+    def guete(self) -> str:
+        """Kurz für die Anzeige: "FLAC 16/44" oder "MP3 320"."""
+        if self.verlustfrei:
+            return f"{self.format} {self.bits or 16}/{round((self.rate or 44100) / 1000)}"
+        return f"{self.format} {self.kbit or '?'}"
+
+
+class Titel(BaseModel):
+    id: str
+    titel: str
+    kuenstler_id: str
+    kuenstler: str
+    dauer_s: float
+    favorit: bool
+    gespielt: int
+    beste: Optional[str] = Field(None, description="Güte der besten Fassung, etwa FLAC 16/44")
+    fassungen: int = 0
+    scheibe: Optional[int] = None
+    nummer: Optional[int] = None
+
+
+class Album(BaseModel):
+    id: str
+    titel: str
+    kuenstler_id: Optional[str]
+    kuenstler: Optional[str]
+    jahr: Optional[int]
+    titelzahl: int
+
+
+class AlbumMitTiteln(Album):
+    titel_liste: list[Titel]
+
+
+class Schreibweise(BaseModel):
+    text: str
+    herkunft: Herkunft
+
+
+class Kuenstler(BaseModel):
+    id: str
+    name: str
+    titelzahl: int
+    albenzahl: int
+
+
+class KuenstlerSeite(Kuenstler):
+    schreibweisen: list[Schreibweise]
+    alben: list[Album]
+    top: list[Titel]
+
+
+class Sperre(BaseModel):
+    id: str
+    kuenstler: str
+    titel: str
+    gesperrt_am: str
+
+
+class Stand(BaseModel):
+    kuenstler: int
+    alben: int
+    titel: int
+    fassungen: int
+    groesse: int
+    gesperrt: int
+
+
+class Ergebnis(BaseModel):
+    """Was eine Übernahme mit einer Datei gemacht hat."""
+    art: Literal["neu", "fassung", "schon_da", "abgelehnt"]
+    titel_id: Optional[str] = None
+    fassung_id: Optional[str] = None
+    pfad: Optional[str] = None
+    meldung: str = ""
+
+
+class Liste(BaseModel):
+    id: str
+    name: str
+    titelzahl: int
+
+
+class ListeMitTiteln(Liste):
+    titel_liste: list[Titel]

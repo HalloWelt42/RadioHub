@@ -1,0 +1,345 @@
+"""Die Sammlung in der Datenbank: Künstler mit Schreibweisen, Alben, Titel, Fassungen, Sperrliste und Listen.
+
+Alle Funktionen arbeiten in einer Verbindung (`db_session`); was zusammengehört, geschieht in einer Transaktion.
+"""
+from __future__ import annotations
+
+import sqlite3
+import uuid
+from typing import Optional
+
+from ...database import db_session
+from .modell import (Album, AlbumMitTiteln, Fassung, Kuenstler, KuenstlerSeite, Liste, ListeMitTiteln, Schreibweise,
+                     Sperre, Stand, Titel)
+from .schluessel import schluessel, sortname, sperrschluessel
+
+#: Ein Titel gleichen Namens beim selben Künstler gilt als derselbe, wenn die Längen höchstens so weit auseinander liegen
+DAUER_SPIEL_S = 4.0
+#: Reihenfolge der Fassungen, beste zuerst (eine Stelle für "beste Fassung")
+BESTE_ZUERST = "verlustfrei DESC, COALESCE(bits, 0) * COALESCE(rate, 0) DESC, COALESCE(kbit, 0) DESC"
+
+
+class MusikFehler(Exception):
+    def __init__(self, meldung: str, status: int = 400) -> None:
+        super().__init__(meldung)
+        self.status = status
+
+
+def _neu() -> str:
+    return uuid.uuid4().hex
+
+
+# ----- Eintragen ---------------------------------------------------------------------------------------------------------
+
+def kuenstler_fuer(conn: sqlite3.Connection, text: str) -> tuple[str, str]:
+    """(Künstler, Schlüssel der Schreibweise): die zugeordnete oder ein neuer Künstler, der so heißt."""
+    text = text.strip() or "Unbekannt"
+    sch = schluessel(text)
+    zeile = conn.execute("SELECT kuenstler_id FROM musik_schreibweise WHERE schluessel = ?", (sch,)).fetchone()
+    if zeile:
+        return zeile[0], sch
+    kid = _neu()
+    conn.execute("INSERT INTO musik_kuenstler (id, name, sortname) VALUES (?, ?, ?)", (kid, text, sortname(text)))
+    conn.execute("INSERT INTO musik_schreibweise (schluessel, text, kuenstler_id) VALUES (?, ?, ?)", (sch, text, kid))
+    return kid, sch
+
+
+def album_fuer(conn: sqlite3.Connection, titel: str, kuenstler_id: Optional[str], schreibweise: str,
+               jahr: Optional[int]) -> str:
+    sch = schluessel(titel)
+    zeile = conn.execute("SELECT id FROM musik_album WHERE schluessel = ? AND kuenstler_id IS ?",
+                         (sch, kuenstler_id)).fetchone()
+    if zeile:
+        return zeile[0]
+    aid = _neu()
+    conn.execute("INSERT INTO musik_album (id, titel, schluessel, kuenstler_id, schreibweise, jahr) VALUES (?, ?, ?, ?, ?, ?)",
+                 (aid, titel.strip(), sch, kuenstler_id, schreibweise, jahr))
+    return aid
+
+
+def titel_fuer(conn: sqlite3.Connection, kuenstler_id: str, schreibweise: str, titel: str, dauer_s: float) -> tuple[str, bool]:
+    """(Titel, neu): derselbe Titel, wenn Name und Länge passen, sonst ein neuer."""
+    sch = schluessel(titel)
+    for zeile in conn.execute("SELECT id, dauer_s FROM musik_titel WHERE kuenstler_id = ? AND schluessel = ?",
+                              (kuenstler_id, sch)):
+        if not dauer_s or not zeile[1] or abs(zeile[1] - dauer_s) <= DAUER_SPIEL_S:
+            return zeile[0], False
+    tid = _neu()
+    conn.execute("INSERT INTO musik_titel (id, kuenstler_id, schreibweise, titel, schluessel, dauer_s) VALUES (?, ?, ?, ?, ?, ?)",
+                 (tid, kuenstler_id, schreibweise, titel.strip(), sch, dauer_s))
+    return tid, True
+
+
+def platz_setzen(conn: sqlite3.Connection, album_id: str, titel_id: str, scheibe: int, nummer: int) -> None:
+    conn.execute("INSERT OR IGNORE INTO musik_albumplatz (album_id, titel_id, scheibe, nummer) VALUES (?, ?, ?, ?)",
+                 (album_id, titel_id, scheibe, nummer))
+
+
+def fassung_eintragen(conn: sqlite3.Connection, titel_id: str, pfad: str, pruefsumme: str, groesse: int, f: dict) -> str:
+    fid = _neu()
+    conn.execute("""INSERT INTO musik_fassung (id, titel_id, pfad, pruefsumme, format, verlustfrei, bits, rate, kbit, groesse, dauer_s)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                 (fid, titel_id, pfad, pruefsumme, f["format"], int(f["verlustfrei"]), f.get("bits"), f.get("rate"),
+                  f.get("kbit"), groesse, f.get("dauer_s") or 0))
+    return fid
+
+
+def fassung_mit_summe(conn: sqlite3.Connection, pruefsumme: str) -> Optional[sqlite3.Row]:
+    return conn.execute("SELECT id, titel_id, pfad FROM musik_fassung WHERE pruefsumme = ?", (pruefsumme,)).fetchone()
+
+
+def gesperrt(conn: sqlite3.Connection, kuenstler: str, titel: str, pruefsumme: str) -> bool:
+    """Steht der Titel (nach Namen) oder genau diese Datei auf der Sperrliste?"""
+    if conn.execute("SELECT 1 FROM musik_sperrsumme WHERE pruefsumme = ?", (pruefsumme,)).fetchone():
+        return True
+    namen = {kuenstler}
+    sch = schluessel(kuenstler)
+    zeile = conn.execute("""SELECT k.name FROM musik_schreibweise s JOIN musik_kuenstler k ON k.id = s.kuenstler_id
+                            WHERE s.schluessel = ?""", (sch,)).fetchone()
+    if zeile:
+        namen.add(zeile[0])
+    return any(conn.execute("SELECT 1 FROM musik_sperre WHERE schluessel = ?", (sperrschluessel(n, titel),)).fetchone()
+               for n in namen)
+
+
+# ----- Lesen -----------------------------------------------------------------------------------------------------------
+
+_TITEL_SPALTEN = f"""t.id, t.titel, t.kuenstler_id, k.name AS kuenstler, t.dauer_s, t.favorit, t.gespielt,
+    (SELECT COUNT(*) FROM musik_fassung f WHERE f.titel_id = t.id) AS fassungen,
+    (SELECT f.format || '|' || f.verlustfrei || '|' || COALESCE(f.bits, '') || '|' || COALESCE(f.rate, '') || '|' || COALESCE(f.kbit, '')
+       FROM musik_fassung f WHERE f.titel_id = t.id ORDER BY {BESTE_ZUERST} LIMIT 1) AS beste"""
+
+
+def _guete(beste: Optional[str]) -> Optional[str]:
+    if not beste:
+        return None
+    form, verlustfrei, bits, rate, kbit = beste.split("|")
+    return Fassung(id="", format=form, verlustfrei=verlustfrei == "1", bits=int(bits) if bits else None,
+                   rate=int(rate) if rate else None, kbit=int(kbit) if kbit else None, groesse=0, dauer_s=0, pfad="").guete
+
+
+def _titel(zeile: sqlite3.Row) -> Titel:
+    d = dict(zeile)
+    d["beste"] = _guete(d.pop("beste"))
+    d["favorit"] = bool(d["favorit"])
+    return Titel(**d)
+
+
+def _album(zeile: sqlite3.Row) -> Album:
+    return Album(**dict(zeile))
+
+
+_ALBUM_SPALTEN = """a.id, a.titel, a.kuenstler_id, k.name AS kuenstler, a.jahr,
+    (SELECT COUNT(*) FROM musik_albumplatz p WHERE p.album_id = a.id) AS titelzahl"""
+
+
+def stand() -> Stand:
+    with db_session() as conn:
+        z = lambda sql: conn.execute(sql).fetchone()[0]  # noqa: E731
+        return Stand(kuenstler=z("SELECT COUNT(*) FROM musik_kuenstler"), alben=z("SELECT COUNT(*) FROM musik_album"),
+                     titel=z("SELECT COUNT(*) FROM musik_titel"), fassungen=z("SELECT COUNT(*) FROM musik_fassung"),
+                     groesse=z("SELECT COALESCE(SUM(groesse), 0) FROM musik_fassung"),
+                     gesperrt=z("SELECT COUNT(*) FROM musik_sperre"))
+
+
+def kuenstler_liste(suche: str = "", grenze: int = 200, ab: int = 0) -> list[Kuenstler]:
+    """Künstler nach Sortiername; mit `suche` nur die, deren Name oder eine Schreibweise sie enthält."""
+    such = f"%{schluessel(suche)}%"
+    with db_session() as conn:
+        zeilen = conn.execute("""SELECT k.id, k.name,
+                (SELECT COUNT(*) FROM musik_titel t WHERE t.kuenstler_id = k.id) AS titelzahl,
+                (SELECT COUNT(*) FROM musik_album a WHERE a.kuenstler_id = k.id) AS albenzahl
+            FROM musik_kuenstler k
+            WHERE ? = '%%' OR EXISTS (SELECT 1 FROM musik_schreibweise s WHERE s.kuenstler_id = k.id AND s.schluessel LIKE ?)
+            ORDER BY k.sortname LIMIT ? OFFSET ?""", (such, such, grenze, ab)).fetchall()
+    return [Kuenstler(**dict(z)) for z in zeilen]
+
+
+def kuenstler_seite(kuenstler_id: str, top: int = 30) -> KuenstlerSeite:
+    with db_session() as conn:
+        k = conn.execute("""SELECT k.id, k.name,
+                (SELECT COUNT(*) FROM musik_titel t WHERE t.kuenstler_id = k.id) AS titelzahl,
+                (SELECT COUNT(*) FROM musik_album a WHERE a.kuenstler_id = k.id) AS albenzahl
+            FROM musik_kuenstler k WHERE k.id = ?""", (kuenstler_id,)).fetchone()
+        if k is None:
+            raise MusikFehler("Künstler nicht gefunden", 404)
+        schreib = conn.execute("SELECT text, herkunft FROM musik_schreibweise WHERE kuenstler_id = ? ORDER BY text",
+                               (kuenstler_id,)).fetchall()
+        alben = conn.execute(f"""SELECT {_ALBUM_SPALTEN} FROM musik_album a LEFT JOIN musik_kuenstler k ON k.id = a.kuenstler_id
+                                 WHERE a.kuenstler_id = ? ORDER BY a.jahr IS NULL, a.jahr, a.titel""", (kuenstler_id,)).fetchall()
+        titel = conn.execute(f"""SELECT {_TITEL_SPALTEN} FROM musik_titel t JOIN musik_kuenstler k ON k.id = t.kuenstler_id
+                                 WHERE t.kuenstler_id = ? ORDER BY t.favorit DESC, t.gespielt DESC, t.titel LIMIT ?""",
+                             (kuenstler_id, top)).fetchall()
+    return KuenstlerSeite(**dict(k), schreibweisen=[Schreibweise(**dict(s)) for s in schreib],
+                          alben=[_album(a) for a in alben], top=[_titel(t) for t in titel])
+
+
+def album(album_id: str) -> AlbumMitTiteln:
+    with db_session() as conn:
+        a = conn.execute(f"""SELECT {_ALBUM_SPALTEN} FROM musik_album a LEFT JOIN musik_kuenstler k ON k.id = a.kuenstler_id
+                             WHERE a.id = ?""", (album_id,)).fetchone()
+        if a is None:
+            raise MusikFehler("Album nicht gefunden", 404)
+        titel = conn.execute(f"""SELECT {_TITEL_SPALTEN}, p.scheibe, p.nummer FROM musik_albumplatz p
+                                 JOIN musik_titel t ON t.id = p.titel_id JOIN musik_kuenstler k ON k.id = t.kuenstler_id
+                                 WHERE p.album_id = ? ORDER BY p.scheibe, p.nummer, t.titel""", (album_id,)).fetchall()
+    return AlbumMitTiteln(**_album(a).model_dump(), titel_liste=[_titel(t) for t in titel])
+
+
+def fassungen(titel_id: str) -> list[Fassung]:
+    """Alle Fassungen eines Titels, beste zuerst."""
+    with db_session() as conn:
+        zeilen = conn.execute(f"""SELECT id, format, verlustfrei, bits, rate, kbit, groesse, dauer_s, pfad FROM musik_fassung
+                                  WHERE titel_id = ? ORDER BY {BESTE_ZUERST}""", (titel_id,)).fetchall()
+    return [Fassung(**{**dict(z), "verlustfrei": bool(z["verlustfrei"])}) for z in zeilen]
+
+
+def fassung(fassung_id: str) -> Fassung:
+    with db_session() as conn:
+        z = conn.execute("SELECT id, format, verlustfrei, bits, rate, kbit, groesse, dauer_s, pfad FROM musik_fassung WHERE id = ?",
+                         (fassung_id,)).fetchone()
+    if z is None:
+        raise MusikFehler("Fassung nicht gefunden", 404)
+    return Fassung(**{**dict(z), "verlustfrei": bool(z["verlustfrei"])})
+
+
+# ----- Ändern ----------------------------------------------------------------------------------------------------------
+
+def _aufraeumen(conn: sqlite3.Connection) -> None:
+    """Alben ohne Titel und Künstler ohne Titel, Alben und Schreibweisen von Hand verschwinden."""
+    conn.execute("DELETE FROM musik_album WHERE id NOT IN (SELECT album_id FROM musik_albumplatz)")
+    conn.execute("""DELETE FROM musik_kuenstler WHERE id NOT IN (SELECT kuenstler_id FROM musik_titel)
+                    AND id NOT IN (SELECT kuenstler_id FROM musik_album WHERE kuenstler_id IS NOT NULL)
+                    AND id NOT IN (SELECT kuenstler_id FROM musik_schreibweise WHERE herkunft = 'hand')""")
+
+
+def zuordnen(text: str, kuenstler_id: Optional[str]) -> KuenstlerSeite:
+    """Eine Schreibweise von Hand einem Künstler geben (ohne Künstler: einem neuen, der so heißt). Alle Titel und Alben,
+    die unter ihr kamen, ziehen mit; gleichnamige Alben werden eins. Gilt für alles, was künftig so geschrieben kommt."""
+    sch = schluessel(text)
+    if not sch:
+        raise MusikFehler("Die Schreibweise ist leer", 422)
+    with db_session() as conn:
+        da = conn.execute("SELECT text, kuenstler_id FROM musik_schreibweise WHERE schluessel = ?", (sch,)).fetchone()
+        text = da["text"] if da else text.strip()
+        if kuenstler_id is None:
+            kuenstler_id = _neu()
+            conn.execute("INSERT INTO musik_kuenstler (id, name, sortname) VALUES (?, ?, ?)", (kuenstler_id, text, sortname(text)))
+        elif conn.execute("SELECT 1 FROM musik_kuenstler WHERE id = ?", (kuenstler_id,)).fetchone() is None:
+            raise MusikFehler("Künstler nicht gefunden", 404)
+        conn.execute("""INSERT INTO musik_schreibweise (schluessel, text, kuenstler_id, herkunft) VALUES (?, ?, ?, 'hand')
+                        ON CONFLICT(schluessel) DO UPDATE SET kuenstler_id = excluded.kuenstler_id, herkunft = 'hand'""",
+                     (sch, text, kuenstler_id))
+        conn.execute("UPDATE musik_titel SET kuenstler_id = ? WHERE schreibweise = ?", (kuenstler_id, sch))
+        for a in conn.execute("SELECT id, schluessel FROM musik_album WHERE schreibweise = ? AND kuenstler_id IS NOT ?",
+                              (sch, kuenstler_id)).fetchall():
+            ziel = conn.execute("SELECT id FROM musik_album WHERE kuenstler_id = ? AND schluessel = ? AND id <> ?",
+                                (kuenstler_id, a["schluessel"], a["id"])).fetchone()
+            if ziel:
+                conn.execute("UPDATE OR IGNORE musik_albumplatz SET album_id = ? WHERE album_id = ?", (ziel[0], a["id"]))
+                conn.execute("DELETE FROM musik_album WHERE id = ?", (a["id"],))
+            else:
+                conn.execute("UPDATE musik_album SET kuenstler_id = ? WHERE id = ?", (kuenstler_id, a["id"]))
+        if da and da["kuenstler_id"] != kuenstler_id:
+            conn.execute("""DELETE FROM musik_kuenstler WHERE id = ? AND id NOT IN (SELECT kuenstler_id FROM musik_schreibweise)""",
+                         (da["kuenstler_id"],))
+        _aufraeumen(conn)
+    return kuenstler_seite(kuenstler_id)
+
+
+def sperren(titel_id: str) -> list[str]:
+    """Titel aus der Sammlung nehmen und auf die Sperrliste setzen (nach Namen und je Datei); liefert die Pfade seiner
+    Fassungen, die danach in den Papierkorb der Ablage gehen."""
+    with db_session() as conn:
+        t = conn.execute("""SELECT t.titel, k.name FROM musik_titel t JOIN musik_kuenstler k ON k.id = t.kuenstler_id
+                            WHERE t.id = ?""", (titel_id,)).fetchone()
+        if t is None:
+            raise MusikFehler("Titel nicht gefunden", 404)
+        fass = conn.execute("SELECT pfad, pruefsumme FROM musik_fassung WHERE titel_id = ?", (titel_id,)).fetchall()
+        sch = sperrschluessel(t["name"], t["titel"])
+        da = conn.execute("SELECT id FROM musik_sperre WHERE schluessel = ?", (sch,)).fetchone()
+        sid = da[0] if da else _neu()
+        if not da:
+            conn.execute("INSERT INTO musik_sperre (id, kuenstler, titel, schluessel) VALUES (?, ?, ?, ?)",
+                         (sid, t["name"], t["titel"], sch))
+        conn.executemany("INSERT OR IGNORE INTO musik_sperrsumme (pruefsumme, sperre_id) VALUES (?, ?)",
+                         [(f["pruefsumme"], sid) for f in fass])
+        conn.execute("DELETE FROM musik_titel WHERE id = ?", (titel_id,))
+        _aufraeumen(conn)
+    return [f["pfad"] for f in fass]
+
+
+def sperrliste() -> list[Sperre]:
+    with db_session() as conn:
+        zeilen = conn.execute("SELECT id, kuenstler, titel, gesperrt_am FROM musik_sperre ORDER BY gesperrt_am DESC").fetchall()
+    return [Sperre(**dict(z)) for z in zeilen]
+
+
+def sperre_aufheben(sperre_id: str) -> None:
+    """Zurücknehmen: der Titel darf wieder in die Sammlung; seine Dateien liegen im Papierkorb der Kellerwolke."""
+    with db_session() as conn:
+        if conn.execute("DELETE FROM musik_sperre WHERE id = ?", (sperre_id,)).rowcount == 0:
+            raise MusikFehler("Sperre nicht gefunden", 404)
+
+
+def gespielt(titel_id: str) -> None:
+    with db_session() as conn:
+        if conn.execute("UPDATE musik_titel SET gespielt = gespielt + 1, zuletzt_gespielt = CURRENT_TIMESTAMP WHERE id = ?",
+                        (titel_id,)).rowcount == 0:
+            raise MusikFehler("Titel nicht gefunden", 404)
+
+
+def favorit(titel_id: str, an: bool) -> None:
+    with db_session() as conn:
+        if conn.execute("UPDATE musik_titel SET favorit = ? WHERE id = ?", (int(an), titel_id)).rowcount == 0:
+            raise MusikFehler("Titel nicht gefunden", 404)
+
+
+# ----- Listen ------------------------------------------------------------------------------------------------------------
+
+def listen() -> list[Liste]:
+    with db_session() as conn:
+        zeilen = conn.execute("""SELECT l.id, l.name, (SELECT COUNT(*) FROM musik_listenplatz p WHERE p.liste_id = l.id) AS titelzahl
+                                 FROM musik_liste l ORDER BY l.name""").fetchall()
+    return [Liste(**dict(z)) for z in zeilen]
+
+
+def liste_anlegen(name: str) -> Liste:
+    name = name.strip()
+    if not name:
+        raise MusikFehler("Die Liste braucht einen Namen", 422)
+    lid = _neu()
+    with db_session() as conn:
+        conn.execute("INSERT INTO musik_liste (id, name) VALUES (?, ?)", (lid, name))
+    return Liste(id=lid, name=name, titelzahl=0)
+
+
+def liste(liste_id: str) -> ListeMitTiteln:
+    with db_session() as conn:
+        l = conn.execute("SELECT id, name FROM musik_liste WHERE id = ?", (liste_id,)).fetchone()  # noqa: E741
+        if l is None:
+            raise MusikFehler("Liste nicht gefunden", 404)
+        titel = conn.execute(f"""SELECT {_TITEL_SPALTEN} FROM musik_listenplatz p JOIN musik_titel t ON t.id = p.titel_id
+                                 JOIN musik_kuenstler k ON k.id = t.kuenstler_id WHERE p.liste_id = ? ORDER BY p.platz""",
+                             (liste_id,)).fetchall()
+    return ListeMitTiteln(id=l["id"], name=l["name"], titelzahl=len(titel), titel_liste=[_titel(t) for t in titel])
+
+
+def liste_erweitern(liste_id: str, titel_ids: list[str]) -> ListeMitTiteln:
+    with db_session() as conn:
+        if conn.execute("SELECT 1 FROM musik_liste WHERE id = ?", (liste_id,)).fetchone() is None:
+            raise MusikFehler("Liste nicht gefunden", 404)
+        platz = conn.execute("SELECT COALESCE(MAX(platz), 0) FROM musik_listenplatz WHERE liste_id = ?", (liste_id,)).fetchone()[0]
+        for tid in titel_ids:
+            if conn.execute("SELECT 1 FROM musik_titel WHERE id = ?", (tid,)).fetchone() is None:
+                raise MusikFehler("Titel nicht gefunden", 404)
+            platz += 1
+            conn.execute("INSERT INTO musik_listenplatz (liste_id, platz, titel_id) VALUES (?, ?, ?)", (liste_id, platz, tid))
+    return liste(liste_id)
+
+
+def liste_loeschen(liste_id: str) -> None:
+    """Nur die Liste; ihre Titel bleiben in der Sammlung."""
+    with db_session() as conn:
+        if conn.execute("DELETE FROM musik_liste WHERE id = ?", (liste_id,)).rowcount == 0:
+            raise MusikFehler("Liste nicht gefunden", 404)

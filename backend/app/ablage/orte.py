@@ -8,6 +8,8 @@
     Mitlesen/<Sender>/<JJJJ-MM-TT HH-MM-SS>.mp3                   Ton eines Mitlesens, daneben seine Begleiter
                                                                   .sprache.mp3 (Übersetzung) und .transkript.json
     Zeitansage/<Stimme>/es-ist.mp3, stunde-05.mp3, minute-34.mp3  Bausteine der Zeitansage, je Stimme ein Ordner
+    Musik/<Künstler>/<Album>/<NN> <Titel>.flac                    eine Fassung eines Titels der Musik (RAD-182);
+                                                                  ohne Album im Ordner "Einzeltitel"
 """
 
 from __future__ import annotations
@@ -114,3 +116,14 @@ def zeitansage_ordner(stimme: str) -> str:
 def zeitansage(stimme: str, baustein: str) -> str:
     """Ein Baustein der Zeitansage (`es-ist`, `stunde-05`, `minute-34`) einer Stimme als MP3."""
     return f"{zeitansage_ordner(stimme)}/{baustein}.mp3"
+
+
+MUSIK = "Musik"
+EINZELTITEL = "Einzeltitel"
+
+
+def musikdatei(kuenstler: str, album: str | None, nummer: int, titel: str, endung: str) -> str:
+    """Wo eine Fassung der Musik liegt (RAD-182); die Datenbank ist die Wahrheit, der Pfad nur ein lesbarer Ort."""
+    endung = endung if endung.startswith(".") else f".{endung}"
+    stamm = f"{nummer:02d} {name(titel, ersatz='Titel')}" if nummer > 0 else name(titel, ersatz="Titel")
+    return "/".join([MUSIK, name(kuenstler, ersatz="Unbekannt"), name(album or "", ersatz=EINZELTITEL), stamm + endung.lower()])
