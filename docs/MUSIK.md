@@ -81,7 +81,11 @@ vor; Alben, Künstlerseiten, Best-of und Wiedergabelisten verweisen nur auf sie.
 2. Gerüst: Datenmodell (Titel, Fassung, Künstler mit Aliassen, Album, Zuordnung, Sperrliste, Liste mit Regeln),
    Ablage in der Kellerwolke, Abspielen.
 3. Nachschlagen in den freien Quellen, Künstler zusammenführen, Alben aus der Datenbank.
-4. Übernahme der Platte, Quelle für Quelle, FLAC zuerst; Originale nach jeder Übernahme in den Papierkorb.
+4. Backup-Platte zuerst selbst aufräumen (Nutzer 17.12.2026: "bevor alles aus der backupplatte reinkommt erstmal die
+   backupplatte selebr neu organisieren udn aufäumen viel everteilete musik teil vieles bitgenau doppelt, erst danach
+   import"): verstreute Musik auf der ganzen Platte finden und an einem Ort zusammenführen, bitgenaue Doppel (gleiche
+   Größe und Prüfsumme) in den Papierkorb, eine Fassung bleibt. Danach Übernahme in die App, Quelle für Quelle, FLAC
+   zuerst; Originale nach jeder Übernahme in den Papierkorb.
 5. TubeVault: Dateien und Daten übernehmen, fehlenden Ton aus Videos lösen, Musik in TubeVault abschalten, NAS-Einbindung
    und alte Dateien räumen.
 6. Aufnahmen anbinden: Farbmarke und Knopf.
