@@ -123,10 +123,15 @@ class Ergebnis(BaseModel):
     meldung: str = ""
 
 
+Magisch = Literal["zuletzt", "meist", "favoriten", "zufall"]
+
+
 class Liste(BaseModel):
     id: str
     name: str
     titelzahl: int
+    #: magische Listen füllen sich selbst und stehen immer oben; der Name kommt dann aus der Oberfläche
+    magisch: Optional[Magisch] = None
 
 
 class ListeMitTiteln(Liste):

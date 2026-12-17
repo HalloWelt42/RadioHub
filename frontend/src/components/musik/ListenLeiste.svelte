@@ -6,6 +6,7 @@
   import { musikquelle, type Liste } from "../../lib/musik/quelle";
   import { TITEL_TYP } from "../../lib/musik/ziehen";
   import { zurListe } from "../../lib/musik/titelaktionen";
+  import { eigene, listenName, listenSymbol } from "../../lib/musik/listen";
   import { musik } from "../../lib/musik/zustand.svelte";
 
   let listen = $state<Liste[]>([]);
@@ -17,8 +18,9 @@
     void musikquelle.listen().then((l) => (listen = l)).catch((f: Error) => actions.showToast(f.message, "error"));
   });
 
-  function ueber(e: DragEvent, id: string) {
-    if (!e.dataTransfer?.types.includes(TITEL_TYP)) return;
+  function ueber(e: DragEvent, l: Liste) {
+    if (l.magisch || !e.dataTransfer?.types.includes(TITEL_TYP)) return;   // magische Listen füllen sich selbst
+    const id = l.id;
     e.preventDefault();
     e.dataTransfer.dropEffect = "copy";
     ziel = id;
@@ -54,9 +56,10 @@
   </form>
   <div class="mu-hinweis"><i class="fa-solid fa-hand-pointer"></i>{t("musik.listenZiehen")}</div>
   {#each listen as l (l.id)}
-    <button type="button" class="mu-listeintrag" class:ziel={ziel === l.id} title={l.name} onclick={() => actions.navigateTo(`/musik/listen/${l.id}`)}
-      ondragover={(e) => ueber(e, l.id)} ondragleave={() => ziel === l.id && (ziel = null)} ondrop={(e) => ablegen(e, l)}>
-      <i class="fa-solid fa-{ziel === l.id ? 'circle-plus' : 'list-ul'} mu-listsymbol"></i><span>{l.name}</span><span>{l.titelzahl}</span></button>
+    <button type="button" class="mu-listeintrag" class:magisch={!!l.magisch} class:ziel={ziel === l.id} title={l.magisch ? `${listenName(l)}: ${t("musik.magischHilfe")}` : l.name}
+      onclick={() => actions.navigateTo(`/musik/listen/${l.id}`)}
+      ondragover={(e) => ueber(e, l)} ondragleave={() => ziel === l.id && (ziel = null)} ondrop={(e) => ablegen(e, l)}>
+      <i class="fa-solid fa-{ziel === l.id ? 'circle-plus' : listenSymbol(l)} mu-listsymbol"></i><span>{listenName(l)}</span><span>{l.titelzahl}</span></button>
   {/each}
-  {#if !listen.length}<div class="mu-hinweis"><i class="fa-solid fa-circle-info"></i>{t("musik.keineListen")}</div>{/if}
+  {#if !eigene(listen).length}<div class="mu-hinweis"><i class="fa-solid fa-circle-info"></i>{t("musik.keineListen")}</div>{/if}
 </section>

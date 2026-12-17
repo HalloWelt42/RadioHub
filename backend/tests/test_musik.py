@@ -17,7 +17,7 @@ def leere_sammlung(request):
     if "client" in request.fixturenames:
         request.getfixturevalue("client")
         with db_session() as conn:
-            for tabelle in ("musik_listenplatz", "musik_liste", "musik_sperrsumme", "musik_sperre", "musik_fassung",
+            for tabelle in ("musik_zufall", "musik_listenplatz", "musik_liste", "musik_sperrsumme", "musik_sperre", "musik_fassung",
                             "musik_albumplatz", "musik_titel", "musik_album", "musik_schreibweise", "musik_kuenstler"):
                 conn.execute(f"DELETE FROM {tabelle}")
 
@@ -147,7 +147,7 @@ def test_cover_auch_in_suche_und_zuletzt(client, tmp_path):
     assert violator["bild"] and client.get(f"/api/musik/alben/{violator['id']}").json()["titel_liste"][0]["auch_in"] == ["The Singles 86-98"]
     assert [x["titel"] for x in client.get("/api/musik/titel", params={"suche": "singles"}).json()] == ["Policy of Truth"]
     client.post(f"/api/musik/titel/{a['titel_id']}/gespielt")
-    assert client.get("/api/musik/zuletzt").json()[0]["id"] == a["titel_id"]
+    assert client.get("/api/musik/listen/magisch-zuletzt").json()["titel_liste"][0]["id"] == a["titel_id"]
 
 
 def test_offene_zuordnung_und_doppel(client, tmp_path):
@@ -239,3 +239,23 @@ def test_falsch_gelesene_zeichen_werden_gerichtet(client, tmp_path):
     namen = {k["name"] for k in client.get("/api/musik/kuenstler").json()}
     assert namen == {"Люди", "Ultraзвук"}
     assert [t["titel"] for t in client.get("/api/musik/titel", params={"suche": "sündige"}).json()] == ["Sündige"]
+
+
+def test_magische_listen(client, tmp_path):
+    a = _hoch(client, _ton(tmp_path / "a.mp3", kuenstler="ABBA", titel="Chiquitita"))
+    b = _hoch(client, _ton(tmp_path / "b.mp3", kuenstler="ABBA", titel="Fernando", frequenz=500))
+    client.post("/api/musik/listen", json={"name": "Abends"})
+    for _ in range(2):
+        client.post(f"/api/musik/titel/{b['titel_id']}/gespielt")
+    client.post(f"/api/musik/titel/{a['titel_id']}/gespielt")
+    client.put(f"/api/musik/titel/{a['titel_id']}/favorit", json={"an": True})
+    listen = client.get("/api/musik/listen").json()
+    assert [(l["magisch"], l["titelzahl"]) for l in listen] == [("zuletzt", 2), ("meist", 2), ("favoriten", 1), ("zufall", 0), (None, 0)]
+    titel = lambda art: [t["titel"] for t in client.get(f"/api/musik/listen/magisch-{art}").json()["titel_liste"]]  # noqa: E731
+    assert titel("zuletzt") == ["Chiquitita", "Fernando"] or titel("zuletzt") == ["Fernando", "Chiquitita"]
+    assert titel("meist") == ["Fernando", "Chiquitita"] and titel("favoriten") == ["Chiquitita"]
+    gewuerfelt = client.post("/api/musik/listen/magisch-zufall/wuerfeln").json()
+    assert sorted(t["titel"] for t in gewuerfelt["titel_liste"]) == ["Chiquitita", "Fernando"]
+    assert client.post("/api/musik/listen/magisch-meist/titel", json={"titel_ids": [a["titel_id"]]}).status_code == 409
+    assert client.delete("/api/musik/listen/magisch-zufall").status_code == 409
+    assert client.get("/api/musik/listen/magisch-gibtsnicht").status_code == 404

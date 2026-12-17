@@ -4,6 +4,7 @@ import { actions } from "../store.svelte.js";
 import { t } from "../i18n.svelte.js";
 import { musikquelle, type Liste, type Titel } from "./quelle";
 import { musik } from "./zustand.svelte";
+import { listenName } from "./listen";
 
 async function ausfuehren(arbeit: () => Promise<unknown>, meldung?: string): Promise<boolean> {
   try {
@@ -20,7 +21,7 @@ async function ausfuehren(arbeit: () => Promise<unknown>, meldung?: string): Pro
 export const favoritUmschalten = (x: Titel) => ausfuehren(() => musikquelle.favorit(x.id, !x.favorit));
 
 export const zurListe = (x: Titel, l: Liste) =>
-  ausfuehren(() => musikquelle.listeErweitern(l.id, [x.id]), t("musik.inListe", { name: l.name }));
+  ausfuehren(() => musikquelle.listeErweitern(l.id, [x.id]), t("musik.inListe", { name: listenName(l) }));
 
 /** nimmt den Titel aus der Sammlung, alle Fassungen gehen in den Papierkorb der Kellerwolke (ohne Sperre, Nutzer 17.12.2026) */
 export const titelLoeschen = (x: Titel) =>

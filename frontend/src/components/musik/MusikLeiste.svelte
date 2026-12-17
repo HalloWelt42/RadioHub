@@ -1,9 +1,8 @@
 <script lang="ts">
-  // Linke Leiste der Sammlung (RAD-182, Entwurf 01): Künstler oder Alben von A bis Z, darüber zuletzt gehört
+  // Linke Leiste der Sammlung (RAD-182, Entwurf 01): Künstler oder Alben von A bis Z (zuletzt gehört ist eine magische Liste)
   import { actions } from "../../lib/store.svelte.js";
   import { t } from "../../lib/i18n.svelte.js";
-  import { musikquelle, type Album, type Kuenstler, type Titel } from "../../lib/musik/quelle";
-  import { spielen } from "../../lib/musik/spielen.svelte";
+  import { musikquelle, type Album, type Kuenstler } from "../../lib/musik/quelle";
   import { musik } from "../../lib/musik/zustand.svelte";
   import Cover from "./Cover.svelte";
 
@@ -11,7 +10,6 @@
   let art = $state<"kuenstler" | "alben">("kuenstler");
   let kuenstler = $state<Kuenstler[]>([]);
   let alben = $state<Album[]>([]);
-  let zuletzt = $state<Titel[]>([]);
 
   $effect(() => {
     void musik.fassung;
@@ -22,10 +20,6 @@
     }, 200);
     return () => clearTimeout(uhr);
   });
-  $effect(() => {
-    void musik.fassung;
-    void musikquelle.zuletzt(4).then((z) => (zuletzt = z)).catch(() => {});
-  });
 </script>
 
 <aside class="rh-filter rh-podcast-leiste" aria-label={t("musik.leiste")}>
@@ -34,15 +28,6 @@
     <button type="button" class:aktiv={art === "alben"} aria-pressed={art === "alben"} onclick={() => (art = "alben")}>{t("musik.alben")}</button>
   </div></div>
   <div class="rh-filter-rollt">
-    {#if zuletzt.length && !suche}
-      <section class="rh-gruppe"><div class="rh-gruppe-kopf"><h3>{t("musik.zuletztGehoert")}</h3></div><div class="rh-facetten rh-abos">
-        {#each zuletzt as x (x.id)}
-          <div role="button" tabindex="0" class="rh-facette rh-abo" onclick={() => spielen(zuletzt, x)} onkeydown={(e) => e.key === "Enter" && spielen(zuletzt, x)}>
-            <span class="rh-logo-bild klein mit-bild"><Cover albumId={x.album_id} /></span>
-            <span class="rh-abo-name">{x.kuenstler}<small style="display:block;color:var(--text-3)">{x.titel}</small></span></div>
-        {/each}
-      </div></section>
-    {/if}
     <section class="rh-gruppe"><div class="rh-gruppe-kopf"><h3>{t(art === "kuenstler" ? "musik.kuenstler" : "musik.alben")}</h3>
       <span style="color:var(--text-3)">{(art === "kuenstler" ? kuenstler : alben).length}</span></div>
       <div class="rh-facetten rh-abos">

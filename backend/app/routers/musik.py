@@ -94,9 +94,6 @@ def titel(suche: str = Query("", max_length=200), grenze: int = Query(100, ge=1,
     return bestand.titel_suche(suche, grenze, ab, kuenstler)
 
 
-@router.get("/zuletzt")
-def zuletzt(grenze: int = Query(8, ge=1, le=100)) -> list[Titel]:
-    return bestand.zuletzt(grenze)
 
 
 @router.get("/zuordnungen/offen")
@@ -239,6 +236,12 @@ def liste_anlegen(neu: NeueListe) -> Liste:
         return bestand.liste_anlegen(neu.name)
     except MusikFehler as f:
         raise _fehler(f) from f
+
+
+@router.post("/listen/magisch-zufall/wuerfeln")
+def wuerfeln() -> ListeMitTiteln:
+    """Die magische Liste Zufall mit 50 neuen Titeln füllen (die Taste Zufall würfelt und spielt sie)."""
+    return bestand.wuerfeln()
 
 
 @router.get("/listen/{liste_id}")

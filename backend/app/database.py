@@ -788,8 +788,17 @@ CREATE TABLE musik_listenplatz (
 ) WITHOUT ROWID;
 """
 
+# Magische Liste "Zufall" der Musik (RAD-182, 17.12.2026): die zuletzt gewürfelten Titel, bis neu gewürfelt wird
+STUFE_25 = """
+CREATE TABLE musik_zufall (
+    platz INTEGER PRIMARY KEY,
+    titel_id TEXT NOT NULL REFERENCES musik_titel(id) ON DELETE CASCADE
+);
+"""
+
 STUFEN: list[str] = [STUFE_1, STUFE_2, STUFE_3, STUFE_4, STUFE_5, STUFE_6, STUFE_7, STUFE_8, STUFE_9, STUFE_10, STUFE_11, STUFE_12, STUFE_13,
-                     STUFE_14, STUFE_15, STUFE_16, STUFE_17, STUFE_18, STUFE_19, STUFE_20, STUFE_21, STUFE_22, STUFE_23, STUFE_24]
+                     STUFE_14, STUFE_15, STUFE_16, STUFE_17, STUFE_18, STUFE_19, STUFE_20, STUFE_21, STUFE_22, STUFE_23, STUFE_24,
+                     STUFE_25]
 
 # Spalten, die der frühere Start einem älteren Bestand per ALTER nachgetragen hat (Tabelle, Spalte, Festlegung).
 NACHTRAEGE: list[tuple[str, str, str]] = [

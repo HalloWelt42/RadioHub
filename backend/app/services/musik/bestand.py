@@ -221,11 +221,41 @@ def titel_suche(suche: str = "", grenze: int = 100, ab: int = 0, kuenstler_id: O
     return [_titel(z) for z in zeilen]
 
 
-def zuletzt(grenze: int = 8) -> list[Titel]:
+# ----- Magische Listen (Nutzer 17.12.2026): füllen sich selbst, man ändert sie nicht von Hand ------------------------------
+
+MAGISCH_GRENZE = 50
+#: Reihenfolge oben in jeder Übersicht der Listen; Kennung der Liste ist "magisch-<art>"
+MAGISCH: dict[str, tuple[str, str]] = {
+    "zuletzt": ("WHERE t.zuletzt_gespielt IS NOT NULL", "ORDER BY t.zuletzt_gespielt DESC"),
+    "meist": ("WHERE t.gespielt > 0", "ORDER BY t.gespielt DESC, t.zuletzt_gespielt DESC"),
+    "favoriten": ("WHERE t.favorit = 1", "ORDER BY k.sortname, t.titel"),
+    "zufall": ("JOIN musik_zufall z ON z.titel_id = t.id", "ORDER BY z.platz"),
+}
+_VORSILBE = "magisch-"
+#: Favoriten sind eine Auswahl von Hand, darum ohne die Grenze der übrigen
+_GRENZE = {"favoriten": 5000}
+
+
+def _magisch(liste_id: str) -> Optional[str]:
+    art = liste_id.removeprefix(_VORSILBE) if liste_id.startswith(_VORSILBE) else None
+    if art is not None and art not in MAGISCH:
+        raise MusikFehler("Liste nicht gefunden", 404)
+    return art
+
+
+def _magische_titel(conn: sqlite3.Connection, art: str) -> list[sqlite3.Row]:
+    bedingung, ordnung = MAGISCH[art]
+    return conn.execute(f"""SELECT {_TITEL_SPALTEN} FROM musik_titel t JOIN musik_kuenstler k ON k.id = t.kuenstler_id
+                            {bedingung} {ordnung} LIMIT ?""", (_GRENZE.get(art, MAGISCH_GRENZE),)).fetchall()
+
+
+def wuerfeln() -> ListeMitTiteln:
+    """Die Liste Zufall neu füllen: 50 Titel der Sammlung, zufällig."""
     with db_session() as conn:
-        zeilen = conn.execute(f"""SELECT {_TITEL_SPALTEN} FROM musik_titel t JOIN musik_kuenstler k ON k.id = t.kuenstler_id
-                                  WHERE t.zuletzt_gespielt IS NOT NULL ORDER BY t.zuletzt_gespielt DESC LIMIT ?""", (grenze,)).fetchall()
-    return [_titel(z) for z in zeilen]
+        conn.execute("DELETE FROM musik_zufall")
+        conn.execute("INSERT INTO musik_zufall (platz, titel_id) SELECT ROW_NUMBER() OVER (), id FROM "
+                     "(SELECT id FROM musik_titel ORDER BY RANDOM() LIMIT ?)", (MAGISCH_GRENZE,))
+    return liste(_VORSILBE + "zufall")
 
 
 def albumbild(album_id: str) -> tuple[bytes, str] | None:
@@ -435,10 +465,12 @@ def favorit(titel_id: str, an: bool) -> None:
 # ----- Listen ------------------------------------------------------------------------------------------------------------
 
 def listen() -> list[Liste]:
+    """Erst die magischen Listen in fester Reihenfolge, dann die eigenen nach Namen."""
     with db_session() as conn:
+        magisch = [Liste(id=_VORSILBE + art, name=art, titelzahl=len(_magische_titel(conn, art)), magisch=art) for art in MAGISCH]
         zeilen = conn.execute("""SELECT l.id, l.name, (SELECT COUNT(*) FROM musik_listenplatz p WHERE p.liste_id = l.id) AS titelzahl
                                  FROM musik_liste l ORDER BY l.name""").fetchall()
-    return [Liste(**dict(z)) for z in zeilen]
+    return magisch + [Liste(**dict(z)) for z in zeilen]
 
 
 def liste_anlegen(name: str) -> Liste:
@@ -452,6 +484,10 @@ def liste_anlegen(name: str) -> Liste:
 
 
 def liste(liste_id: str) -> ListeMitTiteln:
+    if art := _magisch(liste_id):
+        with db_session() as conn:
+            titel = [_titel(t) for t in _magische_titel(conn, art)]
+        return ListeMitTiteln(id=liste_id, name=art, titelzahl=len(titel), magisch=art, titel_liste=titel)
     with db_session() as conn:
         l = conn.execute("SELECT id, name FROM musik_liste WHERE id = ?", (liste_id,)).fetchone()  # noqa: E741
         if l is None:
@@ -462,7 +498,13 @@ def liste(liste_id: str) -> ListeMitTiteln:
     return ListeMitTiteln(id=l["id"], name=l["name"], titelzahl=len(titel), titel_liste=[_titel(t) for t in titel])
 
 
+def _nicht_magisch(liste_id: str) -> None:
+    if _magisch(liste_id):
+        raise MusikFehler("Diese Liste füllt sich von selbst", 409)
+
+
 def liste_erweitern(liste_id: str, titel_ids: list[str]) -> ListeMitTiteln:
+    _nicht_magisch(liste_id)
     with db_session() as conn:
         if conn.execute("SELECT 1 FROM musik_liste WHERE id = ?", (liste_id,)).fetchone() is None:
             raise MusikFehler("Liste nicht gefunden", 404)
@@ -477,6 +519,7 @@ def liste_erweitern(liste_id: str, titel_ids: list[str]) -> ListeMitTiteln:
 
 def liste_loeschen(liste_id: str) -> None:
     """Nur die Liste; ihre Titel bleiben in der Sammlung."""
+    _nicht_magisch(liste_id)
     with db_session() as conn:
         if conn.execute("DELETE FROM musik_liste WHERE id = ?", (liste_id,)).rowcount == 0:
             raise MusikFehler("Liste nicht gefunden", 404)

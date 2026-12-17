@@ -90,7 +90,8 @@
 
   async function zufall() {
     try {
-      spielen(await musikquelle.titel("", 5000), undefined, true);
+      spielen((await musikquelle.wuerfeln()).titel_liste);   // 50 neue in die magische Liste Zufall
+      musik.geaendert();
     } catch (f) {
       actions.showToast((f as Error).message, "error");
     }
@@ -121,8 +122,8 @@
   }
 </script>
 
-<div class="rh-musik" class:gross={unterseite === "zuordnung" || unterseite === "aufraeumen" || unterseite === "listen"}>
-  {#if unterseite === "sammlung"}<MusikLeiste gewaehlt={kuenstlerId ?? albumId} {suche} />{:else}<aside></aside>{/if}
+<div class="rh-musik">
+  <MusikLeiste gewaehlt={kuenstlerId ?? albumId} {suche} />
   <main class="rh-haupt">
     <div class="rh-werkzeug">
       <div class="rh-werkzeug-zeile">

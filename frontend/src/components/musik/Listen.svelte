@@ -7,6 +7,7 @@
   import { spielen } from "../../lib/musik/spielen.svelte";
   import { musik } from "../../lib/musik/zustand.svelte";
   import TitelListe from "./TitelListe.svelte";
+  import { eigene, listenName, listenSymbol } from "../../lib/musik/listen";
 
   let { kennung = null }: { kennung?: string | null } = $props();
   let listen = $state<Liste[]>([]);
@@ -38,6 +39,15 @@
     }
   }
 
+  async function wuerfeln() {
+    try {
+      offen = await musikquelle.wuerfeln();
+      musik.geaendert();
+    } catch (f) {
+      actions.showToast((f as Error).message, "error");
+    }
+  }
+
   async function loeschen() {
     if (!offen) return;
     try {
@@ -59,24 +69,29 @@
       <button type="submit" class="rund" title={t("musik.anlegen")} aria-label={t("musik.anlegen")} disabled={!name.trim()}><i class="fa-solid fa-plus"></i></button>
     </form>
     {#each listen as l (l.id)}
-      <button type="button" class="mu-listeintrag" class:aktiv={l.id === kennung} onclick={() => actions.navigateTo(`/musik/listen/${l.id}`)}>
-        <i class="fa-solid fa-list-ul mu-listsymbol"></i><span>{l.name}</span><span>{l.titelzahl}</span></button>
+      <button type="button" class="mu-listeintrag" class:magisch={!!l.magisch} class:aktiv={l.id === kennung} onclick={() => actions.navigateTo(`/musik/listen/${l.id}`)}>
+        <i class="fa-solid fa-{listenSymbol(l)} mu-listsymbol"></i><span>{listenName(l)}</span><span>{l.titelzahl}</span></button>
     {/each}
-    {#if !listen.length}<div class="mu-hinweis"><i class="fa-solid fa-circle-info"></i>{t("musik.keineListen")}</div>{/if}
+    {#if !eigene(listen).length}<div class="mu-hinweis"><i class="fa-solid fa-circle-info"></i>{t("musik.keineListen")}</div>{/if}
   </section>
   <section class="mu-spalte">
     {#if offen}
-      <div class="mu-ergebnis"><b>{offen.name}</b><span>{t("musik.titelZahl", { n: offen.titelzahl })}</span>
+      <div class="mu-ergebnis"><b>{listenName(offen)}</b><span>{t("musik.titelZahl", { n: offen.titelzahl })}</span>
         <span class="mu-akt">
           <button type="button" class="rund" title={t("musik.allesSpielen")} aria-label={t("musik.allesSpielen")} disabled={!offen.titel_liste.length} onclick={() => spielen(offen!.titel_liste)}><i class="fa-solid fa-play"></i></button>
           <button type="button" class="rund" title={t("musik.zufaellig")} aria-label={t("musik.zufaellig")} disabled={!offen.titel_liste.length} onclick={() => spielen(offen!.titel_liste, undefined, true)}><i class="fa-solid fa-shuffle"></i></button>
-          <button type="button" class="rund" title={t("musik.listeLoeschen")} aria-label={t("musik.listeLoeschen")} onclick={() => (fragen = true)}><i class="fa-solid fa-trash-can"></i></button>
+          {#if offen.magisch === "zufall"}
+            <button type="button" class="rund" title={t("musik.neuWuerfeln")} aria-label={t("musik.neuWuerfeln")} onclick={wuerfeln}><i class="fa-solid fa-dice"></i></button>
+          {:else if !offen.magisch}
+            <button type="button" class="rund" title={t("musik.listeLoeschen")} aria-label={t("musik.listeLoeschen")} onclick={() => (fragen = true)}><i class="fa-solid fa-trash-can"></i></button>
+          {/if}
         </span></div>
       {#if fragen}
         <Rueckfrage frage={t("musik.listeLoeschenFrage", { name: offen.name })} hinweis={t("musik.listeLoeschenHinweis")} knopf={t("musik.listeLoeschen")}
           beschaeftigt={false} onabbrechen={() => (fragen = false)} onja={loeschen} />
       {/if}
-      {#if !offen.titel_liste.length}<div class="mu-hinweis"><i class="fa-solid fa-circle-info"></i>{t("musik.listeLeer")}</div>{/if}
+      {#if offen.magisch}<div class="mu-hinweis"><i class="fa-solid fa-wand-magic-sparkles"></i>{t("musik.magischHilfe")}</div>
+      {:else if !offen.titel_liste.length}<div class="mu-hinweis"><i class="fa-solid fa-circle-info"></i>{t("musik.listeLeer")}</div>{/if}
       <TitelListe titel={offen.titel_liste} />
     {:else}
       <div class="mu-hinweis"><i class="fa-solid fa-circle-info"></i>{t("musik.listeWaehlen")}</div>

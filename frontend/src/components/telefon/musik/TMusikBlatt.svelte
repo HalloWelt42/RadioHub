@@ -1,11 +1,12 @@
 <script lang="ts">
-  // Blatt eines Titels am Telefon (Entwurf 02, Nummer 9): als Nächstes, Favorit, zur Liste; darunter löschen und sperren
+  // Blatt eines Titels am Telefon (Entwurf 02, Nummer 9): als Nächstes, Favorit, zur Liste; darunter löschen
   // als Taste, die man lange drücken muss. Was in den Papierkorb geht, steht vorher mit den Pfaden auf der Taste.
   import { onDestroy } from "svelte";
   import { t } from "../../../lib/i18n.svelte.js";
   import { musikquelle, type Liste, type Titel } from "../../../lib/musik/quelle";
   import { alsNaechstes } from "../../../lib/musik/spielen.svelte";
   import { favoritUmschalten, titelLoeschen, loeschvorschau, zurListe } from "../../../lib/musik/titelaktionen";
+  import { eigene } from "../../../lib/musik/listen";
   import Cover from "../../musik/Cover.svelte";
 
   /** so lange hält man, bis gelöscht wird */
@@ -20,7 +21,7 @@
   let rahmen = 0;
 
   $effect(() => {
-    void musikquelle.listen().then((l) => (listen = l)).catch(() => (listen = []));
+    void musikquelle.listen().then((l) => (listen = eigene(l))).catch(() => (listen = []));
     void loeschvorschau(x).then((h) => (hinweis = h)).catch(() => {});
   });
 

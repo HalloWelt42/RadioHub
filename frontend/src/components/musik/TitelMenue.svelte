@@ -7,6 +7,7 @@
   import { musikquelle, type Liste } from "../../lib/musik/quelle";
   import { alsNaechstes } from "../../lib/musik/spielen.svelte";
   import { favoritUmschalten, titelLoeschen, loeschvorschau, zurListe } from "../../lib/musik/titelaktionen";
+  import { eigene } from "../../lib/musik/listen";
   import { musik } from "../../lib/musik/zustand.svelte";
 
   const m = $derived(musik.menue!);
@@ -15,7 +16,7 @@
   let beschaeftigt = $state(false);
 
   $effect(() => {
-    void musikquelle.listen().then((l) => (listen = l)).catch(() => (listen = []));
+    void musikquelle.listen().then((l) => (listen = eigene(l))).catch(() => (listen = []));
   });
 
   const zu = () => (musik.menue = null);

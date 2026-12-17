@@ -10,8 +10,6 @@
   box-shadow: 0 0 calc(8px * var(--ak-leuchten, 1)) var(--farbe), 0 0 3px color-mix(in srgb, var(--farbe) 70%, transparent); }
 .mu-led.aus::after { opacity: 0; }
 .rh-musik { display: grid; grid-template-columns: var(--rh-filter-breite) minmax(0, 1fr); min-height: 0; min-width: 0; height: 100%; }
-.rh-musik.gross { grid-template-columns: minmax(0, 1fr); }
-.rh-musik.gross > aside { display: none; }
 .rh-musik > main.rh-haupt { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
 .mu-flaeche { overflow: auto; min-height: 0; padding: 4px 14px 14px; }
 .mu-unter { display: flex; gap: 10px; align-items: center; }
@@ -219,3 +217,11 @@
 /* neben der Listenleiste ist weniger Platz: Top-Titel und Alben der Künstlerseite untereinander, sobald es eng wird */
 .mu-teilung > .mu-flaeche { container-type: inline-size; }
 @container (max-width: 1050px) { .mu-spalten { grid-template-columns: minmax(0, 1fr); } }
+
+/* magische Listen (füllen sich selbst): oben, Symbol in der Akzentfarbe, Fläche leicht getönt, Name kursiv */
+.mu-listeintrag.magisch { background: color-mix(in srgb, var(--akzent) 7%, var(--rh-zeile-auf-geraet, rgba(255,255,255,.03))); }
+.mu-listeintrag.magisch .mu-listsymbol { color: var(--akzent); }
+.mu-listeintrag.magisch span:first-of-type { font-style: italic; }
+.mu-listenleiste.zieht .mu-listeintrag.magisch { background: transparent; opacity: .5; }
+.mt-magisch .mu-ohne { color: var(--akzent); }
+.mu-listeintrag.magisch.aktiv { background: color-mix(in srgb, var(--akzent) 14%, transparent); }

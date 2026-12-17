@@ -11,6 +11,7 @@
   import { laufenderTitel, spielen } from "../../../lib/musik/spielen.svelte";
   import { musik } from "../../../lib/musik/zustand.svelte";
   import Suchfeld from "../../radio/Suchfeld.svelte";
+  import { eigene, listenName, listenSymbol } from "../../../lib/musik/listen";
   import Cover from "../../musik/Cover.svelte";
   import TMusikTitel from "./TMusikTitel.svelte";
   import TMusikBlatt from "./TMusikBlatt.svelte";
@@ -77,7 +78,8 @@
 
   async function zufall() {
     try {
-      spielen(await musikquelle.titel("", 5000), undefined, true);
+      spielen((await musikquelle.wuerfeln()).titel_liste);   // 50 neue in die magische Liste Zufall
+      musik.geaendert();
     } catch (f) {
       fehler(f);
     }
@@ -190,12 +192,12 @@
           </div>
         {/each}
       {:else}
-        {#if !listen.length}<p class="rh-still mt-leer">{t("musik.keineListen")}</p>{/if}
+        {#if !eigene(listen).length}<p class="rh-still mt-leer">{t("musik.keineListen")}</p>{/if}
         {#each listen as l (l.id)}
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
           <div class="tf-sender mt-zeile" onclick={() => actions.navigateTo(`/musik/listen/${l.id}`)}>
-            <span class="rh-logo-bild mit-bild mu-cover"><span class="mu-ohne"><i class="fa-solid fa-list-ul"></i></span></span>
-            <div><b>{l.name}</b><div class="tf-meta"><span>{t("musik.titelZahl", { n: l.titelzahl })}</span></div></div>
+            <span class="rh-logo-bild mit-bild mu-cover" class:mt-magisch={!!l.magisch}><span class="mu-ohne"><i class="fa-solid fa-{listenSymbol(l)}"></i></span></span>
+            <div><b>{listenName(l)}</b><div class="tf-meta"><span>{t("musik.titelZahl", { n: l.titelzahl })}</span></div></div>
             <span class="tf-aktionen"><i class="fa-solid fa-chevron-right rh-still"></i></span>
           </div>
         {/each}
