@@ -171,7 +171,7 @@
   {:else}
     <div class="tf-liste">
       {#if wahl === "kuenstler"}
-        {#if !kuenstler.length && stand?.titel === 0}<p class="rh-still mt-leer">{t("musik.leerHilfe")}</p>{/if}
+        {#if !kuenstler.length && stand?.titel === 0}<p class="rh-still mt-leer">{t("musik.leer")}</p>{/if}
         {#each kuenstler as k (k.id)}
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
           <div class="tf-sender mt-zeile" onclick={() => actions.navigateTo(`/musik/kuenstler/${k.id}`)}>
