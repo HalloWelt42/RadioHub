@@ -113,7 +113,7 @@
       <span class="t-treffer" title={t("musik.zaehlerHilfe")}>
         <ak-segmente art="7" stellen="5" farbe="gruen" text={zaehler === null ? "-----" : zahl(zaehler)}></ak-segmente>
         <span class="tp-treffer-wort">{t("musik.titel")}</span></span>
-      <button class="rund" type="button" aria-label={t("musik.zufall")} title={t("musik.zufallHilfe")} onclick={() => zufall()}><i class="fa-solid fa-shuffle"></i></button>
+      <button class="rund" type="button" aria-label={t("musik.zufall")} title={t("musik.zufallHilfe")} onclick={() => zufall()} disabled={!stand?.titel}><i class="fa-solid fa-shuffle"></i></button>
     </div>
     <div class="tp-wahl"><div class="segment" role="group" aria-label={t("schale.musik")}>
         {#each WAHLEN as [w, text] (w)}<button type="button" class:aktiv={wahl === w} aria-pressed={wahl === w} onclick={() => waehlen(w)}>{t(text)}</button>{/each}
