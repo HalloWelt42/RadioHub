@@ -19,7 +19,7 @@
   <div class="mu-zeile" class:spielt={laeuft === x.id} class:wird-gezogen={musik.gezogen?.id === x.id} use:titelZiehen={x} style="grid-template-columns: 22px 40px minmax(0, 1fr) 100px 44px auto">
     <span class="nr">{i + 1}</span><span class="mu-cover"><Cover albumId={x.album_id} /></span>
     <span class="titel"><b>{x.titel}</b><small><button type="button" class="mu-chip link mu-kopf-zurueck" style="padding:0;background:none"
-      onclick={() => actions.navigateTo(`/musik/kuenstler/${x.kuenstler_id}`)}>{x.kuenstler}</button></small></span>
+      onclick={() => actions.navigateTo(`/musik/kuenstler/${x.kuenstler_id}`)}>{x.kuenstler}</button>{#if x.gaeste} {t("musik.mitGaesten", { namen: x.gaeste })}{/if}</small></span>
     <Guete beste={x.beste} /><span class="laenge">{zeit(x.dauer_s)}</span>
     <TitelTasten titel={x} onspielen={() => spielen(titel, x)} onentfernen={onentfernen && (() => onentfernen(i))} />
   </div>

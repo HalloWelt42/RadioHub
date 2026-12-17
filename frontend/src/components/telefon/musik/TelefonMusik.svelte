@@ -13,6 +13,7 @@
   import Suchfeld from "../../radio/Suchfeld.svelte";
   import { eigene, listenName, listenSymbol } from "../../../lib/musik/listen";
   import Cover from "../../musik/Cover.svelte";
+  import KuenstlerBild from "../../musik/KuenstlerBild.svelte";
   import TMusikTitel from "./TMusikTitel.svelte";
   import TMusikBlatt from "./TMusikBlatt.svelte";
 
@@ -125,7 +126,8 @@
   {:else if kuenstlerId && seite}
     <div class="tf-liste">
       <div class="mt-kopf">
-        <div class="mu-collage" class:einzeln={seite.alben.filter((a) => a.bild).length < 4}>{#each collageWahl(seite.alben.filter((a) => a.bild)) as a (a.id)}<img alt="" src={musikquelle.albumBild(a.id)} />{/each}</div>
+        {#if seite.bild}<div class="mu-collage einzeln"><KuenstlerBild kuenstler={seite} /></div>
+        {:else}<div class="mu-collage" class:einzeln={seite.alben.filter((a) => a.bild).length < 4}>{#each collageWahl(seite.alben.filter((a) => a.bild)) as a (a.id)}<img alt="" src={musikquelle.albumBild(a.id)} />{/each}</div>{/if}
         <div><h2>{seite.name}</h2><small>{t("musik.titelZahl", { n: zahl(seite.titelzahl) })} · {t("musik.albenZahl", { n: zahl(seite.albenzahl) })}</small>
           <div class="mu-akt">
             <button class="rund" type="button" aria-label={t("musik.allesSpielen")} title={t("musik.allesSpielen")} onclick={() => allesVon(seite!.id)}><i class="fa-solid fa-play"></i></button>
@@ -177,7 +179,7 @@
         {#each kuenstler as k (k.id)}
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
           <div class="tf-sender mt-zeile" onclick={() => actions.navigateTo(`/musik/kuenstler/${k.id}`)}>
-            <span class="rh-logo-bild mit-bild mu-cover"><Cover albumId={k.bild_album_id} /></span>
+            <span class="rh-logo-bild mit-bild mu-cover"><KuenstlerBild kuenstler={k} /></span>
             <div><b>{k.name}</b><div class="tf-meta"><span>{t("musik.titelZahl", { n: zahl(k.titelzahl) })}</span><span>{t("musik.albenZahl", { n: zahl(k.albenzahl) })}</span></div></div>
             <span class="tf-aktionen"><i class="fa-solid fa-chevron-right rh-still"></i></span>
           </div>

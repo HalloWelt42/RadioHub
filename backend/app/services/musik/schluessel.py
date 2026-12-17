@@ -29,3 +29,43 @@ def sortname(name: str) -> str:
 
 def sperrschluessel(kuenstler: str, titel: str) -> str:
     return f"{schluessel(kuenstler)}\x1f{titelschluessel(titel)}"
+
+
+# --- Zusätze in Titeln (RAD-182, 17.12.2026) ---------------------------------------------------------------------------
+#: Gäste: "(feat. X)", "[ft. X]", "feat. X" am Ende, "featuring X"
+_GAESTE = re.compile(r"\s*[\(\[]\s*(?:feat\.?|ft\.?|featuring)\s+([^\)\]]+?)\s*[\)\]]"
+                     r"|\s+(?:feat\.|ft\.|featuring)\s+(.+)$", re.IGNORECASE)
+#: Zusätze, die nur eine Fassung desselben Stücks bezeichnen (nicht Live, Remix oder Akustik: die klingen anders)
+_FASSUNG = (r"(?:\d{4}\s+)?(?:digital(?:ly)?\s+)?remaster(?:ed)?(?:\s+(?:version|\d{4}))*(?:\s+\d{4})?"
+            r"|radio\s+(?:edit|version|cut)|single\s+(?:edit|version|mix)|album\s+version|edit|short\s+version"
+            r"|mono(?:\s+version)?|stereo(?:\s+version)?|original\s+version")
+_ZUSATZ_KLAMMER = re.compile(rf"\s*[\(\[]\s*({_FASSUNG})\s*[\)\]]", re.IGNORECASE)
+_ZUSATZ_STRICH = re.compile(rf"\s+-\s+({_FASSUNG})\s*$", re.IGNORECASE)
+
+
+def titel_zerlegen(titel: str) -> tuple[str, str, str]:
+    """(Grundtitel, Zusatz der Fassung, Gäste): "Song (feat. X) - Remastered 2009" = ("Song", "Remastered 2009", "X")."""
+    gaeste: list[str] = []
+
+    def gast(m: re.Match[str]) -> str:
+        gaeste.append((m.group(1) or m.group(2) or "").strip())
+        return ""
+
+    rest = _GAESTE.sub(gast, titel or "")
+    zusatz = ""
+    for muster in (_ZUSATZ_KLAMMER, _ZUSATZ_STRICH):
+        if m := muster.search(rest):
+            zusatz = zusatz or m.group(1).strip()
+            rest = muster.sub("", rest)
+    rest = _LEER.sub(" ", rest).strip(" -")
+    return (rest or (titel or "").strip(), zusatz, ", ".join(g for g in gaeste if g))
+
+
+_GAST_IM_KUENSTLER = re.compile(r"\s+(?:feat\.?|ft\.?|featuring)\s+(.+)$", re.IGNORECASE)
+
+
+def kuenstler_zerlegen(name: str) -> tuple[str, str]:
+    """(Künstler, Gäste): "Eminem feat. Rihanna" = ("Eminem", "Rihanna"); "Simon & Garfunkel" bleibt ganz."""
+    if m := _GAST_IM_KUENSTLER.search(name or ""):
+        return name[:m.start()].strip(), m.group(1).strip()
+    return (name or "").strip(), ""

@@ -220,6 +220,7 @@ button.rh-abo-oeffnen:hover { color: var(--text); }
 .rh-coversuche-fund:hover { background: var(--flaeche-2, var(--mulde)); color: var(--text); }
 .rh-coversuche-fund img { inline-size: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--r1); background: var(--flaeche); }
 .rh-coversuche-fund small { font-size: var(--klein); }
+.rh-coversuche-fund.passt small { color: var(--akzent); }
 .rh-coversuche-fund > i { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.6rem; color: var(--akzent); }
 .rh-fehler { color: var(--rot, var(--text)); }
 /* Kapitel einer Folge als Sprungmarken (RAD-181) */

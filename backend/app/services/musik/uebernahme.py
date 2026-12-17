@@ -65,7 +65,7 @@ def _eintragen(a: Angaben, kuenstler: str, pfad: str, summe: str, groesse: int) 
     aid = None
     with db_session() as conn:
         kid, sch = bestand.kuenstler_fuer(conn, kuenstler)
-        tid, neu = bestand.titel_fuer(conn, kid, sch, a.titel, a.dauer_s)
+        tid, neu = bestand.titel_fuer(conn, kid, sch, a.titel, a.dauer_s, a.zusatz, a.gaeste)
         if a.album:
             albumname = a.albumkuenstler or kuenstler
             if schluessel(albumname) in SAMPLER:
@@ -116,7 +116,8 @@ async def uebernehmen(datei: Path, dateiname: str = "", ordner: tuple[str, ...] 
         if bestand.gesperrt(conn, kuenstler, angaben.titel, summe):
             return Ergebnis(art="abgelehnt", meldung=f"{kuenstler} - {angaben.titel} steht auf der Sperrliste")
     ordnername = angaben.albumkuenstler if angaben.album and angaben.albumkuenstler else kuenstler
-    ziel = orte.musikdatei(_name_des_kuenstlers(ordnername), angaben.album or None, angaben.nummer, angaben.titel,
+    dateititel = f"{angaben.titel} ({angaben.zusatz})" if angaben.zusatz else angaben.titel   # Fassungen unterscheidbar
+    ziel = orte.musikdatei(_name_des_kuenstlers(ordnername), angaben.album or None, angaben.nummer, dateititel,
                            _endung(dateiname or datei.name, angaben))
     ablage_ = ablage()
     async with _ziel_allein(ziel):

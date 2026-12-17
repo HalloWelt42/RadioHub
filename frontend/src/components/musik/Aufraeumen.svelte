@@ -1,12 +1,15 @@
 <script lang="ts">
   // Aufräumen (RAD-182, Entwurf 01 Bild 4): Titel mit mehreren Fassungen; die beste bleibt, schwächere gehen nach
   // Rückfrage in den Papierkorb der Kellerwolke (ohne Sperre). Darunter frühere Sperren zum Zurücknehmen.
+  // Oben die Bereinigung aus dem Netz (17.12.2026): fehlende Bilder suchen, Albumangaben abgleichen; der Abgleich ändert
+  // nichts selbst, seine Unterschiede stehen als Vorschläge zum Annehmen oder Verwerfen darunter.
   import { Rueckfrage } from "appkern-oberflaeche";
   import { actions } from "../../lib/store.svelte.js";
   import { t } from "../../lib/i18n.svelte.js";
   import { musikquelle, type Doppel, type Fassung, type Sperre } from "../../lib/musik/quelle";
   import { musik } from "../../lib/musik/zustand.svelte";
   import Guete from "./Guete.svelte";
+  import { bereinigung, type Lauf } from "../../lib/musik/bereinigung.svelte";
 
   let doppel = $state<Doppel[] | null>(null);
   let sperren = $state<Sperre[]>([]);
@@ -18,6 +21,24 @@
     void Promise.all([musikquelle.doppel(), musikquelle.sperren()]).then(([d, s]) => { doppel = d; sperren = s; })
       .catch((f: Error) => actions.showToast(f.message, "error"));
   });
+
+  $effect(() => { void bereinigung.laden().catch((f: Error) => actions.showToast(f.message, "error")); });
+
+  const b = $derived(bereinigung.stand);
+  const vorschlagszahl = $derived(bereinigung.vorschlaege.reduce((n, a) => n + a.aenderungen.length, 0));
+  const lauftext = (lauf: Lauf) => {
+    const a = bereinigung.auftraege[lauf];
+    return `${Math.round((a?.fortschritt ?? 0) * 100)} % · ${a?.schritt ?? ""}`;
+  };
+  const wert = (w: string) => (w === "" ? "-" : w);
+
+  async function starten(lauf: Lauf) {
+    try { await bereinigung.starten(lauf); } catch (f) { actions.showToast((f as Error).message, "error"); }
+  }
+
+  async function entscheiden(annehmen: boolean, ids: string[]) {
+    try { await (annehmen ? bereinigung.annehmen(ids) : bereinigung.verwerfen(ids)); } catch (f) { actions.showToast((f as Error).message, "error"); }
+  }
 
   const mb = (b: number) => (b / 1_000_000).toFixed(1).replace(".", ",") + " MB";
   const guete = (f: Fassung) => f.verlustfrei ? `${f.format} ${f.bits ?? 16}/${Math.round((f.rate ?? 44100) / 1000)}` : `${f.format} ${f.kbit ?? ""}`;
@@ -47,7 +68,54 @@
 </script>
 
 <div class="mu-spalte">
-  <div class="mu-abschnitt"><h3>{t("musik.doppel")}</h3><span>{t("musik.doppelHilfe")}</span></div>
+  <div class="mu-abschnitt"><h3>{t("musik.bereinigung")}</h3><span>{t("musik.bereinigungHilfe")}</span></div>
+  {#if b}
+    <div class="mu-gruppe">
+      <div class="mu-bereinigung">
+        <span class="zeichen"><i class="fa-solid fa-image"></i></span>
+        <span><b>{t("musik.bilderFehlen", { alben: b.alben_ohne_bild, kuenstler: b.kuenstler_ohne_bild })}</b>
+          <small>{bereinigung.auftraege.bilder?.zustand === "laeuft" ? lauftext("bilder") : t("musik.bilderHilfe")}</small></span>
+        <span class="mu-akt"><button type="button" class="rund" disabled={bereinigung.offen("bilder") || !(b.alben_ohne_bild + b.kuenstler_ohne_bild)}
+          title={t("musik.bilderSuchen")} aria-label={t("musik.bilderSuchen")} onclick={() => starten("bilder")}>
+          <i class="fa-solid {bereinigung.offen('bilder') ? 'fa-spinner fa-spin' : 'fa-magnifying-glass'}"></i></button></span>
+      </div>
+      <div class="mu-bereinigung">
+        <span class="zeichen"><i class="fa-solid fa-scale-balanced"></i></span>
+        <span><b>{t("musik.abgleichStand", { n: b.abgeglichen, von: b.alben })}</b>
+          <small>{bereinigung.auftraege.abgleich?.zustand === "laeuft" ? lauftext("abgleich") : t("musik.abgleichHilfe")}</small></span>
+        <span class="mu-akt"><button type="button" class="rund" disabled={bereinigung.offen("abgleich") || b.abgeglichen >= b.alben}
+          title={t("musik.abgleichen")} aria-label={t("musik.abgleichen")} onclick={() => starten("abgleich")}>
+          <i class="fa-solid {bereinigung.offen('abgleich') ? 'fa-spinner fa-spin' : 'fa-scale-balanced'}"></i></button></span>
+      </div>
+    </div>
+  {/if}
+  {#if vorschlagszahl}
+    <div class="mu-abschnitt" style="margin-top:14px"><h3>{t("musik.vorschlaege")} · {vorschlagszahl}</h3>
+      <span class="mu-akt"><button type="button" class="rund" title={t("musik.alleAnnehmen")} aria-label={t("musik.alleAnnehmen")}
+        onclick={() => entscheiden(true, bereinigung.vorschlaege.flatMap((a) => a.aenderungen.map((x) => x.id)))}><i class="fa-solid fa-check-double"></i></button></span></div>
+    {#each bereinigung.vorschlaege as a (a.album_id)}
+      <div class="mu-gruppe">
+        <div class="mu-z"><button type="button" class="mu-chip link mu-kopf-zurueck" style="padding:0;background:none" onclick={() => actions.navigateTo(`/musik/album/${a.album_id}`)}><b>{a.kuenstler} - {a.album}</b></button>
+          <span class="mu-akt">
+            <button type="button" class="rund" title={t("musik.annehmen")} aria-label={t("musik.annehmen")} onclick={() => entscheiden(true, a.aenderungen.map((x) => x.id))}><i class="fa-solid fa-check"></i></button>
+            <button type="button" class="rund" title={t("musik.verwerfen")} aria-label={t("musik.verwerfen")} onclick={() => entscheiden(false, a.aenderungen.map((x) => x.id))}><i class="fa-solid fa-xmark"></i></button>
+          </span></div>
+        {#each a.aenderungen as x (x.id)}
+          <div class="mu-vorschlag">
+            <span class="feld">{t(`musik.feld_${x.feld}`)}</span>
+            <span class="ort" title={x.titel}>{x.titel}</span>
+            <span class="wechsel"><s>{wert(x.alt)}</s> <i class="fa-solid fa-arrow-right"></i> <b>{wert(x.neu)}</b></span>
+            <span class="mu-akt">
+              <button type="button" class="rund" title={t("musik.annehmen")} aria-label={t("musik.annehmen")} onclick={() => entscheiden(true, [x.id])}><i class="fa-solid fa-check"></i></button>
+              <button type="button" class="rund" title={t("musik.verwerfen")} aria-label={t("musik.verwerfen")} onclick={() => entscheiden(false, [x.id])}><i class="fa-solid fa-xmark"></i></button>
+            </span>
+          </div>
+        {/each}
+      </div>
+    {/each}
+  {/if}
+
+  <div class="mu-abschnitt" style="margin-top:18px"><h3>{t("musik.doppel")}</h3><span>{t("musik.doppelHilfe")}</span></div>
   {#if doppel && !doppel.length}<div class="mu-hinweis"><i class="fa-solid fa-circle-check"></i>{t("musik.keineDoppel")}</div>{/if}
   {#each doppel ?? [] as d (d.titel.id)}
     <div class="mu-gruppe">
@@ -55,7 +123,7 @@
       {#each d.fassungen as f, i (f.id)}
         <div class="mu-fassung" class:gewinner={i === 0} style="grid-template-columns: 22px 112px minmax(0, 1fr) 90px auto">
           <span class="zeichen"><i class="fa-solid fa-{i === 0 ? 'star' : 'clone'}"></i></span><Guete beste={guete(f)} />
-          <span class="ort" title={f.pfad}>{f.pfad}</span><span class="mess">{mb(f.groesse)}</span>
+          <span class="ort" title={f.pfad}>{#if f.zusatz}<b>{f.zusatz}</b> · {/if}{f.pfad}</span><span class="mess">{mb(f.groesse)}</span>
           {#if i === 0}<span class="folge">{t("musik.bleibt")}</span>
           {:else}<span class="mu-akt"><button type="button" class="rund" title={t("musik.inPapierkorb")} aria-label={t("musik.inPapierkorb")} onclick={() => (frage = f)}><i class="fa-solid fa-trash-can"></i></button></span>{/if}
         </div>

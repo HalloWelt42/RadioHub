@@ -39,6 +39,8 @@ from .services.archivsicherung import archivsicherung
 from .services.aufnahmen import aufnahmen
 from .services.musik import bestand as musikbestand
 from .services.musik import liedtext as musikliedtext
+from .services.musik import abgleich as musikabgleich
+from .services.musik import netzbilder as musiknetzbilder
 from .services.empfang import empfaenge, mitschnitte_raeumen
 from .services.folgentranskript import folgentranskripte
 from .services.folgenvertonung import folgenvertonung
@@ -77,7 +79,7 @@ class Radiobetrieb(Begleiter):
         self.datenbank_fehler: str | None = None      # /health meldet ihn
         self._aufgaben: list[asyncio.Task] = []
         geruest.auftraege.anmelden(*abgleich.arten(abgleich.client_fabrik(transport)), folgentranskripte.art(),
-                                   folgenvertonung.art(), archivsicherung.art())
+                                   folgenvertonung.art(), archivsicherung.art(), *musiknetzbilder.arten(), *musikabgleich.arten())
 
     async def _eintragen(self, ereignis: str, text: str, stufe: str = "info") -> None:
         (log.warning if stufe != "info" else log.info)("%s: %s", ereignis, text)
@@ -108,6 +110,7 @@ class Radiobetrieb(Begleiter):
         await self._config_uebernehmen()
         await self._senderbestand_pruefen()
         self._ablage_einrichten()
+        musiknetzbilder.netz = podcast_service.netz
         musikliedtext.dienst_von = lambda: (musikliedtext.Liedtextdienst(a) if (a := einstellungen.stand().liedtext_dienst.strip())
                                             else None)
         mitleser.leitstelle = lambda: self.geruest.leitstelle
@@ -130,6 +133,8 @@ class Radiobetrieb(Begleiter):
         aufnahmen.aufraeumen()          # alte Arbeitskopien
         if repariert := await asyncio.to_thread(musikbestand.namen_reparieren):   # falsch gelesene Zeichen (RAD-182)
             await self._eintragen("radio.musik", f"{repariert} Namen der Musik mit falsch gelesenen Zeichen gerichtet")
+        if getrennt := await asyncio.to_thread(musikbestand.zusaetze_trennen):   # feat. und Fassungszusätze (RAD-182)
+            await self._eintragen("radio.musik", f"{getrennt} Künstler und Titel der Musik von Zusätzen getrennt")
         messung.lage = rec_manager.messlage
         self._aufgaben = [asyncio.create_task(messung.laufen(), name="messung"),
                           asyncio.create_task(self._podcasts_abrufen(), name="podcast-abruf"),

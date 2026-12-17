@@ -16,7 +16,7 @@
   <span class="rh-logo-bild mit-bild mu-cover"><Cover albumId={x.album_id} /></span>
   <div>
     <b>{#if spielt}<i class="fa-solid fa-volume-high mt-spielt"></i> {/if}{x.titel}</b>
-    <div class="tf-meta">{#if mitKuenstler}<span>{x.kuenstler}</span>{/if}<span>{zeit(x.dauer_s)}</span><Guete beste={x.beste} />
+    <div class="tf-meta">{#if mitKuenstler}<span>{x.kuenstler}{#if x.gaeste} {t("musik.mitGaesten", { namen: x.gaeste })}{/if}</span>{/if}<span>{zeit(x.dauer_s)}</span><Guete beste={x.beste} />
       {#if x.favorit}<i class="fa-solid fa-heart mt-favorit" title={t("musik.favorit")}></i>{/if}</div>
   </div>
   <span class="tf-aktionen">

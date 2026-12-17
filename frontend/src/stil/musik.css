@@ -260,3 +260,15 @@
 .mu-liedzeile.vorbei { color: var(--text-3); }
 .mu-liedzeile.jetzt { color: var(--akzent); font-size: 1.3em; font-weight: 600; }
 .mu-liedtext .mu-hinweis { margin-top: 10px; }
+
+/* Bereinigung (RAD-182): fehlende Bilder, Abgleich der Albumangaben, Vorschläge */
+.mu-bereinigung { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; }
+.mu-bereinigung .zeichen { color: var(--akzent); text-align: center; }
+.mu-bereinigung small { display: block; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mu-vorschlag { display: grid; grid-template-columns: minmax(90px, auto) minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 10px; align-items: center; padding: 4px 0; }
+.mu-vorschlag .feld { color: var(--text-3); font-size: .9em; }
+.mu-vorschlag .ort { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mu-vorschlag .wechsel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mu-vorschlag .wechsel s { color: var(--text-3); }
+.mu-vorschlag .wechsel i { color: var(--text-3); font-size: .8em; margin: 0 4px; }
+@container (max-width: 560px) { .mu-vorschlag { grid-template-columns: minmax(0, 1fr) auto; } .mu-vorschlag .feld, .mu-vorschlag .ort { grid-column: 1; } .mu-vorschlag .wechsel { grid-column: 1; } .mu-vorschlag .mu-akt { grid-column: 2; grid-row: 1 / span 3; } }

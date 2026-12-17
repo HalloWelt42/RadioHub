@@ -816,9 +816,36 @@ CREATE TABLE musik_liedtext (
 ) WITHOUT ROWID;
 """
 
+# Bereinigung der Musik (RAD-182, 17.12.2026): eigene Künstlerbilder, Gäste eines Titels (feat.), Zusatz einer Fassung
+# (Remastered, Radio Edit), Vorschläge aus dem Abgleich der Albumangaben
+STUFE_28 = """
+CREATE TABLE musik_kuenstlerbild (
+    kuenstler_id TEXT PRIMARY KEY REFERENCES musik_kuenstler(id) ON DELETE CASCADE,
+    inhalt BLOB NOT NULL,
+    typ TEXT NOT NULL
+) WITHOUT ROWID;
+ALTER TABLE musik_titel ADD COLUMN gaeste TEXT NOT NULL DEFAULT '';
+ALTER TABLE musik_fassung ADD COLUMN zusatz TEXT NOT NULL DEFAULT '';
+CREATE TABLE musik_vorschlag (
+    id TEXT PRIMARY KEY,
+    album_id TEXT NOT NULL REFERENCES musik_album(id) ON DELETE CASCADE,
+    titel_id TEXT REFERENCES musik_titel(id) ON DELETE CASCADE,
+    feld TEXT NOT NULL CHECK (feld IN ('jahr', 'nummer', 'scheibe', 'titel')),
+    alt TEXT NOT NULL,
+    neu TEXT NOT NULL,
+    stand TEXT NOT NULL DEFAULT 'offen' CHECK (stand IN ('offen', 'verworfen')),
+    UNIQUE (album_id, titel_id, feld)
+);
+CREATE TABLE musik_abgleich (
+    album_id TEXT PRIMARY KEY REFERENCES musik_album(id) ON DELETE CASCADE,
+    gefunden INTEGER NOT NULL,
+    am TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+) WITHOUT ROWID;
+"""
+
 STUFEN: list[str] = [STUFE_1, STUFE_2, STUFE_3, STUFE_4, STUFE_5, STUFE_6, STUFE_7, STUFE_8, STUFE_9, STUFE_10, STUFE_11, STUFE_12, STUFE_13,
                      STUFE_14, STUFE_15, STUFE_16, STUFE_17, STUFE_18, STUFE_19, STUFE_20, STUFE_21, STUFE_22, STUFE_23, STUFE_24,
-                     STUFE_25, STUFE_26, STUFE_27]
+                     STUFE_25, STUFE_26, STUFE_27, STUFE_28]
 
 # Spalten, die der frühere Start einem älteren Bestand per ALTER nachgetragen hat (Tabelle, Spalte, Festlegung).
 NACHTRAEGE: list[tuple[str, str, str]] = [

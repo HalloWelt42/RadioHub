@@ -3,19 +3,20 @@
 import { api } from "../api.js";
 
 export interface Titel {
-  id: string; titel: string; kuenstler_id: string; kuenstler: string; dauer_s: number; favorit: boolean; gespielt: number;
+  id: string; titel: string; gaeste?: string; kuenstler_id: string; kuenstler: string; dauer_s: number; favorit: boolean; gespielt: number;
   beste: string | null; fassungen: number; scheibe?: number | null; nummer?: number | null; album_id?: string | null; auch_in: string[];
 }
 export interface Album { id: string; titel: string; kuenstler_id: string | null; kuenstler: string | null; jahr: number | null; titelzahl: number; bild: boolean }
 export interface AlbumMitTiteln extends Album { titel_liste: Titel[] }
-export interface Kuenstler { id: string; name: string; titelzahl: number; albenzahl: number; bild_album_id: string | null }
+/** `bild`: eigenes Künstlerbild (aus dem Netz gewählt); sonst steht `bild_album_id` für ihn */
+export interface Kuenstler { id: string; name: string; titelzahl: number; albenzahl: number; bild_album_id: string | null; bild?: boolean }
 export interface Schreibweise { text: string; herkunft: "auto" | "hand" }
 /** Liedtext (RAD-182): Zeilen mit Beginn in Sekunden, wenn die Quelle Zeitmarken hat */
 export interface Liedzeile { ab: number | null; text: string }
 export interface Liedtext { herkunft: "datei" | "dienst" | "keiner"; zeitlich: boolean; zeilen: Liedzeile[] }
 export type Folge = "gehoert" | "original" | "name" | "eigene";
 export interface KuenstlerSeite extends Kuenstler { schreibweisen: Schreibweise[]; alben: Album[]; top: Titel[]; folge: Folge }
-export interface Fassung { id: string; format: string; verlustfrei: boolean; bits: number | null; rate: number | null; kbit: number | null; groesse: number; dauer_s: number; pfad: string }
+export interface Fassung { id: string; format: string; verlustfrei: boolean; bits: number | null; rate: number | null; kbit: number | null; groesse: number; dauer_s: number; pfad: string; zusatz?: string }
 export interface Stand { kuenstler: number; alben: number; titel: number; fassungen: number; groesse: number; gesperrt: number }
 export interface Sperre { id: string; kuenstler: string; titel: string; gesperrt_am: string }
 export type Magisch = "zuletzt" | "meist" | "favoriten" | "zufall";
@@ -24,6 +25,17 @@ export interface Liste { id: string; name: string; titelzahl: number; magisch?: 
 export interface ListeMitTiteln extends Liste { titel_liste: Titel[] }
 export interface OffeneZuordnung { text: string; kuenstler_id: string; titelzahl: number; beispiel: string; vorschlag_id: string | null; vorschlag: string | null }
 export interface Doppel { titel: Titel; fassungen: Fassung[] }
+/** Bild aus dem Netz zur Wahl; `passt`: Künstler (und Album) stimmen überein. `vorschau` geht über die eigene App */
+export interface Netzbild { quelle: string; titel: string; bild: string; passt: boolean; vorschau: string }
+export type Bildbesitzer = "alben" | "kuenstler";
+/** Stand der Bereinigung mit offenen Aufträgen (zum Verfolgen) */
+export interface Bereinigung {
+  alben_ohne_bild: number; kuenstler_ohne_bild: number; alben: number; abgeglichen: number; vorschlaege: number;
+  auftrag_bilder: string | null; auftrag_abgleich: string | null;
+}
+export type Vorschlagsfeld = "jahr" | "nummer" | "scheibe" | "titel";
+export interface Aenderung { id: string; feld: Vorschlagsfeld; titel_id: string | null; titel: string; alt: string; neu: string }
+export interface Albumvorschlag { album_id: string; album: string; kuenstler: string; aenderungen: Aenderung[] }
 
 const q = (werte: Record<string, string | number>) => new URLSearchParams(Object.entries(werte).map(([k, v]) => [k, String(v)])).toString();
 const json = (methode: string, daten?: unknown): RequestInit => ({ method: methode, body: daten === undefined ? undefined : JSON.stringify(daten) });
@@ -56,8 +68,20 @@ export const musikquelle = {
   wuerfeln: (): Promise<ListeMitTiteln> => api.fetch(`${P}/listen/magisch-zufall/wuerfeln`, json("POST")),
   ausListe: (id: string, stelle: number) => api.fetch(`${P}/listen/${encodeURIComponent(id)}/titel/${stelle}`, { method: "DELETE" }),
   listeLoeschen: (id: string) => api.fetch(`${P}/listen/${encodeURIComponent(id)}`, json("DELETE")),
+  /** Bilder aus dem Netz (RAD-182): Vorschläge zur Wahl und Übernehmen; die Vorschau lädt über die eigene App */
+  bildVorschlaege: async (art: Bildbesitzer, id: string, suche?: string): Promise<Netzbild[]> =>
+    ((await api.fetch(`${P}/${art}/${encodeURIComponent(id)}/bild-vorschlaege${suche ? `?${q({ q: suche })}` : ""}`)) as Omit<Netzbild, "vorschau">[])
+      .map((v) => ({ ...v, vorschau: `${api.baseUrl}/api/podcasts/cover-vorschau?${q({ adresse: v.bild })}` })),
+  bildAusNetz: (art: Bildbesitzer, id: string, adresse: string) => api.fetch(`${P}/${art}/${encodeURIComponent(id)}/bild-aus-netz`, json("POST", { adresse })),
+  bereinigung: (): Promise<Bereinigung> => api.fetch(`${P}/bereinigung`),
+  bilderSuchen: (): Promise<{ id: string }> => api.fetch(`${P}/bilder-suchen`, json("POST")),
+  abgleichen: (alle = false): Promise<{ id: string }> => api.fetch(`${P}/abgleichen`, json("POST", { alle })),
+  vorschlaege: (): Promise<Albumvorschlag[]> => api.fetch(`${P}/vorschlaege`),
+  vorschlaegeAnnehmen: (ids: string[]) => api.fetch(`${P}/vorschlaege/annehmen`, json("POST", { ids })),
+  vorschlaegeVerwerfen: (ids: string[]) => api.fetch(`${P}/vorschlaege/verwerfen`, json("POST", { ids })),
   /** Adressen für Bild und Ton (Sitzung über den Keks wie bei den Podcasts) */
   albumBild: (albumId: string) => `${api.baseUrl}${P}/alben/${encodeURIComponent(albumId)}/bild`,
+  kuenstlerBild: (kuenstlerId: string, stand = "") => `${api.baseUrl}${P}/kuenstler/${encodeURIComponent(kuenstlerId)}/bild${stand ? `?v=${stand}` : ""}`,
   ton: (titelId: string) => `${api.baseUrl}${P}/titel/${encodeURIComponent(titelId)}/ton`,
 };
 

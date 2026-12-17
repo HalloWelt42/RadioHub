@@ -12,12 +12,23 @@
   import Cover from "./Cover.svelte";
   import Guete from "./Guete.svelte";
   import TitelTasten from "./TitelTasten.svelte";
+  import BildSuche from "../bausteine/BildSuche.svelte";
 
   let { kennung }: { kennung: string } = $props();
   let album = $state<AlbumMitTiteln | null>(null);
   let fehler = $state("");
   let bildStand = $state(0);
   let wahl: HTMLInputElement | undefined = $state();
+  let imNetz = $state(false);
+
+  async function ausNetz(adresse: string) {
+    if (!album) return;
+    await musikquelle.bildAusNetz("alben", album.id, adresse);
+    album.bild = true;
+    bildStand++;
+    imNetz = false;
+    actions.showToast(t("musik.bildUebernommen"), "success");
+  }
 
   $effect(() => {
     void musik.fassung;
@@ -54,6 +65,7 @@
         <button type="button" class="rund" title={t("musik.albumSpielen")} aria-label={t("musik.albumSpielen")} onclick={() => spielen(titel)}><i class="fa-solid fa-play"></i></button>
         <button type="button" class="rund" title={t("musik.zufaellig")} aria-label={t("musik.zufaellig")} onclick={() => spielen(titel, undefined, true)}><i class="fa-solid fa-shuffle"></i></button>
         <button type="button" class="rund" title={t("musik.coverWaehlen")} aria-label={t("musik.coverWaehlen")} onclick={() => wahl?.click()}><i class="fa-solid fa-image"></i></button>
+        <button type="button" class="rund" title={t("musik.bildSuchen")} aria-label={t("musik.bildSuchen")} onclick={() => (imNetz = true)}><i class="fa-solid fa-magnifying-glass"></i></button>
         <input bind:this={wahl} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onchange={coverWaehlen} />
       </div>
     </div>
@@ -62,7 +74,7 @@
     <span>{t("musik.nr")}</span><span>{t("musik.titel")}</span><span>{t("musik.auchIn")}</span><span>{t("musik.guete")}</span><span>{t("musik.laenge")}</span><span></span></div>
   {#each titel as x (x.id)}
     <div class="mu-titelzeile" class:spielt={laeuft === x.id} class:wird-gezogen={musik.gezogen?.id === x.id} use:titelZiehen={x}>
-      <span class="nr">{x.nummer || ""}</span><span><b>{x.titel}</b>{#if x.kuenstler_id !== album.kuenstler_id}<small style="display:block;color:var(--text-3)">{x.kuenstler}</small>{/if}</span>
+      <span class="nr">{x.nummer || ""}</span><span><b>{x.titel}</b>{#if x.kuenstler_id !== album.kuenstler_id || x.gaeste}<small style="display:block;color:var(--text-3)">{x.kuenstler_id !== album.kuenstler_id ? x.kuenstler : ""}{x.kuenstler_id !== album.kuenstler_id && x.gaeste ? " " : ""}{x.gaeste ? t("musik.mitGaesten", { namen: x.gaeste }) : ""}</small>{/if}</span>
       <span class="auch">{#if x.auch_in.length}<i class="fa-solid fa-link"></i>{x.auch_in.join(" · ")}{/if}</span>
       <Guete beste={x.beste} /><span class="laenge" style="text-align:right;color:var(--text-2)">{zeit(x.dauer_s)}</span>
       <TitelTasten titel={x} onspielen={() => spielen(titel, x)} />
@@ -70,4 +82,8 @@
   {/each}
 {:else}
   <div class="rh-ohne-treffer"><i class="fa-solid fa-spinner fa-spin"></i></div>
+{/if}
+{#if imNetz && album}
+  <BildSuche anfang={`${album.kuenstler ?? ""} ${album.titel}`.trim()} symbol="compact-disc" texte={{ kopf: t("musik.bildSuchen"), feld: t("musik.bildFeld"), laedt: t("musik.bildLaedt"), keine: t("musik.bildKeine"), passt: t("musik.bildPasst") }} onzu={() => (imNetz = false)}
+    suchen={(suche) => musikquelle.bildVorschlaege("alben", album!.id, suche)} uebernehmen={(v) => ausNetz(v.bild)} />
 {/if}

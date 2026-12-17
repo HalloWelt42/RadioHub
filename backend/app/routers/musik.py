@@ -5,12 +5,16 @@ import uuid
 from typing import Optional
 from urllib.parse import unquote
 
+import httpx
+from appkern.auftraege import Auftrag
+
 from fastapi import APIRouter, Header, HTTPException, Path, Query, Request, Response
 from pydantic import BaseModel, Field
 
 from ..ablage.wiedergabe import ausliefern
 from ..config import get_arbeit_dir
-from ..services.musik import bestand, liedtext, uebernahme
+from ..database import db_session
+from ..services.musik import abgleich, bestand, liedtext, netzbilder, uebernahme
 from ..services.musik.liedtext import Liedtext
 from ..services.musik.bestand import MusikFehler
 from ..services.musik.modell import (Album, AlbumMitTiteln, Doppel, Ergebnis, Fassung, Folge, Kuenstler, KuenstlerSeite, Liste, ListeMitTiteln,
@@ -295,4 +299,126 @@ def liste_loeschen(liste_id: str) -> Ok:
         bestand.liste_loeschen(liste_id)
     except MusikFehler as f:
         raise _fehler(f) from f
+    return Ok()
+
+
+# --- Bereinigung (RAD-182, 17.12.2026): Bilder aus dem Netz, Abgleich der Albumangaben ---------------------------------
+
+
+class BildAusNetz(BaseModel):
+    adresse: str = Field(min_length=8, max_length=2000)
+
+
+class Bereinigung(BaseModel):
+    alben_ohne_bild: int
+    kuenstler_ohne_bild: int
+    alben: int
+    abgeglichen: int
+    vorschlaege: int
+    #: laufende oder wartende Aufträge (zum Verfolgen)
+    auftrag_bilder: Optional[str] = None
+    auftrag_abgleich: Optional[str] = None
+
+
+async def _offen(request: Request, art: str) -> Optional[str]:
+    offen = (await request.app.state.geruest.auftraege.liste(zustand=("wartet", "laeuft"), art=art, grenze=1)).eintraege
+    return offen[0].id if offen else None
+
+
+@router.get("/bereinigung")
+async def bereinigung(request: Request) -> Bereinigung:
+    with db_session() as conn:
+        z = lambda sql: conn.execute(sql).fetchone()[0]  # noqa: E731
+        zahlen = dict(alben=z("SELECT COUNT(*) FROM musik_album WHERE kuenstler_id IS NOT NULL"),
+                      abgeglichen=z("SELECT COUNT(*) FROM musik_abgleich"),
+                      vorschlaege=z("SELECT COUNT(*) FROM musik_vorschlag WHERE stand = 'offen'"))
+    return Bereinigung(alben_ohne_bild=len(netzbilder.alben_ohne_bild()), kuenstler_ohne_bild=len(netzbilder.kuenstler_ohne_bild()),
+                       auftrag_bilder=await _offen(request, netzbilder.ART_BILDER),
+                       auftrag_abgleich=await _offen(request, abgleich.ART_ABGLEICH), **zahlen)
+
+
+@router.post("/bilder-suchen", status_code=202)
+async def bilder_suchen(request: Request) -> Auftrag:
+    """Fehlende Albumcover und Künstlerbilder suchen; übernommen wird nur, was eindeutig passt."""
+    return await request.app.state.geruest.auftraege.einreihen(netzbilder.ART_BILDER, {}, titel="Cover und Künstlerbilder suchen",
+                                                              von="RadioHub")
+
+
+@router.post("/abgleichen", status_code=202)
+async def abgleichen(request: Request, eingabe: abgleich.AbgleichEingabe) -> Auftrag:
+    """Albumangaben mit dem Musikdienst abgleichen; Unterschiede werden Vorschläge."""
+    return await request.app.state.geruest.auftraege.einreihen(abgleich.ART_ABGLEICH, eingabe, titel="Albumangaben abgleichen",
+                                                              von="RadioHub")
+
+
+@router.get("/vorschlaege")
+def vorschlaege() -> list[abgleich.Albumvorschlag]:
+    return abgleich.vorschlaege()
+
+
+class Vorschlagswahl(BaseModel):
+    ids: list[str] = Field(min_length=1, max_length=5000)
+
+
+@router.post("/vorschlaege/annehmen")
+def vorschlaege_annehmen(wahl: Vorschlagswahl) -> Ok:
+    abgleich.annehmen(wahl.ids)
+    return Ok()
+
+
+@router.post("/vorschlaege/verwerfen")
+def vorschlaege_verwerfen(wahl: Vorschlagswahl) -> Ok:
+    abgleich.verwerfen(wahl.ids)
+    return Ok()
+
+
+def _netzfehler(f: Exception) -> HTTPException:
+    if isinstance(f, MusikFehler):
+        return _fehler(f)
+    if isinstance(f, ValueError):
+        return HTTPException(422, str(f))
+    return HTTPException(502, "Der Bilderdienst antwortet gerade nicht")
+
+
+@router.get("/alben/{album_id}/bild-vorschlaege")
+async def album_bild_vorschlaege(album_id: str, q: Optional[str] = Query(None, max_length=200)) -> list[netzbilder.Netzbild]:
+    try:
+        return await netzbilder.album_vorschlaege(album_id, q)
+    except (MusikFehler, httpx.HTTPError) as f:
+        raise _netzfehler(f) from f
+
+
+@router.post("/alben/{album_id}/bild-aus-netz")
+async def album_bild_aus_netz(album_id: str, wahl: BildAusNetz) -> Ok:
+    try:
+        inhalt, typ = await netzbilder.bild_laden(wahl.adresse)
+        bestand.albumbild_setzen(album_id, inhalt, typ)
+    except (MusikFehler, ValueError, httpx.HTTPError) as f:
+        raise _netzfehler(f) from f
+    return Ok()
+
+
+@router.get("/kuenstler/{kuenstler_id}/bild")
+def kuenstler_bild(kuenstler_id: str) -> Response:
+    bild = netzbilder.kuenstlerbild(kuenstler_id)
+    if bild is None:
+        raise HTTPException(404, "Kein Bild")
+    return Response(bild[0], media_type=bild[1], headers={"Cache-Control": "no-cache"})
+
+
+@router.get("/kuenstler/{kuenstler_id}/bild-vorschlaege")
+async def kuenstler_bild_vorschlaege(kuenstler_id: str, q: Optional[str] = Query(None, max_length=200)) -> list[netzbilder.Netzbild]:
+    try:
+        return await netzbilder.kuenstler_vorschlaege(kuenstler_id, q)
+    except (MusikFehler, httpx.HTTPError) as f:
+        raise _netzfehler(f) from f
+
+
+@router.post("/kuenstler/{kuenstler_id}/bild-aus-netz")
+async def kuenstler_bild_aus_netz(kuenstler_id: str, wahl: BildAusNetz) -> Ok:
+    try:
+        inhalt, typ = await netzbilder.bild_laden(wahl.adresse)
+        netzbilder.kuenstlerbild_setzen(kuenstler_id, inhalt, typ)
+    except (MusikFehler, ValueError, httpx.HTTPError) as f:
+        raise _netzfehler(f) from f
     return Ok()

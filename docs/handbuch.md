@@ -300,7 +300,16 @@ Zeile ist hervorgehoben und bleibt in der Mitte, ein Tipp auf eine Zeile springt
 (eingebetteter Text in den ersten Bytes der besten Fassung) oder vom Liedtextdienst der Einstellungen (Dienste,
 "Liedtextdienst", frei ohne Schlüssel; leer heißt nur Texte aus den Dateien), gemerkt in `musik_liedtext`, auch wenn
 nichts gefunden wurde; "Neu suchen" fragt erneut (`GET /api/musik/titel/<id>/liedtext?neu=true`). Texte ohne Zeitmarken
-stehen still da. MIDI gehört nicht zur Musik
+stehen still da. Bereinigung: Beim Übernehmen und einmal beim Start für den Bestand trennt RadioHub Zusätze ab. "feat. X"
+in Titel oder Künstler wird zu Gästen des Titels (angezeigt als "mit X"), "Remastered", "Radio Edit", "Single Version"
+und ähnliche werden zur Art der Fassung desselben Titels (Spalte `zusatz` der Fassung, auch bei anderer Länge). Live,
+Remix und Akustik bleiben eigene Titel. An Album und Künstler sucht die Lupe Bilder im Netz zur Wahl, passende zuerst
+markiert (Musikdienst, Katalog, Wikipedia, ohne Schlüssel; Vorschau über die eigene App). Unter Aufräumen, Bereinigung,
+laufen zwei Aufträge: "Fehlende Bilder suchen" übernimmt nur Cover und Künstlerbilder, bei denen Künstler und Album
+eindeutig passen; "Albumangaben abgleichen" vergleicht Jahr, Spur und Schreibweise mit dem Musikdienst und legt
+Unterschiede als Vorschläge ab, die man einzeln, je Album oder alle annimmt oder verwirft. Vorgeschlagen wird nur ein
+früheres Jahr, Spurnummern nur bei genau gleichem Albumnamen, Schreibweisen nur ohne verlorene Satzzeichen; Verworfenes
+kommt nicht wieder. MIDI gehört nicht zur Musik
 und hat einen eigenen Bereich.
 Eine Folge kann Kapitel als Sprungmarken haben (Spalte `kapitel`, JSON `[{"start": Sekunden, "titel": ...}]`), etwa eine
 aus Kapiteldateien zusammengefügte Hörspielfolge; nachgetragen mit `"kapitel"` in `POST /api/podcasts/<Abo>/folgen`. Die

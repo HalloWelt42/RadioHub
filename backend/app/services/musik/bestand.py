@@ -12,7 +12,7 @@ from ...database import db_session
 from .modell import (Album, AlbumMitTiteln, Doppel, Fassung, Kuenstler, KuenstlerSeite, Liste, ListeMitTiteln, OffeneZuordnung,
                      Schreibweise, Sperre, Stand, Titel)
 from .kodierung import reparieren
-from .schluessel import schluessel, sortname, sperrschluessel, titelschluessel
+from .schluessel import kuenstler_zerlegen, schluessel, sortname, sperrschluessel, titel_zerlegen, titelschluessel
 
 #: Ein Titel gleichen Namens beim selben Künstler gilt als derselbe, wenn die Längen höchstens so weit auseinander liegen
 DAUER_SPIEL_S = 4.0
@@ -58,16 +58,20 @@ def album_fuer(conn: sqlite3.Connection, titel: str, kuenstler_id: Optional[str]
     return aid
 
 
-def titel_fuer(conn: sqlite3.Connection, kuenstler_id: str, schreibweise: str, titel: str, dauer_s: float) -> tuple[str, bool]:
-    """(Titel, neu): derselbe Titel, wenn Name (ohne Satzzeichen) und Länge passen, sonst ein neuer."""
+def titel_fuer(conn: sqlite3.Connection, kuenstler_id: str, schreibweise: str, titel: str, dauer_s: float,
+               zusatz: str = "", gaeste: str = "") -> tuple[str, bool]:
+    """(Titel, neu): derselbe Titel, wenn Name (ohne Satzzeichen) und Länge passen, sonst ein neuer. Trägt die Datei einen
+    Zusatz der Fassung (Remastered, Radio Edit), zählt die Länge nicht: ein Radio Edit ist kürzer und doch dasselbe Stück."""
     sch = titelschluessel(titel)
-    for zeile in conn.execute("SELECT id, dauer_s FROM musik_titel WHERE kuenstler_id = ? AND schluessel = ?",
+    for zeile in conn.execute("SELECT id, dauer_s, gaeste FROM musik_titel WHERE kuenstler_id = ? AND schluessel = ?",
                               (kuenstler_id, sch)):
-        if not dauer_s or not zeile[1] or abs(zeile[1] - dauer_s) <= DAUER_SPIEL_S:
+        if zusatz or not dauer_s or not zeile[1] or abs(zeile[1] - dauer_s) <= DAUER_SPIEL_S:
+            if gaeste and not zeile[2]:
+                conn.execute("UPDATE musik_titel SET gaeste = ? WHERE id = ?", (gaeste, zeile[0]))
             return zeile[0], False
     tid = _neu()
-    conn.execute("INSERT INTO musik_titel (id, kuenstler_id, schreibweise, titel, schluessel, dauer_s) VALUES (?, ?, ?, ?, ?, ?)",
-                 (tid, kuenstler_id, schreibweise, titel.strip(), sch, dauer_s))
+    conn.execute("""INSERT INTO musik_titel (id, kuenstler_id, schreibweise, titel, schluessel, dauer_s, gaeste)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)""", (tid, kuenstler_id, schreibweise, titel.strip(), sch, dauer_s, gaeste))
     return tid, True
 
 
@@ -78,10 +82,10 @@ def platz_setzen(conn: sqlite3.Connection, album_id: str, titel_id: str, scheibe
 
 def fassung_eintragen(conn: sqlite3.Connection, titel_id: str, pfad: str, pruefsumme: str, groesse: int, f: dict) -> str:
     fid = _neu()
-    conn.execute("""INSERT INTO musik_fassung (id, titel_id, pfad, pruefsumme, format, verlustfrei, bits, rate, kbit, groesse, dauer_s)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+    conn.execute("""INSERT INTO musik_fassung (id, titel_id, pfad, pruefsumme, format, verlustfrei, bits, rate, kbit, groesse, dauer_s,
+                    zusatz) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                  (fid, titel_id, pfad, pruefsumme, f["format"], int(f["verlustfrei"]), f.get("bits"), f.get("rate"),
-                  f.get("kbit"), groesse, f.get("dauer_s") or 0))
+                  f.get("kbit"), groesse, f.get("dauer_s") or 0, f.get("zusatz") or ""))
     return fid
 
 
@@ -105,7 +109,7 @@ def gesperrt(conn: sqlite3.Connection, kuenstler: str, titel: str, pruefsumme: s
 
 # ----- Lesen -----------------------------------------------------------------------------------------------------------
 
-_TITEL_SPALTEN = f"""t.id, t.titel, t.kuenstler_id, k.name AS kuenstler, t.dauer_s, t.favorit, t.gespielt,
+_TITEL_SPALTEN = f"""t.id, t.titel, t.gaeste, t.kuenstler_id, k.name AS kuenstler, t.dauer_s, t.favorit, t.gespielt,
     (SELECT COUNT(*) FROM musik_fassung f WHERE f.titel_id = t.id) AS fassungen,
     (SELECT f.format || '|' || f.verlustfrei || '|' || COALESCE(f.bits, '') || '|' || COALESCE(f.rate, '') || '|' || COALESCE(f.kbit, '')
        FROM musik_fassung f WHERE f.titel_id = t.id ORDER BY {BESTE_ZUERST} LIMIT 1) AS beste,
@@ -139,7 +143,8 @@ _KUENSTLER_SPALTEN = """k.id, k.name,
     (SELECT COUNT(*) FROM musik_titel t WHERE t.kuenstler_id = k.id) AS titelzahl,
     (SELECT COUNT(*) FROM musik_album a WHERE a.kuenstler_id = k.id) AS albenzahl,
     (SELECT a.id FROM musik_album a JOIN musik_albumbild b ON b.album_id = a.id WHERE a.kuenstler_id = k.id
-       ORDER BY a.jahr IS NULL, a.jahr DESC LIMIT 1) AS bild_album_id"""
+       ORDER BY a.jahr IS NULL, a.jahr DESC LIMIT 1) AS bild_album_id,
+    EXISTS (SELECT 1 FROM musik_kuenstlerbild b WHERE b.kuenstler_id = k.id) AS bild"""
 
 
 def stand() -> Stand:
@@ -353,14 +358,14 @@ def fassung_entfernen(fassung_id: str) -> str:
 def fassungen(titel_id: str) -> list[Fassung]:
     """Alle Fassungen eines Titels, beste zuerst."""
     with db_session() as conn:
-        zeilen = conn.execute(f"""SELECT id, format, verlustfrei, bits, rate, kbit, groesse, dauer_s, pfad FROM musik_fassung
+        zeilen = conn.execute(f"""SELECT id, format, verlustfrei, bits, rate, kbit, groesse, dauer_s, pfad, zusatz FROM musik_fassung
                                   WHERE titel_id = ? ORDER BY {BESTE_ZUERST}""", (titel_id,)).fetchall()
     return [Fassung(**{**dict(z), "verlustfrei": bool(z["verlustfrei"])}) for z in zeilen]
 
 
 def fassung(fassung_id: str) -> Fassung:
     with db_session() as conn:
-        z = conn.execute("SELECT id, format, verlustfrei, bits, rate, kbit, groesse, dauer_s, pfad FROM musik_fassung WHERE id = ?",
+        z = conn.execute("SELECT id, format, verlustfrei, bits, rate, kbit, groesse, dauer_s, pfad, zusatz FROM musik_fassung WHERE id = ?",
                          (fassung_id,)).fetchone()
     if z is None:
         raise MusikFehler("Fassung nicht gefunden", 404)
@@ -375,6 +380,65 @@ def _aufraeumen(conn: sqlite3.Connection) -> None:
     conn.execute("""DELETE FROM musik_kuenstler WHERE id NOT IN (SELECT kuenstler_id FROM musik_titel)
                     AND id NOT IN (SELECT kuenstler_id FROM musik_album WHERE kuenstler_id IS NOT NULL)
                     AND id NOT IN (SELECT kuenstler_id FROM musik_schreibweise WHERE herkunft = 'hand')""")
+
+
+def titel_vereinen(conn: sqlite3.Connection, von: str, nach: str) -> None:
+    """Titel `von` geht in `nach` auf: Fassungen, Albumplätze, Listen und Zählungen wandern mit, `von` verschwindet."""
+    a = conn.execute("SELECT favorit, gespielt, zuletzt_gespielt, gaeste FROM musik_titel WHERE id = ?", (von,)).fetchone()
+    conn.execute("UPDATE musik_fassung SET titel_id = ? WHERE titel_id = ?", (nach, von))
+    conn.execute("""INSERT OR IGNORE INTO musik_albumplatz (album_id, titel_id, scheibe, nummer)
+                    SELECT album_id, ?, scheibe, nummer FROM musik_albumplatz WHERE titel_id = ?""", (nach, von))
+    conn.execute("UPDATE musik_listenplatz SET titel_id = ? WHERE titel_id = ?", (nach, von))
+    conn.execute("UPDATE musik_zufall SET titel_id = ? WHERE titel_id = ?", (nach, von))
+    conn.execute("""UPDATE musik_titel SET favorit = MAX(favorit, ?), gespielt = gespielt + ?,
+                    zuletzt_gespielt = MAX(COALESCE(zuletzt_gespielt, ''), COALESCE(?, '')),
+                    gaeste = CASE WHEN gaeste = '' THEN ? ELSE gaeste END WHERE id = ?""",
+                 (a["favorit"], a["gespielt"], a["zuletzt_gespielt"], a["gaeste"], nach))
+    conn.execute("UPDATE musik_titel SET zuletzt_gespielt = NULL WHERE id = ? AND zuletzt_gespielt = ''", (nach,))
+    conn.execute("DELETE FROM musik_titel WHERE id = ?", (von,))
+
+
+def zusaetze_trennen() -> int:
+    """Zusätze in vorhandenen Namen trennen (RAD-182), wie es die Übernahme bei neuen Dateien tut: "A feat. B" als
+    Künstler wird A (die Schreibweise zeigt künftig auf A), Gäste und Art der Fassung ("(Remastered 2009)") verlassen
+    den Titel; ein so frei gewordener Titel geht in den gleichnamigen des Künstlers auf, wenn er eine Fassung ist oder
+    gleich lang. Liefert, wie viele Künstler und Titel sich geändert haben; ändert nichts, wenn alles getrennt ist."""
+    geaendert = 0
+    with db_session() as conn:
+        for k in conn.execute("SELECT id, name FROM musik_kuenstler").fetchall():
+            haupt, gast = kuenstler_zerlegen(k["name"])
+            if not gast or not haupt:
+                continue
+            hid, _ = kuenstler_fuer(conn, haupt)
+            if hid == k["id"]:
+                continue
+            conn.execute("UPDATE musik_titel SET kuenstler_id = ?, gaeste = CASE WHEN gaeste = '' THEN ? ELSE gaeste END "
+                         "WHERE kuenstler_id = ?", (hid, gast, k["id"]))
+            conn.execute("UPDATE musik_album SET kuenstler_id = ? WHERE kuenstler_id = ?", (hid, k["id"]))
+            conn.execute("UPDATE musik_schreibweise SET kuenstler_id = ? WHERE kuenstler_id = ?", (hid, k["id"]))
+            geaendert += 1
+        for t in conn.execute("SELECT id, kuenstler_id, titel, schluessel, gaeste, dauer_s FROM musik_titel").fetchall():
+            grund, zusatz, gaeste = titel_zerlegen(t["titel"])
+            if zusatz:
+                conn.execute("UPDATE musik_fassung SET zusatz = ? WHERE titel_id = ? AND zusatz = ''", (zusatz, t["id"]))
+            sch = titelschluessel(grund)
+            ziel = None
+            for z in conn.execute("""SELECT id, dauer_s, EXISTS (SELECT 1 FROM musik_fassung f WHERE f.titel_id = musik_titel.id
+                                       AND f.zusatz <> '') AS fassung FROM musik_titel
+                                     WHERE kuenstler_id = ? AND schluessel = ? AND id <> ?""", (t["kuenstler_id"], sch, t["id"])):
+                if zusatz or z["fassung"] or not t["dauer_s"] or not z["dauer_s"] or abs(z["dauer_s"] - t["dauer_s"]) <= DAUER_SPIEL_S:
+                    ziel = z["id"]
+                    break
+            if ziel and (zusatz or grund != t["titel"] or sch == t["schluessel"]):
+                titel_vereinen(conn, t["id"], ziel)
+                geaendert += 1
+            elif grund != t["titel"] or (gaeste and not t["gaeste"]):
+                conn.execute("UPDATE musik_titel SET titel = ?, schluessel = ?, gaeste = CASE WHEN gaeste = '' THEN ? ELSE gaeste END "
+                             "WHERE id = ?", (grund, sch, gaeste, t["id"]))
+                geaendert += 1
+        if geaendert:
+            _aufraeumen(conn)
+    return geaendert
 
 
 def namen_reparieren() -> int:

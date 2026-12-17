@@ -6,6 +6,7 @@
   import { musikquelle, type Album, type Kuenstler } from "../../lib/musik/quelle";
   import { musik } from "../../lib/musik/zustand.svelte";
   import Cover from "./Cover.svelte";
+  import KuenstlerBild from "./KuenstlerBild.svelte";
 
   let { gewaehlt = null, suche = "" }: { gewaehlt?: string | null; suche?: string } = $props();
   let art = $state<"kuenstler" | "alben">("kuenstler");
@@ -36,7 +37,7 @@
           {#each kuenstler as k (k.id)}
             <div role="button" tabindex="0" class="rh-facette rh-abo" class:aktiv={k.id === gewaehlt} aria-pressed={k.id === gewaehlt}
                  onclick={() => actions.navigateTo(`/musik/kuenstler/${k.id}`)} onkeydown={(e) => e.key === "Enter" && actions.navigateTo(`/musik/kuenstler/${k.id}`)}>
-              <span class="rh-logo-bild klein mit-bild">{#if k.bild_album_id}<Cover albumId={k.bild_album_id} />{:else}<span class="mu-ohne" style="font-size:1em">{k.name[0]}</span>{/if}</span>
+              <span class="rh-logo-bild klein mit-bild"><KuenstlerBild kuenstler={k} /></span>
               <span class="rh-abo-name">{k.name}</span><span class="rh-abo-ende"><span class="rh-zahl">{k.titelzahl}</span></span></div>
           {/each}
         {:else}

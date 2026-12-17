@@ -8,6 +8,8 @@
   import { musik } from "../../lib/musik/zustand.svelte";
   import { albumZiehen, titelZiehen } from "../../lib/musik/ziehen";
   import Cover from "./Cover.svelte";
+  import KuenstlerBild from "./KuenstlerBild.svelte";
+  import BildSuche from "../bausteine/BildSuche.svelte";
   import Guete from "./Guete.svelte";
   import TitelTasten from "./TitelTasten.svelte";
 
@@ -37,6 +39,16 @@
 
   // vier Cover als 2x2, sonst nur das erste Cover über die ganze Fläche (eines oder zwei in vier Feldern würden gestaucht)
   const collage = $derived(collageWahl((seite?.alben ?? []).filter((a) => a.bild)));
+  let imNetz = $state(false);
+
+  async function ausNetz(adresse: string) {
+    if (!seite) return;
+    await musikquelle.bildAusNetz("kuenstler", seite.id, adresse);
+    seite.bild = true;
+    musik.bilder++;
+    imNetz = false;
+    actions.showToast(t("musik.bildUebernommen"), "success");
+  }
   const meist = $derived(Math.max(1, ...(seite?.top ?? []).map((x) => x.gespielt)));
   const laeuft = $derived(laufenderTitel());
 
@@ -74,7 +86,8 @@
   <div class="rh-ohne-treffer"><i class="fa-solid fa-triangle-exclamation"></i><b>{fehler}</b></div>
 {:else if seite}
   <div class="mu-kopf">
-    <div class="mu-collage" class:einzeln={collage.length < 4}>{#each collage.length ? collage : [null] as a, i (a?.id ?? i)}<Cover albumId={a?.id} />{/each}</div>
+    {#if seite.bild}<div class="mu-collage einzeln"><KuenstlerBild kuenstler={seite} /></div>
+    {:else}<div class="mu-collage" class:einzeln={collage.length < 4}>{#each collage.length ? collage : [null] as a, i (a?.id ?? i)}<Cover albumId={a?.id} />{/each}</div>{/if}
     <div><h2>{seite.name}</h2>
       <div class="mu-meta"><span>{t("musik.titelZahl", { n: seite.titelzahl })}</span><span>{t("musik.albenZahl", { n: seite.albenzahl })}</span></div>
       {#if seite.schreibweisen.length > 1}
@@ -92,6 +105,7 @@
       </div>
       <button type="button" class="rund" title={t("musik.allesSpielen")} aria-label={t("musik.allesSpielen")} onclick={() => alleSpielen(false)}><i class="fa-solid fa-play"></i></button>
       <button type="button" class="rund" title={t("musik.zufaellig")} aria-label={t("musik.zufaellig")} onclick={() => alleSpielen(true)}><i class="fa-solid fa-shuffle"></i></button>
+      <button type="button" class="rund" title={t("musik.kuenstlerbildSuchen")} aria-label={t("musik.kuenstlerbildSuchen")} onclick={() => (imNetz = true)}><i class="fa-solid fa-image-portrait"></i></button>
     </div>
   </div>
   <div class="mu-spalten">
@@ -122,4 +136,8 @@
   </div>
 {:else}
   <div class="rh-ohne-treffer"><i class="fa-solid fa-spinner fa-spin"></i></div>
+{/if}
+{#if imNetz && seite}
+  <BildSuche anfang={seite.name} symbol="image-portrait" texte={{ kopf: t("musik.kuenstlerbildSuchen"), feld: t("musik.bildFeld"), laedt: t("musik.bildLaedt"), keine: t("musik.bildKeine"), passt: t("musik.bildPasst") }} onzu={() => (imNetz = false)}
+    suchen={(suche) => musikquelle.bildVorschlaege("kuenstler", seite!.id, suche)} uebernehmen={(v) => ausNetz(v.bild)} />
 {/if}

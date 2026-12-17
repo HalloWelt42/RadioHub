@@ -7,6 +7,8 @@ class Musikzustand {
   menue = $state<{ titel: Titel; anker: DOMRect } | null>(null);
   /** steigt nach jeder Änderung an der Sammlung */
   fassung = $state(0);
+  /** steigt, wenn ein Bild aus dem Netz übernommen ist (gleiche Adresse, neues Bild) */
+  bilder = $state(0);
   /** Titel, der gerade gezogen wird (zu einer Liste in der Listenleiste) */
   gezogen = $state<Titel | null>(null);
   /** Album, das gerade gezogen wird: alle seine Titel kommen auf die Liste */

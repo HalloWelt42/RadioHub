@@ -7,7 +7,7 @@
   import { t } from "../../lib/i18n.svelte.js";
   import { musikquelle, type Kuenstler, type KuenstlerSeite, type OffeneZuordnung } from "../../lib/musik/quelle";
   import { musik } from "../../lib/musik/zustand.svelte";
-  import Cover from "./Cover.svelte";
+  import KuenstlerBild from "./KuenstlerBild.svelte";
 
   let { onzahl }: { onzahl?: (n: number) => void } = $props();
   let offen = $state<OffeneZuordnung[] | null>(null);
@@ -107,7 +107,7 @@
       {#each faecher as f (f.id)}
         <div class="mu-fach" class:ziel={ziel === f.id} role="group" aria-label={f.name}
              ondragover={(e) => ueber(e, f.id)} ondragleave={() => ziel === f.id && (ziel = null)} ondrop={(e) => ablegen(e, f)}>
-          <div class="mu-fkopf"><span class="mu-cover"><Cover albumId={f.bild_album_id} bild={!!f.bild_album_id} /></span>
+          <div class="mu-fkopf"><span class="mu-cover"><KuenstlerBild kuenstler={f} /></span>
             <span><b>{f.name}</b><small>{t("musik.titelZahl", { n: f.titelzahl })}</small></span>
             <span class="ablegen"><i class="fa-solid fa-arrow-down"></i> {t("musik.hierAblegen")}</span></div>
           <div class="schreib">

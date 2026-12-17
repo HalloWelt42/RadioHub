@@ -17,7 +17,7 @@ def leere_sammlung(request):
     if "client" in request.fixturenames:
         request.getfixturevalue("client")
         with db_session() as conn:
-            for tabelle in ("musik_liedtext", "musik_kuenstlerfolge", "musik_zufall", "musik_listenplatz", "musik_liste", "musik_sperrsumme", "musik_sperre", "musik_fassung",
+            for tabelle in ("musik_vorschlag", "musik_abgleich", "musik_kuenstlerbild", "musik_liedtext", "musik_kuenstlerfolge", "musik_zufall", "musik_listenplatz", "musik_liste", "musik_sperrsumme", "musik_sperre", "musik_fassung",
                             "musik_albumplatz", "musik_titel", "musik_album", "musik_schreibweise", "musik_kuenstler"):
                 conn.execute(f"DELETE FROM {tabelle}")
 
@@ -321,3 +321,102 @@ def test_liedtext_aus_den_angaben_der_datei():
     assert aus_probe({"format": {"tags": {"lyrics-eng": "Zeile"}}}) == "Zeile"
     assert aus_probe({"streams": [{"tags": {"LYRICS": "[00:01.00]A"}}]}) == "[00:01.00]A"
     assert aus_probe({"format": {"tags": {"title": "X"}}}) == ""
+
+
+def test_zusaetze_beim_uebernehmen(client, tmp_path):
+    """feat. wandert in die Gäste, Remastered und Radio Edit sind Fassungen desselben Titels (auch kürzer)."""
+    a = _hoch(client, _ton(tmp_path / "a.mp3", kuenstler="Eminem feat. Rihanna", titel="Love the Way You Lie", sekunden=6))
+    b = _hoch(client, _ton(tmp_path / "b.mp3", kuenstler="Eminem", titel="Love the Way You Lie (Radio Edit)", sekunden=3, frequenz=500))
+    assert b["art"] == "fassung" and b["titel_id"] == a["titel_id"] and "(Radio Edit)" in b["pfad"]
+    t = client.get("/api/musik/titel", params={"suche": "Love"}).json()
+    eintrag = (t["eintraege"] if isinstance(t, dict) else t)[0]
+    assert (eintrag["titel"], eintrag["kuenstler"], eintrag["gaeste"]) == ("Love the Way You Lie", "Eminem", "Rihanna")
+    zusaetze = sorted(f["zusatz"] for f in client.get(f"/api/musik/titel/{a['titel_id']}/fassungen").json())
+    assert zusaetze == ["", "Radio Edit"]
+
+
+def test_zusaetze_im_bestand_trennen(client, tmp_path):
+    from app.services.musik import bestand
+    a = _hoch(client, _ton(tmp_path / "a.mp3", kuenstler="Nena", titel="Leuchtturm", sekunden=4))
+    with db_session() as conn:   # so stand es vor der Trennung in der Sammlung
+        kid, sch = bestand.kuenstler_fuer(conn, "Nena feat. Udo")
+        alt, _ = bestand.titel_fuer(conn, kid, sch, "Leuchtturm", 4)
+        conn.execute("UPDATE musik_titel SET titel = 'Leuchtturm (Remastered 2009)', schluessel = 'x', gespielt = 3 WHERE id = ?", (alt,))
+        conn.execute("""INSERT INTO musik_fassung (id, titel_id, pfad, pruefsumme, format, groesse) VALUES ('f2', ?, 'Musik/x.mp3', 's2', 'MP3', 1)""", (alt,))
+    assert bestand.zusaetze_trennen() >= 2
+    assert bestand.zusaetze_trennen() == 0                               # nichts mehr zu tun
+    with db_session() as conn:
+        zeilen = conn.execute("SELECT id, titel, gaeste, gespielt FROM musik_titel").fetchall()
+        assert [(z["id"], z["titel"], z["gespielt"]) for z in zeilen] == [(a["titel_id"], "Leuchtturm", 3)]
+        assert conn.execute("SELECT zusatz FROM musik_fassung WHERE id = 'f2'").fetchone()[0] == "Remastered 2009"
+        assert conn.execute("SELECT COUNT(*) FROM musik_kuenstler").fetchone()[0] == 1
+
+
+def test_bilder_aus_dem_netz(client, tmp_path, monkeypatch):
+    import httpx
+    from app.services.musik import netzbilder
+    png = (b"\x89PNG\r\n\x1a\n" + b"\x00" * 64)
+
+    def antwort(anfrage: httpx.Request) -> httpx.Response:
+        weg = anfrage.url.path
+        if anfrage.url.host == "api.deezer.com" and weg == "/search/album":
+            return httpx.Response(200, json={"data": [
+                {"id": 7, "title": "Violator (Deluxe)", "artist": {"name": "Depeche Mode"}, "cover_xl": "https://cdn-images.dzcdn.net/v.jpg"},
+                {"id": 8, "title": "Andere", "artist": {"name": "Wer anders"}, "cover_xl": "https://cdn-images.dzcdn.net/w.jpg"}]})
+        if anfrage.url.host == "api.deezer.com" and weg == "/search/artist":
+            return httpx.Response(200, json={"data": [{"id": 3, "name": "Depeche Mode", "picture_xl": "https://cdn-images.dzcdn.net/k.jpg"}]})
+        if anfrage.url.host.endswith("dzcdn.net"):
+            return httpx.Response(200, content=png, headers={"content-type": "image/png"})
+        return httpx.Response(200, json={"results": [], "query": {"search": []}})
+
+    c = httpx.AsyncClient(transport=httpx.MockTransport(antwort))
+
+    async def netz():
+        return c
+    monkeypatch.setattr(netzbilder, "netz", netz)
+    t = _hoch(client, _ton(tmp_path / "a.mp3", kuenstler="Depeche Mode", titel="Halo", album="Violator", nummer=2))
+    with db_session() as conn:
+        album_id = conn.execute("SELECT id FROM musik_album").fetchone()[0]
+        kuenstler_id = conn.execute("SELECT id FROM musik_kuenstler").fetchone()[0]
+    v = client.get(f"/api/musik/alben/{album_id}/bild-vorschlaege").json()
+    assert v[0]["passt"] and v[0]["bild"].endswith("v.jpg") and not v[1]["passt"]
+    assert client.post(f"/api/musik/alben/{album_id}/bild-aus-netz", json={"adresse": "https://boese.example/x.jpg"}).status_code == 422
+    assert client.post(f"/api/musik/alben/{album_id}/bild-aus-netz", json={"adresse": v[0]["bild"]}).status_code == 200
+    assert client.get(f"/api/musik/kuenstler/{kuenstler_id}/bild").status_code == 404
+    k = client.get(f"/api/musik/kuenstler/{kuenstler_id}/bild-vorschlaege").json()
+    assert k[0]["passt"]
+    assert client.post(f"/api/musik/kuenstler/{kuenstler_id}/bild-aus-netz", json={"adresse": k[0]["bild"]}).status_code == 200
+    assert client.get(f"/api/musik/kuenstler/{kuenstler_id}/bild").content == png
+    assert client.get("/api/musik/bereinigung").json()["kuenstler_ohne_bild"] == 0
+
+
+def test_abgleich_als_vorschlag(client, tmp_path):
+    from app.services.musik import abgleich
+    t = _hoch(client, _ton(tmp_path / "a.mp3", kuenstler="Depeche Mode", titel="enjoy the silence", album="Violator", nummer=3))
+    with db_session() as conn:
+        album_id = conn.execute("SELECT id FROM musik_album").fetchone()[0]
+    spuren = [{"title": "Enjoy the Silence", "track_position": 6, "disk_number": 1}, {"title": "Halo", "track_position": 2}]
+    assert abgleich.vergleichen(album_id, 1990, spuren, genau=False) == 2   # Deluxe-Ausgabe: keine Spurnummern
+    with db_session() as conn:
+        conn.execute("DELETE FROM musik_vorschlag")
+    assert abgleich.vergleichen(album_id, 1990, spuren) == 3          # Jahr, Spur, Schreibweise
+    assert abgleich.vergleichen(album_id, 1990, spuren) == 0          # gleiche Vorschläge kommen nicht doppelt
+    v = client.get("/api/musik/vorschlaege").json()
+    felder = {a["feld"]: a for a in v[0]["aenderungen"]}
+    assert set(felder) == {"jahr", "nummer", "titel"} and felder["nummer"]["alt"] == "3" and felder["nummer"]["neu"] == "6"
+    client.post("/api/musik/vorschlaege/verwerfen", json={"ids": [felder["titel"]["id"]]})
+    client.post("/api/musik/vorschlaege/annehmen", json={"ids": [felder["jahr"]["id"], felder["nummer"]["id"]]})
+    assert client.get("/api/musik/vorschlaege").json() == []
+    assert abgleich.vergleichen(album_id, 1990, spuren) == 0          # verworfen bleibt verworfen
+    assert abgleich.vergleichen(album_id, 2016, spuren) == 0          # Neuauflage: späteres Jahr ist kein Vorschlag
+    album = client.get(f"/api/musik/alben/{album_id}").json()
+    assert album["jahr"] == 1990 and album["titel_liste"][0]["nummer"] == 6 and album["titel_liste"][0]["titel"] == "enjoy the silence"
+
+
+def test_bessere_schreibweise():
+    from app.services.musik.abgleich import bessere_schreibweise
+    assert bessere_schreibweise("Nothing S Impossible", "Nothing's Impossible")
+    assert bessere_schreibweise("John The Revelator", "John the Revelator")
+    assert not bessere_schreibweise("Mirror I: Birth", "Mirror I Birth")          # verlöre den Doppelpunkt
+    assert not bessere_schreibweise("Theremin [Club Edit]", "Theremin (Club Edit)")
+    assert not bessere_schreibweise("Halo", "Policy of Truth")                     # anderer Titel

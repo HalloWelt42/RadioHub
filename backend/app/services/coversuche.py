@@ -21,7 +21,7 @@ log = logging.getLogger("radiohub.coversuche")
 ITUNES = "https://itunes.apple.com/search"
 WIKIPEDIA = "https://de.wikipedia.org/w/api.php"
 #: Bildserver, von denen ein gewählter Vorschlag geladen werden darf (der Rechner selbst oder einer darunter)
-ERLAUBTE_BILDSERVER = ("mzstatic.com", "upload.wikimedia.org")
+ERLAUBTE_BILDSERVER = ("mzstatic.com", "upload.wikimedia.org", "dzcdn.net")
 FRIST = httpx.Timeout(15.0)
 KENNUNG = {"User-Agent": "RadioHub/1.0 (Coversuche)"}
 

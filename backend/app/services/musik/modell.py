@@ -14,6 +14,10 @@ class Angaben(BaseModel):
     albumkuenstler: str = ""
     album: str = ""
     titel: str = ""
+    #: Gastkünstler aus "feat." im Titel oder Künstler
+    gaeste: str = ""
+    #: Art der Fassung aus dem Titel (Remastered, Radio Edit); der Titel steht ohne
+    zusatz: str = ""
     nummer: int = 0
     scheibe: int = 1
     jahr: Optional[int] = None
@@ -35,6 +39,7 @@ class Fassung(BaseModel):
     groesse: int
     dauer_s: float
     pfad: str
+    zusatz: str = Field("", description="Art der Fassung aus dem Titel, etwa Remastered 2009 oder Radio Edit")
 
     @property
     def rang(self) -> tuple:
@@ -52,6 +57,7 @@ class Fassung(BaseModel):
 class Titel(BaseModel):
     id: str
     titel: str
+    gaeste: str = Field("", description="Gastkünstler (aus feat. im Titel oder Künstler)")
     kuenstler_id: str
     kuenstler: str
     dauer_s: float
@@ -90,6 +96,7 @@ class Kuenstler(BaseModel):
     titelzahl: int
     albenzahl: int
     bild_album_id: Optional[str] = Field(None, description="Album, dessen Cover für den Künstler steht")
+    bild: bool = Field(False, description="eigenes Künstlerbild (sonst steht ein Albumcover für ihn)")
 
 
 #: Reihenfolge der Titel auf der Künstlerseite: nach deinem Hören, wie auf den Alben, nach Namen oder deine eigene
