@@ -8,6 +8,7 @@ Ablegen läuft im Hintergrund (nach Aufnahme, Download, Schnitt) und wartet so l
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import ssl
 import time
@@ -55,6 +56,9 @@ class KellerwolkeAblage(Ablage):
         self._zugang = zugang
         self._platz: Platz | None = None
         self._platz_seit = 0.0
+        # Ordner nur nacheinander anlegen: legen zwei Ablagen gleichzeitig denselben neuen Ordner an, scheitert eine in der
+        # Kellerwolke an deren eindeutigem Namen (500, gesehen bei der Musikübernahme, RAD-182)
+        self._ordner_anlegen = asyncio.Lock()
 
     def __repr__(self) -> str:
         return f"KellerwolkeAblage({self._zugang.adresse!r}, {self._wurzel!r})"
@@ -113,7 +117,8 @@ class KellerwolkeAblage(Ablage):
                     raise Belegt(f"{pfad} ist ein Ordner")
                 knoten = await self._schreiben.neue_version(vorhanden.id, inhalt, stand=vorhanden.etag or "")
             else:
-                await self._schreiben.ordner(eltern(voll))
+                async with self._ordner_anlegen:
+                    await self._schreiben.ordner(eltern(voll))
                 knoten = await self._schreiben.schreiben(voll, inhalt, nur_neu=True)
         except KellerwolkeFehler as f:
             raise _uebersetzt(f) from f
