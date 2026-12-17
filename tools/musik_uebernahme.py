@@ -24,11 +24,12 @@ import os
 import ssl
 import subprocess
 import sys
-import threading
+import signal
 import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
+from typing import TextIO
 from urllib.parse import quote
 
 import httpx
@@ -94,6 +95,11 @@ def senden(client: httpx.Client, adresse: str, quelle: Path, d: Path) -> dict:
     return r.json()
 
 
+def _beenden(*_: object) -> None:
+    """SIGTERM wie Strg+C: sofort aufhören."""
+    raise KeyboardInterrupt
+
+
 def koppeln(adresse: str, code: str, ziel: Path) -> None:
     """Als Gerät "Musikübernahme" koppeln und den Token geschützt ablegen."""
     r = httpx.post(f"{adresse}/api/v1/anmeldung/koppeln", json={"code": code.strip(), "name": "Musikübernahme", "art": "browser"},
@@ -140,36 +146,47 @@ def main() -> int:
         return 2
 
     w.protokoll.parent.mkdir(parents=True, exist_ok=True)
-    zaehler: Counter[str] = Counter()
-    sperre = threading.Lock()
-    beginn = time.monotonic()
-    bytes_fertig = 0
+    signal.signal(signal.SIGTERM, _beenden)
     with httpx.Client(verify=tls(), timeout=httpx.Timeout(FRIST_S, connect=20),
                       headers={"X-Kellerwolke-Sitzung": token}) as client, \
-            w.protokoll.open("a", encoding="utf-8") as log, ThreadPoolExecutor(w.parallel) as pool:
-        auftraege = {pool.submit(senden, client, w.adresse, quelle, d): d for d in offen}
-        for nr, fertig_auftrag in enumerate(as_completed(auftraege), 1):
-            d = auftraege[fertig_auftrag]
-            eintrag = {"schluessel": schluessel(d), "quelle": str(d.relative_to(quelle))}
-            try:
-                eintrag |= {"ziel" if k == "pfad" else k: v for k, v in fertig_auftrag.result().items()}
-            except httpx.HTTPStatusError as f:
-                if f.response.status_code == 401:
-                    print("Sitzung abgewiesen, Lauf endet", file=sys.stderr)
-                    pool.shutdown(cancel_futures=True)
-                    return 3
-                eintrag |= {"art": "fehler", "meldung": f"{f.response.status_code} {f.response.text[:200]}"}
-            except Exception as f:  # noqa: BLE001 - jeder andere Fehler gilt nur dieser Datei
-                eintrag |= {"art": "fehler", "meldung": f"{type(f).__name__}: {f}"[:300]}
-            with sperre:
-                log.write(json.dumps(eintrag, ensure_ascii=False) + "\n")
-                log.flush()
-                zaehler[eintrag["art"]] += 1
-                bytes_fertig += d.stat().st_size
-            if nr % 50 == 0 or nr == len(offen):
-                dauer = time.monotonic() - beginn
-                print(f"{nr}/{len(offen)}  {dict(zaehler)}  {bytes_fertig / 1e9:.1f} GB in {dauer / 60:.0f} min "
-                      f"({bytes_fertig / 1e6 / max(dauer, 1):.1f} MB/s)", flush=True)
+            w.protokoll.open("a", encoding="utf-8") as log:
+        pool = ThreadPoolExecutor(w.parallel)
+        try:
+            return _abarbeiten(pool, client, w, quelle, offen, log)
+        except KeyboardInterrupt:
+            # sofort aufhören: wartende Dateien nicht mehr schicken, laufende zu Ende (sonst bliebe eine halbe Ablage)
+            print("Abgebrochen, laufende Übernahmen enden noch", file=sys.stderr, flush=True)
+            return 130
+        finally:
+            pool.shutdown(wait=True, cancel_futures=True)
+
+def _abarbeiten(pool: ThreadPoolExecutor, client: httpx.Client, w: argparse.Namespace, quelle: Path, offen: list[Path],
+                log: TextIO) -> int:
+    """Alle offenen Dateien senden und jedes Ergebnis sofort ins Protokoll schreiben (nur dieser Faden schreibt)."""
+    zaehler: Counter[str] = Counter()
+    beginn = time.monotonic()
+    bytes_fertig = 0
+    auftraege = {pool.submit(senden, client, w.adresse, quelle, d): d for d in offen}
+    for nr, fertig_auftrag in enumerate(as_completed(auftraege), 1):
+        d = auftraege[fertig_auftrag]
+        eintrag = {"schluessel": schluessel(d), "quelle": str(d.relative_to(quelle))}
+        try:
+            eintrag |= {"ziel" if k == "pfad" else k: v for k, v in fertig_auftrag.result().items()}
+        except httpx.HTTPStatusError as f:
+            if f.response.status_code == 401:
+                print("Sitzung abgewiesen, Lauf endet", file=sys.stderr)
+                return 3
+            eintrag |= {"art": "fehler", "meldung": f"{f.response.status_code} {f.response.text[:200]}"}
+        except Exception as f:  # noqa: BLE001 - jeder andere Fehler gilt nur dieser Datei
+            eintrag |= {"art": "fehler", "meldung": f"{type(f).__name__}: {f}"[:300]}
+        log.write(json.dumps(eintrag, ensure_ascii=False) + "\n")
+        log.flush()
+        zaehler[eintrag["art"]] += 1
+        bytes_fertig += d.stat().st_size
+        if nr % 50 == 0 or nr == len(offen):
+            dauer = time.monotonic() - beginn
+            print(f"{nr}/{len(offen)}  {dict(zaehler)}  {bytes_fertig / 1e9:.1f} GB in {dauer / 60:.0f} min "
+                  f"({bytes_fertig / 1e6 / max(dauer, 1):.1f} MB/s)", flush=True)
     print("Fertig:", dict(zaehler), flush=True)
     return 0 if not zaehler["fehler"] else 1
 
