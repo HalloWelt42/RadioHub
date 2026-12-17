@@ -37,6 +37,7 @@ from .services.messung import messung
 from .services.ad_detector import seed_domain_blacklist
 from .services.archivsicherung import archivsicherung
 from .services.aufnahmen import aufnahmen
+from .services.musik import bestand as musikbestand
 from .services.empfang import empfaenge, mitschnitte_raeumen
 from .services.folgentranskript import folgentranskripte
 from .services.folgenvertonung import folgenvertonung
@@ -124,6 +125,8 @@ class Radiobetrieb(Begleiter):
         mitschnitte_raeumen()           # Mitschnitte der Empfänge eines vorigen Laufs
         seed_domain_blacklist()         # Werbedomains der Erkennung
         aufnahmen.aufraeumen()          # alte Arbeitskopien
+        if repariert := await asyncio.to_thread(musikbestand.namen_reparieren):   # falsch gelesene Zeichen (RAD-182)
+            await self._eintragen("radio.musik", f"{repariert} Namen der Musik mit falsch gelesenen Zeichen gerichtet")
         messung.lage = rec_manager.messlage
         self._aufgaben = [asyncio.create_task(messung.laufen(), name="messung"),
                           asyncio.create_task(self._podcasts_abrufen(), name="podcast-abruf"),

@@ -2,10 +2,10 @@
 // ist, gehen Tasten und Lautstärke dorthin, und was man in einer Liste antippt, spielt dort. Ist das Gerät gerade nicht
 // erreichbar, bleibt es gewählt und die Tasten ruhen, damit nie aus Versehen hier etwas losgeht. Der Wecker und die
 // Medientasten dieses Geräts gehören immer diesem Gerät (sie gehen nicht über diese Wege).
-import { actions, umleitungSetzen } from "../lib/store.svelte.js";
+import { actions, appState, umleitungSetzen } from "../lib/store.svelte.js";
 import { t } from "../lib/i18n.svelte.js";
 import { geraete } from "./geraete.svelte";
-import { kompakt, type Fernaktion, type RadioPaket, type RadioZustand } from "./geraetepaket";
+import { kompakt, musikPaket, type Fernaktion, type RadioPaket, type RadioZustand } from "./geraetepaket";
 
 /** so oft geht die Lautstärke beim Ziehen höchstens hinaus */
 const LAUTSTAERKE_MS = 120;
@@ -74,5 +74,9 @@ umleitungSetzen((art: RadioPaket["art"], quelle: unknown, podcast: unknown = nul
   if (!fern.aktiv) return false;
   if (art === "sender") return fern.uebernimmt({ art, sender: kompakt(quelle), stelle: 0 });
   if (art === "folge") return fern.uebernimmt({ art, folge: kompakt(quelle), podcast: kompakt(podcast), stelle: stelle || Number((quelle as { resume_position?: number }).resume_position) || 0 });
+  // ein Musiktitel nimmt seine Spielreihe mit (die Musik setzt sie vor dem Abspielen, RAD-182)
+  if ((quelle as { source?: string } | null)?.source === "musik") {
+    return fern.uebernimmt(musikPaket(appState.recordingPlaylist, quelle as { path: string }, stelle));
+  }
   return fern.uebernimmt({ art, aufnahme: kompakt(quelle), stelle });
 });

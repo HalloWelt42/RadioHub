@@ -285,8 +285,8 @@ liest die Angaben der Datei, legt sie ab und sagt, ob sie neu, eine weitere Fass
 abgelehnt (gesperrt) war; ein eingebettetes Cover wird Albumcover, wenn das Album noch keins hat. Am Rechner gibt es
 Sammlung (Künstler, Alben, Titel, Suche, Zufall), Listen, Zuordnung (Schreibweisen per Ziehen einem Künstler geben, der
 Vorschlag kommt aus dem Namen) und Aufräumen (schwächere Fassungen in den Papierkorb, Sperrliste zurücknehmen).
-"Löschen und sperren" nennt vorher alle Dateien, legt sie in den Papierkorb der Kellerwolke und setzt den Titel auf die
-Sperrliste, damit er nicht wiederkommt; am Telefon muss man die Taste dafür lange drücken. Gespielte Titel zählen
+"Löschen" nennt vorher alle Dateien und legt sie in den Papierkorb der Kellerwolke; am Telefon muss man die Taste dafür
+lange drücken. Gesperrt wird dabei nicht mehr (seit 17.12.2026); frühere Sperren stehen unter Aufräumen zum Zurücknehmen. Gespielte Titel zählen
 (`POST /api/musik/titel/<id>/gespielt`), daraus kommen "Zuletzt gehört" und die Top-Titel eines Künstlers. MIDI gehört nicht
 zur Musik und hat einen eigenen Bereich.
 Eine Folge kann Kapitel als Sprungmarken haben (Spalte `kapitel`, JSON `[{"start": Sekunden, "titel": ...}]`), etwa eine

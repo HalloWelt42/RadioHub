@@ -1,4 +1,4 @@
-"""Musik (RAD-182): Sammlung lesen, Dateien übernehmen, abspielen, zuordnen, löschen und sperren, Listen."""
+"""Musik (RAD-182): Sammlung lesen, Dateien übernehmen, abspielen, zuordnen, löschen, frühere Sperren, Listen."""
 from __future__ import annotations
 
 import uuid
@@ -184,10 +184,10 @@ def favorit(titel_id: str, wunsch: FavoritWunsch) -> Ok:
 
 
 @router.delete("/titel/{titel_id}")
-async def loeschen_und_sperren(titel_id: str) -> Geloescht:
-    """Titel aus der Sammlung nehmen, seine Dateien in den Papierkorb und den Titel auf die Sperrliste."""
+async def titel_loeschen(titel_id: str) -> Geloescht:
+    """Titel aus der Sammlung nehmen, seine Dateien in den Papierkorb (ohne Sperre); frühere Sperren bleiben zurücknehmbar."""
     try:
-        return Geloescht(pfade=await uebernahme.loeschen_und_sperren(titel_id))
+        return Geloescht(pfade=await uebernahme.titel_loeschen(titel_id))
     except MusikFehler as f:
         raise _fehler(f) from f
 

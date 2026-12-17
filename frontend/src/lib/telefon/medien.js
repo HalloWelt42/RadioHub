@@ -27,7 +27,7 @@ export function beschreibung(appState) {
   }
   const a = appState.currentRecording;
   if (a) {
-    const logo = a.station_uuid ? senderquelle.logoAdresse(a.station_uuid, '') : null;
+    const logo = a.station_uuid ? senderquelle.logoAdresse(a.station_uuid, '') : a.bild || null;
     return { title: a.name || a.station_name || '', artist: a.name === a.station_name ? '' : a.station_name || '', album: 'RadioHub',
              bild: logo, artwork: bild(logo ?? APPBILD), folge: false, spulbar: true, reihe: true };
   }

@@ -5,7 +5,7 @@
   import { t } from "../../../lib/i18n.svelte.js";
   import { musikquelle, type Liste, type Titel } from "../../../lib/musik/quelle";
   import { alsNaechstes } from "../../../lib/musik/spielen.svelte";
-  import { favoritUmschalten, loeschenUndSperren, loeschvorschau, zurListe } from "../../../lib/musik/titelaktionen";
+  import { favoritUmschalten, titelLoeschen, loeschvorschau, zurListe } from "../../../lib/musik/titelaktionen";
   import Cover from "../../musik/Cover.svelte";
 
   /** so lange hält man, bis gelöscht wird */
@@ -44,7 +44,7 @@
 
   async function loeschen() {
     beschaeftigt = true;
-    if (await loeschenUndSperren(x)) onzu();
+    if (await titelLoeschen(x)) onzu();
     beschaeftigt = false;
     anteil = 0;
   }
@@ -79,7 +79,7 @@
               onpointerdown={haltenBeginnen} onpointerup={haltenEnde} onpointerleave={haltenEnde} onpointercancel={haltenEnde}
               onkeydown={(e) => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); haltenBeginnen(); } }}
               onkeyup={haltenEnde} oncontextmenu={(e) => e.preventDefault()}>
-        <i class="fa-solid fa-ban"></i>
+        <i class="fa-solid fa-trash-can"></i>
         <span><b>{t("musik.langeDruecken")}</b><small>{hinweis}</small></span>
         <span class="fuellung" style:width="{anteil * 100}%"></span>
       </button>

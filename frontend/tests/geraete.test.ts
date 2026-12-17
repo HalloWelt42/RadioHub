@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { kompakt, paketJetzt, zustandJetzt } from "../src/spieler/geraetepaket";
+import { kompakt, musikPaket, MUSIK_NACHHER, MUSIK_VORHER, paketJetzt, zustandJetzt } from "../src/spieler/geraetepaket";
 import type { AppZustand } from "../src/spieler/app";
 
 const stand = (teil: Partial<AppZustand>): AppZustand => ({ isPlaying: true, isPaused: false, currentStation: null, currentEpisode: null,
@@ -18,5 +18,18 @@ describe("Übergabe im Radio (RAD-18)", () => {
     expect(paketJetzt(sender, 99)).toEqual({ art: "sender", sender: { uuid: "u1", name: "MANGORADIO" }, stelle: 0 });
     expect(zustandJetzt(stand({ isPlaying: false, currentStation: { uuid: "u1", name: "M" } }))).toBeNull();
     expect(paketJetzt(stand({ isPlaying: false }))).toBeNull();
+  });
+  it("Musik meldet sich als Musik und nimmt einen Ausschnitt ihrer Reihe mit (RAD-182)", () => {
+    const reihe = Array.from({ length: 1000 }, (_, i) => ({ path: `musik:${i}`, name: `T${i}`, station_name: "K", duration: 200, playUrl: `u${i}`,
+      source: "musik", quellePfad: "/musik/kuenstler/k", album_id: "a" }));
+    const s = stand({ currentRecording: reihe[300] as never, recordingPlaylist: reihe as never });
+    expect(zustandJetzt(s)).toMatchObject({ art: "musik", titel: "T300", untertitel: "K" });
+    const p = paketJetzt(s, 42)!;
+    expect(p.art).toBe("musik");
+    expect(p.musik!.titel).toHaveLength(MUSIK_VORHER + 1 + MUSIK_NACHHER);
+    expect(p.musik!.titel[p.musik!.aktuell]).toEqual({ path: "musik:300", name: "T300", station_name: "K", duration: 200, quellePfad: "/musik/kuenstler/k", album_id: "a" });
+    expect(p.stelle).toBe(42);
+    expect(musikPaket(reihe.slice(0, 3), reihe[0]).musik).toMatchObject({ aktuell: 0 });
+    expect(musikPaket([], reihe[5]).musik!.titel.map((t) => t.path)).toEqual(["musik:5"]);
   });
 });

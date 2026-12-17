@@ -136,9 +136,9 @@ async def uebernehmen(datei: Path, dateiname: str = "", ordner: tuple[str, ...] 
                     meldung="Neuer Titel" if neu else "Weitere Fassung eines vorhandenen Titels")
 
 
-async def loeschen_und_sperren(titel_id: str) -> list[str]:
-    """Titel sperren und seine Dateien in den Papierkorb der Ablage legen; liefert die Pfade."""
-    pfade = await asyncio.to_thread(bestand.sperren, titel_id)
+async def titel_loeschen(titel_id: str) -> list[str]:
+    """Titel aus der Sammlung nehmen und seine Dateien in den Papierkorb der Ablage legen; liefert die Pfade."""
+    pfade = await asyncio.to_thread(bestand.titel_entfernen, titel_id)
     for pfad in pfade:
         await ablage().loeschen(pfad)
     return pfade

@@ -11,6 +11,7 @@ from typing import Optional
 from ...database import db_session
 from .modell import (Album, AlbumMitTiteln, Doppel, Fassung, Kuenstler, KuenstlerSeite, Liste, ListeMitTiteln, OffeneZuordnung,
                      Schreibweise, Sperre, Stand, Titel)
+from .kodierung import reparieren
 from .schluessel import schluessel, sortname, sperrschluessel, titelschluessel
 
 #: Ein Titel gleichen Namens beim selben Künstler gilt als derselbe, wenn die Längen höchstens so weit auseinander liegen
@@ -317,6 +318,46 @@ def _aufraeumen(conn: sqlite3.Connection) -> None:
                     AND id NOT IN (SELECT kuenstler_id FROM musik_schreibweise WHERE herkunft = 'hand')""")
 
 
+def namen_reparieren() -> int:
+    """Namen mit falsch gelesenen Zeichen (kodierung.reparieren) in Künstlern, Schreibweisen, Alben und Titeln richten;
+    liefert, wie viele Einträge sich geändert haben. Wird eine Schreibweise dabei zu einer schon bekannten, gehen ihre
+    Titel und Alben zu deren Künstler, so wie es eine neue Übernahme täte. Ändert nichts, wenn alles stimmt."""
+    geaendert = 0
+    with db_session() as conn:
+        for zeile in conn.execute("SELECT schluessel, text, kuenstler_id FROM musik_schreibweise").fetchall():
+            text = reparieren(zeile["text"])
+            if text == zeile["text"]:
+                continue
+            geaendert += 1
+            neu = schluessel(text)
+            da = conn.execute("SELECT kuenstler_id FROM musik_schreibweise WHERE schluessel = ?", (neu,)).fetchone()
+            if da and neu != zeile["schluessel"]:
+                conn.execute("UPDATE musik_titel SET schreibweise = ?, kuenstler_id = ? WHERE schreibweise = ?",
+                             (neu, da[0], zeile["schluessel"]))
+                conn.execute("UPDATE musik_album SET schreibweise = ?, kuenstler_id = ? WHERE schreibweise = ?",
+                             (neu, da[0], zeile["schluessel"]))
+                conn.execute("DELETE FROM musik_schreibweise WHERE schluessel = ?", (zeile["schluessel"],))
+            else:
+                conn.execute("UPDATE musik_schreibweise SET schluessel = ?, text = ? WHERE schluessel = ?", (neu, text, zeile["schluessel"]))
+                conn.execute("UPDATE musik_titel SET schreibweise = ? WHERE schreibweise = ?", (neu, zeile["schluessel"]))
+                conn.execute("UPDATE musik_album SET schreibweise = ? WHERE schreibweise = ?", (neu, zeile["schluessel"]))
+        for k in conn.execute("SELECT id, name FROM musik_kuenstler").fetchall():
+            if (name := reparieren(k["name"])) != k["name"]:
+                geaendert += 1
+                conn.execute("UPDATE musik_kuenstler SET name = ?, sortname = ? WHERE id = ?", (name, sortname(name), k["id"]))
+        for a in conn.execute("SELECT id, titel FROM musik_album").fetchall():
+            if (titel := reparieren(a["titel"])) != a["titel"]:
+                geaendert += 1
+                conn.execute("UPDATE musik_album SET titel = ?, schluessel = ? WHERE id = ?", (titel, schluessel(titel), a["id"]))
+        for t in conn.execute("SELECT id, titel FROM musik_titel").fetchall():
+            if (titel := reparieren(t["titel"])) != t["titel"]:
+                geaendert += 1
+                conn.execute("UPDATE musik_titel SET titel = ?, schluessel = ? WHERE id = ?", (titel, titelschluessel(titel), t["id"]))
+        if geaendert:
+            _aufraeumen(conn)
+    return geaendert
+
+
 def zuordnen(text: str, kuenstler_id: Optional[str]) -> KuenstlerSeite:
     """Eine Schreibweise von Hand einem Künstler geben (ohne Künstler: einem neuen, der so heißt). Alle Titel und Alben,
     die unter ihr kamen, ziehen mit; gleichnamige Alben werden eins. Gilt für alles, was künftig so geschrieben kommt."""
@@ -351,23 +392,15 @@ def zuordnen(text: str, kuenstler_id: Optional[str]) -> KuenstlerSeite:
     return kuenstler_seite(kuenstler_id)
 
 
-def sperren(titel_id: str) -> list[str]:
-    """Titel aus der Sammlung nehmen und auf die Sperrliste setzen (nach Namen und je Datei); liefert die Pfade seiner
-    Fassungen, die danach in den Papierkorb der Ablage gehen."""
+def titel_entfernen(titel_id: str) -> list[str]:
+    """Titel aus der Sammlung nehmen; liefert die Pfade seiner Fassungen, die danach in den Papierkorb der Ablage gehen.
+    Gesperrt wird dabei nicht mehr (Nutzer 17.12.2026); frühere Sperren gelten weiter, bis man sie zurücknimmt."""
     with db_session() as conn:
         t = conn.execute("""SELECT t.titel, k.name FROM musik_titel t JOIN musik_kuenstler k ON k.id = t.kuenstler_id
                             WHERE t.id = ?""", (titel_id,)).fetchone()
         if t is None:
             raise MusikFehler("Titel nicht gefunden", 404)
-        fass = conn.execute("SELECT pfad, pruefsumme FROM musik_fassung WHERE titel_id = ?", (titel_id,)).fetchall()
-        sch = sperrschluessel(t["name"], t["titel"])
-        da = conn.execute("SELECT id FROM musik_sperre WHERE schluessel = ?", (sch,)).fetchone()
-        sid = da[0] if da else _neu()
-        if not da:
-            conn.execute("INSERT INTO musik_sperre (id, kuenstler, titel, schluessel) VALUES (?, ?, ?, ?)",
-                         (sid, t["name"], t["titel"], sch))
-        conn.executemany("INSERT OR IGNORE INTO musik_sperrsumme (pruefsumme, sperre_id) VALUES (?, ?)",
-                         [(f["pruefsumme"], sid) for f in fass])
+        fass = conn.execute("SELECT pfad FROM musik_fassung WHERE titel_id = ?", (titel_id,)).fetchall()
         conn.execute("DELETE FROM musik_titel WHERE id = ?", (titel_id,))
         _aufraeumen(conn)
     return [f["pfad"] for f in fass]

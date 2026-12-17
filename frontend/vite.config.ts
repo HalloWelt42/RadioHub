@@ -119,7 +119,7 @@ export default defineConfig(({ mode }) => ({
     port: ZIEL(mode) === "web" ? 5190 : 5180,
     strictPort: true,
     proxy: {
-      "/api": { target: BACKEND, changeOrigin: false },
+      "/api": { target: BACKEND, changeOrigin: false, ws: true },   // ws: Geräteübergabe (RAD-18) auch in der Entwicklung
       "/health": { target: BACKEND, changeOrigin: false },
     },
   },

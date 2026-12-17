@@ -22,9 +22,9 @@ export const favoritUmschalten = (x: Titel) => ausfuehren(() => musikquelle.favo
 export const zurListe = (x: Titel, l: Liste) =>
   ausfuehren(() => musikquelle.listeErweitern(l.id, [x.id]), t("musik.inListe", { name: l.name }));
 
-/** löscht alle Fassungen (in den Papierkorb der Kellerwolke) und setzt den Titel auf die Sperrliste */
-export const loeschenUndSperren = (x: Titel) =>
-  ausfuehren(() => musikquelle.loeschenUndSperren(x.id), t("musik.geloescht", { titel: x.titel }));
+/** nimmt den Titel aus der Sammlung, alle Fassungen gehen in den Papierkorb der Kellerwolke (ohne Sperre, Nutzer 17.12.2026) */
+export const titelLoeschen = (x: Titel) =>
+  ausfuehren(() => musikquelle.titelLoeschen(x.id), t("musik.geloescht", { titel: x.titel }));
 
 /** Hinweis vor dem Löschen: welche Dateien in den Papierkorb gehen */
 export async function loeschvorschau(x: Titel): Promise<string> {

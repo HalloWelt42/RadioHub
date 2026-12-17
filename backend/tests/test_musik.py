@@ -102,18 +102,14 @@ def test_zuordnen_nimmt_titel_mit_und_gilt_kuenftig(client, tmp_path):
     assert client.get(f"/api/musik/kuenstler/{dm['id']}").json()["titelzahl"] == 3 and neu["pfad"].startswith("Musik/Depeche Mode/Einzeltitel/")
 
 
-def test_loeschen_sperrt_und_legt_in_den_papierkorb(client, speicher, tmp_path):
+def test_loeschen_legt_in_den_papierkorb_ohne_sperre(client, speicher, tmp_path):
     datei = _ton(tmp_path / "a.mp3", kuenstler="Hamidshax", titel="About You")
     t = _hoch(client, datei)
     pfade = client.delete(f"/api/musik/titel/{t['titel_id']}").json()["pfade"]
     assert pfade == [t["pfad"]]
     assert client.get("/api/musik/stand").json()["titel"] == 0
-    assert _hoch(client, datei)["art"] == "abgelehnt"
-    anders = _hoch(client, _ton(tmp_path / "b.flac", kuenstler="hamidshax", titel="About you", flac=True))
-    assert anders["art"] == "abgelehnt"                                          # nach Namen gesperrt, auch als andere Datei
-    sperre = client.get("/api/musik/sperren").json()[0]
-    assert client.delete(f"/api/musik/sperren/{sperre['id']}").status_code == 200
-    assert _hoch(client, datei)["art"] == "neu"
+    assert client.get("/api/musik/sperren").json() == []
+    assert _hoch(client, datei)["art"] == "neu"                                  # kommt wieder, wenn man ihn neu übernimmt
 
 
 def test_listen(client, tmp_path):
@@ -224,3 +220,22 @@ def test_gleichzeitig_derselbe_titel_wird_ein_titel(speicher, tmp_path):
     x, y = asyncio.run(beide())
     assert {x.art, y.art} == {"neu", "fassung"} and x.titel_id == y.titel_id
     assert x.pfad != y.pfad
+
+
+def test_falsch_gelesene_zeichen_werden_gerichtet(client, tmp_path):
+    from app.services.musik import bestand
+    from app.services.musik.kodierung import reparieren
+    assert reparieren("ÎÚ¶à.ÁÖµÇ±´¸ñ(Udo Lindenberg)") == "乌多.林登贝格(Udo Lindenberg)"
+    assert reparieren("Ëþäè Èíâàëèäû") == "Люди Инвалиды" and reparieren("Die LÃ¶cher") == "Die Löcher"
+    for echt in ("Größenwahn", "Chaos Total²³", "Böörti Böörti", "Motörhead", "Sigur Rós", "Daß Öl"):
+        assert reparieren(echt) == echt
+    neu = _hoch(client, _ton(tmp_path / "a.mp3", kuenstler="Ëþäè", titel="Die LÃ¶cher"))       # beim Übernehmen
+    assert neu["pfad"] == "Musik/Люди/Einzeltitel/Die Löcher.mp3"
+    _hoch(client, _ton(tmp_path / "b.mp3", kuenstler="Ultra", titel="Eins", frequenz=500))
+    with db_session() as conn:                                                                # schon Übernommenes
+        conn.execute("UPDATE musik_kuenstler SET name = 'Ultraçâóê' WHERE name = 'Ultra'")
+        conn.execute("UPDATE musik_titel SET titel = 'SÃ¼ndige' WHERE titel = 'Eins'")
+    assert bestand.namen_reparieren() == 2 and bestand.namen_reparieren() == 0
+    namen = {k["name"] for k in client.get("/api/musik/kuenstler").json()}
+    assert namen == {"Люди", "Ultraзвук"}
+    assert [t["titel"] for t in client.get("/api/musik/titel", params={"suche": "sündige"}).json()] == ["Sündige"]

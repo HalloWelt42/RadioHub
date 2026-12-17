@@ -12,6 +12,7 @@ import { t } from "../lib/i18n.svelte.js";
 import { tonelement } from "./tonelement";
 import { lautstaerke, spielenOderPause, zurQuelle } from "./aktionen";
 import { beschreibung } from "../lib/telefon/medien.js";
+import { reiheUebernehmen } from "../lib/musik/spielen.svelte";
 import { wunsch } from "../lib/telefon/verbindung.svelte.js";
 
 export { kompakt, paketJetzt, zustandJetzt, type Fernaktion, type Quellart, type RadioPaket, type RadioZustand } from "./geraetepaket";
@@ -32,6 +33,7 @@ export function paketSpielen(p: RadioPaket): void {
   if (p.art === "sender" && p.sender) void actions.playStation(p.sender);
   else if (p.art === "folge" && p.folge) void engine.playPodcast({ ...p.folge, resume_position: p.stelle }, p.podcast ?? null);
   else if (p.art === "aufnahme" && p.aufnahme) void aufnahmeSpielen(p.aufnahme as unknown as Spieleintrag, p.stelle);
+  else if (p.art === "musik" && p.musik) reiheUebernehmen(p.musik.titel, p.musik.aktuell, p.stelle);
 }
 
 /** Was ein anderes Gerät hier auslöst (RAD-96), mit denselben Wegen wie die Tasten. Eine laufende Aufnahme bleibt
@@ -82,7 +84,8 @@ export function folgewegSetzen(weg: Folgeweg): () => void {
 }
 
 const spieltSchon = (p: RadioPaket): boolean => (p.art === "sender" ? app.currentStation?.uuid === p.sender?.uuid
-  : p.art === "folge" ? app.currentEpisode?.id === p.folge?.id : app.currentRecording?.path === p.aufnahme?.path);
+  : p.art === "folge" ? app.currentEpisode?.id === p.folge?.id
+  : p.art === "musik" ? app.currentRecording?.path === p.musik?.titel[p.musik.aktuell]?.path : app.currentRecording?.path === p.aufnahme?.path);
 
 /** sobald das Paket hier wirklich spielt (der Wechsel beendet erst das Bisherige), folgt die Ansicht */
 function ansichtFolgt(p: RadioPaket, versuche = 50): void {

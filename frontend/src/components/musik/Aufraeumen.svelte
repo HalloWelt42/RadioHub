@@ -1,6 +1,6 @@
 <script lang="ts">
   // Aufräumen (RAD-182, Entwurf 01 Bild 4): Titel mit mehreren Fassungen; die beste bleibt, schwächere gehen nach
-  // Rückfrage in den Papierkorb der Kellerwolke (ohne Sperre). Darunter die Sperrliste mit Zurücknehmen.
+  // Rückfrage in den Papierkorb der Kellerwolke (ohne Sperre). Darunter frühere Sperren zum Zurücknehmen.
   import { Rueckfrage } from "appkern-oberflaeche";
   import { actions } from "../../lib/store.svelte.js";
   import { t } from "../../lib/i18n.svelte.js";
@@ -67,8 +67,8 @@
     </div>
   {/each}
 
-  <div class="mu-abschnitt" style="margin-top:18px"><h3>{t("musik.sperrliste")}</h3><span>{t("musik.sperrlisteHilfe")}</span></div>
-  {#if !sperren.length}<div class="mu-hinweis">{t("musik.sperrlisteLeer")}</div>{/if}
+  <!-- Löschen sperrt nicht mehr (17.12.2026): die Sperrliste erscheint nur, solange frühere Sperren zum Zurücknehmen da sind -->
+  {#if sperren.length}<div class="mu-abschnitt" style="margin-top:18px"><h3>{t("musik.sperrliste")}</h3><span>{t("musik.sperrlisteHilfe")}</span></div>{/if}
   {#each sperren as s (s.id)}
     <div class="mu-sperre"><span><b>{s.titel}</b> · {s.kuenstler}</span><span>{new Date(s.gesperrt_am.replace(" ", "T") + "Z").toLocaleDateString()}</span>
       <button type="button" class="rund" title={t("musik.zuruecknehmen")} aria-label={t("musik.zuruecknehmen")} onclick={() => zuruecknehmen(s)}><i class="fa-solid fa-rotate-left"></i></button></div>

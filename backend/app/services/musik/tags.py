@@ -6,6 +6,7 @@ import json
 import re
 from pathlib import Path
 
+from .kodierung import reparieren
 from .modell import Angaben
 
 #: Formate ohne Verlust; alles andere zählt nach Datenrate
@@ -40,6 +41,9 @@ def deuten(probe: dict, dateiname: str = "", ordner: tuple[str, ...] = ()) -> An
     form = probe.get("format", {})
     tags = {k.lower(): v for k, v in (form.get("tags") or {}).items()}
     tags |= {k.lower(): v for k, v in (ton.get("tags") or {}).items() if k.lower() not in tags}
+    # falsch gelesene Zeichen (alte Kodierungen) in Angaben, Dateiname und Ordnern richten
+    tags = {k: reparieren(v) if isinstance(v, str) else v for k, v in tags.items()}
+    dateiname, ordner = reparieren(dateiname), tuple(reparieren(o) for o in ordner)
     codec = ton.get("codec_name", "")
     verlustfrei = codec in VERLUSTFREI
     bits = _zahl(ton.get("bits_per_raw_sample")) or _zahl(ton.get("bits_per_sample")) or None

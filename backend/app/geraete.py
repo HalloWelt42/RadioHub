@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from appkern.uebergabe import Vermittler
 
-Quellart = Literal["sender", "folge", "aufnahme"]
+Quellart = Literal["sender", "folge", "aufnahme", "musik"]
 
 
 class RadioZustand(BaseModel):
@@ -45,12 +45,29 @@ class AufnahmeVerweis(_Verweis):
     playUrl: str = Field(min_length=1, max_length=2000)
 
 
+class MusikTitelVerweis(_Verweis):
+    path: str = Field(min_length=1, max_length=200)
+
+
+class MusikVerweis(BaseModel):
+    """Ausschnitt der Spielreihe um den laufenden Musiktitel (RAD-182); die Ton-Adressen bildet das empfangende Gerät"""
+    titel: list[MusikTitelVerweis] = Field(min_length=1, max_length=501)
+    aktuell: int = Field(0, ge=0)
+
+    @model_validator(mode="after")
+    def _aktuell_in_reihe(self) -> "MusikVerweis":
+        if self.aktuell >= len(self.titel):
+            raise ValueError("aktuell liegt hinter der Reihe")
+        return self
+
+
 class RadioPaket(BaseModel):
     art: Quellart
     sender: Optional[SenderVerweis] = None
     folge: Optional[FolgeVerweis] = None
     podcast: Optional[_Verweis] = None
     aufnahme: Optional[AufnahmeVerweis] = None
+    musik: Optional[MusikVerweis] = None
     stelle: float = Field(0, ge=0)
 
     @model_validator(mode="after")

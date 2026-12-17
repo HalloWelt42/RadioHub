@@ -6,7 +6,7 @@
   import { t } from "../../lib/i18n.svelte.js";
   import { musikquelle, type Liste } from "../../lib/musik/quelle";
   import { alsNaechstes } from "../../lib/musik/spielen.svelte";
-  import { favoritUmschalten, loeschenUndSperren, loeschvorschau, zurListe } from "../../lib/musik/titelaktionen";
+  import { favoritUmschalten, titelLoeschen, loeschvorschau, zurListe } from "../../lib/musik/titelaktionen";
   import { musik } from "../../lib/musik/zustand.svelte";
 
   const m = $derived(musik.menue!);
@@ -53,7 +53,7 @@
 
   async function loeschenJa() {
     beschaeftigt = true;
-    await loeschenUndSperren(m.titel);
+    await titelLoeschen(m.titel);
     beschaeftigt = false;
     zu();
   }
@@ -76,6 +76,6 @@
       {/each}
     {/if}
     <div class="trenner"></div>
-    <button type="button" role="menuitem" class="gefahr" onclick={loeschenFragen}><i class="fa-solid fa-ban"></i>{t("musik.loeschenUndSperren")}</button>
+    <button type="button" role="menuitem" class="gefahr" onclick={loeschenFragen}><i class="fa-solid fa-trash-can"></i>{t("musik.titelLoeschen")}</button>
   {/if}
 </div>
