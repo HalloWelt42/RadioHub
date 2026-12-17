@@ -45,6 +45,8 @@
 
   const stand = $derived(standVon(folge));
   const kapitel = $derived(kapitelBei(folge));
+  // Zeitspalte so breit wie die längste Zeit ("16:49:51" braucht mehr als "4:59"), damit nichts in den Titel läuft (RAD-187)
+  const zeitbreite = $derived(Math.max(4, ...folge.kapitel.map((k) => stelleText(k.start).length)));
   /** Eigenschaften der Art des Abos (RAD-181): Hörspiele ohne Werbetasten, Verweis unter ihrem Menüpunkt */
   const art = $derived(ARTEN[abo?.art ?? "podcast"]);
   const gehoert = $derived(stand.art === "gehoert");
@@ -138,7 +140,7 @@
           <!-- Kapitel als Sprungmarken (RAD-181): ein Klick hört ab dem Kapitel -->
           <section class="rh-kapitel" aria-label={t("podcastAnsicht.hoerspiel.kapitelListe")}>
             <h4>{t("podcastAnsicht.hoerspiel.kapitelListe")}</h4>
-            <ol>
+            <ol style:--zeitbreite="{zeitbreite}ch">
               {#each folge.kapitel as k, i (i)}
                 <li><button type="button" class:hier={kapitel?.nummer === i + 1 && stand.art === "laeuft"} onclick={() => onanhoeren(k.start)}>
                   <span class="zeit">{stelleText(k.start)}</span><span>{k.titel}</span></button></li>

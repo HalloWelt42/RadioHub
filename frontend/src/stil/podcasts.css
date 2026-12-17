@@ -224,8 +224,9 @@ button.rh-abo-oeffnen:hover { color: var(--text); }
 .rh-fehler { color: var(--rot, var(--text)); }
 /* Kapitel einer Folge als Sprungmarken (RAD-181) */
 .rh-kapitel h4 { margin: 8px 0 4px; font-size: var(--klein); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
-.rh-kapitel ol { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 2px 12px; }
-.rh-kapitel button { inline-size: 100%; display: grid; grid-template-columns: 5.5ch minmax(0, 1fr); gap: 8px; padding: 4px 6px; border: 0; border-radius: var(--r1);
+/* Eine Liste untereinander (RAD-187): Zeiten in einer Flucht, Titel in voller Breite */
+.rh-kapitel ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 1px; }
+.rh-kapitel button { inline-size: 100%; display: grid; grid-template-columns: var(--zeitbreite, 5ch) minmax(0, 1fr); gap: 12px; padding: 4px 6px; border: 0; border-radius: var(--r1);
   background: transparent; color: var(--text-2); text-align: start; cursor: pointer; font: inherit; }
 .rh-kapitel button span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rh-kapitel button:hover { color: var(--text); background: var(--mulde); }
