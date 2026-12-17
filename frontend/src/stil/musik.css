@@ -16,8 +16,6 @@
 .mu-unter .segment button i { margin-right: 6px; }
 .mu-qual { display: inline-flex; align-items: center; gap: 6px; font-size: .82em; font-weight: 600; letter-spacing: .03em;
   padding: 2px 8px; border-radius: 3px; background: var(--rh-mulde, rgba(0,0,0,.35)); color: var(--text-2); white-space: nowrap; }
-.mu-qual::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--farbe, var(--led-gruen)); box-shadow: 0 0 6px var(--farbe, var(--led-gruen)); }
-.mu-qual.flac { --farbe: var(--led-gruen); } .mu-qual.mp3hoch { --farbe: var(--led-bernstein); } .mu-qual.mp3tief { --farbe: var(--text-3); }   /* kein Rot: wenig kbit ist kein Fehler */
 .mu-kopf { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 6px 0 10px; }
 .mu-collage { width: 88px; height: 88px; display: grid; grid-template-columns: 1fr 1fr; border-radius: 4px; overflow: hidden; box-shadow: var(--rh-schatten); }
 .mu-collage.einzeln { grid-template-columns: 1fr; }

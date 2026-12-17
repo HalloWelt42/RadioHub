@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Güte der besten Fassung mit LED: grün verlustfrei, bernstein ab 256 kbit, darunter grau (Rot hieße Fehler)
+  // Güte der besten Fassung als Text (Format und Auflösung), ohne Leuchtpunkt (Nutzer 17.12.2026)
   import { t } from "../../lib/i18n.svelte.js";
   import { guetenArt } from "../../lib/musik/quelle";
 

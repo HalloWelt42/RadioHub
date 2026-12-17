@@ -291,10 +291,10 @@ lange drücken. Gesperrt wird dabei nicht mehr (seit 17.12.2026); frühere Sperr
 Listen stehen in jeder Listenübersicht oben, getönt und mit eigenem Symbol, und füllen sich selbst: Zuletzt gehört und
 Meistgehört (je 50), Favoriten und Zufall (50 Titel, die "Zufall" oder "Neu würfeln" frisch zieht,
 `POST /api/musik/listen/magisch-zufall/wuerfeln`). Von Hand nehmen sie keine Titel auf und lassen sich nicht löschen.
-An jeder Titelzeile stehen bei genug Breite Als Nächstes und Favorit direkt, Listen und Löschen im Menü; in einer eigenen Liste nimmt das X den Titel nur aus der Liste (`DELETE /api/musik/listen/<id>/titel/<stelle>`), dort löscht das Menü nichts. Titel und ganze Alben zieht man am Rechner aus der Sammlung auf eine eigene Liste rechts; beim Ziehen leuchten alle Ziele auf, das unter
+An jeder Titelzeile stehen bei genug Breite Als Nächstes und Favorit direkt, Listen und Löschen im Menü; in einer eigenen Liste nimmt das X den Titel nur aus der Liste (`DELETE /api/musik/listen/<id>/titel/<stelle>`), Löschen im Menü nimmt den Titel ganz aus der Sammlung. Titel und ganze Alben zieht man am Rechner aus der Sammlung auf eine eigene Liste rechts; beim Ziehen leuchten alle Ziele auf, das unter
 dem Zeiger grün. Die Künstlerseite ordnet ihre Titel nach deinem Hören, wie auf den Alben, nach Namen oder in deiner
 eigenen Reihenfolge, die man dort per Ziehen setzt (`PUT /api/musik/kuenstler/<id>/folge`); die Wahl gilt für alle
-Künstler. Die Güte zeigt ein Punkt: grün verlustfrei, bernstein ab 256 kbit, grau darunter. MIDI gehört nicht zur Musik
+Künstler. MIDI gehört nicht zur Musik
 und hat einen eigenen Bereich.
 Eine Folge kann Kapitel als Sprungmarken haben (Spalte `kapitel`, JSON `[{"start": Sekunden, "titel": ...}]`), etwa eine
 aus Kapiteldateien zusammengefügte Hörspielfolge; nachgetragen mit `"kapitel"` in `POST /api/podcasts/<Abo>/folgen`. Die

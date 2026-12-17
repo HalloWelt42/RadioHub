@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Menü an einem Titel (RAD-182, Entwurf 01): als Nächstes, zur Liste, Favorit, löschen (nicht in einer Liste, dort nimmt das X heraus). Löschen zeigt erst,
+  // Menü an einem Titel (RAD-182, Entwurf 01): als Nächstes, zur Liste, Favorit, löschen (auch in einer Liste; aus der Liste nehmen geht dort über das X). Löschen zeigt erst,
   // welche Dateien in den Papierkorb der Kellerwolke gehen, und wartet auf die Bestätigung.
   import { Rueckfrage } from "appkern-oberflaeche";
   import { actions } from "../../lib/store.svelte.js";
@@ -76,9 +76,7 @@
         <button type="button" role="menuitem" onclick={() => { const titel = m.titel; zu(); void zurListe(titel, l); }}><i class="fa-solid fa-list-ul"></i>{l.name}</button>
       {/each}
     {/if}
-    {#if !m.inListe}
     <div class="trenner"></div>
     <button type="button" role="menuitem" class="gefahr" onclick={loeschenFragen}><i class="fa-solid fa-trash-can"></i>{t("musik.titelLoeschen")}</button>
-    {/if}
   {/if}
 </div>

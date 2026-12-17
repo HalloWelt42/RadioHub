@@ -19,5 +19,5 @@
   {#if onentfernen}
     <button type="button" class="rund" title={t("musik.ausListe")} aria-label={t("musik.ausListe")} onclick={onentfernen}><i class="fa-solid fa-xmark"></i></button>
   {/if}
-  <button type="button" class="rund" title={t("musik.mehr")} aria-label={t("musik.mehr")} onclick={(e) => musik.menueOeffnen(x, e, !!onentfernen)}><i class="fa-solid fa-ellipsis"></i></button>
+  <button type="button" class="rund" title={t("musik.mehr")} aria-label={t("musik.mehr")} onclick={(e) => musik.menueOeffnen(x, e)}><i class="fa-solid fa-ellipsis"></i></button>
 </span>
