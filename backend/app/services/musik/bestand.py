@@ -9,9 +9,9 @@ import uuid
 from typing import Optional
 
 from ...database import db_session
-from .modell import (Album, AlbumMitTiteln, Fassung, Kuenstler, KuenstlerSeite, Liste, ListeMitTiteln, Schreibweise,
-                     Sperre, Stand, Titel)
-from .schluessel import schluessel, sortname, sperrschluessel
+from .modell import (Album, AlbumMitTiteln, Doppel, Fassung, Kuenstler, KuenstlerSeite, Liste, ListeMitTiteln, OffeneZuordnung,
+                     Schreibweise, Sperre, Stand, Titel)
+from .schluessel import schluessel, sortname, sperrschluessel, titelschluessel
 
 #: Ein Titel gleichen Namens beim selben Künstler gilt als derselbe, wenn die Längen höchstens so weit auseinander liegen
 DAUER_SPIEL_S = 4.0
@@ -58,8 +58,8 @@ def album_fuer(conn: sqlite3.Connection, titel: str, kuenstler_id: Optional[str]
 
 
 def titel_fuer(conn: sqlite3.Connection, kuenstler_id: str, schreibweise: str, titel: str, dauer_s: float) -> tuple[str, bool]:
-    """(Titel, neu): derselbe Titel, wenn Name und Länge passen, sonst ein neuer."""
-    sch = schluessel(titel)
+    """(Titel, neu): derselbe Titel, wenn Name (ohne Satzzeichen) und Länge passen, sonst ein neuer."""
+    sch = titelschluessel(titel)
     for zeile in conn.execute("SELECT id, dauer_s FROM musik_titel WHERE kuenstler_id = ? AND schluessel = ?",
                               (kuenstler_id, sch)):
         if not dauer_s or not zeile[1] or abs(zeile[1] - dauer_s) <= DAUER_SPIEL_S:
@@ -107,7 +107,9 @@ def gesperrt(conn: sqlite3.Connection, kuenstler: str, titel: str, pruefsumme: s
 _TITEL_SPALTEN = f"""t.id, t.titel, t.kuenstler_id, k.name AS kuenstler, t.dauer_s, t.favorit, t.gespielt,
     (SELECT COUNT(*) FROM musik_fassung f WHERE f.titel_id = t.id) AS fassungen,
     (SELECT f.format || '|' || f.verlustfrei || '|' || COALESCE(f.bits, '') || '|' || COALESCE(f.rate, '') || '|' || COALESCE(f.kbit, '')
-       FROM musik_fassung f WHERE f.titel_id = t.id ORDER BY {BESTE_ZUERST} LIMIT 1) AS beste"""
+       FROM musik_fassung f WHERE f.titel_id = t.id ORDER BY {BESTE_ZUERST} LIMIT 1) AS beste,
+    (SELECT p.album_id FROM musik_albumplatz p LEFT JOIN musik_albumbild b ON b.album_id = p.album_id
+       WHERE p.titel_id = t.id ORDER BY b.album_id IS NULL LIMIT 1) AS album_id"""
 
 
 def _guete(beste: Optional[str]) -> Optional[str]:
@@ -126,11 +128,17 @@ def _titel(zeile: sqlite3.Row) -> Titel:
 
 
 def _album(zeile: sqlite3.Row) -> Album:
-    return Album(**dict(zeile))
+    return Album(**{**dict(zeile), "bild": bool(zeile["bild"])})
 
 
 _ALBUM_SPALTEN = """a.id, a.titel, a.kuenstler_id, k.name AS kuenstler, a.jahr,
-    (SELECT COUNT(*) FROM musik_albumplatz p WHERE p.album_id = a.id) AS titelzahl"""
+    (SELECT COUNT(*) FROM musik_albumplatz p WHERE p.album_id = a.id) AS titelzahl,
+    EXISTS (SELECT 1 FROM musik_albumbild b WHERE b.album_id = a.id) AS bild"""
+_KUENSTLER_SPALTEN = """k.id, k.name,
+    (SELECT COUNT(*) FROM musik_titel t WHERE t.kuenstler_id = k.id) AS titelzahl,
+    (SELECT COUNT(*) FROM musik_album a WHERE a.kuenstler_id = k.id) AS albenzahl,
+    (SELECT a.id FROM musik_album a JOIN musik_albumbild b ON b.album_id = a.id WHERE a.kuenstler_id = k.id
+       ORDER BY a.jahr IS NULL, a.jahr DESC LIMIT 1) AS bild_album_id"""
 
 
 def stand() -> Stand:
@@ -146,9 +154,7 @@ def kuenstler_liste(suche: str = "", grenze: int = 200, ab: int = 0) -> list[Kue
     """Künstler nach Sortiername; mit `suche` nur die, deren Name oder eine Schreibweise sie enthält."""
     such = f"%{schluessel(suche)}%"
     with db_session() as conn:
-        zeilen = conn.execute("""SELECT k.id, k.name,
-                (SELECT COUNT(*) FROM musik_titel t WHERE t.kuenstler_id = k.id) AS titelzahl,
-                (SELECT COUNT(*) FROM musik_album a WHERE a.kuenstler_id = k.id) AS albenzahl
+        zeilen = conn.execute(f"""SELECT {_KUENSTLER_SPALTEN}
             FROM musik_kuenstler k
             WHERE ? = '%%' OR EXISTS (SELECT 1 FROM musik_schreibweise s WHERE s.kuenstler_id = k.id AND s.schluessel LIKE ?)
             ORDER BY k.sortname LIMIT ? OFFSET ?""", (such, such, grenze, ab)).fetchall()
@@ -157,10 +163,7 @@ def kuenstler_liste(suche: str = "", grenze: int = 200, ab: int = 0) -> list[Kue
 
 def kuenstler_seite(kuenstler_id: str, top: int = 30) -> KuenstlerSeite:
     with db_session() as conn:
-        k = conn.execute("""SELECT k.id, k.name,
-                (SELECT COUNT(*) FROM musik_titel t WHERE t.kuenstler_id = k.id) AS titelzahl,
-                (SELECT COUNT(*) FROM musik_album a WHERE a.kuenstler_id = k.id) AS albenzahl
-            FROM musik_kuenstler k WHERE k.id = ?""", (kuenstler_id,)).fetchone()
+        k = conn.execute(f"SELECT {_KUENSTLER_SPALTEN} FROM musik_kuenstler k WHERE k.id = ?", (kuenstler_id,)).fetchone()
         if k is None:
             raise MusikFehler("Künstler nicht gefunden", 404)
         schreib = conn.execute("SELECT text, herkunft FROM musik_schreibweise WHERE kuenstler_id = ? ORDER BY text",
@@ -183,7 +186,108 @@ def album(album_id: str) -> AlbumMitTiteln:
         titel = conn.execute(f"""SELECT {_TITEL_SPALTEN}, p.scheibe, p.nummer FROM musik_albumplatz p
                                  JOIN musik_titel t ON t.id = p.titel_id JOIN musik_kuenstler k ON k.id = t.kuenstler_id
                                  WHERE p.album_id = ? ORDER BY p.scheibe, p.nummer, t.titel""", (album_id,)).fetchall()
-    return AlbumMitTiteln(**_album(a).model_dump(), titel_liste=[_titel(t) for t in titel])
+        auch: dict[str, list[str]] = {}
+        for z in conn.execute("""SELECT p.titel_id, b.titel FROM musik_albumplatz p JOIN musik_album b ON b.id = p.album_id
+                                 WHERE p.album_id <> ? AND p.titel_id IN (SELECT titel_id FROM musik_albumplatz WHERE album_id = ?)
+                                 ORDER BY b.jahr IS NULL, b.jahr, b.titel""", (album_id, album_id)):
+            auch.setdefault(z[0], []).append(z[1])
+    liste_ = [_titel(t) for t in titel]
+    for t in liste_:
+        t.album_id = album_id
+        t.auch_in = auch.get(t.id, [])
+    return AlbumMitTiteln(**_album(a).model_dump(), titel_liste=liste_)
+
+
+def alben(suche: str = "", grenze: int = 200, ab: int = 0) -> list[Album]:
+    """Alle Alben nach Titel; mit `suche` nur die, deren Titel oder Künstler sie enthält."""
+    such = f"%{schluessel(suche)}%"
+    with db_session() as conn:
+        zeilen = conn.execute(f"""SELECT {_ALBUM_SPALTEN} FROM musik_album a LEFT JOIN musik_kuenstler k ON k.id = a.kuenstler_id
+            WHERE ? = '%%' OR a.schluessel LIKE ? OR lower(k.name) LIKE ? ORDER BY a.schluessel LIMIT ? OFFSET ?""",
+                              (such, such, such, grenze, ab)).fetchall()
+    return [_album(z) for z in zeilen]
+
+
+def titel_suche(suche: str = "", grenze: int = 100, ab: int = 0, kuenstler_id: Optional[str] = None) -> list[Titel]:
+    """Titel nach Name, Künstler oder Album, mit `kuenstler_id` nur die eines Künstlers; ohne Suche die zuletzt aufgenommenen."""
+    such = f"%{schluessel(suche)}%"
+    with db_session() as conn:
+        zeilen = conn.execute(f"""SELECT {_TITEL_SPALTEN} FROM musik_titel t JOIN musik_kuenstler k ON k.id = t.kuenstler_id
+            WHERE (? IS NULL OR t.kuenstler_id = ?) AND (? = '%%' OR t.schluessel LIKE ? OR t.schreibweise LIKE ? OR lower(k.name) LIKE ?
+               OR EXISTS (SELECT 1 FROM musik_albumplatz p JOIN musik_album a ON a.id = p.album_id WHERE p.titel_id = t.id AND a.schluessel LIKE ?))
+            ORDER BY CASE WHEN ? = '%%' THEN t.angelegt END DESC, k.sortname, t.titel LIMIT ? OFFSET ?""",
+                              (kuenstler_id, kuenstler_id, such, f"%{titelschluessel(suche)}%", such, such, such, such, grenze, ab)).fetchall()
+    return [_titel(z) for z in zeilen]
+
+
+def zuletzt(grenze: int = 8) -> list[Titel]:
+    with db_session() as conn:
+        zeilen = conn.execute(f"""SELECT {_TITEL_SPALTEN} FROM musik_titel t JOIN musik_kuenstler k ON k.id = t.kuenstler_id
+                                  WHERE t.zuletzt_gespielt IS NOT NULL ORDER BY t.zuletzt_gespielt DESC LIMIT ?""", (grenze,)).fetchall()
+    return [_titel(z) for z in zeilen]
+
+
+def albumbild(album_id: str) -> tuple[bytes, str] | None:
+    with db_session() as conn:
+        z = conn.execute("SELECT inhalt, typ FROM musik_albumbild WHERE album_id = ?", (album_id,)).fetchone()
+    return (z[0], z[1]) if z else None
+
+
+def albumbild_setzen(album_id: str, inhalt: bytes, typ: str, nur_wenn_leer: bool = False) -> bool:
+    """Cover eines Albums; mit `nur_wenn_leer` nur, wenn es noch keins hat (Cover aus der Datei). True: gesetzt."""
+    with db_session() as conn:
+        if conn.execute("SELECT 1 FROM musik_album WHERE id = ?", (album_id,)).fetchone() is None:
+            raise MusikFehler("Album nicht gefunden", 404)
+        if nur_wenn_leer:
+            return conn.execute("INSERT OR IGNORE INTO musik_albumbild (album_id, inhalt, typ) VALUES (?, ?, ?)",
+                                (album_id, inhalt, typ)).rowcount > 0
+        conn.execute("""INSERT INTO musik_albumbild (album_id, inhalt, typ) VALUES (?, ?, ?) ON CONFLICT(album_id)
+                        DO UPDATE SET inhalt = excluded.inhalt, typ = excluded.typ, geaendert_am = CURRENT_TIMESTAMP""",
+                     (album_id, inhalt, typ))
+        return True
+
+
+def offene_zuordnungen() -> list[OffeneZuordnung]:
+    """Schreibweisen, die die App von selbst angelegt hat und die nach einem anderen Künstler aussehen: der eigene
+    Künstler hat nur diese eine Schreibweise, und der Name eines anderen Künstlers steckt darin ("Depeche Mode - Topic",
+    "DJ Antonio vs Depeche Mode"). Vorschlag ist der längste solche Name. Was von Hand zugeordnet ist, ist erledigt."""
+    with db_session() as conn:
+        namen = [(z[0], z[1], schluessel(z[1])) for z in conn.execute("SELECT id, name FROM musik_kuenstler")]
+        kandidaten = conn.execute("""SELECT s.schluessel, s.text, s.kuenstler_id,
+                (SELECT COUNT(*) FROM musik_titel t WHERE t.schreibweise = s.schluessel) AS titelzahl,
+                (SELECT t.titel FROM musik_titel t WHERE t.schreibweise = s.schluessel LIMIT 1) AS beispiel
+            FROM musik_schreibweise s WHERE s.herkunft = 'auto'
+              AND (SELECT COUNT(*) FROM musik_schreibweise x WHERE x.kuenstler_id = s.kuenstler_id) = 1""").fetchall()
+    offen = []
+    for k in kandidaten:
+        passend = [(len(sch), kid, name) for kid, name, sch in namen
+                   if kid != k["kuenstler_id"] and len(sch) >= 3 and sch != k["schluessel"] and sch in k["schluessel"]]
+        if passend:
+            _, vid, vname = max(passend)
+            offen.append(OffeneZuordnung(text=k["text"], kuenstler_id=k["kuenstler_id"], titelzahl=k["titelzahl"],
+                                         beispiel=k["beispiel"] or "", vorschlag_id=vid, vorschlag=vname))
+    return sorted(offen, key=lambda o: o.text.casefold())
+
+
+def doppel(grenze: int = 100) -> list[Doppel]:
+    """Titel mit mehr als einer Fassung, die mit den meisten Fassungen zuerst."""
+    with db_session() as conn:
+        zeilen = conn.execute(f"""SELECT {_TITEL_SPALTEN} FROM musik_titel t JOIN musik_kuenstler k ON k.id = t.kuenstler_id
+                                  WHERE (SELECT COUNT(*) FROM musik_fassung f WHERE f.titel_id = t.id) > 1
+                                  ORDER BY fassungen DESC, k.sortname, t.titel LIMIT ?""", (grenze,)).fetchall()
+    return [Doppel(titel=_titel(z), fassungen=fassungen(z["id"])) for z in zeilen]
+
+
+def fassung_entfernen(fassung_id: str) -> str:
+    """Eine schwächere Fassung aus der Sammlung nehmen (ohne Sperre); die letzte eines Titels bleibt. Liefert den Pfad."""
+    with db_session() as conn:
+        z = conn.execute("SELECT titel_id, pfad FROM musik_fassung WHERE id = ?", (fassung_id,)).fetchone()
+        if z is None:
+            raise MusikFehler("Fassung nicht gefunden", 404)
+        if conn.execute("SELECT COUNT(*) FROM musik_fassung WHERE titel_id = ?", (z["titel_id"],)).fetchone()[0] < 2:
+            raise MusikFehler("Die letzte Fassung eines Titels bleibt; zum Entfernen den Titel löschen", 409)
+        conn.execute("DELETE FROM musik_fassung WHERE id = ?", (fassung_id,))
+    return z["pfad"]
 
 
 def fassungen(titel_id: str) -> list[Fassung]:

@@ -8,6 +8,7 @@ import aufnahmen from './aufnahmen/ru.js';
 import puffer from './puffer/ru.js';
 import einschlafen from './einschlafen/ru.js';
 import teilen from './teilen/ru.js';
+import musik from './musik/ru.js';
 
 export default {
   radio,
@@ -17,6 +18,7 @@ export default {
   puffer,
   einschlafen,
   teilen,
+  musik,
 
   telefon: {
     fernWahl: "Устройство, которым управляют кнопки", fernWeg: "{name} сейчас недоступно", fernGestartet: "Играет на {name}",
@@ -308,6 +310,7 @@ export default {
     quelle_pause: 'PAUSE',
     quelle_podcast: 'PODCAST',
     quelle_archiv: 'ARCHIVE',
+    quelle_musik: 'MUSIC',
     quelle_schnitt: 'CUT',
     quelle_datei: 'FILE',
     quelle_aufnahme: 'REC',
@@ -390,6 +393,7 @@ export default {
     bereiche: 'Разделы',
     radio: 'Радио',
     aufnahmen: 'Записи',
+    musik: 'Музыка',
     podcasts: 'Подкасты',
     hoerspiele: 'Радиоспектакли',
     einstellungen: 'Настройки',

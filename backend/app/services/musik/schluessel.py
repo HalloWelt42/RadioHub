@@ -14,10 +14,18 @@ def schluessel(text: str) -> str:
     return _LEER.sub(" ", t).strip()
 
 
+_ZEICHEN = re.compile(r"[\W_]+", re.UNICODE)
+
+
+def titelschluessel(text: str) -> str:
+    """Für Titel: nur Buchstaben und Ziffern, damit Satzzeichen nicht trennen ("I'm" = "I m" = "Im")."""
+    return _ZEICHEN.sub("", schluessel(text))
+
+
 def sortname(name: str) -> str:
     """Zum Sortieren: ohne führenden Artikel (The Cure unter C)."""
     return _ARTIKEL.sub("", schluessel(name))
 
 
 def sperrschluessel(kuenstler: str, titel: str) -> str:
-    return f"{schluessel(kuenstler)}\x1f{schluessel(titel)}"
+    return f"{schluessel(kuenstler)}\x1f{titelschluessel(titel)}"

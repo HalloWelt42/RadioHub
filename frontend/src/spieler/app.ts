@@ -8,7 +8,7 @@ interface Sender { uuid: string; name: string; icy?: boolean; codec?: string; bi
 /** Abo der laufenden Folge in der Form des Backends; `art` bestimmt den Menüpunkt (RAD-181) */
 interface Podcast { id?: number; title?: string; art?: string }
 interface Folge { id?: number; title?: string; duration?: number; podcast?: Podcast | null }
-interface Aufnahme { path?: string; name?: string; session_id?: string; station_name?: string; source?: string }
+interface Aufnahme { path?: string; name?: string; session_id?: string; station_name?: string; source?: string; quellePfad?: string }
 
 export interface AppZustand {
   isPlaying: boolean;

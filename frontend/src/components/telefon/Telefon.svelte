@@ -1,6 +1,6 @@
 <script>
   /**
-   * Telefonansicht: Radio, Aufnahmen (nur hören) und Podcasts, Spielerleiste über der Fußleiste, Spieler als Vollbild, quer die
+   * Telefonansicht: Radio, Aufnahmen (nur hören), Podcasts, Hörspiele und Musik, Spielerleiste über der Fußleiste, Spieler als Vollbild, quer die
    * Weckeransicht. Kopf, Fußleiste, Höhe und sichere Ränder kommen allein aus dem Rahmen des Appkerns (data-rahmen,
    * Klassen der Telefonansicht .mobil, .t-kopf, .t-inhalt, .t-reiter); quer zeichnet die Weckeransicht den ganzen Schirm
    * selbst. Das Tonelement ist das eine der Seite (spieler/tonelement.ts), es bleibt beim Drehen und beim Wechsel zum Rechner dasselbe; die
@@ -23,6 +23,7 @@
   import TelefonRadio from './TelefonRadio.svelte';
   import TelefonPodcasts from './podcasts/TelefonPodcasts.svelte';
   import TelefonAufnahmen from './TelefonAufnahmen.svelte';
+  import TelefonMusik from './musik/TelefonMusik.svelte';
   import TelefonSpieler from './TelefonSpieler.svelte';
   import TelefonWecker from './TelefonWecker.svelte';
   import TelefonWeckerListe from './TelefonWeckerListe.svelte';
@@ -157,6 +158,7 @@
     appState.activeTab === 'podcasts' ? t('telefon.podcasts')
       : appState.activeTab === 'hoerspiele' ? t('telefon.hoerspiele')
       : appState.activeTab === 'recordings' ? t('aufnahmenAnsicht.telefon.aufnahmen')
+      : appState.activeTab === 'musik' ? t('schale.musik')
       : appState.activeTab === 'wecker' ? t('telefon.wecker') : t('telefon.radio')
   );
 </script>
@@ -194,6 +196,8 @@
         {#key appState.activeTab}<TelefonPodcasts />{/key}
       {:else if appState.activeTab === 'recordings' && angebot.aufnahmen}
         <TelefonAufnahmen />
+      {:else if appState.activeTab === 'musik' && angebot.backend}
+        <TelefonMusik />
       {:else if appState.activeTab === 'wecker' && angebot.wecker}
         <TelefonWeckerListe />
       {:else}
@@ -217,6 +221,10 @@
         aria-label={t('telefon.podcasts')} title={t('telefon.podcasts')}><i class="fa-solid fa-podcast" aria-hidden="true"></i></button>
       <button class:aktiv={appState.activeTab === 'hoerspiele'} onclick={() => actions.navigateTo('/hoerspiele')}
         aria-label={t('telefon.hoerspiele')} title={t('telefon.hoerspiele')}><i class="fa-solid fa-masks-theater" aria-hidden="true"></i></button>
+      {#if angebot.backend}
+      <button class:aktiv={appState.activeTab === 'musik'} onclick={() => actions.navigateTo('/musik')}
+        aria-label={t('schale.musik')} title={t('schale.musik')}><i class="fa-solid fa-music" aria-hidden="true"></i></button>
+      {/if}
     </nav>
     {/if}
     <Meldung />

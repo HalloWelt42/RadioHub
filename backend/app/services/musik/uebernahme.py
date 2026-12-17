@@ -14,6 +14,7 @@ from pathlib import Path, PurePosixPath
 
 from ...ablage import ablage, orte
 from ...database import db_session
+from ..podcast import EIGENES_BILD_HOECHSTENS as BILD_HOECHSTENS, PodcastService
 from . import bestand, tags
 from .modell import Angaben, Ergebnis
 from .schluessel import schluessel
@@ -45,7 +46,22 @@ def _name_des_kuenstlers(text: str) -> str:
     return z[0] if z else text
 
 
-def _eintragen(a: Angaben, kuenstler: str, pfad: str, summe: str, groesse: int) -> tuple[str, str, bool]:
+async def eingebettetes_cover(datei: Path) -> tuple[bytes, str] | None:
+    """Das Bild, das in der Tondatei steckt (Cover im Tag), oder None."""
+    prozess = await asyncio.create_subprocess_exec(
+        "ffmpeg", "-v", "quiet", "-i", str(datei), "-an", "-frames:v", "1", "-c:v", "copy", "-f", "image2pipe", "-",
+        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
+    try:
+        aus, _ = await asyncio.wait_for(prozess.communicate(), 30)
+    except asyncio.TimeoutError:
+        prozess.kill()
+        return None
+    typ = PodcastService.bildtyp(aus or b"")
+    return (aus, typ) if typ and len(aus) <= BILD_HOECHSTENS else None
+
+
+def _eintragen(a: Angaben, kuenstler: str, pfad: str, summe: str, groesse: int) -> tuple[str, str, bool, str | None]:
+    aid = None
     with db_session() as conn:
         kid, sch = bestand.kuenstler_fuer(conn, kuenstler)
         tid, neu = bestand.titel_fuer(conn, kid, sch, a.titel, a.dauer_s)
@@ -60,7 +76,7 @@ def _eintragen(a: Angaben, kuenstler: str, pfad: str, summe: str, groesse: int) 
                 aid = bestand.album_fuer(conn, a.album, akid, asch, a.jahr)
             bestand.platz_setzen(conn, aid, tid, a.scheibe, a.nummer)
         fid = bestand.fassung_eintragen(conn, tid, pfad, summe, groesse, a.model_dump())
-    return tid, fid, neu
+    return tid, fid, neu, aid
 
 
 async def uebernehmen(datei: Path, dateiname: str = "") -> Ergebnis:
@@ -82,12 +98,14 @@ async def uebernehmen(datei: Path, dateiname: str = "") -> Ergebnis:
     pfad = await ablage_.freier_pfad(ziel)
     eintrag = await ablage_.ablegen(pfad, datei)
     try:
-        tid, fid, neu = await asyncio.to_thread(_eintragen, angaben, kuenstler, pfad, summe, eintrag.groesse)
+        tid, fid, neu, album_id = await asyncio.to_thread(_eintragen, angaben, kuenstler, pfad, summe, eintrag.groesse)
     except sqlite3.IntegrityError:
         # gleichzeitig dieselbe Datei: die andere Übernahme hat gewonnen, diese Ablage war doppelt
         await ablage_.loeschen(pfad)
         log.info("Musik: %s kam gleichzeitig zweimal, die zweite Ablage liegt im Papierkorb", pfad)
         return Ergebnis(art="schon_da", meldung="Diese Datei ist schon in der Sammlung")
+    if album_id and bestand.albumbild(album_id) is None and (bild := await eingebettetes_cover(datei)):
+        bestand.albumbild_setzen(album_id, *bild, nur_wenn_leer=True)
     return Ergebnis(art="neu" if neu else "fassung", titel_id=tid, fassung_id=fid, pfad=pfad,
                     meldung="Neuer Titel" if neu else "Weitere Fassung eines vorhandenen Titels")
 
@@ -98,3 +116,10 @@ async def loeschen_und_sperren(titel_id: str) -> list[str]:
     for pfad in pfade:
         await ablage().loeschen(pfad)
     return pfade
+
+
+async def fassung_entfernen(fassung_id: str) -> str:
+    """Schwächere Fassung aus der Sammlung, ihre Datei in den Papierkorb der Ablage."""
+    pfad = await asyncio.to_thread(bestand.fassung_entfernen, fassung_id)
+    await ablage().loeschen(pfad)
+    return pfad

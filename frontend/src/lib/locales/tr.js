@@ -8,6 +8,7 @@ import aufnahmen from './aufnahmen/tr.js';
 import puffer from './puffer/tr.js';
 import einschlafen from './einschlafen/tr.js';
 import teilen from './teilen/tr.js';
+import musik from './musik/tr.js';
 
 export default {
   radio,
@@ -17,6 +18,7 @@ export default {
   puffer,
   einschlafen,
   teilen,
+  musik,
 
   telefon: {
     fernWahl: "Tuşların yönettiği cihaz", fernWeg: "{name} şu anda ulaşılamıyor", fernGestartet: "{name} üzerinde çalıyor",
@@ -307,6 +309,7 @@ export default {
     quelle_pause: 'DURAKLA',
     quelle_podcast: 'PODCAST',
     quelle_archiv: 'ARSIV',
+    quelle_musik: 'MÜZIK',
     quelle_schnitt: 'KESIM',
     quelle_datei: 'DOSYA',
     quelle_aufnahme: 'REC',
@@ -389,6 +392,7 @@ export default {
     bereiche: 'Bölümler',
     radio: 'Radyo',
     aufnahmen: 'Kayıtlar',
+    musik: 'Müzik',
     podcasts: 'Podcastler',
     hoerspiele: 'Radyo tiyatrosu',
     einstellungen: 'Ayarlar',

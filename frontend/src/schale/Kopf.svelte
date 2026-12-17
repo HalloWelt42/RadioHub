@@ -10,7 +10,7 @@
   import { PRO_QUELLCODE, type Ausgabe } from "../lib/ausgabe";
   import { ARTEN } from "../lib/podcasts/arten";
 
-  type Bereich = "radio" | "recordings" | "podcasts" | "hoerspiele" | "settings";
+  type Bereich = "radio" | "recordings" | "podcasts" | "hoerspiele" | "musik" | "settings";
   let { bereiche = ["radio", "recordings", "podcasts", "hoerspiele", "settings"], ausgabe = "pro" }: {
     /** angebotene Bereiche in der Navigation */
     bereiche?: Bereich[];
@@ -25,6 +25,7 @@
     { id: "recordings", text: "schale.aufnahmen", symbol: "fa-circle-dot", nurSymbol: false },
     { id: "podcasts", text: ARTEN.podcast.text, symbol: ARTEN.podcast.symbol, nurSymbol: false },
     { id: "hoerspiele", text: ARTEN.hoerspiel.text, symbol: ARTEN.hoerspiel.symbol, nurSymbol: false },
+    { id: "musik", text: "schale.musik", symbol: "fa-music", nurSymbol: false },
     { id: "settings", text: "schale.einstellungen", symbol: "fa-sliders", nurSymbol: true },
   ] as const;
   const BEREICHE = $derived(ALLE.filter((b) => bereiche.includes(b.id)));
@@ -33,7 +34,7 @@
   const spielt = $derived(
     !appState.isPlaying && !appState.isPaused ? null
       : appState.playerMode === "podcast" ? ARTEN[artDerFolge()].bereich
-      : appState.playerMode === "recording" ? "recordings"
+      : appState.playerMode === "recording" ? ((appState.currentRecording as { source?: string } | null)?.source === "musik" ? "musik" : "recordings")
       : appState.playerMode === "hls" || appState.playerMode === "direct" ? "radio" : null,
   );
 

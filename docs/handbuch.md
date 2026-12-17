@@ -273,6 +273,22 @@ ist: Vorder- und Rückseite einer Kassette, Booklet, Inhaltsangabe; je Abo (`/ap
 (`/api/podcasts/episodes/<Folge>/material`), anlegen per POST mit dem Stück als Körper und dem Namen im Kopf `X-Titel`,
 lesen und entfernen unter `/api/podcasts/material/<Kennung>`. Erlaubt sind Bilder, PDF und Text; dasselbe Stück legt sich je
 Besitzer nur einmal an. Die Folgenliste nennt die Zahl je Folge (`zusatzmaterial`).
+
+Musik (RAD-182, Plan in `docs/MUSIK.md`) ist die eigene Sammlung unter `/musik`, am Telefon der fünfte Reiter. Jeden Titel
+gibt es einmal, mit allen Fassungen, die man von ihm hat (FLAC, MP3 und so weiter); abgespielt wird immer die beste
+(verlustfrei vor Auflösung vor Bitrate). Derselbe Titel heißt: derselbe Künstler, derselbe Name ohne Satzzeichen und
+höchstens vier Sekunden Unterschied in der Länge. Die Dateien liegen in der [[Kellerwolke]] unter
+`Musik/<Künstler>/<Album>/<Nr> <Titel>.<Endung>`, Titel ohne Album unter `Einzeltitel`; die Datenbank (Stufe 24, Tabellen
+`musik_*`) hält Künstler mit ihren Schreibweisen, Alben mit Cover, Titel, Fassungen mit Prüfsumme, Sperrliste und Listen.
+Übernehmen (Taste oben am Rechner, `POST /api/musik/dateien` mit der Datei als Körper und dem Namen im Kopf `X-Dateiname`)
+liest die Angaben der Datei, legt sie ab und sagt, ob sie neu, eine weitere Fassung, schon da (gleiche Prüfsumme) oder
+abgelehnt (gesperrt) war; ein eingebettetes Cover wird Albumcover, wenn das Album noch keins hat. Am Rechner gibt es
+Sammlung (Künstler, Alben, Titel, Suche, Zufall), Listen, Zuordnung (Schreibweisen per Ziehen einem Künstler geben, der
+Vorschlag kommt aus dem Namen) und Aufräumen (schwächere Fassungen in den Papierkorb, Sperrliste zurücknehmen).
+"Löschen und sperren" nennt vorher alle Dateien, legt sie in den Papierkorb der Kellerwolke und setzt den Titel auf die
+Sperrliste, damit er nicht wiederkommt; am Telefon muss man die Taste dafür lange drücken. Gespielte Titel zählen
+(`POST /api/musik/titel/<id>/gespielt`), daraus kommen "Zuletzt gehört" und die Top-Titel eines Künstlers. MIDI gehört nicht
+zur Musik und hat einen eigenen Bereich.
 Eine Folge kann Kapitel als Sprungmarken haben (Spalte `kapitel`, JSON `[{"start": Sekunden, "titel": ...}]`), etwa eine
 aus Kapiteldateien zusammengefügte Hörspielfolge; nachgetragen mit `"kapitel"` in `POST /api/podcasts/<Abo>/folgen`. Die
 Zeile zeigt dann die Zahl der Kapitel und beim Hören "Kapitel k von n", aufgeklappt die Kapitel zum Anspringen.

@@ -8,6 +8,7 @@ import aufnahmen from './aufnahmen/no.js';
 import puffer from './puffer/no.js';
 import einschlafen from './einschlafen/no.js';
 import teilen from './teilen/no.js';
+import musik from './musik/no.js';
 
 export default {
   // === Radio med stasjonsfiltrering (RAD-7) ===
@@ -18,6 +19,7 @@ export default {
   puffer,
   einschlafen,
   teilen,
+  musik,
 
   // === Telefonvisning ===
   telefon: {
@@ -315,6 +317,7 @@ export default {
     quelle_pause: 'PAUSE',
     quelle_podcast: 'PODKAST',
     quelle_archiv: 'ARKIV',
+    quelle_musik: 'MUSIKK',
     quelle_schnitt: 'KLIPP',
     quelle_datei: 'FIL',
     quelle_aufnahme: 'REC',
@@ -398,6 +401,7 @@ export default {
     bereiche: 'Områder',
     radio: 'Radio',
     aufnahmen: 'Opptak',
+    musik: 'Musikk',
     podcasts: 'Podkaster',
     hoerspiele: 'Hørespill',
     einstellungen: 'Innstillinger',

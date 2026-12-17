@@ -85,7 +85,10 @@ fünfter Reiter, Künstlerseite, Titelmenü mit "lange drücken: löschen und sp
 
 1. Entwürfe zur Abnahme (oben).
 2. Gerüst: Datenmodell (Titel, Fassung, Künstler mit Aliassen, Album, Zuordnung, Sperrliste, Liste mit Regeln),
-   Ablage in der Kellerwolke, Abspielen.
+   Ablage in der Kellerwolke, Abspielen. Gebaut am 17.12.2026: Rechner mit Sammlung, Künstlerseite, Album, Listen, Zuordnung per
+   Ziehen, Aufräumen und Sperrliste; Telefon als fünfter Reiter mit Künstlern, Alben, Listen und Titelblatt. Im Titelblatt
+   fehlen "Ähnliche" und "Liedtext" aus dem Entwurf, weil es dafür noch keine Funktion gibt (Stufe 7); das Herz am
+   Künstler ebenso, an seiner Stelle steht Favorit im Titelblatt.
 3. Nachschlagen in den freien Quellen, Künstler zusammenführen, Alben aus der Datenbank.
 4. Backup-Platte zuerst selbst aufräumen (Nutzer 17.12.2026: "bevor alles aus der backupplatte reinkommt erstmal die
    backupplatte selebr neu organisieren udn aufäumen viel everteilete musik teil vieles bitgenau doppelt, erst danach

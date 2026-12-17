@@ -1,0 +1,74 @@
+<script lang="ts">
+  // Album (RAD-182, Entwurf 01 Bild 2): Cover, Angaben, Titel in Reihenfolge mit Güte und den anderen Alben, in denen
+  // derselbe Titel steht (verknüpft, keine Kopie). Ein eigenes Cover lässt sich wählen.
+  import { actions } from "../../lib/store.svelte.js";
+  import { t } from "../../lib/i18n.svelte.js";
+  import { api } from "../../lib/api.js";
+  import { kopf } from "../../lib/sitzung";
+  import { guetenArt, musikquelle, zeit, type AlbumMitTiteln } from "../../lib/musik/quelle";
+  import { laufenderTitel, spielen } from "../../lib/musik/spielen.svelte";
+  import { musik } from "../../lib/musik/zustand.svelte";
+  import Cover from "./Cover.svelte";
+  import Guete from "./Guete.svelte";
+
+  let { kennung }: { kennung: string } = $props();
+  let album = $state<AlbumMitTiteln | null>(null);
+  let fehler = $state("");
+  let bildStand = $state(0);
+  let wahl: HTMLInputElement | undefined = $state();
+
+  $effect(() => {
+    void musik.fassung;
+    const k = kennung;
+    musikquelle.album(k).then((a) => { if (k === kennung) { album = a; fehler = ""; } }).catch((f: Error) => (fehler = f.message));
+  });
+
+  const titel = $derived(album?.titel_liste ?? []);
+  const dauer = $derived(Math.round(titel.reduce((s, x) => s + x.dauer_s, 0) / 60));
+  const verlustfrei = $derived(titel.filter((x) => guetenArt(x.beste) === "flac").length);
+  const laeuft = $derived(laufenderTitel());
+
+  async function coverWaehlen(e: Event) {
+    const datei = (e.currentTarget as HTMLInputElement).files?.[0];
+    if (!datei || !album) return;
+    const antwort = await fetch(`${api.baseUrl}/api/musik/alben/${album.id}/bild`, { method: "PUT", body: datei, headers: kopf({}) });
+    if (!antwort.ok) actions.showToast((await antwort.json().catch(() => ({}))).detail || t("common.fehler"), "error");
+    else { album.bild = true; bildStand++; }
+    (e.currentTarget as HTMLInputElement).value = "";
+  }
+</script>
+
+{#if fehler}
+  <div class="rh-ohne-treffer"><i class="fa-solid fa-triangle-exclamation"></i><b>{fehler}</b></div>
+{:else if album}
+  <div class="mu-albumkopf">
+    <div class="mu-cover">{#key bildStand}<Cover albumId={album.id} bild={album.bild} />{/key}</div>
+    <div><span class="art">{album.kuenstler_id ? t("musik.album") : t("musik.sampler")}{album.jahr ? ` · ${album.jahr}` : ""}</span><h2>{album.titel}</h2>
+      <div class="mu-meta">
+        {#if album.kuenstler_id}<button type="button" class="mu-chip link mu-kopf-zurueck" onclick={() => actions.navigateTo(`/musik/kuenstler/${album!.kuenstler_id}`)}>{album.kuenstler}</button>{/if}
+        <span>{t("musik.titelUndMinuten", { n: titel.length, min: dauer })}</span></div>
+      <div class="mu-chips"><span class="mu-chip"><i class="fa-solid fa-circle-check"></i>{t("musik.verlustfreiVon", { n: verlustfrei, von: titel.length })}</span></div>
+      <div class="mu-akt" style="gap:8px;margin-top:10px">
+        <button type="button" class="rund" title={t("musik.albumSpielen")} aria-label={t("musik.albumSpielen")} onclick={() => spielen(titel)}><i class="fa-solid fa-play"></i></button>
+        <button type="button" class="rund" title={t("musik.zufaellig")} aria-label={t("musik.zufaellig")} onclick={() => spielen(titel, undefined, true)}><i class="fa-solid fa-shuffle"></i></button>
+        <button type="button" class="rund" title={t("musik.coverWaehlen")} aria-label={t("musik.coverWaehlen")} onclick={() => wahl?.click()}><i class="fa-solid fa-image"></i></button>
+        <input bind:this={wahl} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onchange={coverWaehlen} />
+      </div>
+    </div>
+  </div>
+  <div class="mu-kopfzeile" style="grid-template-columns: 34px minmax(0,1fr) minmax(0,.9fr) 104px 52px 96px">
+    <span>{t("musik.nr")}</span><span>{t("musik.titel")}</span><span>{t("musik.auchIn")}</span><span>{t("musik.guete")}</span><span>{t("musik.laenge")}</span><span></span></div>
+  {#each titel as x (x.id)}
+    <div class="mu-titelzeile" class:spielt={laeuft === x.id}>
+      <span class="nr">{x.nummer || ""}</span><span><b>{x.titel}</b>{#if x.kuenstler_id !== album.kuenstler_id}<small style="display:block;color:var(--text-3)">{x.kuenstler}</small>{/if}</span>
+      <span class="auch">{#if x.auch_in.length}<i class="fa-solid fa-link"></i>{x.auch_in.join(" · ")}{/if}</span>
+      <Guete beste={x.beste} /><span class="laenge" style="text-align:right;color:var(--text-2)">{zeit(x.dauer_s)}</span>
+      <span class="mu-akt">
+        <button type="button" class="rund" class:an={laeuft === x.id} title={t("musik.abspielen")} aria-label={t("musik.abspielen")} onclick={() => spielen(titel, x)}><i class="fa-solid fa-{laeuft === x.id ? 'stop' : 'play'}"></i></button>
+        <button type="button" class="rund" title={t("musik.mehr")} aria-label={t("musik.mehr")} onclick={(e) => musik.menueOeffnen(x, e)}><i class="fa-solid fa-ellipsis"></i></button>
+      </span>
+    </div>
+  {/each}
+{:else}
+  <div class="rh-ohne-treffer"><i class="fa-solid fa-spinner fa-spin"></i></div>
+{/if}

@@ -8,6 +8,7 @@ import aufnahmen from './aufnahmen/hu.js';
 import puffer from './puffer/hu.js';
 import einschlafen from './einschlafen/hu.js';
 import teilen from './teilen/hu.js';
+import musik from './musik/hu.js';
 
 export default {
   radio,
@@ -17,6 +18,7 @@ export default {
   puffer,
   einschlafen,
   teilen,
+  musik,
 
   telefon: {
     fernWahl: "A gombokkal vezérelt eszköz", fernWeg: "{name} most nem érhető el", fernGestartet: "Lejátszás itt: {name}",
@@ -307,6 +309,7 @@ export default {
     quelle_pause: 'SZÜNET',
     quelle_podcast: 'PODCAST',
     quelle_archiv: 'ARCHIV',
+    quelle_musik: 'ZENE',
     quelle_schnitt: 'VAGAS',
     quelle_datei: 'FAJL',
     quelle_aufnahme: 'REC',
@@ -389,6 +392,7 @@ export default {
     bereiche: 'Részek',
     radio: 'Rádió',
     aufnahmen: 'Felvételek',
+    musik: 'Zene',
     podcasts: 'Podcastok',
     hoerspiele: 'Hangjátékok',
     einstellungen: 'Beállítások',

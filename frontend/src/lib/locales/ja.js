@@ -8,6 +8,7 @@ import aufnahmen from './aufnahmen/ja.js';
 import puffer from './puffer/ja.js';
 import einschlafen from './einschlafen/ja.js';
 import teilen from './teilen/ja.js';
+import musik from './musik/ja.js';
 
 export default {
   radio,
@@ -17,6 +18,7 @@ export default {
   puffer,
   einschlafen,
   teilen,
+  musik,
 
   telefon: {
     fernWahl: "ボタンで操作する機器", fernWeg: "{name} に現在接続できません", fernGestartet: "{name} で再生中",
@@ -308,6 +310,7 @@ export default {
     quelle_pause: 'PAUSE',
     quelle_podcast: 'PODCAST',
     quelle_archiv: 'ARCHIVE',
+    quelle_musik: 'MUSIC',
     quelle_schnitt: 'CUT',
     quelle_datei: 'FILE',
     quelle_aufnahme: 'REC',
@@ -390,6 +393,7 @@ export default {
     bereiche: 'セクション',
     radio: 'ラジオ',
     aufnahmen: '録音',
+    musik: '音楽',
     podcasts: 'ポッドキャスト',
     hoerspiele: 'オーディオドラマ',
     einstellungen: '設定',

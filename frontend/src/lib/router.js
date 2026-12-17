@@ -7,6 +7,7 @@
  *   /radio, /radio/<sender-uuid>, /radio/search/<suche>
  *   /podcasts, /podcasts/<abo>, /podcasts/<abo>/<folge>; ebenso /hoerspiele (dieselbe Seite, RAD-181)
  *   /aufnahmen, /einstellungen/radio/regeln, /wecker
+ *   /musik, /musik/kuenstler/<id>, /musik/album/<id>, /musik/listen/<id>, /musik/zuordnung, /musik/aufraeumen (RAD-182)
  *
  * Alte Adressen (#/tuner, #/podcast/3 ...) aus Lesezeichen werden beim Start auf den neuen Pfad umgeleitet.
  * Der Server liefert für unbekannte Pfade index.html (Dateien mit Endung nicht).
@@ -34,6 +35,7 @@ const TAB_TO_ROUTE = {
   recordings: 'aufnahmen',
   podcasts: 'podcasts',
   hoerspiele: 'hoerspiele',
+  musik: 'musik',
   settings: 'einstellungen',
   wecker: 'wecker'
 };

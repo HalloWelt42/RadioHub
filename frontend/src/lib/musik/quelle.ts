@@ -1,0 +1,65 @@
+// Musik (RAD-182) gegen das eigene Backend (/api/musik): Typen wie dort (services/musik/modell.py) und jede Anfrage an einer
+// Stelle. Bilder und Ton kommen über die eigene App.
+import { api } from "../api.js";
+
+export interface Titel {
+  id: string; titel: string; kuenstler_id: string; kuenstler: string; dauer_s: number; favorit: boolean; gespielt: number;
+  beste: string | null; fassungen: number; scheibe?: number | null; nummer?: number | null; album_id?: string | null; auch_in: string[];
+}
+export interface Album { id: string; titel: string; kuenstler_id: string | null; kuenstler: string | null; jahr: number | null; titelzahl: number; bild: boolean }
+export interface AlbumMitTiteln extends Album { titel_liste: Titel[] }
+export interface Kuenstler { id: string; name: string; titelzahl: number; albenzahl: number; bild_album_id: string | null }
+export interface Schreibweise { text: string; herkunft: "auto" | "hand" }
+export interface KuenstlerSeite extends Kuenstler { schreibweisen: Schreibweise[]; alben: Album[]; top: Titel[] }
+export interface Fassung { id: string; format: string; verlustfrei: boolean; bits: number | null; rate: number | null; kbit: number | null; groesse: number; dauer_s: number; pfad: string }
+export interface Stand { kuenstler: number; alben: number; titel: number; fassungen: number; groesse: number; gesperrt: number }
+export interface Sperre { id: string; kuenstler: string; titel: string; gesperrt_am: string }
+export interface Liste { id: string; name: string; titelzahl: number }
+export interface ListeMitTiteln extends Liste { titel_liste: Titel[] }
+export interface OffeneZuordnung { text: string; kuenstler_id: string; titelzahl: number; beispiel: string; vorschlag_id: string | null; vorschlag: string | null }
+export interface Doppel { titel: Titel; fassungen: Fassung[] }
+
+const q = (werte: Record<string, string | number>) => new URLSearchParams(Object.entries(werte).map(([k, v]) => [k, String(v)])).toString();
+const json = (methode: string, daten?: unknown): RequestInit => ({ method: methode, body: daten === undefined ? undefined : JSON.stringify(daten) });
+const P = "/api/musik";
+
+export const musikquelle = {
+  stand: (): Promise<Stand> => api.fetch(`${P}/stand`),
+  kuenstler: (suche = "", grenze = 500): Promise<Kuenstler[]> => api.fetch(`${P}/kuenstler?${q({ suche, grenze })}`),
+  kuenstlerSeite: (id: string): Promise<KuenstlerSeite> => api.fetch(`${P}/kuenstler/${encodeURIComponent(id)}`),
+  alben: (suche = "", grenze = 500): Promise<Album[]> => api.fetch(`${P}/alben?${q({ suche, grenze })}`),
+  album: (id: string): Promise<AlbumMitTiteln> => api.fetch(`${P}/alben/${encodeURIComponent(id)}`),
+  titel: (suche = "", grenze = 200, kuenstler?: string): Promise<Titel[]> => api.fetch(`${P}/titel?${q({ suche, grenze, ...(kuenstler ? { kuenstler } : {}) })}`),
+  zuletzt: (grenze = 6): Promise<Titel[]> => api.fetch(`${P}/zuletzt?${q({ grenze })}`),
+  fassungen: (titelId: string): Promise<Fassung[]> => api.fetch(`${P}/titel/${encodeURIComponent(titelId)}/fassungen`),
+  gespielt: (titelId: string) => api.fetch(`${P}/titel/${encodeURIComponent(titelId)}/gespielt`, json("POST")),
+  favorit: (titelId: string, an: boolean) => api.fetch(`${P}/titel/${encodeURIComponent(titelId)}/favorit`, json("PUT", { an })),
+  loeschenUndSperren: (titelId: string): Promise<{ pfade: string[] }> => api.fetch(`${P}/titel/${encodeURIComponent(titelId)}`, json("DELETE")),
+  fassungEntfernen: (id: string): Promise<{ pfade: string[] }> => api.fetch(`${P}/fassungen/${encodeURIComponent(id)}`, json("DELETE")),
+  sperren: (): Promise<Sperre[]> => api.fetch(`${P}/sperren`),
+  sperreAufheben: (id: string) => api.fetch(`${P}/sperren/${encodeURIComponent(id)}`, json("DELETE")),
+  offen: (): Promise<OffeneZuordnung[]> => api.fetch(`${P}/zuordnungen/offen`),
+  zuordnen: (text: string, kuenstlerId: string | null): Promise<KuenstlerSeite> => api.fetch(`${P}/zuordnungen`, json("POST", { text, kuenstler_id: kuenstlerId })),
+  doppel: (): Promise<Doppel[]> => api.fetch(`${P}/doppel`),
+  listen: (): Promise<Liste[]> => api.fetch(`${P}/listen`),
+  liste: (id: string): Promise<ListeMitTiteln> => api.fetch(`${P}/listen/${encodeURIComponent(id)}`),
+  listeAnlegen: (name: string): Promise<Liste> => api.fetch(`${P}/listen`, json("POST", { name })),
+  listeErweitern: (id: string, titelIds: string[]): Promise<ListeMitTiteln> => api.fetch(`${P}/listen/${encodeURIComponent(id)}/titel`, json("POST", { titel_ids: titelIds })),
+  listeLoeschen: (id: string) => api.fetch(`${P}/listen/${encodeURIComponent(id)}`, json("DELETE")),
+  /** Adressen für Bild und Ton (Sitzung über den Keks wie bei den Podcasts) */
+  albumBild: (albumId: string) => `${api.baseUrl}${P}/alben/${encodeURIComponent(albumId)}/bild`,
+  ton: (titelId: string) => `${api.baseUrl}${P}/titel/${encodeURIComponent(titelId)}/ton`,
+};
+
+/** Güte für die LED: grün verlustfrei, bernstein ab 256 kbit, rot darunter */
+export function guetenArt(beste: string | null): "flac" | "mp3hoch" | "mp3tief" {
+  if (!beste) return "mp3tief";
+  const [format, wert] = beste.split(" ");
+  if (wert?.includes("/") || ["FLAC", "ALAC", "WAV"].includes(format)) return "flac";
+  return Number(wert) >= 256 ? "mp3hoch" : "mp3tief";
+}
+
+export function zeit(s: number): string {
+  const sek = Math.round(s || 0);
+  return `${Math.floor(sek / 60)}:${String(sek % 60).padStart(2, "0")}`;
+}

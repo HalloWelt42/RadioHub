@@ -1,0 +1,142 @@
+<script lang="ts">
+  // Musik am Rechner (RAD-182, Entwürfe 01 und 02): Werkzeugzeile mit Zähler, Suche, Zufall und Übernehmen, darunter die
+  // Unterseiten Sammlung, Listen, Zuordnung und Aufräumen. Die Adresse sagt, was offen ist:
+  //   /musik                  Sammlung, neueste Titel oder Treffer der Suche
+  //   /musik/kuenstler/<id>   Künstlerseite        /musik/album/<id>   Album
+  //   /musik/listen[/<id>]    Listen               /musik/zuordnung, /musik/aufraeumen   Großansichten
+  // MIDI gehört nicht hierher (Nutzer 17.12.2026).
+  import { appState, actions } from "../../lib/store.svelte.js";
+  import { t } from "../../lib/i18n.svelte.js";
+  import { api } from "../../lib/api.js";
+  import { kopf } from "../../lib/sitzung";
+  import { musikquelle, type Stand, type Titel } from "../../lib/musik/quelle";
+  import { spielen } from "../../lib/musik/spielen.svelte";
+  import { musik } from "../../lib/musik/zustand.svelte";
+  import Aufraeumen from "./Aufraeumen.svelte";
+  import AlbumSeite from "./AlbumSeite.svelte";
+  import KuenstlerSeite from "./KuenstlerSeite.svelte";
+  import Listen from "./Listen.svelte";
+  import MusikLeiste from "./MusikLeiste.svelte";
+  import TitelListe from "./TitelListe.svelte";
+  import TitelMenue from "./TitelMenue.svelte";
+  import Zuordnung from "./Zuordnung.svelte";
+
+  const teile = $derived((appState.routeSegments ?? []) as string[]);
+  const unterseite = $derived(["listen", "zuordnung", "aufraeumen"].includes(teile[0]) ? teile[0] : "sammlung");
+  const kuenstlerId = $derived(teile[0] === "kuenstler" ? teile[1] ?? null : null);
+  const albumId = $derived(teile[0] === "album" ? teile[1] ?? null : null);
+
+  let stand = $state<Stand | null>(null);
+  let offenZahl = $state(0);
+  let suche = $state("");
+  let treffer = $state<Titel[]>([]);
+  let wahl: HTMLInputElement | undefined = $state();
+  let uebernahme = $state<{ fertig: number; gesamt: number } | null>(null);
+
+  $effect(() => {
+    void musik.fassung;
+    void musikquelle.stand().then((s) => (stand = s)).catch(() => {});
+    void musikquelle.offen().then((o) => (offenZahl = o.length)).catch(() => {});
+  });
+
+  $effect(() => {
+    void musik.fassung;
+    const s = suche.trim();
+    if (unterseite !== "sammlung" || kuenstlerId || albumId) return;
+    const uhr = setTimeout(() => void musikquelle.titel(s, 200).then((x) => (treffer = x)).catch(() => {}), 200);
+    return () => clearTimeout(uhr);
+  });
+
+  const UNTER = [
+    { id: "sammlung", symbol: "compact-disc", text: "musik.sammlung", pfad: "/musik" },
+    { id: "listen", symbol: "list-ul", text: "musik.listen", pfad: "/musik/listen" },
+    { id: "zuordnung", symbol: "right-left", text: "musik.zuordnung", pfad: "/musik/zuordnung" },
+    { id: "aufraeumen", symbol: "broom", text: "musik.aufraeumen", pfad: "/musik/aufraeumen" },
+  ] as const;
+
+  const zahl = (n: number) => n.toLocaleString("de-DE");
+
+  async function zufall() {
+    try {
+      spielen(await musikquelle.titel("", 5000), undefined, true);
+    } catch (f) {
+      actions.showToast((f as Error).message, "error");
+    }
+  }
+
+  /** Dateien vom Gerät nacheinander in die Sammlung nehmen; am Ende sagt eine Meldung, was daraus wurde */
+  async function uebernehmen(e: Event) {
+    const feld = e.currentTarget as HTMLInputElement;
+    const dateien = [...(feld.files ?? [])];
+    feld.value = "";
+    if (!dateien.length) return;
+    const zaehler: Record<string, number> = { neu: 0, fassung: 0, schon_da: 0, abgelehnt: 0, fehler: 0 };
+    uebernahme = { fertig: 0, gesamt: dateien.length };
+    for (const datei of dateien) {
+      try {
+        const antwort = await fetch(`${api.baseUrl}/api/musik/dateien`, { method: "POST", body: datei,
+          headers: kopf({ "X-Dateiname": encodeURIComponent(datei.name) }) });
+        if (!antwort.ok) throw new Error(String(antwort.status));
+        zaehler[(await antwort.json()).art]++;
+      } catch {
+        zaehler.fehler++;
+      }
+      uebernahme = { fertig: uebernahme.fertig + 1, gesamt: dateien.length };
+    }
+    uebernahme = null;
+    musik.geaendert();
+    actions.showToast(t("musik.uebernommen", zaehler), zaehler.fehler ? "error" : "success");
+  }
+</script>
+
+<div class="rh-musik" class:gross={unterseite === "zuordnung" || unterseite === "aufraeumen" || unterseite === "listen"}>
+  {#if unterseite === "sammlung"}<MusikLeiste gewaehlt={kuenstlerId ?? albumId} {suche} />{:else}<aside></aside>{/if}
+  <main class="rh-haupt">
+    <div class="rh-werkzeug">
+      <div class="rh-werkzeug-zeile">
+        <div class="rh-zaehler" title={t("musik.zaehlerHilfe")}>
+          <ak-segmente art="7" stellen="5" farbe="gruen" text={zahl(unterseite === "zuordnung" ? offenZahl : stand?.titel ?? 0)} role="img"
+            aria-label={String(stand?.titel ?? 0)}></ak-segmente>
+          <span class="ak-etikett">{t(unterseite === "zuordnung" ? "musik.offen" : "musik.titel")}</span>
+          <span class="rh-breit">{t("musik.kuenstlerZahl", { n: zahl(stand?.kuenstler ?? 0) })}</span></div>
+        <div class="auswahl rh-suchfeld"><label class="suche" role="search"><i class="fa-solid fa-magnifying-glass"></i>
+          <input type="search" bind:value={suche} placeholder={t("musik.suchen")} aria-label={t("musik.suchen")}
+                 onfocus={() => { if (unterseite !== "sammlung") actions.navigateTo("/musik"); }} /></label></div>
+        <button class="knopf" type="button" title={t("musik.zufallHilfe")} onclick={zufall} disabled={!stand?.titel}><i class="fa-solid fa-shuffle"></i><span class="rh-breit">{t("musik.zufall")}</span></button>
+        <button class="knopf" type="button" title={t("musik.uebernehmenHilfe")} onclick={() => wahl?.click()} disabled={!!uebernahme}>
+          <i class="fa-solid fa-{uebernahme ? 'spinner fa-spin' : 'cloud-arrow-up'}"></i><span class="rh-breit">{uebernahme ? `${uebernahme.fertig} / ${uebernahme.gesamt}` : t("musik.uebernehmen")}</span></button>
+        <input bind:this={wahl} type="file" multiple accept="audio/*,.flac,.m4a,.ogg,.opus,.wma" hidden onchange={uebernehmen} />
+      </div>
+      <div class="rh-werkzeug-zeile mu-unter">
+        <div class="segment" role="group" aria-label={t("schale.musik")}>
+          {#each UNTER as u (u.id)}
+            <button type="button" class:aktiv={unterseite === u.id} aria-pressed={unterseite === u.id} onclick={() => actions.navigateTo(u.pfad)}>
+              <i class="fa-solid fa-{u.symbol}"></i>{t(u.text)}{#if u.id === "zuordnung" && offenZahl} ({offenZahl}){/if}</button>
+          {/each}
+        </div>
+        {#if kuenstlerId || albumId}
+          <button type="button" class="mu-chip link mu-kopf-zurueck" onclick={() => history.back()}><i class="fa-solid fa-chevron-left"></i>{t("musik.zurueck")}</button>
+        {/if}
+      </div>
+    </div>
+    <div class="mu-flaeche">
+      {#if unterseite === "zuordnung"}
+        <Zuordnung onzahl={(n) => (offenZahl = n)} />
+      {:else if unterseite === "aufraeumen"}
+        <Aufraeumen />
+      {:else if unterseite === "listen"}
+        <Listen kennung={teile[1] ?? null} />
+      {:else if kuenstlerId}
+        {#key kuenstlerId}<KuenstlerSeite kennung={kuenstlerId} />{/key}
+      {:else if albumId}
+        {#key albumId}<AlbumSeite kennung={albumId} />{/key}
+      {:else if stand && !stand.titel}
+        <div class="rh-ohne-treffer"><i class="fa-solid fa-compact-disc"></i><b>{t("musik.leer")}</b><span>{t("musik.leerHilfe")}</span></div>
+      {:else}
+        <div class="mu-abschnitt"><h3>{t(suche.trim() ? "musik.treffer" : "musik.neueste")}</h3><span>{treffer.length}</span></div>
+        <TitelListe titel={treffer} />
+      {/if}
+    </div>
+  </main>
+</div>
+{#if musik.menue}<TitelMenue />{/if}

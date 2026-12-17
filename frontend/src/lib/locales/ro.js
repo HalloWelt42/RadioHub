@@ -8,6 +8,7 @@ import aufnahmen from './aufnahmen/ro.js';
 import puffer from './puffer/ro.js';
 import einschlafen from './einschlafen/ro.js';
 import teilen from './teilen/ro.js';
+import musik from './musik/ro.js';
 
 export default {
   radio,
@@ -17,6 +18,7 @@ export default {
   puffer,
   einschlafen,
   teilen,
+  musik,
 
   telefon: {
     fernWahl: "Dispozitivul comandat de taste", fernWeg: "{name} nu este disponibil acum", fernGestartet: "Se redă pe {name}",
@@ -307,6 +309,7 @@ export default {
     quelle_pause: 'PAUZA',
     quelle_podcast: 'PODCAST',
     quelle_archiv: 'ARHIVA',
+    quelle_musik: 'MUZICA',
     quelle_schnitt: 'TAIERE',
     quelle_datei: 'FISIER',
     quelle_aufnahme: 'REC',
@@ -389,6 +392,7 @@ export default {
     bereiche: 'Secțiuni',
     radio: 'Radio',
     aufnahmen: 'Înregistrări',
+    musik: 'Muzică',
     podcasts: 'Podcasturi',
     hoerspiele: 'Teatru radiofonic',
     einstellungen: 'Setări',

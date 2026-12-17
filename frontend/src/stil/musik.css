@@ -1,0 +1,199 @@
+/* Musik (RAD-182): Gestaltung aus den abgenommenen Entwürfen 01 und 02 (00_Private/Entwürfe/RadioHub/RAD-182 Musik).
+   Alle Klassen tragen die Vorsilbe mu-, damit nichts mit den Klassen der übrigen App zusammenstößt. */
+
+/* Seitliche Schlitz-LED wie in den Tasten (ak-led art=schlitz), nur senkrecht */
+.mu-mit-led { position: relative; padding-left: 20px; }
+.mu-led { position: absolute; left: 7px; top: 50%; translate: 0 -50%; inline-size: var(--ak-schlitz-h, 4px); block-size: min(60%, 34px);
+  border-radius: calc(var(--ak-schlitz-h, 4px) / 2); background: color-mix(in srgb, var(--farbe) 14%, var(--ak-glas, #111)); box-shadow: var(--ak-mulde-tiefe); pointer-events: none; }
+.mu-led::after { content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(90deg, var(--farbe), color-mix(in srgb, var(--farbe) 82%, var(--ak-licht-grund, #000)));
+  box-shadow: 0 0 calc(8px * var(--ak-leuchten, 1)) var(--farbe), 0 0 3px color-mix(in srgb, var(--farbe) 70%, transparent); }
+.mu-led.aus::after { opacity: 0; }
+.rh-musik { display: grid; grid-template-columns: var(--rh-filter-breite) minmax(0, 1fr); min-height: 0; min-width: 0; height: 100%; }
+.rh-musik.gross { grid-template-columns: minmax(0, 1fr); }
+.rh-musik.gross > aside { display: none; }
+.rh-musik > main.rh-haupt { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+.mu-flaeche { overflow: auto; min-height: 0; padding: 4px 14px 14px; }
+.mu-unter { display: flex; gap: 10px; align-items: center; }
+.mu-unter .segment button i { margin-right: 6px; }
+.mu-qual { display: inline-flex; align-items: center; gap: 6px; font-size: .82em; font-weight: 600; letter-spacing: .03em;
+  padding: 2px 8px; border-radius: 3px; background: var(--rh-mulde, rgba(0,0,0,.35)); color: var(--text-2); white-space: nowrap; }
+.mu-qual::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--farbe, var(--led-gruen)); box-shadow: 0 0 6px var(--farbe, var(--led-gruen)); }
+.mu-qual.flac { --farbe: var(--led-gruen); } .mu-qual.mp3hoch { --farbe: var(--led-bernstein); } .mu-qual.mp3tief { --farbe: var(--led-rot); }
+.mu-kopf { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 6px 0 10px; }
+.mu-collage { width: 88px; height: 88px; display: grid; grid-template-columns: 1fr 1fr; border-radius: 4px; overflow: hidden; box-shadow: var(--rh-schatten); }
+.mu-collage img, .mu-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mu-kopf h2 { font-size: 1.6em; margin: 0 0 4px; color: var(--text); }
+.mu-meta { color: var(--text-2); display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.mu-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.mu-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 3px; background: var(--rh-mulde, rgba(0,0,0,.3)); color: var(--text-2); font-size: .9em; }
+.mu-chip b { color: var(--text); } .mu-chip i { color: var(--akzent); } .mu-chip.link { color: var(--akzent); cursor: pointer; }
+.mu-spalten { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; }
+.mu-abschnitt { margin: 0 0 6px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.mu-abschnitt h3 { margin: 0; font-size: .82em; letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); }
+.mu-abschnitt span { color: var(--text-3); font-size: .9em; }
+.mu-zeile { display: grid; grid-template-columns: 22px 40px minmax(0, 1fr) 70px 100px 44px auto; gap: 10px; align-items: center;
+  padding: 6px 8px; border-radius: 4px; background: var(--rh-zeile-auf-geraet, rgba(255,255,255,.03)); margin-bottom: 4px; }
+.mu-zeile .nr { color: var(--text-3); text-align: right; font-variant-numeric: tabular-nums; }
+.mu-zeile .mu-cover { width: 40px; height: 40px; border-radius: 3px; overflow: hidden; background: var(--rh-mulde); }
+.mu-zeile .titel { min-width: 0; } .mu-zeile .titel b { display: block; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-zeile .titel small { color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.mu-zeile .laenge { color: var(--text-2); text-align: right; font-variant-numeric: tabular-nums; }
+.mu-beliebt { height: 6px; border-radius: 3px; background: var(--rh-mulde); overflow: hidden; }
+.mu-beliebt span { display: block; height: 100%; background: var(--akzent); opacity: .8; }
+.mu-akt { display: flex; gap: 6px; flex-wrap: nowrap; }
+.mu-alben { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px 10px; margin-bottom: 14px; }
+.mu-album { min-width: 0; } .mu-album .mu-cover { aspect-ratio: 1; border-radius: 4px; overflow: hidden; background: var(--rh-mulde); box-shadow: var(--rh-schatten-klein); }
+.mu-album b { display: block; margin-top: 5px; color: var(--text); font-size: .92em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-album small { color: var(--text-3); display: flex; justify-content: space-between; gap: 6px; }
+.mu-album.weg { opacity: .42; } .mu-album.weg .mu-cover { filter: grayscale(1); }
+.mu-ohne { display: grid; place-items: center; height: 100%; color: var(--text-3); font-size: 1.6em; }
+.mu-hinweis { color: var(--text-3); font-size: .92em; margin: 4px 0 10px; }
+.mu-hinweis i { color: var(--akzent); margin-right: 6px; }
+/* Album */
+.mu-albumkopf { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 18px; padding: 10px 0 12px; align-items: end; }
+.mu-albumkopf .mu-cover { width: 150px; height: 150px; border-radius: 4px; overflow: hidden; box-shadow: var(--rh-schatten); }
+.mu-albumkopf h2 { font-size: 2em; margin: 2px 0 4px; } .mu-albumkopf .art { color: var(--akzent); font-size: .85em; letter-spacing: .1em; text-transform: uppercase; }
+.mu-titelzeile { display: grid; grid-template-columns: 34px minmax(0, 1fr) minmax(0, .9fr) 104px 52px auto; gap: 10px; align-items: center;
+  padding: 7px 8px; border-radius: 4px; background: var(--rh-zeile-auf-geraet, rgba(255,255,255,.03)); margin-bottom: 4px; }
+.mu-titelzeile .nr { color: var(--text-3); text-align: right; } .mu-titelzeile b { color: var(--text); }
+.mu-titelzeile .auch { color: var(--text-3); font-size: .88em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-titelzeile .auch i { margin-right: 5px; }
+.mu-titelzeile.luecke { background: var(--warn-flaeche, rgba(255,170,0,.08)); }
+.mu-kopfzeile { display: grid; gap: 10px; padding: 0 8px 6px; color: var(--text-3); font-size: .78em; letter-spacing: .1em; text-transform: uppercase; }
+/* Großansichten */
+.mu-gross { display: grid; gap: 14px; height: 100%; min-height: 0; }
+.mu-spalte { min-height: 0; overflow: auto; padding-right: 4px; }
+.mu-karte { padding: 9px 12px; border-radius: 4px; background: var(--rh-zeile-auf-geraet, rgba(255,255,255,.04)); margin-bottom: 8px; position: relative; }
+.mu-karte b { color: var(--text); } .mu-karte small { color: var(--text-3); display: block; margin-top: 2px; }
+.mu-karte .mu-z { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.mu-karte.gewaehlt { background: color-mix(in srgb, var(--led-bernstein) 13%, transparent); }
+.mu-karte .wahl { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.mu-karte .rund { flex: none; }
+.mu-ziel { padding: 9px 12px; border-radius: 4px; background: var(--rh-zeile-auf-geraet, rgba(255,255,255,.04)); margin-bottom: 8px; display: grid; grid-template-columns: 44px minmax(0,1fr) auto; gap: 10px; align-items: center; }
+.mu-ziel .mu-cover { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; background: var(--rh-mulde); display: grid; place-items: center; color: var(--text-3); }
+.mu-ziel b { color: var(--text); } .mu-ziel small { color: var(--text-3); display: block; }
+.mu-fuss { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 8px; color: var(--text-2); }
+.mu-aufraeumen { grid-template-columns: 340px minmax(0, 1fr); }
+.mu-lauf .mu-balken { height: 6px; border-radius: 3px; background: var(--rh-mulde); overflow: hidden; margin: 8px 0 4px; }
+.mu-lauf .mu-balken span { display: block; height: 100%; background: var(--led-gruen); }
+.mu-lauf.laeuft .mu-balken span { background: var(--akzent); }
+.mu-lauf .mu-zahlen { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; color: var(--text-3); font-size: .88em; }
+.mu-lauf .mu-zahlen b { color: var(--text-2); font-weight: 600; }
+.mu-gruppe { padding: 8px 10px 4px; border-radius: 4px; background: var(--rh-zeile-auf-geraet, rgba(255,255,255,.03)); margin-bottom: 10px; }
+.mu-gruppe > .mu-z { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+.mu-gruppe > .mu-z b { color: var(--text); font-size: 1.05em; } .mu-gruppe > .mu-z small { color: var(--text-3); }
+.mu-fassung { display: grid; grid-template-columns: 22px 112px minmax(0, 1fr) 140px 118px; gap: 10px; align-items: center; padding: 5px 4px; border-top: 1px solid var(--rand); color: var(--text-2); }
+.mu-fassung .ort { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-3); }
+.mu-fassung.gewinner { color: var(--text); } .mu-fassung.gewinner .zeichen { color: var(--led-gruen); }
+.mu-fassung .zeichen { color: var(--text-3); text-align: center; }
+.mu-fassung .folge { text-align: right; font-size: .9em; }
+.mu-fassung.weg .folge { color: var(--led-rot); } .mu-fassung.gewinner .folge { color: var(--led-gruen); }
+.mu-fassung .mess { color: var(--text-3); font-size: .88em; }
+/* Listen */
+.mu-regeln { padding: 10px 12px; border-radius: 4px; background: var(--rh-zeile-auf-geraet, rgba(255,255,255,.04)); margin-bottom: 12px; }
+.mu-regel { display: grid; grid-template-columns: 70px 190px 150px minmax(0, 1fr) 30px; gap: 8px; align-items: center; margin-bottom: 6px; }
+.mu-regel .und { color: var(--text-3); text-align: right; font-size: .9em; }
+.mu-feld { padding: 6px 10px; border-radius: 3px; background: var(--rh-mulde, rgba(0,0,0,.35)); color: var(--text); display: flex; justify-content: space-between; align-items: center; gap: 8px; min-width: 0; white-space: nowrap; overflow: hidden; }
+.mu-feld i { color: var(--text-3); font-size: .8em; }
+.mu-feld .mu-marke { background: var(--knopf-flaeche, rgba(255,255,255,.08)); padding: 0 6px; border-radius: 3px; margin-right: 4px; }
+.mu-regeln .fuss { display: flex; gap: 10px; align-items: center; margin-top: 8px; color: var(--text-3); flex-wrap: wrap; }
+.mu-ergebnis { display: flex; align-items: center; gap: 14px; margin: 0 0 8px; color: var(--text-2); }
+.mu-ergebnis b { color: var(--text); font-size: 1.15em; }
+.mu-listsymbol { width: 24px; text-align: center; color: var(--akzent); }
+
+.mu-zo { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.4fr); gap: 18px; height: 100%; min-height: 0; }
+.mu-zo-karte { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 10px; border-radius: 4px;
+  background: var(--rh-zeile-auf-geraet, rgba(255,255,255,.05)); margin-bottom: 8px; cursor: grab; position: relative; padding-left: 22px; --farbe: var(--led-bernstein); }
+.mu-zo-karte .griff { color: var(--text-3); }
+.mu-zo-karte b { color: var(--text); display: block; } .mu-zo-karte small { color: var(--text-3); display: block; }
+.mu-zo-karte .vorschlag { color: var(--text-2); font-size: .9em; margin-top: 3px; } .mu-zo-karte .vorschlag i { color: var(--led-bernstein); margin-right: 5px; }
+.mu-zo-karte.leer { background: transparent; box-shadow: none; outline: 2px dashed var(--rand-stark, rgba(255,255,255,.15)); outline-offset: -2px; color: var(--text-3); cursor: default; }
+.mu-zo-karte.gezogen { position: absolute; width: 330px; z-index: 5; transform: rotate(-2deg); box-shadow: 0 14px 30px rgba(0,0,0,.55); cursor: grabbing; background: var(--rh-geraet, #2a2a2e); }
+.mu-zo-faecher { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-content: start; }
+.mu-fach { padding: 10px 12px; border-radius: 4px; background: var(--rh-zeile-auf-geraet, rgba(255,255,255,.04)); min-height: 88px; }
+.mu-fach .mu-fkopf { display: grid; grid-template-columns: 36px minmax(0,1fr) auto; gap: 10px; align-items: center; margin-bottom: 8px; }
+.mu-fach .mu-fkopf .mu-cover { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; background: var(--rh-mulde); display: grid; place-items: center; color: var(--text-3); }
+.mu-fach b { color: var(--text); } .mu-fach small { color: var(--text-3); display: block; }
+.mu-fach .schreib { display: flex; flex-wrap: wrap; gap: 6px; }
+.mu-fach .schreib span { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 3px; background: var(--rh-mulde, rgba(0,0,0,.3)); color: var(--text-2); font-size: .88em; }
+.mu-fach .schreib span i { color: var(--text-3); font-size: .85em; }
+.mu-fach .schreib span.auto i.fa-wand-magic-sparkles { color: var(--led-gruen); }
+.mu-fach .schreib span.hand i.fa-hand { color: var(--akzent); }
+.mu-fach.ziel { background: color-mix(in srgb, var(--led-gruen) 22%, transparent); }
+.mu-fach.ziel .ablegen { color: var(--led-gruen); font-weight: 600; }
+.mu-fach.neu { background: transparent; outline: 2px dashed var(--rand-stark, rgba(255,255,255,.15)); outline-offset: -2px; display: grid; place-items: center; color: var(--text-3); text-align: center; }
+.mu-zo-weg { position: relative; min-height: 0; overflow: auto; }
+/* Ergänzungen der Oberfläche */
+.mu-flaeche .rh-ohne-treffer { margin-top: 30px; }
+.mu-album { cursor: pointer; background: none; border: 0; padding: 0; font: inherit; text-align: left; color: inherit; }
+.mu-zeile, .mu-titelzeile { cursor: default; }
+.mu-zeile.spielt, .mu-titelzeile.spielt { background: color-mix(in srgb, var(--akzent) 12%, var(--rh-zeile-auf-geraet, transparent)); }
+.mu-kopf-zurueck { cursor: pointer; border: 0; font: inherit; }
+.mu-menue { position: fixed; z-index: 60; min-width: 230px; padding: 6px; border-radius: 6px; background: var(--rh-geraet, #26262a);
+  box-shadow: 0 12px 30px rgba(0,0,0,.5); display: grid; gap: 2px; }
+.mu-menue > button { display: grid; grid-template-columns: 22px minmax(0,1fr); gap: 8px; align-items: center; text-align: left; padding: 8px 10px;
+  border: 0; border-radius: 4px; background: none; color: var(--text); font: inherit; cursor: pointer; }
+.mu-menue > button:hover { background: var(--rh-zeile-auf-geraet, rgba(255,255,255,.06)); }
+.mu-menue > button i { color: var(--text-3); text-align: center; }
+.mu-menue > button.gefahr, .mu-menue > button.gefahr i { color: var(--led-rot); }
+.mu-menue .trenner { height: 1px; background: var(--rand); margin: 4px 2px; }
+.mu-menue .unter { padding: 4px 10px 2px; color: var(--text-3); font-size: .8em; letter-spacing: .1em; text-transform: uppercase; }
+.mu-schleier { position: fixed; inset: 0; z-index: 59; }
+.mu-zo-karte.ziehbar:active { cursor: grabbing; }
+.mu-zo-karte.wird-gezogen { opacity: .35; }
+.mu-fach.ziel .ablegen { display: inline; }
+.mu-fach .ablegen { display: none; }
+.mu-fach .schreib span button { border: 0; background: none; color: var(--text-3); padding: 0; cursor: pointer; font: inherit; }
+.mu-zo-suche { margin-bottom: 10px; }
+.mu-sperre { display: grid; grid-template-columns: minmax(0,1fr) 120px auto; gap: 10px; align-items: center; padding: 7px 8px;
+  border-radius: 4px; background: var(--rh-zeile-auf-geraet, rgba(255,255,255,.03)); margin-bottom: 4px; color: var(--text-2); }
+.mu-sperre b { color: var(--text); }
+.mu-listen { grid-template-columns: 300px minmax(0, 1fr); }
+.mu-listeintrag { display: grid; grid-template-columns: 24px minmax(0,1fr) auto; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 4px;
+  background: var(--rh-zeile-auf-geraet, rgba(255,255,255,.03)); margin-bottom: 4px; cursor: pointer; border: 0; width: 100%; font: inherit; color: var(--text-2); text-align: left; }
+.mu-listeintrag.aktiv { background: color-mix(in srgb, var(--akzent) 14%, transparent); color: var(--text); }
+.mu-neu-liste { display: flex; gap: 6px; margin-bottom: 10px; }
+.mu-neu-liste input { flex: 1; min-width: 0; }
+.mu-fassung .mu-akt { justify-content: flex-end; }
+
+/* ---- Telefon (Entwurf 02, Nummer 9) ---- */
+.mt-musik .mt-zeile { grid-template-columns: calc(var(--gross) * 2.4) minmax(0, 1fr) auto; cursor: pointer; }
+.mt-musik .mt-zeile > div { min-width: 0; }
+.mt-musik .mt-zeile b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mt-musik .mt-zeile .tf-meta { flex-wrap: nowrap; overflow: hidden; }
+.mt-musik .mt-zeile .tf-meta > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.mt-musik .mt-zeile .tf-meta .mu-qual { flex: none; }
+.mt-musik .mt-zeile .mu-cover { overflow: hidden; border-radius: 3px; }
+.mt-musik .mt-zeile.spielt b { color: var(--akzent); }
+.mt-musik .mt-spielt { font-size: .85em; }
+.mt-musik .mt-favorit { color: var(--led-rot); flex: none; }
+.mt-musik .tf-aktionen > i { align-self: center; padding: 8px 4px; }
+.mt-kopf { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; align-items: center; padding: 4px 2px 10px; }
+.mt-kopf .mu-collage, .mt-kopf .mt-albumbild { width: 76px; height: 76px; border-radius: 4px; overflow: hidden; }
+.mt-kopf h2 { margin: 0 0 2px; font-size: 1.35em; color: var(--text); overflow-wrap: anywhere; }
+.mt-kopf small { color: var(--text-3); display: block; }
+.mt-kopf .mu-akt { margin-top: 8px; }
+.mt-abschnitt { display: flex; justify-content: space-between; color: var(--text-3); font-size: .78em; letter-spacing: .12em; text-transform: uppercase; margin: 6px 2px; }
+.mt-alben { display: grid; grid-auto-flow: column; grid-auto-columns: 96px; gap: 10px; overflow-x: auto; contain: inline-size; scrollbar-width: none; margin-bottom: 8px; }
+.mt-alben button { border: 0; padding: 0; background: none; text-align: left; font: inherit; cursor: pointer; }
+.mt-alben .mu-cover { display: block; width: 96px; height: 96px; border-radius: 4px; overflow: hidden; }
+.mt-alben small { color: var(--text-2); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; }
+.mt-leer { padding: 16px 4px; }
+.mt-blatt-titel { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px; align-items: center; min-width: 0; }
+.mt-blatt-titel .mu-cover { width: 48px; height: 48px; border-radius: 3px; overflow: hidden; display: block; }
+.mt-blatt-titel b { color: var(--text); display: block; overflow-wrap: anywhere; }
+.mt-blatt-titel small { color: var(--text-3); }
+.mt-blatt .t-blatt-kopf { grid-template-columns: minmax(0, 1fr) auto; }
+.mt-wahl { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.mt-wahl button { display: grid; justify-items: center; gap: 6px; padding: 10px 4px; border-radius: 4px; border: 0; background: var(--rh-zeile-auf-geraet, rgba(255,255,255,.05));
+  color: var(--text-2); font: inherit; font-size: .82em; cursor: pointer; }
+.mt-wahl button i { font-size: 1.3em; color: var(--text); }
+.mt-listenwahl { display: grid; gap: 8px; margin-bottom: 12px; }
+.mt-loeschen { width: 100%; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: center; text-align: left; padding: 12px; border-radius: 4px; border: 0;
+  font: inherit; background: color-mix(in srgb, var(--led-rot) 16%, transparent); color: var(--text); position: relative; overflow: hidden; touch-action: none;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+.mt-loeschen i { color: var(--led-rot); font-size: 1.3em; }
+.mt-loeschen small { display: block; color: var(--text-2); margin-top: 2px; white-space: pre-line; overflow-wrap: anywhere; font-size: var(--klein); }
+.mt-loeschen .fuellung { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--led-rot); box-shadow: 0 0 8px var(--led-rot); }
+.mt-verweis { border: 0; padding: 0; background: none; font: inherit; color: var(--akzent); cursor: pointer; }

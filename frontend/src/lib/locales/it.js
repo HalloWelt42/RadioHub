@@ -8,6 +8,7 @@ import aufnahmen from './aufnahmen/it.js';
 import puffer from './puffer/it.js';
 import einschlafen from './einschlafen/it.js';
 import teilen from './teilen/it.js';
+import musik from './musik/it.js';
 
 export default {
   // === Radio con filtro delle stazioni (RAD-7) ===
@@ -18,6 +19,7 @@ export default {
   puffer,
   einschlafen,
   teilen,
+  musik,
 
   // === Vista telefono ===
   telefon: {
@@ -323,6 +325,7 @@ export default {
     quelle_pause: "PAUSA",
     quelle_podcast: "PODCAST",
     quelle_archiv: "REPLICA",
+    quelle_musik: "MUSICA",
     quelle_schnitt: "TAGLIO",
     quelle_datei: "FILE",
     quelle_aufnahme: "REC",
@@ -406,6 +409,7 @@ export default {
     bereiche: "Sezioni",
     radio: "Radio",
     aufnahmen: "Registrazioni",
+    musik: 'Musica',
     podcasts: "Podcast",
     hoerspiele: "Radiodrammi",
     einstellungen: "Impostazioni",

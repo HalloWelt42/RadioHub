@@ -8,6 +8,7 @@ import aufnahmen from './aufnahmen/zh.js';
 import puffer from './puffer/zh.js';
 import einschlafen from './einschlafen/zh.js';
 import teilen from './teilen/zh.js';
+import musik from './musik/zh.js';
 
 export default {
   radio,
@@ -17,6 +18,7 @@ export default {
   puffer,
   einschlafen,
   teilen,
+  musik,
 
   telefon: {
     fernWahl: "按键控制的设备", fernWeg: "{name} 目前无法连接", fernGestartet: "正在 {name} 上播放",
@@ -308,6 +310,7 @@ export default {
     quelle_pause: 'PAUSE',
     quelle_podcast: 'PODCAST',
     quelle_archiv: 'ARCHIVE',
+    quelle_musik: 'MUSIC',
     quelle_schnitt: 'CUT',
     quelle_datei: 'FILE',
     quelle_aufnahme: 'REC',
@@ -390,6 +393,7 @@ export default {
     bereiche: '板块',
     radio: '电台',
     aufnahmen: '录音',
+    musik: '音乐',
     podcasts: '播客',
     hoerspiele: '广播剧',
     einstellungen: '设置',

@@ -15,7 +15,9 @@ export interface Spieleintrag {
   playUrl: string;
   /** Adresse zum Herunterladen, leer ohne */
   ladeUrl?: string;
-  source: "recording";
+  source: "recording" | "musik";
+  /** wohin der Sprung zur Quelle führt, wenn nicht zur Aufnahme (etwa die Künstlerseite eines Musiktitels) */
+  quellePfad?: string;
 }
 
 export const ganzeAufnahme = (q: Aufnahmequelle, a: Aufnahme): Spieleintrag => ({ path: `sitzung:${a.id}`, name: a.sender, session_id: a.id,

@@ -61,6 +61,8 @@ class Titel(BaseModel):
     fassungen: int = 0
     scheibe: Optional[int] = None
     nummer: Optional[int] = None
+    album_id: Optional[str] = Field(None, description="ein Album des Titels, für das Cover (mit Cover zuerst)")
+    auch_in: list[str] = Field(default_factory=list, description="andere Alben mit demselben Titel (nur in der Albumansicht)")
 
 
 class Album(BaseModel):
@@ -70,6 +72,7 @@ class Album(BaseModel):
     kuenstler: Optional[str]
     jahr: Optional[int]
     titelzahl: int
+    bild: bool = False
 
 
 class AlbumMitTiteln(Album):
@@ -86,6 +89,7 @@ class Kuenstler(BaseModel):
     name: str
     titelzahl: int
     albenzahl: int
+    bild_album_id: Optional[str] = Field(None, description="Album, dessen Cover für den Künstler steht")
 
 
 class KuenstlerSeite(Kuenstler):
@@ -127,3 +131,19 @@ class Liste(BaseModel):
 
 class ListeMitTiteln(Liste):
     titel_liste: list[Titel]
+
+
+class OffeneZuordnung(BaseModel):
+    """Eine Schreibweise, die die App nicht sicher zuordnen kann, mit Vorschlag."""
+    text: str
+    kuenstler_id: str
+    titelzahl: int
+    beispiel: str = ""
+    vorschlag_id: Optional[str] = None
+    vorschlag: Optional[str] = None
+
+
+class Doppel(BaseModel):
+    """Ein Titel mit mehreren Fassungen; die erste ist die beste und bleibt."""
+    titel: Titel
+    fassungen: list[Fassung]

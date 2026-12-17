@@ -70,7 +70,7 @@ def test_uebernehmen_fassungen_album_und_abspielen(client, speicher, tmp_path):
 
     ton = client.get(f"/api/musik/titel/{mp3['titel_id']}/ton", headers={"Range": "bytes=0-3"})
     assert ton.status_code == 206 and ton.content == b"fLaC"
-    assert client.post(f"/api/musik/titel/{mp3['titel_id']}/gespielt").status_code == 204
+    assert client.post(f"/api/musik/titel/{mp3['titel_id']}/gespielt").status_code == 200
 
 
 def test_best_of_verweist_auf_denselben_titel(client, tmp_path):
@@ -112,7 +112,7 @@ def test_loeschen_sperrt_und_legt_in_den_papierkorb(client, speicher, tmp_path):
     anders = _hoch(client, _ton(tmp_path / "b.flac", kuenstler="hamidshax", titel="About you", flac=True))
     assert anders["art"] == "abgelehnt"                                          # nach Namen gesperrt, auch als andere Datei
     sperre = client.get("/api/musik/sperren").json()[0]
-    assert client.delete(f"/api/musik/sperren/{sperre['id']}").status_code == 204
+    assert client.delete(f"/api/musik/sperren/{sperre['id']}").status_code == 200
     assert _hoch(client, datei)["art"] == "neu"
 
 
@@ -121,10 +121,67 @@ def test_listen(client, tmp_path):
     liste = client.post("/api/musik/listen", json={"name": "Abends"}).json()
     voll = client.post(f"/api/musik/listen/{liste['id']}/titel", json={"titel_ids": [t["titel_id"]]}).json()
     assert [x["titel"] for x in voll["titel_liste"]] == ["Illusion"]
-    assert client.delete(f"/api/musik/listen/{liste['id']}").status_code == 204
+    assert client.delete(f"/api/musik/listen/{liste['id']}").status_code == 200
     assert client.get("/api/musik/stand").json()["titel"] == 1
 
 
 def test_keine_tondatei(client):
     r = client.post("/api/musik/dateien", content=b"kein Ton", headers={"X-Dateiname": "notiz.txt"})
     assert r.status_code == 415
+
+
+def _mit_cover(ziel: Path, **angaben) -> Path:
+    roh = _ton(ziel.with_name("roh_" + ziel.name), **angaben)
+    bild = ziel.with_name("cover.png")
+    subprocess.run(["ffmpeg", "-y", "-v", "quiet", "-f", "lavfi", "-i", "color=c=red:s=32x32", "-frames:v", "1", str(bild)], check=True)
+    subprocess.run(["ffmpeg", "-y", "-v", "quiet", "-i", str(roh), "-i", str(bild), "-map", "0", "-map", "1", "-c", "copy",
+                    "-id3v2_version", "3", "-disposition:v", "attached_pic", str(ziel)], check=True)
+    return ziel
+
+
+def test_cover_auch_in_suche_und_zuletzt(client, tmp_path):
+    a = _hoch(client, _mit_cover(tmp_path / "a.mp3", kuenstler="Depeche Mode", titel="Policy of Truth", album="Violator", nummer=7))
+    _hoch(client, _ton(tmp_path / "b.mp3", kuenstler="Depeche Mode", titel="Policy of Truth", album="The Singles 86-98", nummer=3))
+    kid = client.get("/api/musik/kuenstler").json()[0]
+    assert kid["bild_album_id"]
+    bild = client.get(f"/api/musik/alben/{kid['bild_album_id']}/bild")
+    assert bild.status_code == 200 and bild.headers["content-type"] == "image/png"
+    seite = client.get(f"/api/musik/kuenstler/{kid['id']}").json()
+    violator = next(x for x in seite["alben"] if x["titel"] == "Violator")
+    assert violator["bild"] and client.get(f"/api/musik/alben/{violator['id']}").json()["titel_liste"][0]["auch_in"] == ["The Singles 86-98"]
+    assert [x["titel"] for x in client.get("/api/musik/titel", params={"suche": "singles"}).json()] == ["Policy of Truth"]
+    client.post(f"/api/musik/titel/{a['titel_id']}/gespielt")
+    assert client.get("/api/musik/zuletzt").json()[0]["id"] == a["titel_id"]
+
+
+def test_offene_zuordnung_und_doppel(client, tmp_path):
+    _hoch(client, _ton(tmp_path / "a.mp3", kuenstler="Depeche Mode", titel="Precious"))
+    _hoch(client, _ton(tmp_path / "b.mp3", kuenstler="DJ Antonio vs Depeche Mode", titel="Enjoy the Silence", frequenz=500))
+    offen = client.get("/api/musik/zuordnungen/offen").json()
+    assert [(o["text"], o["vorschlag"]) for o in offen] == [("DJ Antonio vs Depeche Mode", "Depeche Mode")]
+    client.post("/api/musik/zuordnungen", json={"text": offen[0]["text"], "kuenstler_id": offen[0]["kuenstler_id"]})
+    assert client.get("/api/musik/zuordnungen/offen").json() == []              # eigen gelassen: erledigt
+
+    flac = _hoch(client, _ton(tmp_path / "c.flac", kuenstler="Depeche Mode", titel="Precious", flac=True))
+    doppel = client.get("/api/musik/doppel").json()
+    assert len(doppel) == 1 and [f["format"] for f in doppel[0]["fassungen"]] == ["FLAC", "MP3"]
+    schwach = doppel[0]["fassungen"][1]["id"]
+    assert client.delete(f"/api/musik/fassungen/{schwach}").status_code == 200
+    assert client.delete(f"/api/musik/fassungen/{doppel[0]['fassungen'][0]['id']}").status_code == 409
+    assert client.get(f"/api/musik/titel/{flac['titel_id']}/fassungen").json()[0]["format"] == "FLAC"
+
+
+def test_satzzeichen_trennen_titel_nicht(client, tmp_path):
+    a = _hoch(client, _ton(tmp_path / "a.mp3", kuenstler="Depeche Mode", titel="A Pain That I'm Used To"))
+    b = _hoch(client, _ton(tmp_path / "b.flac", kuenstler="Depeche Mode", titel="A Pain That I M Used To", flac=True))
+    assert b["art"] == "fassung" and b["titel_id"] == a["titel_id"]
+    assert [x["titel"] for x in client.get("/api/musik/titel", params={"suche": "pain that"}).json()] == ["A Pain That I'm Used To"]
+
+
+def test_spurnummer_im_titel_faellt_weg():
+    from app.services.musik.tags import deuten
+    probe = {"streams": [{"codec_type": "audio", "codec_name": "mp3", "sample_rate": "44100", "bit_rate": "320000"}],
+             "format": {"duration": "200", "tags": {"title": "01 - Angel Dust I", "artist": "BlutEngel", "track": "1/12"}}}
+    assert deuten(probe, "x.mp3").titel == "Angel Dust I"
+    probe["format"]["tags"]["title"] = "1999 - Mein Jahr"
+    assert deuten(probe, "x.mp3").titel == "1999 - Mein Jahr"

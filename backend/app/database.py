@@ -693,7 +693,8 @@ ALTER TABLE podcast_subscriptions ADD COLUMN sichern_pause_s INTEGER NOT NULL DE
 # nebeneinander, ohne dass etwas doppelt liegt. Künstler haben Schreibweisen: jede Schreibweise aus den Dateien gehört
 # genau einem Künstler, von selbst ("auto") oder von Hand ("hand"); Titel und Alben merken sich, unter welcher
 # Schreibweise sie kamen, damit eine neue Zuordnung sie mitnimmt. Die Sperrliste weist gelöschte Titel ab, wenn sie
-# wiederkommen. MIDI gehört nicht hierher (eigener Bereich, Nutzer 17.12.2026)
+# wiederkommen. Das Cover eines Albums ist Nutzerdatum (aus der Datei oder von Hand) und liegt wie die Bilder der Abos
+# in der Datenbank. MIDI gehört nicht hierher (eigener Bereich, Nutzer 17.12.2026)
 STUFE_24 = """
 CREATE TABLE musik_kuenstler (
     id TEXT PRIMARY KEY,
@@ -768,6 +769,12 @@ CREATE TABLE musik_sperrsumme (
     pruefsumme TEXT PRIMARY KEY,
     sperre_id TEXT NOT NULL REFERENCES musik_sperre(id) ON DELETE CASCADE
 ) WITHOUT ROWID;
+CREATE TABLE musik_albumbild (
+    album_id TEXT PRIMARY KEY REFERENCES musik_album(id) ON DELETE CASCADE,
+    inhalt BLOB NOT NULL,
+    typ TEXT NOT NULL,
+    geaendert_am TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 CREATE TABLE musik_liste (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,

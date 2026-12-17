@@ -8,6 +8,7 @@ import aufnahmen from './aufnahmen/sk.js';
 import puffer from './puffer/sk.js';
 import einschlafen from './einschlafen/sk.js';
 import teilen from './teilen/sk.js';
+import musik from './musik/sk.js';
 
 export default {
   // === Radio mit Senderfilterung (RAD-7) ===
@@ -18,6 +19,7 @@ export default {
   puffer,
   einschlafen,
   teilen,
+  musik,
 
   // === Phone view ===
   telefon: {
@@ -323,6 +325,7 @@ export default {
     quelle_pause: 'PAUZA',
     quelle_podcast: 'PODCAST',
     quelle_archiv: 'ARCHIV',
+    quelle_musik: 'HUDBA',
     quelle_schnitt: 'STRIH',
     quelle_datei: 'SUBOR',
     quelle_aufnahme: 'REC',
@@ -406,6 +409,7 @@ export default {
     bereiche: 'Sekcie',
     radio: 'Rádio',
     aufnahmen: 'Nahrávky',
+    musik: 'Hudba',
     podcasts: 'Podcasty',
     hoerspiele: 'Rozhlasové hry',
     einstellungen: 'Nastavenia',

@@ -153,7 +153,7 @@ function quelltext(z: Zustand, s: Stand, t: Uebersetzer): string {
     case "wiedergabe": {
       const herkunft = s.currentRecording?.source;
       return t(herkunft === "cutter" ? "kanzel.quelle_schnitt" : herkunft === "file" ? "kanzel.quelle_datei"
-        : herkunft === "podcast" ? "kanzel.quelle_podcast" : "kanzel.quelle_archiv");
+        : herkunft === "podcast" ? "kanzel.quelle_podcast" : herkunft === "musik" ? "kanzel.quelle_musik" : "kanzel.quelle_archiv");
     }
     default: return t(`kanzel.quelle_${z}`);
   }

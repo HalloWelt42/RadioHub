@@ -24,6 +24,12 @@ def _zahl(text: str | None) -> int:
     return int(treffer.group(1)) if treffer else 0
 
 
+def _ohne_nummer(titel: str, nummer: int) -> str:
+    """Manche Sammlungen tragen die Spurnummer im Titel ("01 - Angel Dust"): weg damit, wenn sie zur Spur passt."""
+    treffer = re.match(r"(\d{1,3})\s*[-.]\s+(.+)", titel)
+    return treffer.group(2).strip() if treffer and nummer and int(treffer.group(1)) == nummer else titel
+
+
 def deuten(probe: dict, dateiname: str = "") -> Angaben:
     """Angaben aus der Ausgabe von ffprobe (format und streams als JSON); fehlt der Titel, gilt der Dateiname."""
     ton = next((s for s in probe.get("streams", []) if s.get("codec_type") == "audio"), None)
@@ -45,9 +51,11 @@ def deuten(probe: dict, dateiname: str = "") -> Angaben:
         if not kuenstler and " - " in stamm:
             kuenstler, stamm = (t.strip() for t in stamm.split(" - ", 1))
         titel = stamm.strip()
+    nummer = _zahl(tags.get("track"))
+    titel = _ohne_nummer(titel, nummer)
     jahr = _zahl(tags.get("date") or tags.get("year")) or None
     return Angaben(kuenstler=kuenstler, albumkuenstler=(tags.get("album_artist") or tags.get("albumartist") or "").strip(),
-                   album=tags.get("album", "").strip(), titel=titel, nummer=_zahl(tags.get("track")),
+                   album=tags.get("album", "").strip(), titel=titel, nummer=nummer,
                    scheibe=_zahl(tags.get("disc")) or 1, jahr=jahr if jahr and 1000 < jahr < 3000 else None,
                    format=_NAME.get(codec, "WAV" if codec.startswith("pcm_") else codec.upper()), verlustfrei=verlustfrei,
                    bits=bits if verlustfrei else None, rate=rate, kbit=None if verlustfrei else kbit,

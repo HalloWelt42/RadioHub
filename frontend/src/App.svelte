@@ -10,6 +10,8 @@
   import PodcastAnsicht from "./components/podcast/PodcastAnsicht.svelte";
   import SettingsTab from "./components/SettingsTab.svelte";
   import Telefon from "./components/telefon/Telefon.svelte";
+  import MusikAnsicht from "./components/musik/MusikAnsicht.svelte";
+  import { musikZaehlen } from "./lib/musik/spielen.svelte";
   import Kopf from "./schale/Kopf.svelte";
   import Meldung from "./schale/Meldung.svelte";
   import { appState, actions } from "./lib/store.svelte.js";
@@ -46,6 +48,7 @@
   pufferStarten();
   messungStarten();
   einschlafenBinden();
+  musikZaehlen();
 
   // Neue Fassung erkennen; neu geladen wird nur auf Wunsch über den Hinweis (RAD-20)
   $effect(() => {
@@ -61,7 +64,7 @@
   }
 
   // Tastatur am Rechner (lib/tastatur.ts): die Ziffern wählen die Bereiche in der Reihenfolge der Navigation
-  const BEREICHE = ["radio", "recordings", "podcasts", "hoerspiele", "settings"] as const;
+  const BEREICHE = ["radio", "recordings", "podcasts", "hoerspiele", "musik", "settings"] as const;
   function taste(e: KeyboardEvent) {
     if (!geraet.telefon) tasteDerApp(e, BEREICHE);
   }
@@ -82,6 +85,8 @@
       {:else if appState.activeTab === "podcasts" || appState.activeTab === "hoerspiele"}
         <!-- Podcasts und Hörspiele sind dieselbe Seite, nach der Art der Abos gefiltert (RAD-181) -->
         {#key appState.activeTab}<PodcastAnsicht />{/key}
+      {:else if appState.activeTab === "musik"}
+        <MusikAnsicht />
       {:else if appState.activeTab === "settings"}
         <SettingsTab bereichszahl={BEREICHE.length} />
       {/if}

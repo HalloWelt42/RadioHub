@@ -8,6 +8,7 @@ import aufnahmen from './aufnahmen/fi.js';
 import puffer from './puffer/fi.js';
 import einschlafen from './einschlafen/fi.js';
 import teilen from './teilen/fi.js';
+import musik from './musik/fi.js';
 
 export default {
   // === Radio with station filtering (RAD-7) ===
@@ -18,6 +19,7 @@ export default {
   puffer,
   einschlafen,
   teilen,
+  musik,
 
   // === Phone view ===
   telefon: {
@@ -323,6 +325,7 @@ export default {
     quelle_pause: 'TAUKO',
     quelle_podcast: 'PODCAST',
     quelle_archiv: 'ARKISTO',
+    quelle_musik: 'MUSIIKKI',
     quelle_schnitt: 'LEIKKUU',
     quelle_datei: 'ÄÄNITE',
     quelle_aufnahme: 'REC',
@@ -406,6 +409,7 @@ export default {
     bereiche: 'Osiot',
     radio: 'Radio',
     aufnahmen: 'Tallenteet',
+    musik: 'Musiikki',
     podcasts: 'Podcastit',
     hoerspiele: 'Kuunnelmat',
     einstellungen: 'Asetukset',

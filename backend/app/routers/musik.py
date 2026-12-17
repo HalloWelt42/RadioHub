@@ -5,18 +5,27 @@ import uuid
 from typing import Optional
 from urllib.parse import unquote
 
-from fastapi import APIRouter, Header, HTTPException, Query, Request
+from fastapi import APIRouter, Header, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field
 
 from ..ablage.wiedergabe import ausliefern
 from ..config import get_arbeit_dir
 from ..services.musik import bestand, uebernahme
 from ..services.musik.bestand import MusikFehler
-from ..services.musik.modell import (AlbumMitTiteln, Ergebnis, Fassung, Kuenstler, KuenstlerSeite, Liste, ListeMitTiteln,
-                                     Sperre, Stand)
+from ..services.musik.modell import (Album, AlbumMitTiteln, Doppel, Ergebnis, Fassung, Kuenstler, KuenstlerSeite, Liste, ListeMitTiteln,
+                                     OffeneZuordnung, Sperre, Stand, Titel)
+from ..services.podcast import EIGENES_BILD_HOECHSTENS, PodcastService
 from ..services.musik.tags import KeinTon
 
 router = APIRouter(prefix="/api/musik", tags=["musik"])
+
+
+class Geloescht(BaseModel):
+    pfade: list[str] = Field(description="Dateien, die im Papierkorb der Kellerwolke liegen")
+
+
+class Ok(BaseModel):
+    ok: bool = True
 
 
 def _fehler(f: MusikFehler) -> HTTPException:
@@ -46,6 +55,65 @@ def kuenstler_seite(kuenstler_id: str) -> KuenstlerSeite:
 def album(album_id: str) -> AlbumMitTiteln:
     try:
         return bestand.album(album_id)
+    except MusikFehler as f:
+        raise _fehler(f) from f
+
+
+@router.get("/alben/{album_id}/bild")
+def album_bild(album_id: str) -> Response:
+    bild = bestand.albumbild(album_id)
+    if bild is None:
+        raise HTTPException(404, "Kein Cover")
+    return Response(bild[0], media_type=bild[1], headers={"Cache-Control": "no-cache"})
+
+
+@router.put("/alben/{album_id}/bild")
+async def album_bild_setzen(album_id: str, request: Request) -> Ok:
+    """Eigenes Cover für ein Album (PNG, JPEG, WebP oder GIF; Körper ist das Bild)."""
+    inhalt = await request.body()
+    if len(inhalt) > EIGENES_BILD_HOECHSTENS:
+        raise HTTPException(413, f"Das Bild ist größer als {EIGENES_BILD_HOECHSTENS // 1_000_000} MB")
+    typ = PodcastService.bildtyp(inhalt)
+    if typ is None:
+        raise HTTPException(415, "Nur PNG, JPEG, WebP oder GIF")
+    try:
+        bestand.albumbild_setzen(album_id, inhalt, typ)
+    except MusikFehler as f:
+        raise _fehler(f) from f
+    return Ok()
+
+
+@router.get("/alben")
+def alben(suche: str = Query("", max_length=200), grenze: int = Query(200, ge=1, le=1000), ab: int = Query(0, ge=0)) -> list[Album]:
+    return bestand.alben(suche, grenze, ab)
+
+
+@router.get("/titel")
+def titel(suche: str = Query("", max_length=200), grenze: int = Query(100, ge=1, le=5000), ab: int = Query(0, ge=0),
+          kuenstler: Optional[str] = Query(None, max_length=64)) -> list[Titel]:
+    return bestand.titel_suche(suche, grenze, ab, kuenstler)
+
+
+@router.get("/zuletzt")
+def zuletzt(grenze: int = Query(8, ge=1, le=100)) -> list[Titel]:
+    return bestand.zuletzt(grenze)
+
+
+@router.get("/zuordnungen/offen")
+def offene_zuordnungen() -> list[OffeneZuordnung]:
+    return bestand.offene_zuordnungen()
+
+
+@router.get("/doppel")
+def doppel(grenze: int = Query(100, ge=1, le=1000)) -> list[Doppel]:
+    return bestand.doppel(grenze)
+
+
+@router.delete("/fassungen/{fassung_id}")
+async def fassung_entfernen(fassung_id: str) -> Geloescht:
+    """Eine schwächere Fassung aus der Sammlung nehmen, ihre Datei in den Papierkorb (ohne Sperre)."""
+    try:
+        return Geloescht(pfade=[await uebernahme.fassung_entfernen(fassung_id)])
     except MusikFehler as f:
         raise _fehler(f) from f
 
@@ -89,28 +157,26 @@ async def fassung_ton(fassung_id: str, request: Request):
     return await ausliefern(f.pfad, request)
 
 
-@router.post("/titel/{titel_id}/gespielt", status_code=204)
-def gespielt(titel_id: str) -> None:
+@router.post("/titel/{titel_id}/gespielt")
+def gespielt(titel_id: str) -> Ok:
     try:
         bestand.gespielt(titel_id)
     except MusikFehler as f:
         raise _fehler(f) from f
+    return Ok()
 
 
 class FavoritWunsch(BaseModel):
     an: bool
 
 
-@router.put("/titel/{titel_id}/favorit", status_code=204)
-def favorit(titel_id: str, wunsch: FavoritWunsch) -> None:
+@router.put("/titel/{titel_id}/favorit")
+def favorit(titel_id: str, wunsch: FavoritWunsch) -> Ok:
     try:
         bestand.favorit(titel_id, wunsch.an)
     except MusikFehler as f:
         raise _fehler(f) from f
-
-
-class Geloescht(BaseModel):
-    pfade: list[str] = Field(description="Dateien, die im Papierkorb der Kellerwolke liegen")
+    return Ok()
 
 
 @router.delete("/titel/{titel_id}")
@@ -127,12 +193,13 @@ def sperren() -> list[Sperre]:
     return bestand.sperrliste()
 
 
-@router.delete("/sperren/{sperre_id}", status_code=204)
-def sperre_aufheben(sperre_id: str) -> None:
+@router.delete("/sperren/{sperre_id}")
+def sperre_aufheben(sperre_id: str) -> Ok:
     try:
         bestand.sperre_aufheben(sperre_id)
     except MusikFehler as f:
         raise _fehler(f) from f
+    return Ok()
 
 
 class Zuordnung(BaseModel):
@@ -186,9 +253,10 @@ def liste_erweitern(liste_id: str, auswahl: Titelauswahl) -> ListeMitTiteln:
         raise _fehler(f) from f
 
 
-@router.delete("/listen/{liste_id}", status_code=204)
-def liste_loeschen(liste_id: str) -> None:
+@router.delete("/listen/{liste_id}")
+def liste_loeschen(liste_id: str) -> Ok:
     try:
         bestand.liste_loeschen(liste_id)
     except MusikFehler as f:
         raise _fehler(f) from f
+    return Ok()
