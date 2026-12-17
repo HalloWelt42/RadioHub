@@ -55,14 +55,30 @@ export function abosDerArt<T extends { art?: Aboart }>(abos: readonly T[], art: 
 
 /** neue Reihenfolge der Abos einer Art in die aller Abos einsetzen: deren Plätze bleiben, nur ihre Abfolge ändert sich,
  *  die Abos anderer Arten bleiben, wo sie sind */
-export function reihenfolgeEinsetzen(alle: readonly number[], teil: readonly number[]): number[] {
+export function reihenfolgeEinsetzen<K>(alle: readonly K[], teil: readonly K[]): K[] {
   const drin = new Set(teil);
   const neu = [...teil];
   return [...alle.map((id) => (drin.has(id) ? neu.shift()! : id)), ...neu];
 }
 
-/** Ordner, die eine Art zeigt: die mit Abos dieser Art; leere nur in dem Bereich, in dem sie angelegt wurden (RAD-181) */
-export function ordnerDerArt<O extends { id: string; art?: Aboart }>(ordner: readonly O[], abos: readonly { art?: Aboart; ordnerId: string | null }[], art: Aboart): O[] {
-  const belegt = (o: O, a?: Aboart) => abos.some((x) => x.ordnerId === o.id && (a === undefined || (x.art ?? "podcast") === a));
+type Baumordner = { id: string; art?: Aboart; elternId?: string | null };
+
+/** der Ordner und alle darin, beliebig tief (RAD-184) */
+export function ordnerUndDarin(ordner: readonly Baumordner[], id: string): Set<string> {
+  const drin = new Set([id]);
+  for (let neu = true; neu; ) {
+    neu = false;
+    for (const o of ordner) if (o.elternId && drin.has(o.elternId) && !drin.has(o.id)) { drin.add(o.id); neu = true; }
+  }
+  return drin;
+}
+
+/** Ordner, die eine Art zeigt: die mit Abos dieser Art, auch in Unterordnern; leere nur in dem Bereich, in dem sie
+ *  angelegt wurden (RAD-181) */
+export function ordnerDerArt<O extends Baumordner>(ordner: readonly O[], abos: readonly { art?: Aboart; ordnerId: string | null }[], art: Aboart): O[] {
+  const belegt = (o: O, a?: Aboart) => {
+    const drin = ordnerUndDarin(ordner, o.id);
+    return abos.some((x) => !!x.ordnerId && drin.has(x.ordnerId) && (a === undefined || (x.art ?? "podcast") === a));
+  };
   return ordner.filter((o) => belegt(o, art) || ((o.art ?? "podcast") === art && !belegt(o)));
 }

@@ -269,3 +269,5 @@ button.rh-abo-oeffnen:hover { color: var(--text); }
 .rh-materialansicht .leiste i { font-size: 1.4rem; color: var(--text-2); }
 .rh-zusatz-zahl { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
 b.rh-zusatz-zahl { margin-inline-start: 2px; color: var(--akzent); }
+/* Unterordner (RAD-184, Entwurf RAD-184/01): eingerückt mit feiner Linie */
+.rh-unterordner { margin-inline-start: 14px; padding-inline-start: 4px; border-inline-start: 1px solid var(--rand); }

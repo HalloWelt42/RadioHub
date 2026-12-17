@@ -37,6 +37,8 @@ export default {
   ordnerAufloesenHinweis: "Solo desaparece la agrupación. Estas suscripciones quedan sueltas otra vez: {abos}. No se cancela ni se elimina nada.",
   ordnerLeerHinweis: "La carpeta está vacía. No se cancela ni se elimina nada.",
   ordnerLeer: "Vacía. Arrastra aquí una suscripción.",
+  ordnerUnter: "Nueva subcarpeta",
+  ordnerAufloesenHoeher: "Solo desaparece la agrupación. El contenido sube un nivel: {inhalt}. No se cancela ni se borra nada.",
   ohneOrdner: "Sin carpeta",
   ordnerHinweis: "Arrastra el asa: reordenar, soltar sobre una carpeta o devolver a Sin carpeta",
   vollstaendigHilfe: "{n} de {von} episodios guardados en la Kellerwolke",

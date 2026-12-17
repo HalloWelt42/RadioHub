@@ -2,7 +2,7 @@
 // Store). Änderungen gehen über die Quelle und danach in die Liste, ohne alles neu zu laden.
 import type { Podcastquelle } from "./quelle";
 import type { Abo, Aboart, Einordnung, Ordner } from "./typen";
-import { einordnungVon, nachEinordnung } from "./arten";
+import { einordnungVon, nachEinordnung, reihenfolgeEinsetzen } from "./arten";
 
 export class Aboliste {
   abos = $state<Abo[]>([]);
@@ -108,29 +108,38 @@ export class Aboliste {
   }
 
   // ----- Ordner ----------------------------------------------------------------------------------------------------
-  async ordnerAnlegen(name: string, art: Aboart): Promise<Ordner> {
-    const neu = await this.quelle.ordnerAnlegen(name, art);
+  async ordnerAnlegen(name: string, art: Aboart, elternId: string | null = null): Promise<Ordner> {
+    const neu = await this.quelle.ordnerAnlegen(name, art, elternId);
     this.ordner = [...this.ordner, neu];
     return neu;
   }
 
-  async ordnerAendern(id: string, teil: Partial<Pick<Ordner, "name" | "offen">>): Promise<void> {
+  async ordnerAendern(id: string, teil: Partial<Pick<Ordner, "name" | "offen" | "elternId">>): Promise<void> {
     this.ordner = this.ordner.map((o) => (o.id === id ? { ...o, ...teil } : o));     // sofort sichtbar (etwa Einklappen)
     const neu = await this.quelle.ordnerAendern(id, teil);
     this.ordner = this.ordner.map((o) => (o.id === id ? neu : o));
   }
 
-  /** nur die Gruppierung löschen: die Abos des Ordners stehen danach lose */
+  /** nur die Gruppierung löschen: Abos und Unterordner rücken eine Ebene höher (RAD-184) */
   async ordnerLoeschen(id: string): Promise<void> {
     await this.quelle.ordnerLoeschen(id);
-    this.ordner = this.ordner.filter((o) => o.id !== id);
-    this.abos = this.abos.map((a) => (a.ordnerId === id ? { ...a, ordnerId: null } : a));
+    const eltern = this.ordner.find((o) => o.id === id)?.elternId ?? null;
+    this.ordner = this.ordner.filter((o) => o.id !== id).map((o) => (o.elternId === id ? { ...o, elternId: eltern } : o));
+    this.abos = this.abos.map((a) => (a.ordnerId === id ? { ...a, ordnerId: eltern } : a));
   }
 
+  /** neue Reihenfolge eines Teils der Ordner (etwa die eines Bereichs); die übrigen behalten ihre Plätze */
   async ordnerOrdnen(ids: string[]): Promise<void> {
+    const alle = reihenfolgeEinsetzen(this.ordner.map((o) => o.id), ids);
     const nach = new Map(this.ordner.map((o) => [o.id, o]));
-    this.ordner = ids.map((id) => nach.get(id)).filter((o): o is Ordner => !!o);
-    await this.quelle.ordnerOrdnen(ids);
+    this.ordner = alle.map((id) => nach.get(id)).filter((o): o is Ordner => !!o);
+    await this.quelle.ordnerOrdnen(alle);
+  }
+
+  /** Ordner in einen anderen (null: oberste Ebene) und an die Stelle `ids` (RAD-184) */
+  async ordnerVerschieben(id: string, elternId: string | null, ids: string[]): Promise<void> {
+    await this.ordnerAendern(id, { elternId });
+    await this.ordnerOrdnen(ids);
   }
 
   /** Abo in einen Ordner (oder lose) und an die Stelle `ids` (neue Reihenfolge aller Abos) */

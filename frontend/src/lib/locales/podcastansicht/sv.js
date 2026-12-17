@@ -37,6 +37,8 @@ export default {
   ordnerAufloesenHinweis: 'Bara grupperingen försvinner. De här prenumerationerna står sedan fritt igen: {abos}. Inget sägs upp och inget raderas.',
   ordnerLeerHinweis: 'Mappen är tom. Inget sägs upp och inget raderas.',
   ordnerLeer: 'Tom. Dra hit en prenumeration.',
+  ordnerUnter: "Ny undermapp",
+  ordnerAufloesenHoeher: "Bara grupperingen försvinner. Innehållet flyttas en nivå upp: {inhalt}. Inget avslutas eller raderas.",
   ohneOrdner: 'Utan mapp',
   ordnerHinweis: 'Dra i handtaget: sortera om, lägg i en mapp eller tillbaka till Utan mapp',
   vollstaendigHilfe: '{n} av {von} avsnitt sparade i Kellerwolke',

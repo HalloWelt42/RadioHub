@@ -37,6 +37,8 @@ export default {
   ordnerAufloesenHinweis: 'Znika tylko grupowanie. Te subskrypcje będą potem luzem: {abos}. Nic nie zostanie anulowane ani usunięte.',
   ordnerLeerHinweis: 'Folder jest pusty. Nic nie zostanie anulowane ani usunięte.',
   ordnerLeer: 'Pusty. Przeciągnij tu subskrypcję.',
+  ordnerUnter: "Nowy podfolder",
+  ordnerAufloesenHoeher: "Znika tylko grupowanie. Zawartość przesuwa się poziom wyżej: {inhalt}. Nic nie jest anulowane ani usuwane.",
   ohneOrdner: 'Bez folderu',
   ordnerHinweis: 'Przeciągnij za uchwyt: zmień kolejność, upuść na folder lub z powrotem na Bez folderu',
   vollstaendigHilfe: 'W Kellerwolke zapisano {n} z {von} odcinków',

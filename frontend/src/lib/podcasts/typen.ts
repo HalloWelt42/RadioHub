@@ -67,6 +67,8 @@ export interface Ordner {
   name: string;
   /** Bereich, in dem er angelegt wurde; leer zeigt nur dieser ihn (RAD-181) */
   art: Aboart;
+  /** Ordner, in dem er liegt; null auf der obersten Ebene (RAD-184) */
+  elternId: string | null;
   /** aufgeklappt */
   offen: boolean;
 }

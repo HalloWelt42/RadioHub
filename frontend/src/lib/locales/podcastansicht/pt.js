@@ -37,6 +37,8 @@ export default {
   ordnerAufloesenHinweis: 'Só desaparece o agrupamento. Estas subscrições ficam depois soltas: {abos}. Nada é cancelado nem eliminado.',
   ordnerLeerHinweis: 'A pasta está vazia. Nada é cancelado nem eliminado.',
   ordnerLeer: 'Vazia. Arraste uma subscrição para aqui.',
+  ordnerUnter: "Nova subpasta",
+  ordnerAufloesenHoeher: "Só o agrupamento desaparece. O conteúdo sobe um nível: {inhalt}. Nada é cancelado nem apagado.",
   ohneOrdner: 'Sem pasta',
   ordnerHinweis: 'Arraste pela pega: reordenar, colocar numa pasta ou voltar a Sem pasta',
   vollstaendigHilfe: '{n} de {von} episódios guardados na Kellerwolke',

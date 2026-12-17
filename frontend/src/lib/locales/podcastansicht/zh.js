@@ -36,6 +36,8 @@ export default {
   ordnerAufloesenHinweis: '只会取消分组。以下订阅将回到未分组：{abos}。不会退订，也不会删除任何内容。',
   ordnerLeerHinweis: '文件夹为空。不会退订，也不会删除任何内容。',
   ordnerLeer: '空。把订阅拖到这里。',
+  ordnerUnter: "新建子文件夹",
+  ordnerAufloesenHoeher: "只取消分组。内容上移一级:{inhalt}。不会取消订阅或删除任何内容。",
   ohneOrdner: '未分组',
   ordnerHinweis: '拖动把手：调整顺序、放入文件夹或拖回未分组',
   vollstaendigHilfe: '{von} 集中已有 {n} 集保存在 Kellerwolke',

@@ -37,6 +37,8 @@ export default {
   ordnerAufloesenHinweis: 'Alleen de groepering verdwijnt. Deze abonnementen staan daarna weer los: {abos}. Er wordt niets opgezegd en niets verwijderd.',
   ordnerLeerHinweis: 'De map is leeg. Er wordt niets opgezegd en niets verwijderd.',
   ordnerLeer: 'Leeg. Sleep een abonnement hierheen.',
+  ordnerUnter: "Nieuwe submap",
+  ordnerAufloesenHoeher: "Alleen de groepering verdwijnt. De inhoud gaat een niveau omhoog: {inhalt}. Er wordt niets opgezegd of verwijderd.",
   ohneOrdner: 'Zonder map',
   ordnerHinweis: 'Aan de greep slepen: verplaatsen, op een map leggen of terug naar Zonder map',
   vollstaendigHilfe: '{n} van {von} afleveringen opgeslagen in de Kellerwolke',

@@ -36,6 +36,8 @@ export default {
   ordnerAufloesenHinweis: 'Zmizí jen seskupení. Tyto odběry pak budou opět volně: {abos}. Nic se neodhlásí ani nesmaže.',
   ordnerLeerHinweis: 'Složka je prázdná. Nic se neodhlásí ani nesmaže.',
   ordnerLeer: 'Prázdné. Přetáhněte sem odběr.',
+  ordnerUnter: "Nová podsložka",
+  ordnerAufloesenHoeher: "Zmizí jen seskupení. Obsah se posune o úroveň výš: {inhalt}. Nic se neodhlásí ani nesmaže.",
   ohneOrdner: 'Bez složky',
   ordnerHinweis: 'Táhněte za úchyt: změnit pořadí, vložit do složky nebo vrátit do Bez složky',
   vollstaendigHilfe: '{n} z {von} dílů uloženo v Kellerwolke',

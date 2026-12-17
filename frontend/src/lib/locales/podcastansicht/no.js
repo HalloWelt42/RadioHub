@@ -37,6 +37,8 @@ export default {
   ordnerAufloesenHinweis: 'Bare grupperingen forsvinner. Disse abonnementene står deretter løst igjen: {abos}. Ingenting avsluttes og ingenting slettes.',
   ordnerLeerHinweis: 'Mappen er tom. Ingenting avsluttes og ingenting slettes.',
   ordnerLeer: 'Tom. Dra et abonnement hit.',
+  ordnerUnter: "Ny undermappe",
+  ordnerAufloesenHoeher: "Bare grupperingen forsvinner. Innholdet flyttes ett nivå opp: {inhalt}. Ingenting avsluttes eller slettes.",
   ohneOrdner: 'Uten mappe',
   ordnerHinweis: 'Dra i håndtaket: sorter om, legg i en mappe eller tilbake til Uten mappe',
   vollstaendigHilfe: '{n} av {von} episoder lagret i Kellerwolke',

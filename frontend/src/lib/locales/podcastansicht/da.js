@@ -36,6 +36,8 @@ export default {
   ordnerAufloesenHinweis: 'Kun grupperingen forsvinder. Disse abonnementer står derefter løst igen: {abos}. Intet opsiges, og intet slettes.',
   ordnerLeerHinweis: 'Mappen er tom. Intet opsiges, og intet slettes.',
   ordnerLeer: 'Tom. Træk et abonnement hertil.',
+  ordnerUnter: "Ny undermappe",
+  ordnerAufloesenHoeher: "Kun grupperingen forsvinder. Indholdet rykker et niveau op: {inhalt}. Intet afmeldes eller slettes.",
   ohneOrdner: 'Uden mappe',
   ordnerHinweis: 'Træk i håndtaget: flyt rundt, læg i en mappe eller tilbage til Uden mappe',
   vollstaendigHilfe: '{n} af {von} afsnit gemt i Kellerwolke',

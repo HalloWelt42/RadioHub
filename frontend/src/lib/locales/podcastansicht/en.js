@@ -36,6 +36,8 @@ export default {
   ordnerAufloesenHinweis: 'Only the grouping goes away. These subscriptions stand on their own again: {abos}. Nothing is unsubscribed or deleted.',
   ordnerLeerHinweis: 'The folder is empty. Nothing is unsubscribed or deleted.',
   ordnerLeer: 'Empty. Drag a subscription here.',
+  ordnerUnter: "New subfolder",
+  ordnerAufloesenHoeher: "Only the grouping goes away. Its contents move up one level: {inhalt}. Nothing is unsubscribed or deleted.",
   ohneOrdner: 'No folder',
   ordnerHinweis: 'Drag the handle: reorder, drop onto a folder or back onto No folder',
   vollstaendigHilfe: '{n} of {von} episodes saved in the Kellerwolke',

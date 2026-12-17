@@ -36,6 +36,8 @@ export default {
   ordnerAufloesenHinweis: 'Yalnızca gruplama kalkar. Bu abonelikler ardından yine ayrı durur: {abos}. Hiçbir abonelik iptal edilmez, hiçbir şey silinmez.',
   ordnerLeerHinweis: 'Klasör boş. Hiçbir abonelik iptal edilmez, hiçbir şey silinmez.',
   ordnerLeer: 'Boş. Buraya bir abonelik sürükle.',
+  ordnerUnter: "Yeni alt klasör",
+  ordnerAufloesenHoeher: "Yalnızca gruplama kalkar. İçerik bir üst düzeye taşınır: {inhalt}. Hiçbir şey iptal edilmez veya silinmez.",
   ohneOrdner: 'Klasörsüz',
   ordnerHinweis: 'Tutamaçtan sürükle: yeniden sırala, bir klasöre bırak veya Klasörsüz alanına geri koy',
   vollstaendigHilfe: "{von} bölümden {n} tanesi Kellerwolke'de kaydedildi",

@@ -37,6 +37,8 @@ export default {
   ordnerAufloesenHinweis: "Sparisce solo il raggruppamento. Questi abbonamenti tornano sciolti: {abos}. Nessun abbonamento viene annullato e niente viene eliminato.",
   ordnerLeerHinweis: "La cartella è vuota. Nessun abbonamento viene annullato e niente viene eliminato.",
   ordnerLeer: "Vuota. Trascina qui un abbonamento.",
+  ordnerUnter: "Nuova sottocartella",
+  ordnerAufloesenHoeher: "Sparisce solo il raggruppamento. Il contenuto sale di un livello: {inhalt}. Nulla viene disdetto o cancellato.",
   ohneOrdner: "Senza cartella",
   ordnerHinweis: "Trascina la maniglia: riordina, metti in una cartella o riporta in Senza cartella",
   vollstaendigHilfe: "{n} episodi su {von} salvati nella Kellerwolke",

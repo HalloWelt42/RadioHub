@@ -37,6 +37,8 @@ export default {
   ordnerAufloesenHinweis: 'Vain ryhmittely poistuu. Nämä tilaukset ovat sen jälkeen taas irrallaan: {abos}. Mitään ei peruta eikä poisteta.',
   ordnerLeerHinweis: 'Kansio on tyhjä. Mitään ei peruta eikä poisteta.',
   ordnerLeer: 'Tyhjä. Vedä tilaus tähän.',
+  ordnerUnter: "Uusi alikansio",
+  ordnerAufloesenHoeher: "Vain ryhmittely poistuu. Sisältö siirtyy tason ylemmäs: {inhalt}. Mitään ei peruta eikä poisteta.",
   ohneOrdner: 'Ei kansiota',
   ordnerHinweis: 'Vedä kahvasta: järjestä, pudota kansioon tai takaisin kohtaan Ei kansiota',
   vollstaendigHilfe: '{n}/{von} jaksoa tallennettu Kellerwolkeen',

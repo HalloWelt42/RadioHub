@@ -677,8 +677,13 @@ STUFE_21 = """
 ALTER TABLE podcast_ordner ADD COLUMN art TEXT NOT NULL DEFAULT 'podcast' CHECK (art IN ('podcast', 'hoerspiel'));
 """
 
+# Stufe 22 (RAD-184): Ordner in Ordnern; leer heißt oberste Ebene. Auflösen hebt den Inhalt eine Ebene höher.
+STUFE_22 = """
+ALTER TABLE podcast_ordner ADD COLUMN eltern_id TEXT;
+"""
+
 STUFEN: list[str] = [STUFE_1, STUFE_2, STUFE_3, STUFE_4, STUFE_5, STUFE_6, STUFE_7, STUFE_8, STUFE_9, STUFE_10, STUFE_11, STUFE_12, STUFE_13,
-                     STUFE_14, STUFE_15, STUFE_16, STUFE_17, STUFE_18, STUFE_19, STUFE_20, STUFE_21]
+                     STUFE_14, STUFE_15, STUFE_16, STUFE_17, STUFE_18, STUFE_19, STUFE_20, STUFE_21, STUFE_22]
 
 # Spalten, die der frühere Start einem älteren Bestand per ALTER nachgetragen hat (Tabelle, Spalte, Festlegung).
 NACHTRAEGE: list[tuple[str, str, str]] = [

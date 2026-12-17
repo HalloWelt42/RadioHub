@@ -159,19 +159,22 @@ export class BackendPodcastquelle implements Podcastquelle {
 
   // ----- Ordner ----------------------------------------------------------------------------------------------------
   private static ordner(r: Roh): Ordner {
-    return { id: String(r.id), name: text(r.name), offen: r.offen !== false, art: ABOARTEN.includes(r.art) ? r.art : "podcast" };
+    return { id: String(r.id), name: text(r.name), offen: r.offen !== false, art: ABOARTEN.includes(r.art) ? r.art : "podcast",
+             elternId: r.eltern_id ? String(r.eltern_id) : null };
   }
 
   async ordner(): Promise<Ordner[]> {
     return ((await this.api.fetch("/api/podcast-ordner")).ordner ?? []).map((r: Roh) => BackendPodcastquelle.ordner(r));
   }
 
-  async ordnerAnlegen(name: string, art: Aboart): Promise<Ordner> {
-    return BackendPodcastquelle.ordner(await this.api.fetch("/api/podcast-ordner", { method: "POST", body: JSON.stringify({ name, art }) }));
+  async ordnerAnlegen(name: string, art: Aboart, elternId: string | null = null): Promise<Ordner> {
+    return BackendPodcastquelle.ordner(await this.api.fetch("/api/podcast-ordner", { method: "POST", body: JSON.stringify({ name, art, eltern_id: elternId }) }));
   }
 
-  async ordnerAendern(id: string, teil: Partial<Pick<Ordner, "name" | "offen">>): Promise<Ordner> {
-    return BackendPodcastquelle.ordner(await this.api.fetch(`/api/podcast-ordner/${id}`, { method: "PUT", body: JSON.stringify(teil) }));
+  async ordnerAendern(id: string, teil: Partial<Pick<Ordner, "name" | "offen" | "elternId">>): Promise<Ordner> {
+    const { elternId, ...rest } = teil;
+    const koerper = elternId === undefined ? rest : { ...rest, eltern_id: elternId };
+    return BackendPodcastquelle.ordner(await this.api.fetch(`/api/podcast-ordner/${id}`, { method: "PUT", body: JSON.stringify(koerper) }));
   }
 
   async ordnerLoeschen(id: string): Promise<number> {

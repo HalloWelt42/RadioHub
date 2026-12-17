@@ -37,6 +37,8 @@ export default {
   ordnerAufloesenHinweis: 'Nur die Gruppierung verschwindet. Diese Abos stehen danach wieder lose: {abos}. Es wird nichts abbestellt und nichts gelöscht.',
   ordnerLeerHinweis: 'Der Ordner ist leer. Es wird nichts abbestellt und nichts gelöscht.',
   ordnerLeer: 'Leer. Ein Abo hierher ziehen.',
+  ordnerUnter: "Unterordner anlegen",
+  ordnerAufloesenHoeher: "Nur die Gruppierung verschwindet. Der Inhalt rückt eine Ebene höher: {inhalt}. Es wird nichts abbestellt und nichts gelöscht.",
   ohneOrdner: 'Ohne Ordner',
   ordnerHinweis: 'Am Griff ziehen: umsortieren, auf einen Ordner legen oder auf Ohne Ordner zurück',
   vollstaendigHilfe: '{n} von {von} Folgen in der Kellerwolke gespeichert',

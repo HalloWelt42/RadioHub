@@ -278,10 +278,11 @@
                  onabos={(ids) => aendern((a) => ({ ...a, abos: ids, offen: null, verzeichnis: false }))}
                  onordnen={(ids) => void sicher(() => aboliste.ordnen(alleIn(ids)))}
                  onanheften={(id, an) => void sicher(() => aboliste.anheften(id, an))}
-                 onordnerneu={(name) => void sicher(async () => { await aboliste.ordnerAnlegen(name, ansicht.art); })}
+                 onordnerneu={(name, eltern) => void sicher(async () => { await aboliste.ordnerAnlegen(name, ansicht.art, eltern); })}
                  onordneraendern={(id, teil) => void sicher(() => aboliste.ordnerAendern(id, teil))}
                  onordnerloeschen={(id) => sicher(() => aboliste.ordnerLoeschen(id))}
                  onordnerordnen={(ids) => void sicher(() => aboliste.ordnerOrdnen(ids))}
+                 onordnerverschieben={(id, eltern, ids) => void sicher(() => aboliste.ordnerVerschieben(id, eltern, ids))}
                  onzuordnen={(abo, ordner, ids) => void sicher(() => aboliste.zuordnen(abo, ordner, alleIn(ids)))}
                  onabonnieren={() => { leisteOffen = false; aendern((a) => ({ ...a, verzeichnis: true })); }}
                  onzu={() => (leisteOffen = false)} />

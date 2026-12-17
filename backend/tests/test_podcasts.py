@@ -250,3 +250,27 @@ def test_erscheinungszeit_in_ortszeit():
     from datetime import datetime, timezone
     erwartet = datetime(2026, 11, 23, 19, 0, tzinfo=timezone.utc).astimezone().strftime("%Y-%m-%dT%H:%M:%S")
     assert podcast_service._parse_pub_date("Mon, 23 Nov 2026 20:00:00 +0100") == erwartet == podcast_service._parse_pub_date("Mon, 23 Nov 2026 19:00:00 GMT")
+
+
+def test_unterordner(client):
+    """RAD-184: Ordner in Ordnern; kein Kreis; Auflösen hebt Inhalt und Unterordner eine Ebene höher"""
+    with db_session() as conn:
+        abo = conn.execute("INSERT INTO podcast_subscriptions (feed_url, title) VALUES (?, ?)",
+                           (f"https://feed.test/{uuid.uuid4().hex}", "Sitzung")).lastrowid
+    oben = client.post("/api/podcast-ordner", json={"name": "AudioRec", "art": "hoerspiel"}).json()
+    mitte = client.post("/api/podcast-ordner", json={"name": "Zeitz", "eltern_id": oben["id"]}).json()
+    unten = client.post("/api/podcast-ordner", json={"name": "Ausschüsse", "eltern_id": mitte["id"]}).json()
+    assert mitte["eltern_id"] == oben["id"] and mitte["art"] == "hoerspiel"                 # Bereich vom Elternordner
+    assert client.post("/api/podcast-ordner", json={"name": "x", "eltern_id": "gibtsnicht"}).status_code == 404
+    assert client.put(f"/api/podcast-ordner/{oben['id']}", json={"eltern_id": unten["id"]}).status_code == 422
+    assert client.put(f"/api/podcast-ordner/{oben['id']}", json={"eltern_id": oben["id"]}).status_code == 422
+    assert client.put(f"/api/podcast-ordner/{unten['id']}", json={"name": "Gremien"}).json()["eltern_id"] == mitte["id"]
+    client.put(f"/api/podcast-ordner/abo/{abo}", json={"ordner_id": mitte["id"]})
+    client.delete(f"/api/podcast-ordner/{mitte['id']}")
+    alle = {o["id"]: o for o in client.get("/api/podcast-ordner").json()["ordner"]}
+    assert alle[unten["id"]]["eltern_id"] == oben["id"]
+    subs = {x["id"]: x for x in client.get("/api/podcasts/subscriptions").json()["subscriptions"]}
+    assert subs[abo]["ordner_id"] == oben["id"]
+    assert client.put(f"/api/podcast-ordner/{unten['id']}", json={"eltern_id": None}).json()["eltern_id"] is None
+    for o in (unten, oben):
+        client.delete(f"/api/podcast-ordner/{o['id']}")

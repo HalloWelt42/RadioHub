@@ -36,6 +36,8 @@ export default {
   ordnerAufloesenHinweis: 'グループ分けがなくなるだけです。次の登録番組はフォルダなしに戻ります: {abos}。登録解除や削除は行いません。',
   ordnerLeerHinweis: 'フォルダは空です。登録解除や削除は行いません。',
   ordnerLeer: '空です。登録番組をここにドラッグ。',
+  ordnerUnter: "サブフォルダーを作成",
+  ordnerAufloesenHoeher: "グループ分けだけが消えます。中身は一つ上の階層へ移ります: {inhalt}。購読解除や削除は行われません。",
   ohneOrdner: 'フォルダなし',
   ordnerHinweis: 'ハンドルをドラッグ: 並べ替え、フォルダに入れる、フォルダなしに戻す',
   vollstaendigHilfe: '{von} 件中 {n} 件のエピソードを Kellerwolke に保存済み',

@@ -37,6 +37,8 @@ export default {
   ordnerAufloesenHinweis: "Seul le regroupement disparaît. Ces abonnements redeviennent libres : {abos}. Rien n'est résilié, rien n'est supprimé.",
   ordnerLeerHinweis: "Le dossier est vide. Rien n'est résilié, rien n'est supprimé.",
   ordnerLeer: "Vide. Glissez un abonnement ici.",
+  ordnerUnter: "Nouveau sous-dossier",
+  ordnerAufloesenHoeher: "Seul le regroupement disparaît. Le contenu remonte d'un niveau : {inhalt}. Rien n'est désabonné ni supprimé.",
   ohneOrdner: "Sans dossier",
   ordnerHinweis: "Tirez la poignée : réordonner, déposer sur un dossier ou revenir dans Sans dossier",
   vollstaendigHilfe: "{n} épisodes sur {von} enregistrés dans la Kellerwolke",

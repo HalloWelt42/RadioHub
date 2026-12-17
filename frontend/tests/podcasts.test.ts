@@ -189,7 +189,7 @@ describe("Adresse der Podcast-Ansicht", async () => {
 });
 
 describe("Hörspiele: dieselbe Seite, nach Art gefiltert (RAD-181)", async () => {
-  const { ARTEN, artVonPfad, reihenfolgeEinsetzen, ordnerDerArt, abosDerArt } = await import("../src/lib/podcasts/arten");
+  const { ARTEN, artVonPfad, reihenfolgeEinsetzen, ordnerDerArt, ordnerUndDarin, abosDerArt } = await import("../src/lib/podcasts/arten");
   const { kapitelBei } = await import("../src/lib/podcasts/anzeige");
   const { Podcastzustand, ausAdresse, zuAdresse, zuAbfrage, leer } = await import("../src/lib/podcasts/ansicht.svelte");
 
@@ -233,6 +233,16 @@ describe("Hörspiele: dieselbe Seite, nach Art gefiltert (RAD-181)", async () =>
     expect(ordnerDerArt(ordner, abos, "hoerspiel").map((o) => o.id)).toEqual(["a", "d"]);
     expect(ordnerDerArt(ordner, abos, "podcast").map((o) => o.id)).toEqual(["b", "c"]);
     expect(abosDerArt(abos, "podcast")).toEqual([{ ordnerId: "b" }]);
+  });
+
+  it("zählt Unterordner zum Ordner und zeigt Elternordner mit Abos der Art darin (RAD-184)", () => {
+    const ordner = [{ id: "a", art: "hoerspiel" as const, elternId: null }, { id: "b", elternId: "a" }, { id: "c", elternId: "b" }, { id: "d", elternId: null }];
+    expect([...ordnerUndDarin(ordner, "a")].sort()).toEqual(["a", "b", "c"]);
+    expect([...ordnerUndDarin(ordner, "c")]).toEqual(["c"]);
+    const abos = [{ art: "hoerspiel" as const, ordnerId: "c" }];
+    expect(ordnerDerArt(ordner, abos, "hoerspiel").map((o) => o.id)).toEqual(["a", "b", "c"]);
+    expect(ordnerDerArt(ordner, abos, "podcast").map((o) => o.id)).toEqual(["d"]);
+    expect(reihenfolgeEinsetzen(["x", "a", "y", "b"], ["b", "a"])).toEqual(["x", "b", "y", "a"]);
   });
 
   it("nennt das Kapitel an einer Stelle", () => {
@@ -315,13 +325,13 @@ describe("Ordner der Abos (RAD-23)", () => {
     });
     const liste = new Aboliste(quelle);
     await liste.laden();
-    expect(liste.ordner).toEqual([{ id: "o1", name: "Nachrichten", offen: true, art: "podcast" }]);
+    expect(liste.ordner).toEqual([{ id: "o1", name: "Nachrichten", offen: true, art: "podcast", elternId: null }]);
     expect(liste.imOrdner("o1").map((a) => a.id)).toEqual([1]);                      // angeheftete stehen oben, nicht im Ordner
     expect(liste.imOrdner(null).map((a) => a.id)).toEqual([2]);
     await liste.ordnerAnlegen("Neu", "hoerspiel");
     expect(liste.ordner.map((o) => o.id)).toEqual(["o1", "o2"]);
     await liste.ordnerAendern("o1", { name: "Wissen", offen: false });
-    expect(liste.ordner[0]).toEqual({ id: "o1", name: "Wissen", offen: false, art: "podcast" });
+    expect(liste.ordner[0]).toEqual({ id: "o1", name: "Wissen", offen: false, art: "podcast", elternId: null });
     await liste.zuordnen(2, "o1");
     expect(liste.imOrdner("o1").map((a) => a.id)).toEqual([1, 2]);
     await liste.ordnerLoeschen("o1");

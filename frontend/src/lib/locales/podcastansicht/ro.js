@@ -36,6 +36,8 @@ export default {
   ordnerAufloesenHinweis: 'Dispare doar gruparea. Aceste abonamente vor sta apoi din nou separat: {abos}. Nu se anulează niciun abonament și nu se șterge nimic.',
   ordnerLeerHinweis: 'Dosarul este gol. Nu se anulează niciun abonament și nu se șterge nimic.',
   ordnerLeer: 'Gol. Trage un abonament aici.',
+  ordnerUnter: "Subfolder nou",
+  ordnerAufloesenHoeher: "Dispare doar gruparea. Conținutul urcă un nivel: {inhalt}. Nimic nu se dezabonează și nu se șterge.",
   ohneOrdner: 'Fără dosar',
   ordnerHinweis: 'Trage de mâner: reordonează, pune pe un dosar sau înapoi la Fără dosar',
   vollstaendigHilfe: '{n} din {von} episoade salvate în Kellerwolke',

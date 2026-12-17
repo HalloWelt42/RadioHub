@@ -434,13 +434,13 @@ export class BrowserPodcastquelle implements Podcastquelle, Teilempfang {
     return this.ablage.ordner.map((o) => ({ ...o }));
   }
 
-  async ordnerAnlegen(name: string, art: Aboart): Promise<Ordner> {
-    const neu: Ordner = { id: crypto.randomUUID(), name: name.trim() || "Ordner", offen: true, art };
+  async ordnerAnlegen(name: string, art: Aboart, elternId: string | null = null): Promise<Ordner> {
+    const neu: Ordner = { id: crypto.randomUUID(), name: name.trim() || "Ordner", offen: true, art, elternId };
     this.aendern((a) => a.ordner.push(neu));
     return { ...neu };
   }
 
-  async ordnerAendern(id: string, teil: Partial<Pick<Ordner, "name" | "offen">>): Promise<Ordner> {
+  async ordnerAendern(id: string, teil: Partial<Pick<Ordner, "name" | "offen" | "elternId">>): Promise<Ordner> {
     if (!this.ablage.ordner.some((o) => o.id === id)) throw new Quellfehler("Ordner nicht gefunden", 404);
     this.aendern((a) => Object.assign(a.ordner.find((o) => o.id === id)!, teil));
     return { ...this.ablage.ordner.find((o) => o.id === id)! };
@@ -448,9 +448,11 @@ export class BrowserPodcastquelle implements Podcastquelle, Teilempfang {
 
   async ordnerLoeschen(id: string): Promise<number> {
     const geloest = this.ablage.abos.filter((x) => x.ordnerId === id).length;
+    const eltern = this.ablage.ordner.find((o) => o.id === id)?.elternId ?? null;     // Inhalt rückt eine Ebene höher
     this.aendern((a) => {
       a.ordner = a.ordner.filter((o) => o.id !== id);
-      for (const x of a.abos) if (x.ordnerId === id) x.ordnerId = null;
+      for (const o of a.ordner) if (o.elternId === id) o.elternId = eltern;
+      for (const x of a.abos) if (x.ordnerId === id) x.ordnerId = eltern;
     });
     return geloest;
   }

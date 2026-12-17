@@ -36,6 +36,8 @@ export default {
   ordnerAufloesenHinweis: 'Zmizne len zoskupenie. Tieto odbery potom budú znova voľne: {abos}. Nič sa neodhlási ani nevymaže.',
   ordnerLeerHinweis: 'Priečinok je prázdny. Nič sa neodhlási ani nevymaže.',
   ordnerLeer: 'Prázdny. Pretiahnite sem odber.',
+  ordnerUnter: "Nový podpriečinok",
+  ordnerAufloesenHoeher: "Zmizne len zoskupenie. Obsah sa posunie o úroveň vyššie: {inhalt}. Nič sa neodhlási ani nezmaže.",
   ohneOrdner: 'Bez priečinka',
   ordnerHinweis: 'Ťahajte za úchyt: zmeniť poradie, vložiť do priečinka alebo vrátiť do Bez priečinka',
   vollstaendigHilfe: '{n} z {von} epizód uložených v Kellerwolke',

@@ -36,6 +36,8 @@ export default {
   ordnerAufloesenHinweis: 'Csak a csoportosítás tűnik el. Ezek a feliratkozások utána újra külön állnak: {abos}. Semmi sem lesz lemondva vagy törölve.',
   ordnerLeerHinweis: 'A mappa üres. Semmi sem lesz lemondva vagy törölve.',
   ordnerLeer: 'Üres. Húzz ide egy feliratkozást.',
+  ordnerUnter: "Új almappa",
+  ordnerAufloesenHoeher: "Csak a csoportosítás tűnik el. A tartalom egy szinttel feljebb kerül: {inhalt}. Semmi sem törlődik.",
   ohneOrdner: 'Mappa nélkül',
   ordnerHinweis: 'Húzd a fogantyúnál: átrendezés, mappára tevés vagy vissza a Mappa nélkül részbe',
   vollstaendigHilfe: '{n} / {von} epizód mentve a Kellerwolke tárhelyre',
