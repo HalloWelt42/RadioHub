@@ -205,21 +205,18 @@
     <Band bind:inhalt={radio.band} />
 
     {#if angebot.podcasts}
+    <!-- nur Symbole (RAD-195): die Namen waren am Telefon nicht mehr lesbar, sie stehen in title und aria-label -->
     <nav class="t-reiter" data-rahmen="fuss">
-      <button class:aktiv={appState.activeTab === 'radio'} onclick={() => actions.navigateTo('/radio')}>
-        <i class="fa-solid fa-radio"></i><span class="t-reiter-name">{t('telefon.radio')}</span>
-      </button>
+      <button class:aktiv={appState.activeTab === 'radio'} onclick={() => actions.navigateTo('/radio')}
+        aria-label={t('telefon.radio')} title={t('telefon.radio')}><i class="fa-solid fa-radio" aria-hidden="true"></i></button>
       {#if angebot.aufnahmen}
-      <button class:aktiv={appState.activeTab === 'recordings'} onclick={() => actions.navigateTo('/aufnahmen')}>
-        <i class="fa-solid fa-circle-dot"></i><span class="t-reiter-name">{t('aufnahmenAnsicht.telefon.aufnahmen')}</span>
-      </button>
+      <button class:aktiv={appState.activeTab === 'recordings'} onclick={() => actions.navigateTo('/aufnahmen')}
+        aria-label={t('aufnahmenAnsicht.telefon.aufnahmen')} title={t('aufnahmenAnsicht.telefon.aufnahmen')}><i class="fa-solid fa-circle-dot" aria-hidden="true"></i></button>
       {/if}
-      <button class:aktiv={appState.activeTab === 'podcasts'} onclick={() => actions.navigateTo('/podcasts')}>
-        <i class="fa-solid fa-podcast"></i><span class="t-reiter-name">{t('telefon.podcasts')}</span>
-      </button>
-      <button class:aktiv={appState.activeTab === 'hoerspiele'} onclick={() => actions.navigateTo('/hoerspiele')}>
-        <i class="fa-solid fa-masks-theater"></i><span class="t-reiter-name">{t('telefon.hoerspiele')}</span>
-      </button>
+      <button class:aktiv={appState.activeTab === 'podcasts'} onclick={() => actions.navigateTo('/podcasts')}
+        aria-label={t('telefon.podcasts')} title={t('telefon.podcasts')}><i class="fa-solid fa-podcast" aria-hidden="true"></i></button>
+      <button class:aktiv={appState.activeTab === 'hoerspiele'} onclick={() => actions.navigateTo('/hoerspiele')}
+        aria-label={t('telefon.hoerspiele')} title={t('telefon.hoerspiele')}><i class="fa-solid fa-masks-theater" aria-hidden="true"></i></button>
     </nav>
     {/if}
     <Meldung />

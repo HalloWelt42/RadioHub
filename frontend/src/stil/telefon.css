@@ -152,12 +152,12 @@
 .t-logo .rh-logo { font-size: min(calc(var(--gross) + 3px), 9.4cqi); }
 .t-logo :is(.rh-pro, .rh-basic) { font-size: min(calc(var(--gross) - 1px), 7.4cqi); }
 
-/* Fußleiste wie die Navigation am Rechner (RAD-97, Wahl A): Schiene, nur Schrift in Versalien, Lichtschlitz über dem
-   aktiven Bereich */
+/* Fußleiste (RAD-97, Wahl A): Schiene mit Lichtschlitz über dem aktiven Bereich; nur Symbole, die Namen stehen in title
+   und aria-label (RAD-195: Schrift war am Telefon nicht mehr lesbar). Das Symbol bleibt fest groß, so schneidet große
+   Schrift nichts ab */
 .rh-telefon.mobil .t-reiter { background-color: var(--rh-nav-schiene, var(--leiste)); box-shadow: var(--rh-mulde); }
-.rh-telefon.mobil .t-reiter button { position: relative; padding-top: 10px; color: var(--rh-nav-tinte, var(--text-3));
-  font-family: var(--schrift-orbitron); text-transform: uppercase; letter-spacing: .06em; font-size: calc(var(--marke) * .86); }
-.rh-telefon.mobil .t-reiter button i { display: none; }
+.rh-telefon.mobil .t-reiter button { position: relative; padding-top: 10px; color: var(--rh-nav-tinte, var(--text-3)); }
+.rh-telefon.mobil .t-reiter button i { font-size: 22px; line-height: 1; }
 .rh-telefon.mobil .t-reiter button::before { content: ""; position: absolute; top: 5px; left: 50%; translate: -50% 0; inline-size: 22px;
   block-size: 4px; border-radius: 2px; background: color-mix(in srgb, var(--led-blau) 18%, var(--rh-licht-aus)); }
 .rh-telefon.mobil .t-reiter button.aktiv { color: var(--rh-nav-tinte-aktiv, var(--akzent)); }
