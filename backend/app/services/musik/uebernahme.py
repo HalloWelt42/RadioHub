@@ -7,6 +7,7 @@ Die Datei liegt danach unter Musik/<Künstler>/<Album>/ in der Ablage; der Eintr
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import hashlib
 import logging
 import sqlite3
@@ -79,10 +80,33 @@ def _eintragen(a: Angaben, kuenstler: str, pfad: str, summe: str, groesse: int) 
     return tid, fid, neu, aid
 
 
-async def uebernehmen(datei: Path, dateiname: str = "") -> Ergebnis:
+# Gleichzeitige Übernahmen (mehrere Dateien parallel): Eintragen nur nacheinander, damit zwei Fassungen desselben Titels
+# nicht zwei Titel anlegen; ein Zielpfad gehört während Wahl und Ablage nur einer Übernahme.
+_EINTRAGEN = asyncio.Lock()
+_ZIELE: dict[str, tuple[asyncio.Lock, int]] = {}
+
+
+@contextlib.asynccontextmanager
+async def _ziel_allein(ziel: str):
+    """Ein Zielpfad gehört während Wahl und Ablage nur einer Übernahme; die Sperre verschwindet mit dem letzten Nutzer."""
+    k = ziel.casefold()
+    sperre, nutzer = _ZIELE.get(k, (asyncio.Lock(), 0))
+    _ZIELE[k] = (sperre, nutzer + 1)
+    try:
+        async with sperre:
+            yield
+    finally:
+        sperre, nutzer = _ZIELE[k]
+        if nutzer <= 1:
+            del _ZIELE[k]
+        else:
+            _ZIELE[k] = (sperre, nutzer - 1)
+
+
+async def uebernehmen(datei: Path, dateiname: str = "", ordner: tuple[str, ...] = ()) -> Ergebnis:
     """Die lokale Datei in die Sammlung nehmen; sie selbst bleibt liegen (der Aufrufer räumt sie weg)."""
     summe = await asyncio.to_thread(pruefsumme, datei)
-    angaben = await tags.lesen(datei, dateiname)
+    angaben = await tags.lesen(datei, dateiname, ordner)
     kuenstler = angaben.kuenstler or angaben.albumkuenstler or "Unbekannt"
     with db_session() as conn:
         da = bestand.fassung_mit_summe(conn, summe)
@@ -95,10 +119,12 @@ async def uebernehmen(datei: Path, dateiname: str = "") -> Ergebnis:
     ziel = orte.musikdatei(_name_des_kuenstlers(ordnername), angaben.album or None, angaben.nummer, angaben.titel,
                            _endung(dateiname or datei.name, angaben))
     ablage_ = ablage()
-    pfad = await ablage_.freier_pfad(ziel)
-    eintrag = await ablage_.ablegen(pfad, datei)
+    async with _ziel_allein(ziel):
+        pfad = await ablage_.freier_pfad(ziel)
+        eintrag = await ablage_.ablegen(pfad, datei)
     try:
-        tid, fid, neu, album_id = await asyncio.to_thread(_eintragen, angaben, kuenstler, pfad, summe, eintrag.groesse)
+        async with _EINTRAGEN:
+            tid, fid, neu, album_id = await asyncio.to_thread(_eintragen, angaben, kuenstler, pfad, summe, eintrag.groesse)
     except sqlite3.IntegrityError:
         # gleichzeitig dieselbe Datei: die andere Übernahme hat gewonnen, diese Ablage war doppelt
         await ablage_.loeschen(pfad)

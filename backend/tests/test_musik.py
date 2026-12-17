@@ -185,3 +185,42 @@ def test_spurnummer_im_titel_faellt_weg():
     assert deuten(probe, "x.mp3").titel == "Angel Dust I"
     probe["format"]["tags"]["title"] = "1999 - Mein Jahr"
     assert deuten(probe, "x.mp3").titel == "1999 - Mein Jahr"
+
+
+def test_ordner_ersetzen_fehlende_angaben():
+    from app.services.musik.tags import deuten
+    probe = {"streams": [{"codec_type": "audio", "codec_name": "flac", "sample_rate": "44100", "bits_per_raw_sample": "16"}],
+             "format": {"duration": "200", "tags": {"title": "Halo"}}}
+    a = deuten(probe, "04 Halo.flac", ("Depeche Mode", "Violator"))
+    assert (a.kuenstler, a.album, a.titel) == ("Depeche Mode", "Violator", "Halo")
+    a = deuten(probe, "x.flac", ("_Sampler", "Bravo Hits 12"))
+    assert (a.kuenstler, a.album) == ("", "Bravo Hits 12")
+    a = deuten(probe, "x.flac", ("_Ohne Künstler", "Cloud", "80s"))
+    assert (a.kuenstler, a.album) == ("", "")
+    probe["format"]["tags"] |= {"artist": "Yazoo", "album": "Upstairs at Eric's"}
+    a = deuten(probe, "x.flac", ("Depeche Mode", "Violator"))
+    assert (a.kuenstler, a.album) == ("Yazoo", "Upstairs at Eric's")
+
+
+def test_ordner_im_kopf(client, tmp_path):
+    from urllib.parse import quote
+    d = _ton(tmp_path / "t.flac", kuenstler="", titel="Stück", flac=True)
+    r = client.post("/api/musik/dateien", content=d.read_bytes(),
+                    headers={"X-Dateiname": "t.flac", "X-Ordner": quote("Künstler Ä/Album Ö")}).json()
+    assert r["pfad"] == "Musik/Künstler Ä/Album Ö/Stück.flac"
+    album = client.get("/api/musik/alben", params={"suche": "Album Ö"}).json()[0]
+    assert (album["kuenstler"], album["titel"]) == ("Künstler Ä", "Album Ö")
+
+
+def test_gleichzeitig_derselbe_titel_wird_ein_titel(speicher, tmp_path):
+    import asyncio
+    from app.services.musik import uebernahme
+    a = _ton(tmp_path / "a.flac", kuenstler="Gleich", titel="Zeit", album="Uhr", nummer=1, flac=True)
+    b = _ton(tmp_path / "b.flac", kuenstler="Gleich", titel="Zeit", album="Uhr", nummer=1, flac=True, frequenz=660)
+
+    async def beide():
+        return await asyncio.gather(uebernahme.uebernehmen(a, "01 Zeit.flac"), uebernahme.uebernehmen(b, "01 Zeit.flac"))
+
+    x, y = asyncio.run(beide())
+    assert {x.art, y.art} == {"neu", "fassung"} and x.titel_id == y.titel_id
+    assert x.pfad != y.pfad

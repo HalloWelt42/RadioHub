@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Musik aus einer geordneten Sammlung (<Künstler>/<Album>/<Datei>) in RadioHub übernehmen (RAD-182, Stufe 4).
+
+Jede Tondatei geht per POST /api/musik/dateien an die App, die Ordner darüber als Kopf X-Ordner (sie gelten, wo der Datei
+Künstler oder Album fehlen). Verlustfreie Formate zuerst, damit die beste Fassung eines Titels früh da ist. Ein Protokoll
+(JSON-Zeilen) hält jede Datei mit Größe, Änderungszeit und Ergebnis fest; ein neuer Lauf überspringt, was dort schon steht,
+und macht nach einem Abbruch weiter. Die Quelle wird nur gelesen; Originale räumt der Lauf nie weg.
+
+Die Anmeldung kommt aus der Umgebung (RADIOHUB_SITZUNG, Token einer angemeldeten Sitzung) oder aus einer Datei
+(--sitzung-datei); sie wird nie ausgegeben.
+
+    tools/musik_uebernahme.py /Volumes/Backup-Festplatte/Musik --adresse https://radio.pi5.lan \\
+        --protokoll ~/.local/state/radiohub/musik-uebernahme.jsonl --sitzung-datei <datei>
+    ... --probe 20        nur die ersten 20 offenen Dateien
+    ... --stand           nur zählen, was das Protokoll schon hat
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import ssl
+import subprocess
+import sys
+import threading
+import time
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+from urllib.parse import quote
+
+import httpx
+
+# Reihenfolge der Übernahme: verlustfrei zuerst, dann nach üblicher Güte
+FORMATE = ["flac", "wav", "aiff", "aif", "ape", "wv", "alac", "m4a", "opus", "ogg", "mp3", "aac", "wma", "mp2"]
+OHNE = ["_MIDI", "_CD-Abbilder", "_Musikvideos"]
+FRIST_S = 300
+
+
+def dateien(quelle: Path, ohne: list[str]) -> list[Path]:
+    rang = {f: i for i, f in enumerate(FORMATE)}
+    gefunden = []
+    for wurzel, ordner, namen in os.walk(quelle):
+        ordner[:] = sorted(o for o in ordner if not o.startswith(".") and not (Path(wurzel) == quelle and o in ohne))
+        for n in namen:
+            endung = n.rsplit(".", 1)[-1].lower() if "." in n else ""
+            if endung in rang and not n.startswith("._"):
+                gefunden.append(Path(wurzel) / n)
+    return sorted(gefunden, key=lambda d: (rang[d.suffix[1:].lower()], str(d).casefold()))
+
+
+def schluessel(d: Path) -> str:
+    s = d.stat()
+    return f"{d}\x1f{s.st_size}\x1f{int(s.st_mtime)}"
+
+
+def erledigt(protokoll: Path) -> set[str]:
+    """Was schon durch ist (Fehler werden wiederholt)."""
+    if not protokoll.exists():
+        return set()
+    fertig = set()
+    for zeile in protokoll.read_text(encoding="utf-8").splitlines():
+        try:
+            e = json.loads(zeile)
+        except json.JSONDecodeError:
+            continue
+        if e.get("art") in ("neu", "fassung", "schon_da", "abgelehnt", "kein_ton"):
+            fertig.add(e["schluessel"])
+    return fertig
+
+
+def tls() -> ssl.SSLContext | bool:
+    """Hauszertifikat (mkcert) zusätzlich zu den Stellen des Systems."""
+    kontext = ssl.create_default_context()
+    try:
+        wurzel = subprocess.run(["mkcert", "-CAROOT"], capture_output=True, text=True, timeout=10).stdout.strip()
+        if wurzel and (Path(wurzel) / "rootCA.pem").exists():
+            kontext.load_verify_locations(str(Path(wurzel) / "rootCA.pem"))
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return kontext
+
+
+def senden(client: httpx.Client, adresse: str, quelle: Path, d: Path) -> dict:
+    ordner = "/".join(d.relative_to(quelle).parent.parts)
+    kopf = {"X-Dateiname": quote(d.name), "X-Ordner": quote(ordner), "Content-Length": str(d.stat().st_size)}
+    with d.open("rb") as f:
+        r = client.post(f"{adresse}/api/musik/dateien", content=f, headers=kopf)
+    if r.status_code == 415:
+        return {"art": "kein_ton", "meldung": r.json().get("detail", "")}
+    r.raise_for_status()
+    return r.json()
+
+
+def main() -> int:
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument("quelle", type=Path)
+    a.add_argument("--adresse", default="https://radio.pi5.lan")
+    a.add_argument("--protokoll", type=Path, required=True)
+    a.add_argument("--sitzung-datei", type=Path)
+    a.add_argument("--ohne", nargs="*", default=OHNE, help="Ordner der obersten Ebene, die nicht zur Musik gehören")
+    a.add_argument("--parallel", type=int, default=3)
+    a.add_argument("--probe", type=int, default=0)
+    a.add_argument("--stand", action="store_true")
+    w = a.parse_args()
+
+    quelle = w.quelle.resolve()
+    alle = dateien(quelle, w.ohne)
+    fertig = erledigt(w.protokoll)
+    offen = [d for d in alle if schluessel(d) not in fertig]
+    print(f"{len(alle)} Tondateien, {len(alle) - len(offen)} schon übernommen, {len(offen)} offen", flush=True)
+    if w.stand:
+        return 0
+    if w.probe:
+        offen = offen[: w.probe]
+
+    token = os.environ.get("RADIOHUB_SITZUNG") or (w.sitzung_datei.read_text().strip() if w.sitzung_datei else "")
+    if not token:
+        print("Keine Sitzung: RADIOHUB_SITZUNG setzen oder --sitzung-datei angeben", file=sys.stderr)
+        return 2
+
+    w.protokoll.parent.mkdir(parents=True, exist_ok=True)
+    zaehler: Counter[str] = Counter()
+    sperre = threading.Lock()
+    beginn = time.monotonic()
+    bytes_fertig = 0
+    with httpx.Client(verify=tls(), timeout=httpx.Timeout(FRIST_S, connect=20),
+                      headers={"X-Kellerwolke-Sitzung": token}) as client, \
+            w.protokoll.open("a", encoding="utf-8") as log, ThreadPoolExecutor(w.parallel) as pool:
+        auftraege = {pool.submit(senden, client, w.adresse, quelle, d): d for d in offen}
+        for nr, fertig_auftrag in enumerate(as_completed(auftraege), 1):
+            d = auftraege[fertig_auftrag]
+            eintrag = {"schluessel": schluessel(d), "quelle": str(d.relative_to(quelle))}
+            try:
+                eintrag |= {"ziel" if k == "pfad" else k: v for k, v in fertig_auftrag.result().items()}
+            except httpx.HTTPStatusError as f:
+                if f.response.status_code == 401:
+                    print("Sitzung abgewiesen, Lauf endet", file=sys.stderr)
+                    pool.shutdown(cancel_futures=True)
+                    return 3
+                eintrag |= {"art": "fehler", "meldung": f"{f.response.status_code} {f.response.text[:200]}"}
+            except Exception as f:  # noqa: BLE001 - jeder andere Fehler gilt nur dieser Datei
+                eintrag |= {"art": "fehler", "meldung": f"{type(f).__name__}: {f}"[:300]}
+            with sperre:
+                log.write(json.dumps(eintrag, ensure_ascii=False) + "\n")
+                log.flush()
+                zaehler[eintrag["art"]] += 1
+                bytes_fertig += d.stat().st_size
+            if nr % 50 == 0 or nr == len(offen):
+                dauer = time.monotonic() - beginn
+                print(f"{nr}/{len(offen)}  {dict(zaehler)}  {bytes_fertig / 1e9:.1f} GB in {dauer / 60:.0f} min "
+                      f"({bytes_fertig / 1e6 / max(dauer, 1):.1f} MB/s)", flush=True)
+    print("Fertig:", dict(zaehler), flush=True)
+    return 0 if not zaehler["fehler"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

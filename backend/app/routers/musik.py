@@ -119,15 +119,19 @@ async def fassung_entfernen(fassung_id: str) -> Geloescht:
 
 
 @router.post("/dateien")
-async def datei_uebernehmen(request: Request, dateiname: str = Header("", alias="X-Dateiname", max_length=500)) -> Ergebnis:
-    """Eine Tondatei in die Sammlung nehmen. Der Körper ist die Datei, der Kopf X-Dateiname ihr Name (URL-kodiert). Die
-    Antwort sagt, ob ein neuer Titel entstand, eine weitere Fassung, ob sie schon da war oder abgelehnt wurde."""
+async def datei_uebernehmen(request: Request, dateiname: str = Header("", alias="X-Dateiname", max_length=500),
+                            ordner: str = Header("", alias="X-Ordner", max_length=1000)) -> Ergebnis:
+    """Eine Tondatei in die Sammlung nehmen. Der Körper ist die Datei, der Kopf X-Dateiname ihr Name (URL-kodiert),
+    X-Ordner wahlweise die Ordner darüber in der Quelle (URL-kodiert, mit / getrennt, etwa "Künstler/Album"): sie gelten,
+    wo der Datei Künstler oder Album fehlen. Die Antwort sagt, ob ein neuer Titel entstand, eine weitere Fassung, ob sie
+    schon da war oder abgelehnt wurde."""
     datei = get_arbeit_dir("musik") / f"{uuid.uuid4().hex}.part"
     try:
         with datei.open("wb") as ziel:
             async for stueck in request.stream():
                 ziel.write(stueck)
-        return await uebernahme.uebernehmen(datei, unquote(dateiname))
+        teile = tuple(t for t in unquote(ordner).split("/") if t.strip())
+        return await uebernahme.uebernehmen(datei, unquote(dateiname), teile)
     except KeinTon as f:
         raise HTTPException(415, str(f)) from f
     finally:

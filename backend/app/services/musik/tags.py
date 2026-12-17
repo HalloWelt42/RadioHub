@@ -30,8 +30,10 @@ def _ohne_nummer(titel: str, nummer: int) -> str:
     return treffer.group(2).strip() if treffer and nummer and int(treffer.group(1)) == nummer else titel
 
 
-def deuten(probe: dict, dateiname: str = "") -> Angaben:
-    """Angaben aus der Ausgabe von ffprobe (format und streams als JSON); fehlt der Titel, gilt der Dateiname."""
+def deuten(probe: dict, dateiname: str = "", ordner: tuple[str, ...] = ()) -> Angaben:
+    """Angaben aus der Ausgabe von ffprobe (format und streams als JSON); fehlt der Titel, gilt der Dateiname. `ordner`
+    sind die Ordner über der Datei in einer geordneten Sammlung (<Künstler>/<Album>): sie gelten, wo Künstler oder Album
+    fehlen. Ordner mit Unterstrich vorn (_Sampler, _Ohne Künstler) nennen keinen Künstler."""
     ton = next((s for s in probe.get("streams", []) if s.get("codec_type") == "audio"), None)
     if ton is None:
         raise KeinTon("Keine Tonspur in der Datei")
@@ -51,6 +53,10 @@ def deuten(probe: dict, dateiname: str = "") -> Angaben:
         if not kuenstler and " - " in stamm:
             kuenstler, stamm = (t.strip() for t in stamm.split(" - ", 1))
         titel = stamm.strip()
+    kuenstler_ordner = ordner[0] if ordner and not ordner[0].startswith("_") else ""
+    kuenstler = kuenstler or (tags.get("album_artist") or tags.get("albumartist") or "").strip() or kuenstler_ordner
+    if not tags.get("album", "").strip() and len(ordner) == 2:
+        tags["album"] = ordner[1]
     nummer = _zahl(tags.get("track"))
     titel = _ohne_nummer(titel, nummer)
     jahr = _zahl(tags.get("date") or tags.get("year")) or None
@@ -62,7 +68,7 @@ def deuten(probe: dict, dateiname: str = "") -> Angaben:
                    dauer_s=float(form.get("duration") or ton.get("duration") or 0))
 
 
-async def lesen(datei: Path, dateiname: str = "") -> Angaben:
+async def lesen(datei: Path, dateiname: str = "", ordner: tuple[str, ...] = ()) -> Angaben:
     prozess = await asyncio.create_subprocess_exec(
         "ffprobe", "-v", "quiet", "-print_format", "json", "-show_format", "-show_streams", str(datei),
         stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
@@ -75,4 +81,4 @@ async def lesen(datei: Path, dateiname: str = "") -> Angaben:
         probe = json.loads(aus or b"{}")
     except json.JSONDecodeError:
         raise KeinTon("Die Datei ist keine lesbare Tondatei") from None
-    return deuten(probe, dateiname or datei.name)
+    return deuten(probe, dateiname or datei.name, ordner)
