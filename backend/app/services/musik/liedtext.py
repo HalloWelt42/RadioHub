@@ -155,6 +155,21 @@ def _merken(titel_id: str, herkunft: Herkunft, text: str) -> None:
                         geholt_am = CURRENT_TIMESTAMP""", (titel_id, herkunft, text))
 
 
+def aus_begleitdatei(titel_id: str, text: str) -> bool:
+    """Liedtext aus einer Datei neben der Tondatei (.lrc oder .txt der Sammlung): gilt wie ein eingebetteter und ersetzt
+    einen gemerkten vom Dienst oder ein "keiner", nie einen aus der Tondatei. True: gesetzt."""
+    if not zerlegen(text):
+        return False
+    with db_session() as conn:
+        if conn.execute("SELECT 1 FROM musik_titel WHERE id = ?", (titel_id,)).fetchone() is None:
+            raise MusikFehler("Titel nicht gefunden", 404)
+        da = conn.execute("SELECT herkunft FROM musik_liedtext WHERE titel_id = ?", (titel_id,)).fetchone()
+    if da and da["herkunft"] == "datei":
+        return False
+    _merken(titel_id, "datei", text.strip())
+    return True
+
+
 async def liedtext(titel_id: str, neu: bool = False) -> Liedtext:
     if not neu and (da := _gespeichert(titel_id)):
         return da

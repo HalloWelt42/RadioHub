@@ -484,3 +484,22 @@ def test_deuten_mit_zahl_statt_text():
              "streams": [{"codec_type": "audio", "codec_name": "pcm_s16le", "sample_rate": "44100", "bits_per_sample": 16}]}
     a = deuten(probe, "record.wav")
     assert (a.titel, a.format, a.bits) == ("record", "WAV", 16)
+
+
+def test_begleitdateien_liedtext_und_cover(client, tmp_path):
+    t = _hoch(client, _ton(tmp_path / "a.mp3", kuenstler="Nena", titel="Irgendwie", album="Feuer und Flamme", nummer=1))
+    alben = client.get(f"/api/musik/titel/{t['titel_id']}/alben").json()
+    assert [a["titel"] for a in alben] == ["Feuer und Flamme"] and not alben[0]["bild"]
+    lrc = "[00:01.00]Erste\n[00:03.00]Zweite".encode("cp1252")
+    assert client.put(f"/api/musik/titel/{t['titel_id']}/liedtext", content=lrc).json() == {"gesetzt": True}
+    r = client.get(f"/api/musik/titel/{t['titel_id']}/liedtext").json()
+    assert r["herkunft"] == "datei" and [z["text"] for z in r["zeilen"]] == ["Erste", "Zweite"]
+    assert client.put(f"/api/musik/titel/{t['titel_id']}/liedtext", content=b"[00:01.00]Anders").json() == {"gesetzt": False}
+    assert client.put(f"/api/musik/titel/{t['titel_id']}/liedtext", content=b"   ").json() == {"gesetzt": False}
+    png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
+    gif = b"GIF89a" + b"\x00" * 64
+    aid = alben[0]["id"]
+    assert client.put(f"/api/musik/alben/{aid}/bild", params={"nur_wenn_leer": True}, content=png).status_code == 200
+    assert client.put(f"/api/musik/alben/{aid}/bild", params={"nur_wenn_leer": True}, content=gif).status_code == 200
+    assert client.get(f"/api/musik/alben/{aid}/bild").content == png          # das erste bleibt
+    assert client.get("/api/musik/titel/fremd/alben").status_code == 404

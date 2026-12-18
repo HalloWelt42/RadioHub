@@ -298,6 +298,15 @@ def albumbild(album_id: str) -> tuple[bytes, str] | None:
     return (z[0], z[1]) if z else None
 
 
+def alben_des_titels(titel_id: str) -> list[Album]:
+    with db_session() as conn:
+        if conn.execute("SELECT 1 FROM musik_titel WHERE id = ?", (titel_id,)).fetchone() is None:
+            raise MusikFehler("Titel nicht gefunden", 404)
+        return [_album(z) for z in conn.execute(
+            f"SELECT {_ALBUM_SPALTEN} FROM musik_album a LEFT JOIN musik_kuenstler k ON k.id = a.kuenstler_id "
+            "WHERE a.id IN (SELECT album_id FROM musik_albumplatz WHERE titel_id = ?) ORDER BY a.titel", (titel_id,))]
+
+
 def albumbild_setzen(album_id: str, inhalt: bytes, typ: str, nur_wenn_leer: bool = False) -> bool:
     """Cover eines Albums; mit `nur_wenn_leer` nur, wenn es noch keins hat (Cover aus der Datei). True: gesetzt."""
     with db_session() as conn:

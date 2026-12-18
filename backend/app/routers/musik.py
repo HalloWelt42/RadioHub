@@ -87,8 +87,9 @@ def album_bild(album_id: str) -> Response:
 
 
 @router.put("/alben/{album_id}/bild")
-async def album_bild_setzen(album_id: str, request: Request) -> Ok:
-    """Eigenes Cover für ein Album (PNG, JPEG, WebP oder GIF; Körper ist das Bild)."""
+async def album_bild_setzen(album_id: str, request: Request, nur_wenn_leer: bool = False) -> Ok:
+    """Eigenes Cover für ein Album (PNG, JPEG, WebP oder GIF; Körper ist das Bild); `nur_wenn_leer`: nur, wenn es noch
+    keins hat (Cover aus dem Ordner der Sammlung)."""
     inhalt = await request.body()
     if len(inhalt) > EIGENES_BILD_HOECHSTENS:
         raise HTTPException(413, f"Das Bild ist größer als {EIGENES_BILD_HOECHSTENS // 1_000_000} MB")
@@ -96,7 +97,7 @@ async def album_bild_setzen(album_id: str, request: Request) -> Ok:
     if typ is None:
         raise HTTPException(415, "Nur PNG, JPEG, WebP oder GIF")
     try:
-        bestand.albumbild_setzen(album_id, inhalt, typ)
+        bestand.albumbild_setzen(album_id, inhalt, typ, nur_wenn_leer=nur_wenn_leer)
     except MusikFehler as f:
         raise _fehler(f) from f
     return Ok()
@@ -166,6 +167,35 @@ async def titel_ton(titel_id: str, request: Request):
     if not beste:
         raise HTTPException(404, "Titel nicht gefunden")
     return await ausliefern(beste[0].pfad, request)
+
+
+class Gesetzt(BaseModel):
+    gesetzt: bool
+
+
+@router.get("/titel/{titel_id}/alben")
+def titel_alben(titel_id: str) -> list[Album]:
+    """Alben, auf denen der Titel steht (für Werkzeuge, die Cover aus einem Ordner zuordnen)."""
+    try:
+        return bestand.alben_des_titels(titel_id)
+    except MusikFehler as f:
+        raise _fehler(f) from f
+
+
+@router.put("/titel/{titel_id}/liedtext")
+async def titel_liedtext_setzen(titel_id: str, request: Request) -> Gesetzt:
+    """Liedtext aus einer Begleitdatei (Körper ist der Text, LRC oder schlicht; UTF-8 oder Windows-1252)."""
+    roh = await request.body()
+    if len(roh) > 200_000:
+        raise HTTPException(413, "Der Liedtext ist zu lang")
+    try:
+        text = roh.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = roh.decode("cp1252", errors="replace")
+    try:
+        return Gesetzt(gesetzt=liedtext.aus_begleitdatei(titel_id, text))
+    except MusikFehler as f:
+        raise _fehler(f) from f
 
 
 @router.get("/titel/{titel_id}/liedtext")
