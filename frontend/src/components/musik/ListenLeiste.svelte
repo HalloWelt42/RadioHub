@@ -56,7 +56,9 @@
   <div class="mu-abschnitt"><h3>{t("musik.listen")}</h3><span class="mu-listenhinweis" title={t("musik.listenZiehen")}><i class="fa-solid fa-hand-pointer"></i>{t("musik.listenZiehen")}</span><span>{listen.length}</span></div>
   <form class="mu-neu-liste" onsubmit={anlegen}>
     <div class="auswahl rh-suchfeld" style="flex:1"><label class="suche"><i class="fa-solid fa-list-ul"></i>
-      <input type="text" bind:value={name} maxlength="200" placeholder={t("musik.neueListe")} aria-label={t("musik.neueListe")} /></label></div>
+      <input type="text" bind:value={name} maxlength="200" placeholder={t("musik.neueListe")} aria-label={t("musik.neueListe")} />
+      {#if name}<button class="rund" type="button" aria-label={t("musik.eingabeLeeren")} title={t("musik.eingabeLeeren")} onclick={() => (name = "")}>
+        <i class="fa-solid fa-xmark"></i></button>{/if}</label></div>
     <button type="submit" class="rund" title={t("musik.anlegen")} aria-label={t("musik.anlegen")} disabled={!name.trim()}><i class="fa-solid fa-plus"></i></button>
   </form>
   </div>

@@ -90,6 +90,7 @@ export default {
   sperrliste: "Lista blokad",
   sperrlisteHilfe: "nie wróci do kolekcji",
   zuruecknehmen: "Cofnij",
+  eingabeLeeren: "Wyczyść pole",
   neueListe: "Nowa playlista",
   anlegen: "Utwórz",
   keineListen: "Jeszcze brak playlist",

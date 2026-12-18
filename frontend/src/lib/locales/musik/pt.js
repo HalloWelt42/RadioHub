@@ -90,6 +90,7 @@ export default {
   sperrliste: "Lista de bloqueio",
   sperrlisteHilfe: "não volta para a coleção",
   zuruecknehmen: "Anular",
+  eingabeLeeren: "Limpar campo",
   neueListe: "Nova playlist",
   anlegen: "Criar",
   keineListen: "Ainda sem playlists",

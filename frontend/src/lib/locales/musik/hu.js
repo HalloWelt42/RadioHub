@@ -90,6 +90,7 @@ export default {
   sperrliste: "Tiltólista",
   sperrlisteHilfe: "nem kerül vissza a gyűjteménybe",
   zuruecknehmen: "Visszavonás",
+  eingabeLeeren: "Mező törlése",
   neueListe: "Új lista",
   anlegen: "Létrehozás",
   keineListen: "Még nincsenek listák",

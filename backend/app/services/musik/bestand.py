@@ -11,7 +11,7 @@ from collections import Counter
 from typing import Literal, Optional
 
 from ...database import db_session
-from .modell import (Album, AlbumMitTiteln, Doppel, Fassung, Kuenstler, KuenstlerSeite, Liste, ListeMitTiteln, OffeneZuordnung,
+from .modell import (Album, AlbumMitTiteln, AlbumVerweis, Doppel, Fassung, Kuenstler, KuenstlerSeite, Liste, ListeMitTiteln, OffeneZuordnung,
                      Schreibweise, Sperre, Stand, Titel, Zusammenfuehrung)
 from .kodierung import reparieren
 from .schluessel import schluessel, sortname, sperrschluessel, titelschluessel
@@ -251,11 +251,11 @@ def album(album_id: str) -> AlbumMitTiteln:
         titel = conn.execute(f"""SELECT {_TITEL_SPALTEN}, p.scheibe, p.nummer FROM musik_albumplatz p
                                  JOIN musik_titel t ON t.id = p.titel_id JOIN musik_kuenstler k ON k.id = t.kuenstler_id
                                  WHERE p.album_id = ? ORDER BY p.scheibe, p.nummer, t.titel""", (album_id,)).fetchall()
-        auch: dict[str, list[str]] = {}
-        for z in conn.execute("""SELECT p.titel_id, b.titel FROM musik_albumplatz p JOIN musik_album b ON b.id = p.album_id
+        auch: dict[str, list[AlbumVerweis]] = {}
+        for z in conn.execute("""SELECT p.titel_id, b.id, b.titel FROM musik_albumplatz p JOIN musik_album b ON b.id = p.album_id
                                  WHERE p.album_id <> ? AND p.titel_id IN (SELECT titel_id FROM musik_albumplatz WHERE album_id = ?)
                                  ORDER BY b.jahr IS NULL, b.jahr, b.titel""", (album_id, album_id)):
-            auch.setdefault(z[0], []).append(z[1])
+            auch.setdefault(z[0], []).append(AlbumVerweis(id=z[1], titel=z[2]))
     liste_ = [_titel(t) for t in titel]
     for t in liste_:
         t.album_id = album_id

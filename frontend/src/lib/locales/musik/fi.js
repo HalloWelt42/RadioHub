@@ -90,6 +90,7 @@ export default {
   sperrliste: "Estolista",
   sperrlisteHilfe: "ei palaa kokoelmaan",
   zuruecknehmen: "Kumoa",
+  eingabeLeeren: "Tyhjennä kenttä",
   neueListe: "Uusi soittolista",
   anlegen: "Luo",
   keineListen: "Ei vielä soittolistoja",

@@ -90,6 +90,7 @@ export default {
   sperrliste: "ブロックリスト",
   sperrlisteHilfe: "コレクションに戻りません",
   zuruecknehmen: "元に戻す",
+  eingabeLeeren: "入力を消去",
   neueListe: "新規プレイリスト",
   anlegen: "作成",
   keineListen: "まだプレイリストがありません",

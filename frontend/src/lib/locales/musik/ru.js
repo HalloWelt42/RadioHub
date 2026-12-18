@@ -90,6 +90,7 @@ export default {
   sperrliste: "Список блокировки",
   sperrlisteHilfe: "не вернётся в коллекцию",
   zuruecknehmen: "Отменить",
+  eingabeLeeren: "Очистить поле",
   neueListe: "Новый плейлист",
   anlegen: "Создать",
   keineListen: "Плейлистов пока нет",

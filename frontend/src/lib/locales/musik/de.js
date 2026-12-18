@@ -90,6 +90,7 @@ export default {
   sperrliste: "Sperrliste",
   sperrlisteHilfe: "kommt nicht wieder in die Sammlung",
   zuruecknehmen: "Zurücknehmen",
+  eingabeLeeren: "Eingabe leeren",
   neueListe: "Neue Liste",
   anlegen: "Anlegen",
   keineListen: "Noch keine Listen",

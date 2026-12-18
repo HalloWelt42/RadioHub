@@ -90,6 +90,7 @@ export default {
   sperrliste: "Blokkeerlijst",
   sperrlisteHilfe: "komt niet terug in de collectie",
   zuruecknehmen: "Ongedaan maken",
+  eingabeLeeren: "Invoer wissen",
   neueListe: "Nieuwe playlist",
   anlegen: "Aanmaken",
   keineListen: "Nog geen playlists",

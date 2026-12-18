@@ -90,6 +90,7 @@ export default {
   sperrliste: "Blockeringslista",
   sperrlisteHilfe: "kommer inte tillbaka till samlingen",
   zuruecknehmen: "Ångra",
+  eingabeLeeren: "Rensa fältet",
   neueListe: "Ny spellista",
   anlegen: "Skapa",
   keineListen: "Inga spellistor än",

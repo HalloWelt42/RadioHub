@@ -90,6 +90,7 @@ export default {
   sperrliste: "Block list",
   sperrlisteHilfe: "won't come back into the collection",
   zuruecknehmen: "Undo",
+  eingabeLeeren: "Clear input",
   neueListe: "New playlist",
   anlegen: "Create",
   keineListen: "No playlists yet",

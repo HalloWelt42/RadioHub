@@ -90,6 +90,7 @@ export default {
   sperrliste: "Listă de blocare",
   sperrlisteHilfe: "nu mai revine în colecție",
   zuruecknehmen: "Anulează",
+  eingabeLeeren: "Golește câmpul",
   neueListe: "Playlist nou",
   anlegen: "Creează",
   keineListen: "Încă nu există playlisturi",

@@ -90,6 +90,7 @@ export default {
   sperrliste: "Blokeringsliste",
   sperrlisteHilfe: "kommer ikke tilbage i samlingen",
   zuruecknehmen: "Fortryd",
+  eingabeLeeren: "Ryd feltet",
   neueListe: "Ny playliste",
   anlegen: "Opret",
   keineListen: "Ingen playlister endnu",

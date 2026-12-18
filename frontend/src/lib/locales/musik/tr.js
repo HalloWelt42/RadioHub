@@ -90,6 +90,7 @@ export default {
   sperrliste: "Engel listesi",
   sperrlisteHilfe: "koleksiyona geri gelmez",
   zuruecknehmen: "Geri al",
+  eingabeLeeren: "Girişi temizle",
   neueListe: "Yeni liste",
   anlegen: "Oluştur",
   keineListen: "Henüz liste yok",

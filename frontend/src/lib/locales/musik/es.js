@@ -90,6 +90,7 @@ export default {
   sperrliste: "Lista de bloqueo",
   sperrlisteHilfe: "no vuelve a la colección",
   zuruecknehmen: "Deshacer",
+  eingabeLeeren: "Borrar entrada",
   neueListe: "Nueva lista",
   anlegen: "Crear",
   keineListen: "Aún no hay listas",

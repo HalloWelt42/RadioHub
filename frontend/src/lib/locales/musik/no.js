@@ -90,6 +90,7 @@ export default {
   sperrliste: "Blokkeringsliste",
   sperrlisteHilfe: "kommer ikke tilbake i samlingen",
   zuruecknehmen: "Angre",
+  eingabeLeeren: "Tøm feltet",
   neueListe: "Ny spilleliste",
   anlegen: "Opprett",
   keineListen: "Ingen spillelister ennå",

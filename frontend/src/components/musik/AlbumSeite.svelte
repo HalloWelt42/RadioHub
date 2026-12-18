@@ -84,7 +84,9 @@
   {#each zeilen.zeilen as x (x.id)}
     <div class="mu-titelzeile" class:spielt={laeuft === x.id} class:wird-gezogen={musik.gezogen?.id === x.id} use:titelZiehen={x}>
       <span class="nr">{x.nummer || ""}</span><span><b>{x.titel}</b>{#if x.kuenstler_id !== album.kuenstler_id || x.gaeste}<small style="display:block;color:var(--text-3)">{x.kuenstler_id !== album.kuenstler_id ? x.kuenstler : ""}{x.kuenstler_id !== album.kuenstler_id && x.gaeste ? " " : ""}{x.gaeste ? t("musik.mitGaesten", { namen: x.gaeste }) : ""}</small>{/if}</span>
-      <span class="auch">{#if x.auch_in.length}<i class="fa-solid fa-link"></i>{x.auch_in.join(" · ")}{/if}</span>
+      <span class="auch">{#if x.auch_in.length}<i class="fa-solid fa-link"></i>{#each x.auch_in as b, n (b.id)}{#if n} · {/if}<button
+          type="button" class="mu-auch-link" draggable="false" title={b.titel}
+          onclick={(e) => { e.stopPropagation(); actions.navigateTo(`/musik/album/${b.id}`); }}>{b.titel}</button>{/each}{/if}</span>
       <Guete beste={x.beste} /><span class="laenge" style="text-align:right;color:var(--text-2)">{zeit(x.dauer_s)}</span>
       <TitelTasten titel={x} onspielen={() => spielen(titel, x)} />
     </div>

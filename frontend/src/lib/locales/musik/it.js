@@ -90,6 +90,7 @@ export default {
   sperrliste: "Lista di blocco",
   sperrlisteHilfe: "non torna nella raccolta",
   zuruecknehmen: "Annulla",
+  eingabeLeeren: "Cancella testo",
   neueListe: "Nuova playlist",
   anlegen: "Crea",
   keineListen: "Ancora nessuna playlist",

@@ -90,6 +90,7 @@ export default {
   sperrliste: "Zoznam blokovaných",
   sperrlisteHilfe: "nevráti sa do zbierky",
   zuruecknehmen: "Vrátiť",
+  eingabeLeeren: "Vymazať pole",
   neueListe: "Nový playlist",
   anlegen: "Vytvoriť",
   keineListen: "Zatiaľ žiadne playlisty",

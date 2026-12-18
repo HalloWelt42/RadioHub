@@ -90,6 +90,7 @@ export default {
   sperrliste: "屏蔽列表",
   sperrlisteHilfe: "不会再回到收藏中",
   zuruecknehmen: "撤销",
+  eingabeLeeren: "清除输入",
   neueListe: "新建歌单",
   anlegen: "创建",
   keineListen: "还没有歌单",

@@ -4,7 +4,7 @@ import { api } from "../api.js";
 
 export interface Titel {
   id: string; titel: string; gaeste?: string; kuenstler_id: string; kuenstler: string; dauer_s: number; favorit: boolean; gespielt: number;
-  beste: string | null; fassungen: number; scheibe?: number | null; nummer?: number | null; album_id?: string | null; auch_in: string[];
+  beste: string | null; fassungen: number; scheibe?: number | null; nummer?: number | null; album_id?: string | null; auch_in: { id: string; titel: string }[];
 }
 export interface Album { id: string; titel: string; kuenstler_id: string | null; kuenstler: string | null; jahr: number | null; titelzahl: number; bild: boolean }
 export interface AlbumMitTiteln extends Album { titel_liste: Titel[] }

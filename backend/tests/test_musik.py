@@ -144,7 +144,7 @@ def test_cover_auch_in_suche_und_zuletzt(client, tmp_path):
     assert bild.status_code == 200 and bild.headers["content-type"] == "image/png"
     seite = client.get(f"/api/musik/kuenstler/{kid['id']}").json()
     violator = next(x for x in seite["alben"] if x["titel"] == "Violator")
-    assert violator["bild"] and client.get(f"/api/musik/alben/{violator['id']}").json()["titel_liste"][0]["auch_in"] == ["The Singles 86-98"]
+    assert violator["bild"] and client.get(f"/api/musik/alben/{violator['id']}").json()["titel_liste"][0]["auch_in"][0]["titel"] == "The Singles 86-98"
     assert [x["titel"] for x in client.get("/api/musik/titel", params={"suche": "singles"}).json()] == ["Policy of Truth"]
     client.post(f"/api/musik/titel/{a['titel_id']}/gespielt")
     assert client.get("/api/musik/listen/magisch-zuletzt").json()["titel_liste"][0]["id"] == a["titel_id"]

@@ -69,7 +69,13 @@ class Titel(BaseModel):
     scheibe: Optional[int] = None
     nummer: Optional[int] = None
     album_id: Optional[str] = Field(None, description="ein Album des Titels, für das Cover (mit Cover zuerst)")
-    auch_in: list[str] = Field(default_factory=list, description="andere Alben mit demselben Titel (nur in der Albumansicht)")
+    auch_in: list["AlbumVerweis"] = Field(default_factory=list, description="andere Alben mit demselben Titel (nur in der Albumansicht)")
+
+
+class AlbumVerweis(BaseModel):
+    """ein anderes Album, auf dem ein Titel auch steht: anklickbar in der Albumansicht (Nutzer 18.12.2026)"""
+    id: str
+    titel: str
 
 
 class Album(BaseModel):
