@@ -224,7 +224,7 @@
     {#if singt && kannSingen}
       <div class="tf-mitlesen tf-transkript tf-liedtext">
         <div class="tf-transkript-kopf"><b>{t('musik.liedtext')}</b><Schalter an={true} farbe="blau" symbol="fa-microphone-lines" text={t('musik.liedtext')} onwechsel={() => (singt = false)} /></div>
-        <LiedtextAnsicht />
+        <LiedtextAnsicht schlicht />
       </div>
     {:else if liest && kannLesen}
       <div class="tf-mitlesen tf-transkript">

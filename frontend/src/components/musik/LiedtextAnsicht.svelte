@@ -13,6 +13,10 @@
   import { aktuelleZeile } from "../../lib/musik/liedtext";
   import { anhaengen, tonelement } from "../../spieler/tonelement";
 
+  /** schlicht (Telefon, Nutzer 18.12.2026: "keine Bearbeitung, sparsamer mit den Elementen"): nur der mitlaufende
+   *  Text, ohne eigenen Kopf, Tasten und Bearbeitungswege; der Kopf des Blatts nennt schon den Liedtext */
+  let { schlicht = false }: { schlicht?: boolean } = $props();
+
   const titelId = $derived(laufenderTitel());
   const titel = $derived(titelId ? (appState.currentRecording as { name?: string; station_name?: string } | null) : null);
   let text = $state<Liedtext | null>(null);
@@ -138,10 +142,11 @@
   }
 </script>
 
-<section class="mu-liedtext" aria-label={t("musik.liedtext")}>
+<section class="mu-liedtext" class:schlicht aria-label={t("musik.liedtext")}>
   {#if !titelId}
     <div class="mu-hinweis"><i class="fa-solid fa-circle-info"></i>{t("musik.liedtextOhneMusik")}</div>
   {:else}
+    {#if !schlicht}
     <div class="mu-liedkopf">
       <span><b>{titel?.name ?? ""}</b><small>{titel?.station_name ?? ""}</small></span>
       <span class="mu-liedtasten">
@@ -157,6 +162,7 @@
         onausgeloest={entfernen}><i class="fa-solid fa-trash-can"></i></HaltenTaste>
       </span>
     </div>
+    {/if}
     {#if modus === "wahl"}
       <div class="mu-liedwahl">
         <form class="auswahl rh-suchfeld" onsubmit={(e) => { e.preventDefault(); void treffer(suche.trim() || undefined); }}>
@@ -206,11 +212,11 @@
       {:else if text}
         <div class="mu-liedleer">
           <div class="mu-hinweis"><i class="fa-solid fa-microphone-slash"></i>{t("musik.liedtextKeiner")}</div>
-          <div class="mu-akt mu-liedwege">
+          {#if !schlicht}<div class="mu-akt mu-liedwege">
             <button type="button" class="knopf" onclick={wahlOeffnen}><i class="fa-solid fa-list-check"></i>{t("musik.liedtextAndere")}</button>
             <button type="button" class="knopf" onclick={bearbeitenOeffnen}><i class="fa-solid fa-pen"></i>{t("musik.liedtextSelbst")}</button>
             <button type="button" class="knopf" onclick={() => (modus = "abgleich")}><i class="fa-solid fa-sliders"></i>{t("musik.liedtextAbgleichen")}</button>
-          </div>
+          </div>{/if}
         </div>
       {:else}
         <div class="mu-liedleer"><div class="mu-hinweis"><i class="fa-solid fa-spinner fa-spin"></i>{t("musik.liedtextSucht")}</div></div>
