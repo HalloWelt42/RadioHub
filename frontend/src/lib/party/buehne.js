@@ -42,6 +42,10 @@ const klang = {
 const hoeren = {
   bass: 0, mitte: 0, hoehe: 0, gesamt: 0, spitzen: [1e-3, 1e-3, 1e-3], vorBass: 0, fluss: [], schlag: 0, pulse: 0,
   abstaende: [], bpm: 0, letzterSchlag: 0, phase: 0, zaehler: 0, spektrum: new Float32Array(48), frei: true, energie: 0,
+  /* Mechanik: Werte für alles, was sich bewegt (Scheinwerfer schwenken, Fächer öffnen, Strahl zoomen). Ein Motor folgt
+     der Musik nur träge: die Taktuhr läuft stetig mit dem geglätteten Tempo und springt nie mit einem Schlag, Bass und
+     Mitte folgen in Sekundenbruchteilen statt im Bildtakt. Licht und Farbe dürfen weiter auf jeden Schlag reagieren */
+  lauf: 0, tempoGlatt: 110, bassRuhig: 0, mitteRuhig: 0,
 
   band(von, bis) {
     const d = klang.daten, hz = klang.ctx.sampleRate / klang.analysator.fftSize;
@@ -84,6 +88,10 @@ const hoeren = {
       if (this.phase >= 1) { this.phase -= 1; if (jetzt - this.letzterSchlag > periode * 1.6) { this.zaehler++; this.pulse = Math.max(this.pulse, .25); this.frei = true; } }
     }
     this.pulse *= Math.exp(-dt * 7);
+    const traege = (alt, neu, sekunden) => alt + (neu - alt) * Math.min(1, dt / sekunden);
+    this.tempoGlatt = traege(this.tempoGlatt, this.bpm || 110, 3);
+    this.lauf += dt * this.tempoGlatt / 60;
+    this.bassRuhig = traege(this.bassRuhig, this.bass, .9); this.mitteRuhig = traege(this.mitteRuhig, this.mitte, 1.2);
   },
   tempoSchaetzen() {
     const a = [...this.abstaende].map((x) => { let b = 60 / x; while (b < 80) b *= 2; while (b > 180) b /= 2; return b; }).sort((x, y) => x - y);
@@ -213,13 +221,13 @@ function farbe(i) {
 const EFFEKTE = [
   { id: "kreuzlicht", gruppe: "effekt", symbol: "lightbulb",
     malen(t, s) {
-      const w = ebene.width, h = ebene.height, lang = Math.hypot(w, h) * 1.15, schwung = (hoeren.zaehler + hoeren.phase) / 8 * Math.PI;
+      const w = ebene.width, h = ebene.height, lang = Math.hypot(w, h) * 1.15, schwung = hoeren.lauf / 8 * Math.PI;
       for (const seite of [0, 1]) for (let i = 0; i < 3; i++) {
         const x = seite ? w * (.965 - i * .045) : w * (.035 + i * .045), y = h * (.035 + (i === 1 ? .012 : 0));
         const basis = seite ? Math.PI - .62 - i * .2 : .62 + i * .2;
-        const winkel = basis + (seite ? -1 : 1) * (Math.sin(schwung + i * 1.3 + seite * 2) * .32 + hoeren.mitte * .06);
+        const winkel = basis + (seite ? -1 : 1) * (Math.sin(schwung + i * 1.3 + seite * 2) * .32 + hoeren.mitteRuhig * .06);
         const hell = (.42 + hoeren.bass * .5 + hoeren.pulse * .35) * s * (i === 1 ? 1 : .8);
-        kegel(l, x + Math.cos(winkel) * 7, y + Math.sin(winkel) * 7, winkel, .06 + hoeren.bass * .02, lang, farbe(seite * 2 + (i === 1 ? 1 : 0)), hell, 5);
+        kegel(l, x + Math.cos(winkel) * 7, y + Math.sin(winkel) * 7, winkel, .06 + hoeren.bassRuhig * .02, lang, farbe(seite * 2 + (i === 1 ? 1 : 0)), hell, 5);
         EFFEKTE[0].lampen.push([x / LS, y / LS, winkel, farbe(seite * 2 + (i === 1 ? 1 : 0)), Math.min(1, hell + .2)]);
       }
     },
@@ -237,7 +245,7 @@ const EFFEKTE = [
         else if (muster === 2) an = Math.abs(i - 3.5) <= (z % 4) + .5 ? 1 : .08;
         else an = .55 + hoeren.bass * .45;
         an = Math.max(an * (.75 + hoeren.pulse * .45), .1) * s;
-        const neig = Math.sin((z + hoeren.phase) / 4 * Math.PI + i * .5) * .12;
+        const neig = Math.sin(hoeren.lauf / 4 * Math.PI + i * .5) * .12;
         kegel(l, x, h * .045, Math.PI / 2 + neig, .09, h * 1.45, farbe(i % 2 ? 1 : 0), an, 6);
         this.lampen.push([x / LS, h * .045 / LS, Math.PI / 2 + neig, farbe(i % 2 ? 1 : 0), Math.min(1, an + .15)]);
       }
@@ -248,7 +256,7 @@ const EFFEKTE = [
   { id: "laserfaecher", gruppe: "effekt", symbol: "burst",
     malen(t, s) {
       const w = ebene.width, h = ebene.height, n = 14, lang = Math.hypot(w, h);
-      const offen = .55 + hoeren.bass * .45, dreh = Math.sin((hoeren.zaehler + hoeren.phase) / 8 * Math.PI) * .35;
+      const offen = .55 + hoeren.bassRuhig * .45, dreh = Math.sin(hoeren.lauf / 8 * Math.PI) * .35;
       l.lineCap = "round";
       for (const [x, y, basis, fi] of [[w / 2, h * 1.02, -Math.PI / 2, 0], [w / 2, -h * .02, Math.PI / 2, 1]]) {
         if (fi === 1 && hoeren.mitte < .35) continue;
@@ -572,8 +580,8 @@ const EFFEKTE = [
       }
       const TB = this.TB, TH = this.TH, d = this.bildDaten.data, A = this.feldA, Bf = this.feldB;
       const cx = .5 + Math.sin(t * .23) * .06, cy = .46 + Math.cos(t * .17) * .06;
-      this.offen += ((.75 + hoeren.bass * .35) - this.offen) * Math.min(1, dt * 5);
-      this.tempo += ((.08 + hoeren.mitte * .12) - this.tempo) * Math.min(1, dt * 1.5);
+      this.offen += ((.75 + hoeren.bassRuhig * .35) - this.offen) * Math.min(1, dt * 1.5);
+      this.tempo += ((.08 + hoeren.mitteRuhig * .12) - this.tempo) * Math.min(1, dt * 1.5);
       this.dreh += this.tempo * dt; this.fluss = (this.fluss || 0) + dt * (.55 + hoeren.bass * .5);
       const f0 = farbe(0), f1 = farbe(1), welle = hoeren.mitte * .025, seite = TB / TH;
       for (let y = 0; y < TH; y++) for (let x = 0; x < TB; x++) {
