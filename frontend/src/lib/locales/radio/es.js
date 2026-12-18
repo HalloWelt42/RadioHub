@@ -237,8 +237,6 @@ export default {
     einschalten: "Activar regla",
     ausschaltenHilfe: "Desactivar: {n} emisoras vuelven a ser visibles",
     einzelnFreigeben: "Permitir una a una", einzelnHilfe: "Las emisoras ocultadas una a una se permiten emisora por emisora, en Emisoras ocultas",
-    entfernenFrage: "¿Eliminar la regla?",
-    endgueltigEntfernen: "Eliminar definitivamente",
     folgenSichtbar: "{n} emisoras vuelven a ser visibles.",
     folgenAus: "Está desactivada; no cambia nada visible.",
     etwa: "Por ejemplo {namen}.",

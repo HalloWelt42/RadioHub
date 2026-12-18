@@ -231,7 +231,8 @@ export default {
     fehler: "Error",
     themeLight: "Cambiar al tema claro",
     themeDark: "Cambiar al tema oscuro",
-    schliessen: "CERRAR"
+    schliessen: "CERRAR",
+    halten: "{was}: mantener pulsado 1 segundo"
   },
 
   // === Avisos ===

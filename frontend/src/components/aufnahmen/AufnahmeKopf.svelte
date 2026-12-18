@@ -1,8 +1,9 @@
 <script lang="ts">
   // Kopf einer gewählten Aufnahme (Entwurf aufnahmen.html): Logo, Sender, Zeit, Art, Ordner, Zahlen mit Güte; Hören,
   // Schneiden, Nach Titeln teilen (nur wenn beim Aufnehmen Titelwechsel erkannt wurden und sie noch ungeteilt ist),
-  // Titel als ZIP, als eine Datei, Ordner wechseln, Löschen mit Rückfrage und Folgen.
-  import { Auswahl, Rueckfrage } from "appkern-oberflaeche";
+  // Titel als ZIP, als eine Datei, Ordner wechseln, Löschen durch 1 Sekunde Halten, die Erklärung nennt die Folgen.
+  import { Auswahl } from "appkern-oberflaeche";
+  import HaltenTaste from "../bausteine/HaltenTaste.svelte";
   import { t } from "../../lib/i18n.svelte.js";
   import { datum, dauer, groesse } from "../../lib/aufnahmen/anzeige";
   import { vorzeitig, zumHoeren, type Aufnahme, type Aufnahmeordner } from "../../lib/aufnahmen";
@@ -25,7 +26,6 @@
     onsender?: () => void;
   } = $props();
 
-  let fragt = $state(false);
   let arbeitet = $state(false);
   const ordnerName = $derived(ordner.find((o) => o.id === a.ordnerId)?.name ?? t("aufnahmenAnsicht.ohneOrdner"));
   const ordnerWahl = $derived([{ wert: "", titel: t("aufnahmenAnsicht.ohneOrdner") }, ...ordner.map((o) => ({ wert: String(o.id), titel: o.name }))]);
@@ -63,12 +63,8 @@
     {#if kannVerwalten}
       <Auswahl wert={a.ordnerId === null ? "" : String(a.ordnerId)} optionen={ordnerWahl} symbol="fa-folder-tree" titel={t("aufnahmenAnsicht.verschieben")}
                onwahl={(w: string) => onverschieben(w ? Number(w) : null)} />
-      <button class="knopf" type="button" onclick={() => (fragt = true)}><i class="fa-solid fa-trash-can rh-loeschen"></i>{t("aufnahmenAnsicht.loeschen")}</button>
+      <HaltenTaste klasse="knopf" gesperrt={arbeitet} onausgeloest={() => sicher(onloeschen)}
+                   titel={`${t("common.halten", { was: t("aufnahmenAnsicht.loeschen") })}\n${t("aufnahmenAnsicht.aufnahmeLoeschenFrage", { name: `${a.sender}, ${datum(a.beginn)}`, n: a.stueckzahl, mb: groesse(a.groesse) })}`}><i class="fa-solid fa-trash-can rh-loeschen"></i>{t("aufnahmenAnsicht.loeschen")}</HaltenTaste>
     {/if}
   </div>
-  {#if fragt}
-    <Rueckfrage frage={t("aufnahmenAnsicht.aufnahmeLoeschenFrage", { name: `${a.sender}, ${datum(a.beginn)}`, n: a.stueckzahl, mb: groesse(a.groesse) })}
-                knopf={t("aufnahmenAnsicht.loeschen")} beschaeftigt={arbeitet} onabbrechen={() => (fragt = false)}
-                onja={() => void sicher(async () => { await onloeschen(); fragt = false; })} />
-  {/if}
 </section>

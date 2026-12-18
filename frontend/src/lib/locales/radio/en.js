@@ -236,8 +236,6 @@ export default {
     einschalten: 'Switch rule on',
     ausschaltenHilfe: 'Switch off: {n} stations become visible again',
     einzelnFreigeben: 'Release individually', einzelnHilfe: 'Stations hidden individually are released one by one, under Hidden stations',
-    entfernenFrage: 'Remove rule?',
-    endgueltigEntfernen: 'Remove for good',
     folgenSichtbar: '{n} stations become visible again.',
     folgenAus: 'It is off; nothing visible changes.',
     etwa: 'For example {namen}.',

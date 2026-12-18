@@ -231,7 +231,8 @@ export default {
     fehler: 'Fel',
     themeLight: 'Byt till ljust utseende',
     themeDark: 'Byt till mörkt utseende',
-    schliessen: 'STÄNG'
+    schliessen: 'STÄNG',
+    halten: "{was}: håll in i 1 sekund"
   },
 
   // === Toast messages ===

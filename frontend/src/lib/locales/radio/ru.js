@@ -228,8 +228,6 @@ export default {
     einschalten: 'Включить правило',
     ausschaltenHilfe: 'Выключить: снова станут видны станции: {n}',
     einzelnFreigeben: 'Вернуть по одной', einzelnHilfe: 'Отдельно скрытые станции возвращают по одной, в разделе Скрытые станции',
-    entfernenFrage: 'Удалить правило?',
-    endgueltigEntfernen: 'Удалить навсегда',
     folgenSichtbar: 'Снова станут видны станции: {n}.',
     folgenAus: 'Оно выключено; видимо ничего не изменится.',
     etwa: 'Например, {namen}.',

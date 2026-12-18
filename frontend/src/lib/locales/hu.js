@@ -226,7 +226,8 @@ export default {
     fehler: 'Hiba',
     themeLight: 'Váltás világos témára',
     themeDark: 'Váltás sötét témára',
-    schliessen: 'BEZÁRÁS'
+    schliessen: 'BEZÁRÁS',
+    halten: "{was}: tartsa lenyomva 1 másodpercig"
   },
 
   toast: {

@@ -237,8 +237,6 @@ export default {
     einschalten: 'Włącz regułę',
     ausschaltenHilfe: 'Wyłączenie: stacje ({n}) znów będą widoczne',
     einzelnFreigeben: 'Odblokuj pojedynczo', einzelnHilfe: 'Pojedynczo ukryte stacje odblokowuje się osobno, w sekcji Ukryte stacje',
-    entfernenFrage: 'Usunąć regułę?',
-    endgueltigEntfernen: 'Usuń na stałe',
     folgenSichtbar: 'Stacje ({n}) znów będą widoczne.',
     folgenAus: 'Jest wyłączona; widocznie nic się nie zmieni.',
     etwa: 'Na przykład {namen}.',

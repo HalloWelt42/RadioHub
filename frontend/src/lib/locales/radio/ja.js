@@ -223,8 +223,6 @@ export default {
     einschalten: 'ルールをオン',
     ausschaltenHilfe: 'オフにすると {n} 局が再表示されます',
     einzelnFreigeben: '個別に再表示', einzelnHilfe: '個別に非表示にした放送局は、非表示の放送局で 1 局ずつ再表示します',
-    entfernenFrage: 'ルールを削除しますか？',
-    endgueltigEntfernen: '完全に削除',
     folgenSichtbar: '{n} 局が再表示されます。',
     folgenAus: 'オフになっているので、表示は変わりません。',
     etwa: '例: {namen}。',

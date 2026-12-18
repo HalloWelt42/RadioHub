@@ -226,7 +226,8 @@ export default {
     fehler: 'Eroare',
     themeLight: 'Comută la tema luminoasă',
     themeDark: 'Comută la tema întunecată',
-    schliessen: 'ÎNCHIDE'
+    schliessen: 'ÎNCHIDE',
+    halten: "{was}: ține apăsat 1 secundă"
   },
 
   toast: {

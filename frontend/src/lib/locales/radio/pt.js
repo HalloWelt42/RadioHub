@@ -236,8 +236,6 @@ export default {
     einschalten: 'Ligar regra',
     ausschaltenHilfe: 'Desligar: {n} estações voltam a ficar visíveis',
     einzelnFreigeben: 'Desbloquear individualmente', einzelnHilfe: 'As estações ocultadas individualmente desbloqueiam-se uma a uma, em Estações ocultas',
-    entfernenFrage: 'Remover a regra?',
-    endgueltigEntfernen: 'Remover definitivamente',
     folgenSichtbar: '{n} estações voltam a ficar visíveis.',
     folgenAus: 'Está desligada; nada muda no que é visível.',
     etwa: 'Por exemplo {namen}.',

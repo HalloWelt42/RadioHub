@@ -1,7 +1,7 @@
 <script lang="ts">
   // Einstellungen > Aufnahmen > Titel ignorieren (RAD-11): Titel im Strom, die eine Aufnahme nicht in Stücke teilen.
-  // Eingebaute Muster bleiben (auch das Backend schützt sie), eigene lassen sich nach Rückfrage entfernen.
-  import { Rueckfrage } from "appkern-oberflaeche";
+  // Eingebaute Muster bleiben (auch das Backend schützt sie), eigene lassen sich durch 1 Sekunde Halten entfernen.
+  import HaltenTaste from "../bausteine/HaltenTaste.svelte";
   import { api } from "../../lib/api.js";
   import { t } from "../../lib/i18n.svelte.js";
   import { actions } from "../../lib/store.svelte.js";
@@ -11,7 +11,6 @@
   interface Muster { id: number; pattern: string; match_type: "exact" | "contains"; source: string }
 
   let liste = $state<Muster[]>([]);
-  let fragt = $state<number | null>(null);
   let art = $state<"exact" | "contains">("exact");
 
   async function laden() {
@@ -24,7 +23,6 @@
   $effect(() => { void laden(); });
 
   async function entfernen(m: Muster) {
-    fragt = null;
     try {
       await api.removeIcyIgnore(m.id);
       actions.showToast(t("einstellungen.muster.entfernt", { muster: m.pattern }), "success");
@@ -46,13 +44,10 @@
           <span>{m.match_type === "exact" ? t("einstellungen.muster.genauHilfe") : t("einstellungen.muster.enthaeltHilfe")} · {eigen ? t("einstellungen.muster.eigenes") : t("einstellungen.muster.eingebaut")}</span></span>
         <span class="rh-regel-zahl"></span>
         {#if eigen}
-          <button class="knopf rh-regel-weg" type="button" onclick={() => (fragt = m.id)}><i class="fa-solid fa-trash-can rh-loeschen"></i>{t("einstellungen.entfernen")}</button>
+          <HaltenTaste klasse="knopf rh-regel-weg" onausgeloest={() => entfernen(m)}
+                       titel={`${t("common.halten", { was: t("einstellungen.entfernen") })}\n${t("einstellungen.muster.loeschenFrage", { muster: m.pattern })}`}><i class="fa-solid fa-trash-can rh-loeschen"></i>{t("einstellungen.entfernen")}</HaltenTaste>
         {:else}
           <span class="rh-geltung fest" title={t("einstellungen.muster.eingebautHilfe")}><i class="fa-solid fa-lock"></i>{t("einstellungen.muster.eingebaut")}</span>
-        {/if}
-        {#if fragt === m.id}
-          <Rueckfrage frage={t("einstellungen.muster.loeschenFrage", { muster: m.pattern })} knopf={t("einstellungen.entfernen")}
-                      onabbrechen={() => (fragt = null)} onja={() => void entfernen(m)} />
         {/if}
       </div>
     {/each}

@@ -235,8 +235,6 @@ export default {
     einschalten: 'Zapnout pravidlo',
     ausschaltenHilfe: 'Vypnout: {n} stanic bude opět viditelných',
     einzelnFreigeben: 'Povolit jednotlivě', einzelnHilfe: 'Jednotlivě skryté stanice se povolují každá zvlášť, v části Skryté stanice',
-    entfernenFrage: 'Odebrat pravidlo?',
-    endgueltigEntfernen: 'Trvale odebrat',
     folgenSichtbar: '{n} stanic bude opět viditelných.',
     folgenAus: 'Pravidlo je vypnuté; ve viditelných stanicích se nic nezmění.',
     etwa: 'Např. {namen}.',

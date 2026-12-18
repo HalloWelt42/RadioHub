@@ -1,8 +1,9 @@
 <script lang="ts">
   // Blatt einer Folge am Telefon (Entwurf telefon-podcasts.html, Zustände 4 und 5): Abo, Datum, Länge, Größe in der
   // Kellerwolke, Stand, Beschreibung (drei Zeilen, Rest aufklappbar). Weiter ab der Stelle oder hören, von vorn,
-  // speichern (gespeichert: löschen fragt mit Datei und Größe), herunterladen aufs Telefon, gehört.
-  import Loeschfrage from "../../podcast/Loeschfrage.svelte";
+  // speichern (gespeichert: löschen durch 1 Sekunde Halten, Dateien und Größe stehen auf der Taste), herunterladen aufs Telefon, gehört.
+  import HaltenTaste from "../../bausteine/HaltenTaste.svelte";
+  import { loeschvorschau } from "../../../lib/podcasts/loeschvorschau";
   import { t } from "../../../lib/i18n.svelte.js";
   import { datumKurz, megabyte, minuten, restAngabe, standVon, weiterAb, stelleText, textAus } from "../../../lib/podcasts/anzeige";
   import { untrack } from "svelte";
@@ -31,15 +32,11 @@
 
   const werbung = new Folgenwerbung(() => f, () => abo, (w) => onwerbung(w));
   $effect(() => { void f.id; if (podcastquelle.faehig.werbung) untrack(() => void werbung.laden()); });
-  let fragt = $state(false);
-  let loescht = $state(false);
+  let dateien = $state("");
+  $effect(() => { dateien = ""; if (f.gespeichert) void loeschvorschau(f).then((v) => (dateien = v)).catch((e: Error) => (dateien = e.message)); });
   const stand = $derived(standVon(f));
   const weiter = $derived(weiterAb(f));
 
-  async function loeschen() {
-    loescht = true;
-    try { await onloeschen(); fragt = false; } finally { loescht = false; }
-  }
 </script>
 
 <button class="t-schleier" type="button" aria-label={t("podcastAnsicht.telefon.schliessen")} onclick={onzu}></button>
@@ -55,23 +52,23 @@
       {:else}<span class="rh-stand tp-stand"><span class="balken"><span style:width="{Math.round(stand.anteil * 100)}%"></span></span>{t(restAngabe(f).schluessel, restAngabe(f).werte)}</span>{/if}
     </div>
     {#if f.beschreibung}<Langtext text={textAus(f.beschreibung)} klasse="tp-text" />{/if}
-    {#if fragt}
-      <Loeschfrage folge={f} beschaeftigt={loescht} onabbrechen={() => (fragt = false)} onja={() => void loeschen()} />
-    {:else}
       <div class="tp-aktionen">
         <button class="knopf primaer" type="button" onclick={onhoeren}><i class="fa-solid {weiter ? 'fa-forward' : 'fa-play'}"></i>
           {weiter ? t("podcastAnsicht.telefon.weiterAb", { zeit: stelleText(f.stelle) }) : t("podcastAnsicht.telefon.hoeren")}</button>
         {#if weiter}<button class="knopf" type="button" onclick={onvorn}><i class="fa-solid fa-backward-step"></i>{t("podcastAnsicht.telefon.vonVorn")}</button>{/if}
-        {#if kannSpeichern}
-          <Schalter an={f.gespeichert} farbe="blau" text={f.gespeichert ? t("podcastAnsicht.telefon.gespeichertKnopf") : t("podcastAnsicht.telefon.speichern")}
-                    hilfe={f.gespeichert ? t("podcastAnsicht.gespeichertLoeschen", { mb: megabyte(f.groesse) }) : t("podcastAnsicht.speichern")}
-                    onwechsel={(an) => { if (an) onspeichern(); else fragt = true; }} />
+        {#if kannSpeichern && !f.gespeichert}
+          <Schalter an={false} farbe="blau" text={t("podcastAnsicht.telefon.speichern")} hilfe={t("podcastAnsicht.speichern")} onwechsel={() => onspeichern()} />
         {/if}
         {#if dateiAdresse}<a class="knopf" href={dateiAdresse} download><i class="fa-solid fa-download"></i>{t("podcastAnsicht.telefon.herunterladen")}</a>{/if}
         <Schalter an={stand.art === "gehoert"} text={t("podcastAnsicht.telefon.gehoert")} onwechsel={ongehoert} />
         {#if podcastquelle.faehig.werbung}<Werbetasten {werbung} folge={f} {abo} {spielt} />{/if}
       </div>
       <Werbeteil {werbung} folge={f} schmal {onanhoeren} />
-    {/if}
+      {#if kannSpeichern && f.gespeichert}
+        <HaltenTaste klasse="mt-loeschen" onausgeloest={onloeschen} titel={t("common.halten", { was: t("podcastAnsicht.gespeichertLoeschen", { mb: megabyte(f.groesse) }) })}>
+          <i class="fa-solid fa-trash-can"></i>
+          <span><b>{t("common.halten", { was: t("podcastAnsicht.gespeichertLoeschen", { mb: megabyte(f.groesse) }) })}</b><small>{dateien}</small></span>
+        </HaltenTaste>
+      {/if}
   </div>
 </div>

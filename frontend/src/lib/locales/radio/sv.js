@@ -229,8 +229,6 @@ export default {
     einschalten: 'Slå på regel',
     ausschaltenHilfe: 'Stäng av: {n} stationer blir synliga igen',
     einzelnFreigeben: 'Släpp fram enskilt', einzelnHilfe: 'Enskilt dolda stationer släpps fram en i taget, under Dolda stationer',
-    entfernenFrage: 'Ta bort regeln?',
-    endgueltigEntfernen: 'Ta bort permanent',
     folgenSichtbar: '{n} stationer blir synliga igen.',
     folgenAus: 'Den är avstängd; inget synligt ändras.',
     etwa: 'Till exempel {namen}.',

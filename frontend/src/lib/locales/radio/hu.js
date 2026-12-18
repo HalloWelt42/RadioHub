@@ -228,8 +228,6 @@ export default {
     einschalten: 'Szabály bekapcsolása',
     ausschaltenHilfe: 'Kikapcsolás: {n} adó újra látható lesz',
     einzelnFreigeben: 'Egyenként feloldás', einzelnHilfe: 'Az egyenként elrejtett adókat adónként lehet feloldani, az Elrejtett adók alatt',
-    entfernenFrage: 'Eltávolítod a szabályt?',
-    endgueltigEntfernen: 'Végleges eltávolítás',
     folgenSichtbar: '{n} adó újra látható lesz.',
     folgenAus: 'Ki van kapcsolva; láthatóan semmi sem változik.',
     etwa: 'Például {namen}.',

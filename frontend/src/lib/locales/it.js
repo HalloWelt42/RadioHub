@@ -231,7 +231,8 @@ export default {
     fehler: "Errore",
     themeLight: "Passa al tema chiaro",
     themeDark: "Passa al tema scuro",
-    schliessen: "CHIUDI"
+    schliessen: "CHIUDI",
+    halten: "{was}: tieni premuto 1 secondo"
   },
 
   // === Notifiche ===

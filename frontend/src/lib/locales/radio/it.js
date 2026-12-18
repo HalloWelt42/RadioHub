@@ -237,8 +237,6 @@ export default {
     einschalten: "Attiva la regola",
     ausschaltenHilfe: "Disattiva: {n} stazioni tornano visibili",
     einzelnFreigeben: "Consenti una per una", einzelnHilfe: "Le stazioni nascoste singolarmente si consentono una per una, in Stazioni nascoste",
-    entfernenFrage: "Rimuovere la regola?",
-    endgueltigEntfernen: "Rimuovi definitivamente",
     folgenSichtbar: "{n} stazioni tornano visibili.",
     folgenAus: "È spenta; non cambia nulla di visibile.",
     etwa: "Ad esempio {namen}.",

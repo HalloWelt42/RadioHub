@@ -236,8 +236,6 @@ export default {
     einschalten: 'Ota sääntö käyttöön',
     ausschaltenHilfe: 'Pois käytöstä: {n} asemaa tulee taas näkyviin',
     einzelnFreigeben: 'Palauta yksitellen', einzelnHilfe: 'Yksitellen piilotetut asemat palautetaan asema kerrallaan kohdassa Piilotetut asemat',
-    entfernenFrage: 'Poistetaanko sääntö?',
-    endgueltigEntfernen: 'Poista pysyvästi',
     folgenSichtbar: '{n} asemaa tulee taas näkyviin.',
     folgenAus: 'Se on pois käytöstä; näkyvissä ei muutu mitään.',
     etwa: 'Esimerkiksi {namen}.',

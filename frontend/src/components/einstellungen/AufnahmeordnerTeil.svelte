@@ -1,8 +1,8 @@
 <script lang="ts">
   // Einstellungen > Aufnahmen > Ordner (RAD-11): wohin neue Aufnahmen gehen (Licht am aktiven Ordner, sonst der
   // Stammordner), anlegen, umbenennen, löschen. Ein Ordner mit Aufnahmen lässt sich nicht löschen (das sagt die Zeile
-  // vorher, das Backend sperrt es ohnehin); ein leerer fragt vorher.
-  import { Rueckfrage } from "appkern-oberflaeche";
+  // vorher, das Backend sperrt es ohnehin); ein leerer geht durch 1 Sekunde Halten.
+  import HaltenTaste from "../bausteine/HaltenTaste.svelte";
   import { api } from "../../lib/api.js";
   import { t } from "../../lib/i18n.svelte.js";
   import { actions } from "../../lib/store.svelte.js";
@@ -83,16 +83,16 @@
         <span class="rh-e-zeilenknoepfe">
           <button class="rund" type="button" title={t("einstellungen.ordner.umbenennen")} aria-label="{o.name}: {t('einstellungen.ordner.umbenennen')}"
                   onclick={() => { neuerName = o.name; bearbeitet = o.id; }}><i class="fa-solid fa-pen"></i></button>
-          <button class="rund" type="button" title={t("einstellungen.ordner.loeschen")} aria-label="{o.name}: {t('einstellungen.ordner.loeschen')}"
-                  onclick={() => (fragt = o.id)}><i class="fa-solid fa-trash-can rh-loeschen"></i></button></span>
-        {#if fragt === o.id}
           {#if o.session_count}
-            <p class="hinweis-band rh-e-gesperrt"><i class="fa-solid fa-lock"></i><span>{t("einstellungen.ordner.voll", { name: o.name, n: o.session_count })}</span>
-              <button class="knopf" type="button" onclick={() => (fragt = null)}>{t("einstellungen.ordner.verstanden")}</button></p>
+            <button class="rund" type="button" title={t("einstellungen.ordner.loeschen")} aria-label="{o.name}: {t('einstellungen.ordner.loeschen')}"
+                    onclick={() => (fragt = o.id)}><i class="fa-solid fa-trash-can rh-loeschen"></i></button>
           {:else}
-            <Rueckfrage frage={t("einstellungen.ordner.loeschenFrage", { name: o.name })} knopf={t("einstellungen.ordner.loeschen")}
-                        onabbrechen={() => (fragt = null)} onja={() => loeschen(o)} />
-          {/if}
+            <HaltenTaste klasse="rund" onausgeloest={() => loeschen(o)}
+                         titel={`${t("common.halten", { was: t("einstellungen.ordner.loeschen") })}\n${t("einstellungen.ordner.loeschenFrage", { name: o.name })}`}><i class="fa-solid fa-trash-can rh-loeschen"></i></HaltenTaste>
+          {/if}</span>
+        {#if fragt === o.id && o.session_count}
+          <p class="hinweis-band rh-e-gesperrt"><i class="fa-solid fa-lock"></i><span>{t("einstellungen.ordner.voll", { name: o.name, n: o.session_count })}</span>
+            <button class="knopf" type="button" onclick={() => (fragt = null)}>{t("einstellungen.ordner.verstanden")}</button></p>
         {/if}
       </div>
     {/each}

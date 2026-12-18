@@ -1,7 +1,7 @@
 <script lang="ts">
   // Zeile eines Titels einer Aufnahme: Nummer, Titel (gesperrt markiert), ab wann, Länge, Größe; Hören, Laden,
   // Schneiden, Sperren, Löschen. Löschen fragt vorher und nennt die Größe; der letzte Titel nimmt die Aufnahme mit.
-  import { Rueckfrage } from "appkern-oberflaeche";
+  import HaltenTaste from "../bausteine/HaltenTaste.svelte";
   import { t } from "../../lib/i18n.svelte.js";
   import { groesse, zeit } from "../../lib/aufnahmen/anzeige";
   import type { Titel } from "../../lib/aufnahmen";
@@ -26,13 +26,7 @@
     onloeschen: () => Promise<void>;
   } = $props();
 
-  let fragt = $state(false);
-  let loescht = $state(false);
-
-  async function loeschen() {
-    loescht = true;
-    try { await onloeschen(); fragt = false; } finally { loescht = false; }
-  }
+  const loeschenTitel = $derived(`${t("common.halten", { was: t("aufnahmenAnsicht.loeschen") })}\n${t("aufnahmenAnsicht.titelLoeschenFrage", { name: x.titel, mb: groesse(x.groesse) })}${letzter ? ` ${t("aufnahmenAnsicht.letzterTitel")}` : ""}`);
 </script>
 
 <article class="rh-sender rh-aufnahme rh-a-titel" class:spielt class:laeuft data-pfad={x.pfad}>
@@ -53,15 +47,9 @@
       {#if kannVerwalten && !fest}
         <button class="rund" class:an={gesperrt} type="button" aria-pressed={gesperrt} title={gesperrt ? t("aufnahmenAnsicht.entsperren") : t("aufnahmenAnsicht.sperren")}
                 aria-label={gesperrt ? t("aufnahmenAnsicht.entsperren") : t("aufnahmenAnsicht.sperren")} onclick={onsperren}><i class="fa-solid {gesperrt ? 'fa-eye' : 'fa-eye-slash'}"></i></button>
-        <button class="rund" type="button" title={t("aufnahmenAnsicht.loeschen")} aria-label={t("aufnahmenAnsicht.loeschen")} onclick={() => (fragt = true)}><i class="fa-solid fa-trash-can rh-loeschen"></i></button>
+        <HaltenTaste klasse="rund" titel={loeschenTitel} onausgeloest={onloeschen}><i class="fa-solid fa-trash-can rh-loeschen"></i></HaltenTaste>
       {/if}
       {/if}
     </div>
   </div>
-  {#if fragt}
-    <div class="rh-a-frage">
-      <Rueckfrage frage={`${t("aufnahmenAnsicht.titelLoeschenFrage", { name: x.titel, mb: groesse(x.groesse) })}${letzter ? ` ${t("aufnahmenAnsicht.letzterTitel")}` : ""}`}
-                  knopf={t("aufnahmenAnsicht.loeschen")} beschaeftigt={loescht} onabbrechen={() => (fragt = false)} onja={() => void loeschen()} />
-    </div>
-  {/if}
 </article>

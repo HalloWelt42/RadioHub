@@ -374,7 +374,6 @@
 .rh-mitlese-sprecher { display: block; font-size: var(--klein); color: var(--text-2); }
 /* Transkript einer Folge (RAD-22): dasselbe Feld, beim Transkribieren der Fortschritt an seiner Stelle */
 .rh-transkript { margin-block: 10px; }
-.rh-loeschfrage .rueckfrage > span { white-space: pre-line; overflow-wrap: anywhere; }   /* je Datei eine Zeile (RAD-26) */
 .rh-folge-detail .rh-transkript .rh-mitlese-feld { block-size: clamp(calc(var(--klein) * 13), 32dvh, calc(var(--klein) * 22)); }
 .rh-transkript .unbestimmt > span { opacity: .35; }
 @container liste (max-width: 820px) { .rh-mitlese-feld p { grid-template-columns: minmax(0, 1fr); } .rh-mitlese-original { grid-column: 1; } }

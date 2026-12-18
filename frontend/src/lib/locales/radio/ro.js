@@ -228,8 +228,6 @@ export default {
     einschalten: 'Pornește regula',
     ausschaltenHilfe: 'Oprire: {n} posturi devin din nou vizibile',
     einzelnFreigeben: 'Deblochează individual', einzelnHilfe: 'Posturile ascunse individual se deblochează unul câte unul, la Posturi ascunse',
-    entfernenFrage: 'Elimini regula?',
-    endgueltigEntfernen: 'Elimină definitiv',
     folgenSichtbar: '{n} posturi devin din nou vizibile.',
     folgenAus: 'Este oprită; nimic vizibil nu se schimbă.',
     etwa: 'De exemplu {namen}.',

@@ -235,8 +235,6 @@ export default {
     einschalten: 'Slå regel til',
     ausschaltenHilfe: 'Slå fra: {n} stationer bliver synlige igen',
     einzelnFreigeben: 'Frigiv enkeltvis', einzelnHilfe: 'Enkeltvis skjulte stationer frigives én ad gangen under Skjulte stationer',
-    entfernenFrage: 'Fjern regel?',
-    endgueltigEntfernen: 'Fjern permanent',
     folgenSichtbar: '{n} stationer bliver synlige igen.',
     folgenAus: 'Den er slået fra; det synlige ændrer sig ikke.',
     etwa: 'Fx {namen}.',

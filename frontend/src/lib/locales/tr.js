@@ -226,7 +226,8 @@ export default {
     fehler: 'Hata',
     themeLight: 'Açık temaya geç',
     themeDark: 'Koyu temaya geç',
-    schliessen: 'KAPAT'
+    schliessen: 'KAPAT',
+    halten: "{was}: 1 saniye basılı tutun"
   },
 
   toast: {

@@ -226,7 +226,8 @@ export default {
     fehler: '错误',
     themeLight: '切换到浅色主题',
     themeDark: '切换到深色主题',
-    schliessen: '关闭'
+    schliessen: '关闭',
+    halten: "{was}：按住 1 秒"
   },
 
   toast: {

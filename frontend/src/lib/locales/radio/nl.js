@@ -230,8 +230,6 @@ export default {
     einschalten: 'Regel inschakelen',
     ausschaltenHilfe: 'Uitschakelen: {n} zenders worden weer zichtbaar',
     einzelnFreigeben: 'Afzonderlijk vrijgeven', einzelnHilfe: 'Afzonderlijk verborgen zenders geef je per zender vrij, onder Verborgen zenders',
-    entfernenFrage: 'Regel verwijderen?',
-    endgueltigEntfernen: 'Definitief verwijderen',
     folgenSichtbar: '{n} zenders worden weer zichtbaar.',
     folgenAus: 'Ze staat uit; zichtbaar verandert er niets.',
     etwa: 'Bijvoorbeeld {namen}.',

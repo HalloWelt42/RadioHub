@@ -162,3 +162,8 @@ a:is(.rh-pro, .rh-basic):focus-visible { outline: 1px solid var(--ak-fokus-rand)
 .rh-hinweise-text .md-h3 { margin: 16px 0 4px; font-size: var(--gross); color: var(--text); }
 .rh-hinweise-text a { color: var(--akzent); }
 .rh-hinweise-text hr { border: 0; border-top: 1px solid var(--rand); margin: 18px 0; }
+
+/* Halten statt Rückfrage (HaltenTaste): die Fläche füllt sich, solange gehalten wird */
+.halten { position: relative; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
+.halten > * { position: relative; z-index: 1; }
+.halten > .halten-fuellung { position: absolute; z-index: 0; inset: 0 auto 0 0; background: color-mix(in srgb, var(--led-rot) 38%, transparent); pointer-events: none; }

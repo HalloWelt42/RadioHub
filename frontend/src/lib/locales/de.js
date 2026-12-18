@@ -231,7 +231,8 @@ export default {
     fehler: 'Fehler',
     themeLight: 'Zu hellem Design wechseln',
     themeDark: 'Zu dunklem Design wechseln',
-    schliessen: 'SCHLIEßEN'
+    schliessen: 'SCHLIEßEN',
+    halten: "{was}: 1 Sekunde gedrückt halten"
   },
 
   // === Toast-Meldungen ===

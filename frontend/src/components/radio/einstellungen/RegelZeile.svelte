@@ -1,8 +1,8 @@
 <script lang="ts">
   // Eine Ausschlussregel (Entwurf regeln.html): Leuchte an oder aus, Art, Titel und Erklärung, betroffene Sender und davon
-  // Favoriten, Schalter, Entfernen. Entfernen fragt erst mit der Folgenvorschau (so viele Sender werden wieder sichtbar,
-  // Beispiele) über die Rückfrage der Schale (Vorgabe 9).
-  import { Rueckfrage } from "appkern-oberflaeche";
+  // Favoriten, Schalter, Entfernen. Entfernen geht durch 1 Sekunde Halten; die Folgenvorschau (so viele Sender werden
+  // wieder sichtbar, Beispiele) lädt die Taste beim Darüberfahren in ihre Erklärung (Vorgabe 9).
+  import HaltenTaste from "../../bausteine/HaltenTaste.svelte";
   import Schalter from "../../bausteine/Schalter.svelte";
   import { t } from "../../../lib/i18n.svelte.js";
   import { actions } from "../../../lib/store.svelte.js";
@@ -17,39 +17,22 @@
     onentfernt: (r: Regel, wiederSichtbar: number) => void;
   } = $props();
 
-  let folgen = $state<RegelFolgen | null>(null);
-  let fragt = $state(false);
-  let arbeitet = $state(false);
   let fehler = $state("");
 
-  async function fragen() {
-    fehler = "";
-    fragt = true;
-    folgen = null;
-    try {
-      folgen = await senderquelle.folgen(regel.id);
-    } catch (f) {
-      fehler = (f as Error).message;
-    }
-  }
-
   async function entfernen() {
-    arbeitet = true;
+    fehler = "";
     try {
       const a = await senderquelle.entfernen(regel.id);
-      fragt = false;
       onentfernt(regel, a.wieder_sichtbar);
     } catch (f) {
       fehler = (f as Error).message;
-    } finally {
-      arbeitet = false;
     }
   }
 
-  const hinweis = $derived(!folgen ? t("radio.laedt")
-    : (regel.an ? t("radio.einst.folgenSichtbar", { n: zahl(folgen.wieder_sichtbar) }) : t("radio.einst.folgenAus"))
+  const hinweis = (folgen: RegelFolgen) =>
+    (regel.an ? t("radio.einst.folgenSichtbar", { n: zahl(folgen.wieder_sichtbar) }) : t("radio.einst.folgenAus"))
       + (folgen.beispiele.length ? ` ${t("radio.einst.etwa", { namen: folgen.beispiele.slice(0, 3).map((b) => b.name.trim()).join(", ") })}` : "")
-      + ` ${t("radio.einst.folgenNeue")}`);
+      + ` ${t("radio.einst.folgenNeue")}`;
 </script>
 
 <div class="rh-regel" class:aus={!regel.an} class:neu>
@@ -64,11 +47,8 @@
     <a class="knopf" href="/einstellungen/radio/ausgeblendet" title={t("radio.einst.einzelnHilfe")}
        onclick={(e) => { e.preventDefault(); actions.navigateTo("/einstellungen/radio/ausgeblendet"); }}><i class="fa-solid fa-eye"></i>{t("radio.einst.einzelnFreigeben")}</a>
   {:else}
-    <button class="knopf rh-regel-weg" type="button" onclick={fragen} disabled={fragt}><i class="fa-solid fa-trash-can rh-loeschen"></i>{t("radio.entfernen")}</button>
-  {/if}
-  {#if fragt}
-    <Rueckfrage frage={t("radio.einst.entfernenFrage")} {hinweis} knopf={t("radio.einst.endgueltigEntfernen")}
-                beschaeftigt={arbeitet || !folgen} onabbrechen={() => (fragt = false)} onja={entfernen} />
+    <HaltenTaste klasse="knopf rh-regel-weg" onausgeloest={entfernen} titel={t("common.halten", { was: t("radio.entfernen") })}
+                 vorschau={async () => hinweis(await senderquelle.folgen(regel.id))}><i class="fa-solid fa-trash-can rh-loeschen"></i>{t("radio.entfernen")}</HaltenTaste>
   {/if}
   {#if fehler}<p class="rh-still">{fehler}</p>{/if}
 </div>

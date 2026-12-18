@@ -226,7 +226,8 @@ export default {
     fehler: 'エラー',
     themeLight: 'ライトテーマに切り替え',
     themeDark: 'ダークテーマに切り替え',
-    schliessen: '閉じる'
+    schliessen: '閉じる',
+    halten: "{was}: 1秒間長押し"
   },
 
   toast: {

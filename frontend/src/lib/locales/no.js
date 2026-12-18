@@ -231,7 +231,8 @@ export default {
     fehler: 'Feil',
     themeLight: 'Bytt til lyst utseende',
     themeDark: 'Bytt til mørkt utseende',
-    schliessen: 'LUKK'
+    schliessen: 'LUKK',
+    halten: "{was}: hold inne i 1 sekund"
   },
 
   // === Varsler ===

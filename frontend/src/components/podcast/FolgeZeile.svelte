@@ -1,7 +1,7 @@
 <script lang="ts">
   // Zeile einer Folge (Entwurf podcasts.html), dasselbe Raster wie die Senderzeile: Licht, Bild, Titel mit Abo und Datum,
   // Stand, Länge; Speichern (in der Kellerwolke), Herunterladen (als Datei auf dieses Gerät), Gehört, Details. Eine
-  // gespeicherte Folge zu löschen fragt vorher und nennt die Datei (Nutzerdatei, kommt in den Papierkorb).
+  // gespeicherte Folge löscht 1 Sekunde Halten, die Erklärung nennt die Dateien (Nutzerdateien, kommen in den Papierkorb).
   import { t } from "../../lib/i18n.svelte.js";
   import { ARTEN } from "../../lib/podcasts/arten";
   import { datumKurz, kapitelBei, megabyte, minuten, restAngabe, standVon, stelleText, weiterAb, tageHer, textAus } from "../../lib/podcasts/anzeige";
@@ -12,7 +12,8 @@
   import Langtext from "../radio/Langtext.svelte";
   import Werbeteil from "./Werbeteil.svelte";
   import Werbetasten from "./Werbetasten.svelte";
-  import Loeschfrage from "./Loeschfrage.svelte";
+  import HaltenTaste from "../bausteine/HaltenTaste.svelte";
+  import { loeschvorschau } from "../../lib/podcasts/loeschvorschau";
   import Transkriptteil from "./Transkriptteil.svelte";
   import FolgeMaterial from "./FolgeMaterial.svelte";
   import Schalter from "../bausteine/Schalter.svelte";
@@ -57,24 +58,7 @@
   const mb = $derived(megabyte(folge.groesse));
   const werbung = new Folgenwerbung(() => folge, () => abo, (w) => onwerbung(w));
   $effect(() => { if (offen && podcastquelle.faehig.werbung) untrack(() => void werbung.laden()); });
-  let fragt = $state(false);
   let liest = $state(false);
-  let loescht = $state(false);
-
-  function speicherKnopf() {
-    if (folge.gespeichert) fragt = true;
-    else onspeichern();
-  }
-
-  async function loeschen() {
-    loescht = true;
-    try {
-      await onloeschen();
-      fragt = false;
-    } finally {
-      loescht = false;
-    }
-  }
 </script>
 
 <article class="rh-sender rh-folge" class:spielt class:gewaehlt={offen && !spielt} class:offen class:gehoert class:fokus data-folge={folge.id}>
@@ -98,9 +82,13 @@
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
     <div class="rh-aktionen rh-folgen-aktionen" onclick={(e) => e.stopPropagation()}>
       {#if kannSpeichern}
-        <button class="rund" class:an={folge.gespeichert} type="button" aria-pressed={folge.gespeichert} aria-label={t("podcastAnsicht.speichern")}
-                title={folge.gespeichert ? t("podcastAnsicht.gespeichertLoeschen", { mb }) : t("podcastAnsicht.speichern")} onclick={speicherKnopf}>
-          <i class="fa-solid {folge.gespeichert ? 'fa-cloud' : 'fa-cloud-arrow-up'}"></i></button>
+        {#if folge.gespeichert}
+          {#key folge.id}<HaltenTaste klasse="rund an" onausgeloest={onloeschen} vorschau={() => loeschvorschau(folge)}
+            titel={t("common.halten", { was: t("podcastAnsicht.gespeichertLoeschen", { mb }) })}><i class="fa-solid fa-cloud"></i></HaltenTaste>{/key}
+        {:else}
+          <button class="rund" type="button" aria-pressed="false" aria-label={t("podcastAnsicht.speichern")} title={t("podcastAnsicht.speichern")} onclick={onspeichern}>
+            <i class="fa-solid fa-cloud-arrow-up"></i></button>
+        {/if}
       {/if}
       {#if dateiAdresse}
         <a class="rund" href={dateiAdresse} download aria-label={t("podcastAnsicht.herunterladen")} title={t("podcastAnsicht.herunterladenHilfe")}>
@@ -113,11 +101,6 @@
         <i class="fa-solid fa-chevron-down"></i></button>
     </div>
   </div>
-  {#if fragt}
-    <div class="rh-folge-frage">
-      <Loeschfrage {folge} beschaeftigt={loescht} onabbrechen={() => (fragt = false)} onja={() => void loeschen()} />
-    </div>
-  {/if}
   {#if offen}
     <div class="rh-detail rh-folge-detail">
       {#snippet lesetaste()}<Schalter an={liest} farbe="blau" symbol="fa-closed-captioning" text={t("podcastAnsicht.transkript.titel")} hilfe={t("podcastAnsicht.transkript.hilfe")} onwechsel={(an) => (liest = an)} />{/snippet}

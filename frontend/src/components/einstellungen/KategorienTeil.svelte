@@ -1,7 +1,7 @@
 <script lang="ts">
   // Einstellungen > Radio > Kategorien (RAD-11, neues Aussehen): eigene Sammlungen von Sendern anlegen, umbenennen und
-  // löschen. Löschen fragt vorher und nennt, wie viele Zuordnungen mitgehen; die Sender selbst bleiben.
-  import { Rueckfrage } from "appkern-oberflaeche";
+  // löschen. Löschen per 1 Sekunde Halten, die Erklärung nennt, wie viele Zuordnungen mitgehen; die Sender selbst bleiben.
+  import HaltenTaste from "../bausteine/HaltenTaste.svelte";
   import { api } from "../../lib/api.js";
   import { t } from "../../lib/i18n.svelte.js";
   import { actions } from "../../lib/store.svelte.js";
@@ -11,7 +11,6 @@
   interface Kategorie { id: number; name: string; station_count?: number }
 
   let liste = $state<Kategorie[]>([]);
-  let fragt = $state<number | null>(null);
   let bearbeitet = $state<number | null>(null);
   let neuerName = $state("");
 
@@ -40,7 +39,6 @@
 
   async function loeschen(k: Kategorie) {
     await api.deleteCategory(k.id);
-    fragt = null;
     actions.showToast(t("einstellungen.kategorien.geloescht", { name: k.name }), "success");
     await laden();
   }
@@ -62,11 +60,8 @@
           <span>{n ? `${n} ${t("einstellungen.kategorien.sender")}` : t("einstellungen.kategorien.leer")}</span></span>
         <span class="rh-regel-zahl"><b>{n}</b>{t("einstellungen.kategorien.sender")}</span>
         <button class="knopf rh-regel-aktion" type="button" onclick={() => { neuerName = k.name; bearbeitet = k.id; }}><i class="fa-solid fa-pen"></i>{t("einstellungen.kategorien.umbenennen")}</button>
-        <button class="knopf rh-regel-weg" type="button" onclick={() => (fragt = k.id)}><i class="fa-solid fa-trash-can rh-loeschen"></i>{t("einstellungen.kategorien.loeschen")}</button>
-        {#if fragt === k.id}
-          <Rueckfrage frage={n ? t("einstellungen.kategorien.loeschenFrage", { name: k.name, n }) : t("einstellungen.kategorien.loeschenLeer", { name: k.name })}
-                      knopf={t("einstellungen.kategorien.loeschen")} onabbrechen={() => (fragt = null)} onja={() => void loeschen(k)} />
-        {/if}
+        <HaltenTaste klasse="knopf rh-regel-weg" onausgeloest={() => loeschen(k)}
+                     titel={`${t("common.halten", { was: t("einstellungen.kategorien.loeschen") })}\n${n ? t("einstellungen.kategorien.loeschenFrage", { name: k.name, n }) : t("einstellungen.kategorien.loeschenLeer", { name: k.name })}`}><i class="fa-solid fa-trash-can rh-loeschen"></i>{t("einstellungen.kategorien.loeschen")}</HaltenTaste>
       </div>
     {/each}
   </div>

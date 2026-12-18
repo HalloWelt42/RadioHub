@@ -231,7 +231,8 @@ export default {
     fehler: 'Fejl',
     themeLight: 'Skift til lyst design',
     themeDark: 'Skift til mørkt design',
-    schliessen: 'LUK'
+    schliessen: 'LUK',
+    halten: "{was}: hold nede i 1 sekund"
   },
 
   // === Toast messages ===

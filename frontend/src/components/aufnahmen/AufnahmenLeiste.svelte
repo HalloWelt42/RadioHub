@@ -1,9 +1,9 @@
 <script lang="ts">
   // Seitenleiste der Aufnahmen (Entwurf aufnahmen.html, RAD-17): oben die Quelle (eigene Aufnahmen oder die ganze
   // Kellerwolke). Aufnahmen: Ordner mit Zahl; rotes Licht und Kreis zeigen, wo neue Aufnahmen landen, ein Klick auf den
-  // Kreis macht einen Ordner zum Ziel; umbenennen an Ort und Stelle; löschen nur leer und nach Rückfrage. Kellerwolke:
+  // Kreis macht einen Ordner zum Ziel; umbenennen an Ort und Stelle; löschen nur leer und durch 1 Sekunde Halten. Kellerwolke:
   // Pfad und Unterordner, Ebene für Ebene. Unten fest die Kennzahlen.
-  import { Rueckfrage } from "appkern-oberflaeche";
+  import HaltenTaste from "../bausteine/HaltenTaste.svelte";
   import { t } from "../../lib/i18n.svelte.js";
   import type { Aufnahmeansicht, Aufnahmeordner, Wolkenebene } from "../../lib/aufnahmen";
 
@@ -98,17 +98,18 @@
                         aria-label="{t('aufnahmenAnsicht.ziel')}: {o.name}" onclick={(e) => { e.stopPropagation(); onziel(o.ziel ? null : o.id); }}><i class="fa-solid fa-circle-dot"></i></button>
                 <button class="rh-nadel" type="button" title={t("aufnahmenAnsicht.umbenennen")} aria-label="{t('aufnahmenAnsicht.umbenennen')}: {o.name}"
                         onclick={(e) => { e.stopPropagation(); name = o.name; bearbeitet = o.id; }}><i class="fa-solid fa-pen"></i></button>
-                <button class="rh-nadel" type="button" title={t("aufnahmenAnsicht.ordnerLoeschen")} aria-label="{t('aufnahmenAnsicht.ordnerLoeschen')}: {o.name}"
-                        onclick={(e) => { e.stopPropagation(); fragt = o.id; }}><i class="fa-solid fa-trash-can rh-loeschen"></i></button></span>
+                {#if o.anzahl}
+                  <button class="rh-nadel" type="button" title={t("aufnahmenAnsicht.ordnerLoeschen")} aria-label="{t('aufnahmenAnsicht.ordnerLoeschen')}: {o.name}"
+                          onclick={(e) => { e.stopPropagation(); fragt = o.id; }}><i class="fa-solid fa-trash-can rh-loeschen"></i></button>
+                {:else}
+                  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+                  <span onclick={(e) => e.stopPropagation()}><HaltenTaste klasse="rh-nadel" onausgeloest={() => onloeschen(o.id)}
+                    titel={`${t("common.halten", { was: t("aufnahmenAnsicht.ordnerLoeschen") })}\n${t("aufnahmenAnsicht.ordnerLoeschenFrage", { name: o.name })}`}><i class="fa-solid fa-trash-can rh-loeschen"></i></HaltenTaste></span>
+                {/if}</span>
             </div>
-            {#if fragt === o.id}
-              {#if o.anzahl}
-                <p class="hinweis-band rh-leiste-hinweis"><i class="fa-solid fa-lock"></i><span>{t("aufnahmenAnsicht.ordnerVoll", { name: o.name, n: o.anzahl })}</span>
-                  <button class="knopf" type="button" onclick={() => (fragt = null)}>{t("aufnahmenAnsicht.verstanden")}</button></p>
-              {:else}
-                <div class="rh-ordner-frage"><Rueckfrage frage={t("aufnahmenAnsicht.ordnerLoeschenFrage", { name: o.name })} knopf={t("aufnahmenAnsicht.loeschen")}
-                  onabbrechen={() => (fragt = null)} onja={() => { fragt = null; void onloeschen(o.id); }} /></div>
-              {/if}
+            {#if fragt === o.id && o.anzahl}
+              <p class="hinweis-band rh-leiste-hinweis"><i class="fa-solid fa-lock"></i><span>{t("aufnahmenAnsicht.ordnerVoll", { name: o.name, n: o.anzahl })}</span>
+                <button class="knopf" type="button" onclick={() => (fragt = null)}>{t("aufnahmenAnsicht.verstanden")}</button></p>
             {/if}
           {/each}
           <div class="rh-facette rh-aordner" class:an={ansicht.ordner === "ohne"} role="button" tabindex="0" aria-pressed={ansicht.ordner === "ohne"}

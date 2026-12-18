@@ -1,6 +1,7 @@
 <script lang="ts">
   // Aufräumen (RAD-182, Entwurf 01 Bild 4): Titel mit mehreren Fassungen; die beste bleibt, schwächere gehen durch
-  // langes Drücken (HaltenTaste, der Pfad steht in der Zeile) in den Papierkorb der Kellerwolke (ohne Sperre). Darunter frühere Sperren zum Zurücknehmen.
+  // 1 Sekunde Halten (HaltenTaste, der Pfad steht in der Zeile) in den Papierkorb der Kellerwolke (ohne Sperre); jede
+  // Fassung lässt sich probehören, und im Kopf geht der ganze Titel weg. Darunter frühere Sperren zum Zurücknehmen.
   // Oben die Bereinigung aus dem Netz (17.12.2026): fehlende Bilder suchen, Albumangaben abgleichen; der Abgleich ändert
   // nichts selbst, seine Unterschiede stehen als Vorschläge zum Annehmen oder Verwerfen darunter.
   import { actions } from "../../lib/store.svelte.js";
@@ -11,6 +12,7 @@
   import HaltenTaste from "../bausteine/HaltenTaste.svelte";
   import { bereinigung, type Lauf } from "../../lib/musik/bereinigung.svelte";
   import { fassungenProbehoeren, laufendeFassung } from "../../lib/musik/spielen.svelte";
+  import { loeschvorschau, titelLoeschen } from "../../lib/musik/titelaktionen";
 
   let doppel = $state<Doppel[] | null>(null);
   let sperren = $state<Sperre[]>([]);
@@ -115,7 +117,10 @@
   {#if doppel && !doppel.length}<div class="mu-hinweis"><i class="fa-solid fa-circle-check"></i>{t("musik.keineDoppel")}</div>{/if}
   {#each doppel ?? [] as d (d.titel.id)}
     <div class="mu-gruppe">
-      <div class="mu-z"><b>{d.titel.kuenstler} - {d.titel.titel}</b><small>{t("musik.fassungenZahl", { n: d.fassungen.length })}</small></div>
+      <div class="mu-z"><b>{d.titel.kuenstler} - {d.titel.titel}</b><small>{t("musik.fassungenZahl", { n: d.fassungen.length })}</small>
+        <!-- ganzer Titel weg, wenn er nicht gefällt (Nutzer 18.12.2026): alle Fassungen in den Papierkorb, wie im Titelmenü -->
+        <span class="mu-akt"><HaltenTaste klasse="rund" titel={t("common.halten", { was: t("musik.allesLoeschen") })} vorschau={() => loeschvorschau(d.titel)}
+          onausgeloest={() => titelLoeschen(d.titel)}><i class="fa-solid fa-trash-can rh-loeschen"></i></HaltenTaste></span></div>
       {#each d.fassungen as f, i (f.id)}
         <div class="mu-fassung" class:gewinner={i === 0} style="grid-template-columns: 22px 112px minmax(0, 1fr) 90px auto 64px">
           <span class="zeichen"><i class="fa-solid fa-{i === 0 ? 'star' : 'clone'}"></i></span><Guete beste={guete(f)} />

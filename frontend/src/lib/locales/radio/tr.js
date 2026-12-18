@@ -228,8 +228,6 @@ export default {
     einschalten: 'Kuralı aç',
     ausschaltenHilfe: 'Kapatınca: {n} istasyon yeniden görünür',
     einzelnFreigeben: 'Tek tek engeli kaldır', einzelnHilfe: 'Tek tek gizlenen istasyonların engeli, Gizli istasyonlar altında istasyon başına kaldırılır',
-    entfernenFrage: 'Kural kaldırılsın mı?',
-    endgueltigEntfernen: 'Kalıcı olarak kaldır',
     folgenSichtbar: '{n} istasyon yeniden görünür olur.',
     folgenAus: 'Kural kapalı; görünürde hiçbir şey değişmez.',
     etwa: 'Örneğin {namen}.',

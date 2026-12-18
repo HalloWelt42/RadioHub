@@ -231,7 +231,8 @@ export default {
     fehler: 'Błąd',
     themeLight: 'Przełącz na jasny motyw',
     themeDark: 'Przełącz na ciemny motyw',
-    schliessen: 'ZAMKNIJ'
+    schliessen: 'ZAMKNIJ',
+    halten: "{was}: przytrzymaj 1 sekundę"
   },
 
   // === Komunikaty ===

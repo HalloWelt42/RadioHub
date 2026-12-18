@@ -223,8 +223,6 @@ export default {
     einschalten: '启用规则',
     ausschaltenHilfe: '关闭：{n} 个电台将重新可见',
     einzelnFreigeben: '逐个恢复', einzelnHilfe: '单独隐藏的电台需逐个恢复，见已隐藏的电台',
-    entfernenFrage: '删除规则？',
-    endgueltigEntfernen: '永久删除',
     folgenSichtbar: '{n} 个电台将重新可见。',
     folgenAus: '该规则已关闭；显示不会变化。',
     etwa: '例如 {namen}。',

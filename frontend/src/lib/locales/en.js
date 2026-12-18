@@ -231,7 +231,8 @@ export default {
     fehler: 'Error',
     themeLight: 'Switch to light theme',
     themeDark: 'Switch to dark theme',
-    schliessen: 'CLOSE'
+    schliessen: 'CLOSE',
+    halten: "{was}: hold for 1 second"
   },
 
   // === Toast Messages ===

@@ -226,7 +226,8 @@ export default {
     fehler: 'Ошибка',
     themeLight: 'Перейти на светлую тему',
     themeDark: 'Перейти на тёмную тему',
-    schliessen: 'ЗАКРЫТЬ'
+    schliessen: 'ЗАКРЫТЬ',
+    halten: "{was}: удерживайте 1 секунду"
   },
 
   toast: {

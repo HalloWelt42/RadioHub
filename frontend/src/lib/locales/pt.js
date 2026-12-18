@@ -231,7 +231,8 @@ export default {
     fehler: 'Erro',
     themeLight: 'Mudar para o tema claro',
     themeDark: 'Mudar para o tema escuro',
-    schliessen: 'FECHAR'
+    schliessen: 'FECHAR',
+    halten: "{was}: manter premido 1 segundo"
   },
 
   // === Notificações ===

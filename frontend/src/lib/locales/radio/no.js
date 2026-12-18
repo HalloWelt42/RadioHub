@@ -236,8 +236,6 @@ export default {
     einschalten: 'Slå på regelen',
     ausschaltenHilfe: 'Slå av: {n} stasjoner blir synlige igjen',
     einzelnFreigeben: 'Tillat enkeltvis', einzelnHilfe: 'Enkeltvis skjulte stasjoner tillates per stasjon under Skjulte stasjoner',
-    entfernenFrage: 'Fjerne regelen?',
-    endgueltigEntfernen: 'Fjern for godt',
     folgenSichtbar: '{n} stasjoner blir synlige igjen.',
     folgenAus: 'Den er av; ingenting synlig endres.',
     etwa: 'For eksempel {namen}.',

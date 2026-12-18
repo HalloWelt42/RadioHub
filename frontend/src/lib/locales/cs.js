@@ -231,7 +231,8 @@ export default {
     fehler: 'Chyba',
     themeLight: 'Přepnout na světlý vzhled',
     themeDark: 'Přepnout na tmavý vzhled',
-    schliessen: 'ZAVŘÍT'
+    schliessen: 'ZAVŘÍT',
+    halten: "{was}: podržte 1 sekundu"
   },
 
   // === Toast messages ===

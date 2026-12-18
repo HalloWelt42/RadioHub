@@ -1,10 +1,10 @@
 <script lang="ts">
   // Kopf eines eigenen Ordners in der Seitenleiste (RAD-23): Klick klappt auf und zu, Stift benennt um (Eingabe an Ort
-  // und Stelle, Enter übernimmt, Escape bricht ab), Papierkorb löst den Ordner auf. Auflösen fragt vorher und nennt die
+  // und Stelle, Enter übernimmt, Escape bricht ab), Papierkorb löst den Ordner auf. Auflösen geht durch 1 Sekunde Halten, die Erklärung nennt die
   // Abos, die danach wieder lose stehen; es wird nichts abbestellt und nichts gelöscht. Der Kopf ist Ziel beim Ziehen:
   // ein Abo darauf kommt in den Ordner, ein Ordner darauf am Rand davor oder dahinter, in der Mitte hinein (RAD-184).
   // Das Ordnersymbol mit Plus legt einen Unterordner an; Auflösen hebt Abos und Unterordner eine Ebene höher.
-  import { Rueckfrage } from "appkern-oberflaeche";
+  import HaltenTaste from "../bausteine/HaltenTaste.svelte";
   import { t } from "../../lib/i18n.svelte.js";
   import type { Abo, Ordner } from "../../lib/podcasts";
   import Neuzahl from "./Neuzahl.svelte";
@@ -39,8 +39,6 @@
 
   let bearbeitet = $state(false);
   let name = $state("");
-  let fragt = $state(false);
-  let loescht = $state(false);
 
   function bearbeiten(e: Event) {
     e.stopPropagation();
@@ -54,15 +52,7 @@
     if (neu && neu !== ordner.name) onumbenennen(neu);
   }
 
-  async function loeschen() {
-    loescht = true;
-    try {
-      await onloeschen();
-      fragt = false;
-    } finally {
-      loescht = false;
-    }
-  }
+
 
   function fokus(el: HTMLInputElement) {
     el.focus();
@@ -95,14 +85,8 @@
             onclick={(e) => { e.stopPropagation(); onunterordner(); }}><i class="fa-solid fa-folder-plus"></i></button>
     <button class="rh-nadel" type="button" aria-label="{t('podcastAnsicht.ordnerUmbenennen')}: {ordner.name}" title={t("podcastAnsicht.ordnerUmbenennen")}
             onclick={bearbeiten}><i class="fa-solid fa-pen"></i></button>
-    <button class="rh-nadel" type="button" aria-label="{t('podcastAnsicht.ordnerAufloesen')}: {ordner.name}" title={t("podcastAnsicht.ordnerAufloesen")}
-            onclick={(e) => { e.stopPropagation(); fragt = true; }}><i class="fa-solid fa-trash-can rh-loeschen"></i></button>
+    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+    <span onclick={(e) => e.stopPropagation()}><HaltenTaste klasse="rh-nadel" onausgeloest={onloeschen}
+      titel={`${t("common.halten", { was: t("podcastAnsicht.ordnerAufloesen") })}\n${t("podcastAnsicht.ordnerAufloesenFrage", { name: ordner.name })}\n${hinweis}`}><i class="fa-solid fa-trash-can rh-loeschen"></i></HaltenTaste></span>
   </span>
 </div>
-{#if fragt}
-  <div class="rh-ordner-frage">
-    <Rueckfrage frage={t("podcastAnsicht.ordnerAufloesenFrage", { name: ordner.name })}
-                {hinweis}
-                knopf={t("podcastAnsicht.ordnerAufloesen")} beschaeftigt={loescht} onabbrechen={() => (fragt = false)} onja={() => void loeschen()} />
-  </div>
-{/if}

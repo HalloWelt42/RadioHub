@@ -237,8 +237,6 @@ export default {
     einschalten: 'Regel einschalten',
     ausschaltenHilfe: 'Ausschalten: {n} Sender werden wieder sichtbar',
     einzelnFreigeben: 'Einzeln freigeben', einzelnHilfe: 'Einzeln ausgeblendete Sender gibt man je Sender frei, unter Ausgeblendete Sender',
-    entfernenFrage: 'Regel entfernen?',
-    endgueltigEntfernen: 'Endgültig entfernen',
     folgenSichtbar: '{n} Sender werden wieder sichtbar.',
     folgenAus: 'Sie ist aus; sichtbar ändert sich nichts.',
     etwa: 'Etwa {namen}.',

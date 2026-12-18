@@ -239,8 +239,6 @@ export default {
     einschalten: "Activer la règle",
     ausschaltenHilfe: "Désactiver : {n} stations redeviennent visibles",
     einzelnFreigeben: "Autoriser une par une", einzelnHilfe: "Les stations masquées une à une s'autorisent station par station, sous Stations masquées",
-    entfernenFrage: "Supprimer la règle ?",
-    endgueltigEntfernen: "Supprimer définitivement",
     folgenSichtbar: "{n} stations redeviennent visibles.",
     folgenAus: "Elle est désactivée ; rien ne change à l'écran.",
     etwa: "Par exemple {namen}.",

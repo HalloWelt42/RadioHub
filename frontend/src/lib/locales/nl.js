@@ -231,7 +231,8 @@ export default {
     fehler: 'Fout',
     themeLight: 'Naar licht thema wisselen',
     themeDark: 'Naar donker thema wisselen',
-    schliessen: 'SLUITEN'
+    schliessen: 'SLUITEN',
+    halten: "{was}: 1 seconde ingedrukt houden"
   },
 
   // === Toast messages ===

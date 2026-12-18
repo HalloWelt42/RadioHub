@@ -231,7 +231,8 @@ export default {
     fehler: 'Virhe',
     themeLight: 'Vaihda vaaleaan ulkoasuun',
     themeDark: 'Vaihda tummaan ulkoasuun',
-    schliessen: 'SULJE'
+    schliessen: 'SULJE',
+    halten: "{was}: pidä painettuna 1 sekunti"
   },
 
   // === Toast messages ===
