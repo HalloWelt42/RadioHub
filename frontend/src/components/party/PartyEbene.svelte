@@ -146,7 +146,7 @@
     const w = wahlLaden();
     wahl = w;
     buehne = buehneErzeugen(leinwand, abgriff, w, { beiAenderung: geaendert });
-    wahlPruefen(w, buehne.EFFEKTE.length, buehne.PALETTEN.length);
+    wahlPruefen(w, buehne.EFFEKTE.map((e) => e.gruppe), buehne.PALETTEN.length);
     letzterSchluessel = "";
     stand++;
     karteZeigen();

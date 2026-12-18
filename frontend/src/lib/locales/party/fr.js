@@ -59,4 +59,8 @@ export default {
   e_wasserlicht_hilfe: "Un réseau de lumière comme au fond d'une piscine",
   e_sternenhimmel: "Ciel étoilé",
   e_sternenhimmel_hilfe: "Un ciel plein d'étoiles qui tourne lentement",
+  e_kaninchenbau: "Terrier",
+  e_kaninchenbau_hilfe: "Un trou fait de son : le bord tremble avec la musique, échelles, fils, traits et spirales foncent vers toi",
+  e_strudel: "Tourbillon",
+  e_strudel_hilfe: "Un trou de ver de motifs colorés qui tourne et t'aspire, anneaux de lumière en rythme",
 };

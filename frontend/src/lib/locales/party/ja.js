@@ -59,4 +59,8 @@ export default {
   e_wasserlicht_hilfe: "プールのような光の網",
   e_sternenhimmel: "星空",
   e_sternenhimmel_hilfe: "ゆっくり回る満天の星",
+  e_kaninchenbau: "ウサギの穴",
+  e_kaninchenbau_hilfe: "音でできた穴: 縁が音楽に合わせて震え、はしご、糸、線、らせんが迫ってくる",
+  e_strudel: "渦",
+  e_strudel_hilfe: "回転しながら引き込む色模様のワームホール、ビートに合わせて光の輪",
 };

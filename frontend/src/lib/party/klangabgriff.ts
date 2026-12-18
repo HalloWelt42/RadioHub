@@ -13,6 +13,8 @@ export interface Abgriff {
   readonly ctx: AudioContext | null;
   readonly analysator: AnalyserNode | null;
   readonly daten: Uint8Array | null;
+  /** Wellenform des letzten Augenblicks (Zeitwerte um 128), für Effekte, die den Klang selbst zeichnen */
+  readonly welle: Uint8Array | null;
   /** spielt gerade etwas (das Element läuft) */
   readonly laeuft: boolean;
   readonly weg: Abgriffsweg;
@@ -47,6 +49,7 @@ export function abgreifen(el: HTMLMediaElement, opt: { umleitenErlaubt: boolean 
   const analysator = k.createAnalyser();
   analysator.fftSize = 2048; analysator.smoothingTimeConstant = .55; analysator.minDecibels = -90; analysator.maxDecibels = -18;
   const daten = new Uint8Array(analysator.frequencyBinCount);
+  const welle = new Uint8Array(analysator.fftSize);
   let weg: Abgriffsweg = "keiner";
   let strom: MediaStreamAudioSourceNode | null = null;
   const m = el as MitschnittElement;
@@ -77,9 +80,10 @@ export function abgreifen(el: HTMLMediaElement, opt: { umleitenErlaubt: boolean 
     get ctx() { return weg === "keiner" ? null : k; },
     get analysator() { return weg === "keiner" ? null : analysator; },
     daten,
+    welle,
     get laeuft() { return !el.paused && !el.ended; },
     weg,
-    lesen() { analysator.getByteFrequencyData(daten); },
+    lesen() { analysator.getByteFrequencyData(daten); analysator.getByteTimeDomainData(welle); },
     wecken() { if (k.state !== "running") void k.resume().catch(() => {}); },
     frei() {
       el.removeEventListener("playing", neuAnsetzen); el.removeEventListener("loadeddata", neuAnsetzen);

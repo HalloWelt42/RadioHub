@@ -59,4 +59,8 @@ export default {
   e_wasserlicht_hilfe: "Ett ljusnät som från en pool",
   e_sternenhimmel: "Stjärnhimmel",
   e_sternenhimmel_hilfe: "En himmel full av stjärnor som sakta vrider sig",
+  e_kaninchenbau: "Kaninhål",
+  e_kaninchenbau_hilfe: "Ett hål av ljud: kanten darrar med musiken, stegar, trådar, streck och spiraler flyger mot dig",
+  e_strudel: "Virvel",
+  e_strudel_hilfe: "Ett maskhål av färgmönster som snurrar och drar in dig, ljusringar i takt",
 };

@@ -4,7 +4,7 @@
 // gehört dem Aufrufer und wird hier nur gelesen und geändert.
 
 /**
- * @typedef {{ ctx: AudioContext | null, analysator: AnalyserNode | null, daten: Uint8Array | null, laeuft: boolean,
+ * @typedef {{ ctx: AudioContext | null, analysator: AnalyserNode | null, daten: Uint8Array | null, welle: Uint8Array | null, laeuft: boolean,
  *   lesen(): void }} Klangquelle
  * @typedef {{ gruppe: "chill" | "effekt", zuletzt: { chill: number, effekt: number }, effekt: number, palette: number,
  *   staerke: number, blitz: boolean, automatik: boolean, taktwahl: boolean }} Wahl
@@ -34,7 +34,7 @@ const mische = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k,
 
 /* ═══════════ Klang: der Abgriff der Musik ═══════════ */
 const klang = {
-  get ctx() { return quelle.ctx; }, get analysator() { return quelle.analysator; }, get daten() { return quelle.daten; },
+  get ctx() { return quelle.ctx; }, get analysator() { return quelle.analysator; }, get daten() { return quelle.daten; }, get welle() { return quelle.welle; },
   get laeuft() { return quelle.laeuft; }, lesen() { quelle.lesen(); },
 };
 
@@ -275,18 +275,22 @@ const EFFEKTE = [
     },
     malen(t, s, dt) {
       const w = ebene.width, h = ebene.height;
-      if (!this.punkte) { this.punkte = []; for (let i = 0; i < 220; i++) this.punkte.push([Math.random() * Math.PI * 2, Math.acos(Math.random() * 1.6 - .8), Math.random()]); }
+      if (!this.punkte) { this.punkte = []; for (let i = 0; i < 420; i++) this.punkte.push([Math.random() * Math.PI * 2, -1.15 + Math.random() * 1.3, Math.random()]); }
       this.drehen(dt);
       kegel(l, -w * .02, h * .1, Math.atan2(h * .12 - h * .1, w * .5), .012, w * .52, farbe(1), .5 * s, 3);
-      for (const [lon, lat, z] of this.punkte) {
-        const a = lon + this.dreh, x = Math.cos(a) * Math.sin(lat), tiefe = Math.sin(a) * Math.sin(lat);
-        if (tiefe < -.25) continue;
-        /* Punkte kommen am Rand weich herein und gehen weich hinaus */
-        const rand = Math.min(1, (tiefe + .25) / .45);
-        const px = w / 2 + x * w * .62, py = h * .12 + (Math.cos(lat) + .9) * h * .55, r = (2 + z * 2.5) * (.6 + Math.max(0, tiefe) * .6);
-        const f = farbe(Math.floor(z * 4)), hell = (.35 + .65 * Math.abs(Math.sin(t * 1.3 + z * 30))) * this.glanz * s * rand;
+      /* Lichtpunkte auf der Rückwand hinter der Kugel: jeder Strahl hat Richtung (Azimut a, Höhe el) und trifft die
+         Wand bei x = tan a, y = tan el / cos a. Darum wandern die Punkte entgegen den vorderen Plättchen, werden zum Rand
+         hin schneller und länger, und alle Reihen laufen gleich schnell (keiner überholt). */
+      const kx = w / 2, ky = h * .12, sx = w * .3, sy = h * .5;
+      for (const [lon, el, z] of this.punkte) {
+        const a = lon + this.dreh, ca = Math.cos(a);
+        if (ca < .22) continue;
+        const px = kx + Math.tan(a) * sx, py = ky - Math.tan(el) / ca * sy;
+        if (px < -w * .1 || px > w * 1.1 || py > h * 1.1) continue;
+        const rand = Math.min(1, (ca - .22) / .25), dehn = 1 / ca, r = 2 + z * 2.5;
+        const f = farbe(Math.floor(z * 4)), hell = (.4 + .6 * Math.abs(Math.sin(t * 1.3 + z * 30))) * this.glanz * s * rand;
         const g = l.createRadialGradient(px, py, 0, px, py, r * 2.2); g.addColorStop(0, rgba(f, hell)); g.addColorStop(.45, rgba(f, hell * .55)); g.addColorStop(1, rgba(f, 0));
-        l.fillStyle = g; l.beginPath(); l.ellipse(px, py, r * 2.2 * (1 + Math.abs(x) * .6), r * 2.2, 0, 0, Math.PI * 2); l.fill();
+        l.fillStyle = g; l.beginPath(); l.ellipse(px, py, r * 2.2 * dehn, r * 2.2 * Math.min(1.6, Math.sqrt(dehn)), 0, 0, Math.PI * 2); l.fill();
       }
     },
     scharf(t, s) {
@@ -301,11 +305,11 @@ const EFFEKTE = [
       for (let j = 1; j < reihen; j++) {
         const lat = j / reihen * Math.PI, ring = Math.sin(lat), n = Math.max(6, Math.round(24 * ring));
         for (let i = 0; i < n; i++) {
-          const lon = i / n * Math.PI * 2 + k, tiefe = Math.sin(lon) * ring;
-          if (tiefe < 0) continue;
-          const px = x + Math.cos(lon) * ring * r, py = y - Math.cos(lat) * r;
-          const breit = (Math.PI * 2 / n) * ring * r * Math.max(.15, Math.sin(lon)) * .82, hoch = Math.PI / reihen * r * .82;
-          const licht = Math.max(0, Math.sin(lon * 3 + j * 1.7 + t * .4)) * .55 * Math.sin(lon);
+          const lon = i / n * Math.PI * 2 + k, vorn = -Math.cos(lon);
+          if (vorn < 0) continue;
+          const px = x + Math.sin(lon) * ring * r, py = y - Math.cos(lat) * r;
+          const breit = (Math.PI * 2 / n) * ring * r * Math.max(.15, vorn) * .82, hoch = Math.PI / reihen * r * .82;
+          const licht = Math.max(0, Math.sin(lon * 3 + j * 1.7 + t * .4)) * .55 * vorn;
           c.fillStyle = rgba(mische([90, 95, 105], farbe((i + j) % 4), .45), .3 + licht);
           c.fillRect(px - breit / 2, py - hoch / 2, breit, hoch);
         }
@@ -409,6 +413,127 @@ const EFFEKTE = [
         l.strokeStyle = rgba(p.f, p.leben * s); l.lineWidth = p.r * .9; l.stroke();
       }
       this.teile = this.teile.filter((p) => p.leben > 0 && p.y < h + 20).slice(-1500);
+    } },
+
+  /* ═══ Kaninchenbau nach dem Vorbild eines alten Musikspielers , eigene Umsetzung: das Bild des
+       letzten Augenblicks wird leicht vergrößert und gedreht wieder über sich gelegt (Rückkopplung), in der Mitte zeichnet
+       die Wellenform jedes Bild einen neuen Ring. So wachsen aus dem Lochrand Leitern, Fäden, Striche oder eine Spirale;
+       die Spielart wechselt alle 16 Schläge, jeder Schlag gibt dem Sog einen Ruck ═══ */
+  { id: "kaninchenbau", gruppe: "effekt", dunst: 0, symbol: "bullseye",
+    art: 0, letzterZaehler: -1, dreh: 0, drall: 0, sog: 0, puffer: null, pw: 0, ph: 0, ring: null, vorRing: null, kick: 0,
+    ARTEN: ["Leitern", "Fäden", "Striche", "Spirale"], wechselAlle: 16,
+    bereiten() {
+      const pw = Math.ceil(W * .5), ph = Math.ceil(H * .5);
+      if (this.pw === pw && this.ph === ph) return;
+      this.pw = pw; this.ph = ph;
+      this.puffer = [0, 1].map(() => { const k = document.createElement("canvas"); k.width = pw; k.height = ph; return k; });
+      this.seite = 0;
+    },
+    /* Wellenform als geschlossene Kurve: Zeitwerte um den Kreis gelegt, Anfang und Ende weich verbunden */
+    form(n) {
+      const w = klang.welle, out = new Float32Array(n), laenge = w ? w.length : 0;
+      for (let i = 0; i < n; i++) {
+        let v = 0;
+        if (laenge) { const p = i / n * laenge * .5, a = Math.floor(p); v = (w[a] - 128) / 128; const u = i / n, rand = Math.min(1, u * 8, (1 - u) * 8); v *= rand; }
+        out[i] = v;
+      }
+      return out;
+    },
+    malen() {},
+    grund() { c.fillStyle = "#000"; c.fillRect(0, 0, W, H); },
+    scharf(t, s, dt) {
+      this.bereiten();
+      const f = farben(), tempo = (hoeren.bpm || 110) / 60;
+      if (hoeren.zaehler !== this.letzterZaehler) {
+        this.letzterZaehler = hoeren.zaehler;
+        if (!hoeren.frei) this.kick = Math.max(this.kick, .6 + hoeren.pulse * .6);
+        if (hoeren.zaehler > 0 && hoeren.zaehler % this.wechselAlle === 0) this.art = (this.art + 1) % this.ARTEN.length;
+      }
+      this.kick *= Math.exp(-dt * 5);
+      const spirale = this.art === 3;
+      this.drall += ((spirale ? .9 : .12 + hoeren.mitte * .25) * (this.art % 2 ? -1 : 1) - this.drall) * Math.min(1, dt * 2);
+      this.dreh += dt * (.18 + tempo * .06);
+      /* 1. Rückkopplung: altes Bild größer, gedreht, dunkler; Mitte wandert leicht */
+      const [alt, neu] = this.seite ? [this.puffer[1], this.puffer[0]] : [this.puffer[0], this.puffer[1]];
+      const g = neu.getContext("2d"), pw = this.pw, ph = this.ph, mx = pw / 2 + Math.sin(t * .33) * pw * .03, my = ph / 2 + Math.cos(t * .27) * ph * .03;
+      const zoom = 1 + dt * (.8 + tempo * .25 + hoeren.bass * 1 + this.kick * 2.6), drehung = dt * this.drall, verblassen = Math.exp(-dt * (spirale ? 1.3 : 1.9));
+      g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; g.fillStyle = "#000"; g.fillRect(0, 0, pw, ph);
+      g.save(); g.translate(mx, my); g.rotate(drehung); g.scale(zoom, zoom); g.translate(-mx, -my);
+      g.globalAlpha = verblassen; g.imageSmoothingEnabled = true; g.drawImage(alt, 0, 0); g.restore(); g.globalAlpha = 1;
+      /* 2. Neuer Ring aus der Wellenform am Lochrand */
+      const N = 96, form = this.form(N), R = Math.min(pw, ph) * (.11 + hoeren.bass * .03 + this.kick * .02), aus = Math.min(pw, ph) * (.05 + hoeren.gesamt * .02 + hoeren.mitte * .05);
+      const pkt = []; for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2 + this.dreh, r = R + form[i] * aus * 2.2; pkt.push([mx + Math.cos(a) * r, my + Math.sin(a) * r, Math.abs(form[i])]); }
+      const fa = f[this.art % f.length], fb = f[(this.art + 1) % f.length], fc = f[(this.art + 2) % f.length];
+      g.globalCompositeOperation = "lighter"; g.lineCap = "round"; g.lineJoin = "round";
+      const farbeAn = (k) => mische(mische(fa, fb, Math.min(1, k * 2.2)), fc, Math.max(0, k * 2.2 - 1));
+      if (this.art === 0) {
+        /* Leitern: Ring und Sprossen zum letzten Ring */
+        g.strokeStyle = rgba(fa, .9 * s); g.lineWidth = 1.4; g.beginPath(); pkt.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.stroke();
+        if (this.vorRing) for (let i = 0; i < N; i += 3) { const q = pkt[i], v = this.vorRing[i]; g.strokeStyle = rgba(farbeAn(q[2]), (.55 + q[2]) * s); g.lineWidth = 1.2; g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(v[0] + (q[0] - mx) * .1, v[1] + (q[1] - my) * .1); g.stroke(); }
+      } else if (this.art === 1 || this.art === 3) {
+        /* Fäden und Spirale: jeder Randpunkt wird mit seiner letzten Lage verbunden, die Rückkopplung zieht daraus Fäden */
+        const co = Math.cos(drehung) * zoom, si = Math.sin(drehung) * zoom, weiter = (v) => [mx + (v[0] - mx) * co - (v[1] - my) * si, my + (v[0] - mx) * si + (v[1] - my) * co];
+        for (let i = 0; i < N; i += 2) {
+          const q = pkt[i]; g.strokeStyle = rgba(farbeAn(q[2]), (.55 + q[2]) * s); g.lineWidth = 1.3 + q[2] * 1.5; g.beginPath(); g.moveTo(q[0], q[1]);
+          if (this.vorRing) { const v = weiter(this.vorRing[i]); g.lineTo(v[0], v[1]); } else g.lineTo(q[0] + .5, q[1]);
+          g.stroke();
+          if (q[2] > .35) { g.fillStyle = rgba([255, 255, 255], (q[2] - .35) * s); g.beginPath(); g.arc(q[0], q[1], 1.6, 0, Math.PI * 2); g.fill(); }
+        }
+      } else {
+        /* Striche: kurze Strahlen nach außen, Länge aus dem Ausschlag */
+        for (let i = 0; i < N; i += 2) { const q = pkt[i], dx = q[0] - mx, dy = q[1] - my, k = .12 + q[2] * .9; g.strokeStyle = rgba(farbeAn(q[2]), (.5 + q[2]) * s); g.lineWidth = 1.5; g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(q[0] + dx * k, q[1] + dy * k); g.stroke(); }
+      }
+      g.globalCompositeOperation = "source-over";
+      this.vorRing = pkt; this.seite ^= 1;
+      /* 3. Ausgabe: Puffer weich hochgezogen, darüber ein Schein, und der Lochrand scharf in voller Auflösung */
+      c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high"; c.drawImage(neu, 0, 0, W, H);
+      c.globalCompositeOperation = "lighter"; c.globalAlpha *= .35 + this.kick * .4; c.filter = "blur(6px)"; c.drawImage(neu, 0, 0, W, H); c.filter = "none";
+      c.globalAlpha = 1;
+      const sx = W / pw, sy = H / ph;
+      c.strokeStyle = rgba(mische(fa, [255, 255, 255], .65), (.75 + this.kick * .25) * s); c.lineWidth = 1.6 + this.kick * 1.5; c.lineJoin = "round";
+      c.beginPath(); pkt.forEach((q, i) => i ? c.lineTo(q[0] * sx, q[1] * sy) : c.moveTo(q[0] * sx, q[1] * sy)); c.closePath(); c.stroke();
+      /* das Loch selbst bleibt schwarz */
+      const loch = c.createRadialGradient(mx * sx, my * sy, 0, mx * sx, my * sy, R * sx * .95);
+      c.globalCompositeOperation = "source-over"; loch.addColorStop(0, "rgba(0,0,0,.92)"); loch.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = loch; c.fillRect(0, 0, W, H);
+    } },
+
+  /* ═══ Strudel: ein Wurmloch aus Farbmustern, Bild für Bild aus Winkel und Abstand gerechnet (der klassische
+       Tunnel der Demoszene); es dreht sich und zieht in die Tiefe, jeder Schlag schickt einen Lichtring hinein ═══ */
+  { id: "strudel", gruppe: "effekt", dunst: 0, symbol: "hurricane",
+    bw: 0, bh: 0, weg: 0, drall: 0, lut: new Float32Array(256 * 3), wellen: [], letzterZaehler: -1,
+    malen() {},
+    bereiten() {
+      const bw = 360, bh = Math.max(120, Math.round(bw * H / W));
+      if (this.bw === bw && this.bh === bh) return;
+      this.bw = bw; this.bh = bh; this.puffer = document.createElement("canvas"); this.puffer.width = bw; this.puffer.height = bh;
+      this.pc = this.puffer.getContext("2d"); this.bild = this.pc.createImageData(bw, bh);
+    },
+    scharf(t, s, dt) {
+      this.bereiten();
+      const { bw, bh, lut } = this, d = this.bild.data, f = farben(), tempo = (hoeren.bpm || 110) / 60;
+      for (let i = 0; i < 256; i++) { const p = i / 256 * f.length, a = Math.floor(p), m = mische(f[a], f[(a + 1) % f.length], sanft(p - a)); lut[i * 3] = m[0]; lut[i * 3 + 1] = m[1]; lut[i * 3 + 2] = m[2]; }
+      this.weg += dt * (tempo * .6 + hoeren.bass * 1.05 + hoeren.pulse * 1.9);
+      this.drall += dt * (.13 + hoeren.mitte * .38);
+      if (hoeren.zaehler !== this.letzterZaehler) { this.letzterZaehler = hoeren.zaehler; if (!hoeren.frei) this.wellen.push([t, .5 + hoeren.pulse]); }
+      this.wellen = this.wellen.filter((w) => t - w[0] < 1.4);
+      const ruck = .4 + hoeren.mitte, mx = bw / 2 + Math.sin(t * .37) * bw * .1 * ruck, my = bh / 2 + Math.cos(t * .29) * bh * .13 * ruck;
+      const skala = bh * .5, staerke = .55 + .45 * s, hoch = hoeren.hoehe;
+      const ringe = this.wellen.map(([t0, k]) => { const alt = (t - t0) / 1.4; return [1.5 * (1 - alt) ** 1.6, k * (1 - alt)]; });
+      let o = 0;
+      for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++, o += 4) {
+        const ax = x - mx, ay = y - my, r = Math.sqrt(ax * ax + ay * ay) / skala + .015, w = Math.atan2(ay, ax) / (Math.PI * 2) + .5;
+        const tiefe = .5 / r, v = tiefe + this.weg, u = w + this.drall * .25 + tiefe * .06;
+        const su = u * 12, sv = v * 2, fu = su - Math.floor(su), fv = sv - Math.floor(sv);
+        const feld = (Math.floor(su) + Math.floor(sv)) & 1, fuge = Math.min(fu, 1 - fu, fv, 1 - fv);
+        let hell = (feld ? 1 : .38) * Math.min(1, fuge * 9 + .3);
+        const licht = Math.min(1, r * 1.35) ** 1.35;
+        let welle = 0; for (const [rr, k] of ringe) { const q = (r - rr) / .07; welle += Math.exp(-q * q) * k; }
+        const idx = (((v * 24 + u * 256) | 0) & 255) * 3, glanz = hoch * feld * (fuge < .06 ? .8 : 0);
+        const g = hell * licht * staerke * (1 + welle * 1.4), weiss = (welle * .45 + glanz) * licht * 255;
+        d[o] = lut[idx] * g + weiss; d[o + 1] = lut[idx + 1] * g + weiss; d[o + 2] = lut[idx + 2] * g + weiss; d[o + 3] = 255;
+      }
+      this.pc.putImageData(this.bild, 0, 0);
+      c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high"; c.drawImage(this.puffer, 0, 0, W, H);
     } },
 
   /* ═══ Laserkegel: Kegel aus feinen Laserstrahlen im Kunstnebel; sichtbar ist das Licht nur, wo Nebel steht ═══ */

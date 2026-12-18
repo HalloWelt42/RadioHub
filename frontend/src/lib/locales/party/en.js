@@ -59,4 +59,8 @@ export default {
   e_wasserlicht_hilfe: "A net of light as if from a pool",
   e_sternenhimmel: "Starry sky",
   e_sternenhimmel_hilfe: "A sky full of stars, slowly turning",
+  e_kaninchenbau: "Rabbit hole",
+  e_kaninchenbau_hilfe: "A hole made of sound: its rim trembles with the music, ladders, threads, streaks and spirals fly towards you",
+  e_strudel: "Vortex",
+  e_strudel_hilfe: "A wormhole of colour patterns that spins and pulls you in, rings of light on the beat",
 };

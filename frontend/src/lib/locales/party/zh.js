@@ -59,4 +59,8 @@ export default {
   e_wasserlicht_hilfe: "如泳池般的光网",
   e_sternenhimmel: "星空",
   e_sternenhimmel_hilfe: "缓缓旋转的满天繁星",
+  e_kaninchenbau: "兔子洞",
+  e_kaninchenbau_hilfe: "由声音构成的洞：边缘随音乐颤动，阶梯、丝线、光条和螺旋向你飞来",
+  e_strudel: "漩涡",
+  e_strudel_hilfe: "旋转并把你吸入的彩色图案虫洞，随节拍出现光环",
 };

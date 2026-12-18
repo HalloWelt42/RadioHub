@@ -59,4 +59,8 @@ export default {
   e_wasserlicht_hilfe: "Una rete di luce come da una piscina",
   e_sternenhimmel: "Cielo stellato",
   e_sternenhimmel_hilfe: "Un cielo pieno di stelle che ruota lentamente",
+  e_kaninchenbau: "Tana del coniglio",
+  e_kaninchenbau_hilfe: "Un buco fatto di suono: il bordo trema con la musica, scale, fili, tratti e spirali volano verso di te",
+  e_strudel: "Vortice",
+  e_strudel_hilfe: "Un cunicolo di motivi colorati che gira e ti risucchia, anelli di luce a tempo",
 };

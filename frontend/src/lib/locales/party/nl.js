@@ -59,4 +59,8 @@ export default {
   e_wasserlicht_hilfe: "Een lichtnet als uit een zwembad",
   e_sternenhimmel: "Sterrenhemel",
   e_sternenhimmel_hilfe: "Een hemel vol sterren die langzaam draait",
+  e_kaninchenbau: "Konijnenhol",
+  e_kaninchenbau_hilfe: "Een gat van klank: de rand trilt met de muziek, ladders, draden, strepen en spiralen vliegen op je af",
+  e_strudel: "Draaikolk",
+  e_strudel_hilfe: "Een wormgat van kleurpatronen dat draait en je naar binnen trekt, lichtringen in de maat",
 };

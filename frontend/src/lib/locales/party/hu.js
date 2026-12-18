@@ -59,4 +59,8 @@ export default {
   e_wasserlicht_hilfe: "Fényháló, mint egy medencéből",
   e_sternenhimmel: "Csillagos ég",
   e_sternenhimmel_hilfe: "Csillagokkal teli ég, amely lassan forog",
+  e_kaninchenbau: "Nyúlüreg",
+  e_kaninchenbau_hilfe: "Hangból lett lyuk: a pereme remeg a zenével, létrák, szálak, vonalak és spirálok repülnek feléd",
+  e_strudel: "Örvény",
+  e_strudel_hilfe: "Színes mintákból álló féreglyuk, amely forog és beszív, fénygyűrűk ütemre",
 };

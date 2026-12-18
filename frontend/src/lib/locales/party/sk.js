@@ -59,4 +59,8 @@ export default {
   e_wasserlicht_hilfe: "Sieť svetla ako z bazéna",
   e_sternenhimmel: "Hviezdna obloha",
   e_sternenhimmel_hilfe: "Obloha plná hviezd, ktorá sa pomaly otáča",
+  e_kaninchenbau: "Králičia nora",
+  e_kaninchenbau_hilfe: "Diera zo zvuku: okraj sa chveje s hudbou, rebríky, vlákna, čiarky a špirály letia k tebe",
+  e_strudel: "Vír",
+  e_strudel_hilfe: "Červia diera z farebných vzorov, ktorá sa točí a vťahuje ťa, svetelné kruhy do rytmu",
 };

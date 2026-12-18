@@ -27,15 +27,18 @@ export function wahlLaden(): PartyWahl {
   return w;
 }
 
-/** Grenzen prüfen, sobald die Bühne die Zahl der Effekte und Paletten kennt (falls sich die Zahl geändert hat) */
-export function wahlPruefen(w: PartyWahl, effekte: number, paletten: number): void {
+/** Prüfen, sobald die Bühne ihre Effekte kennt: jede gemerkte Nummer muss es geben und zu ihrem Modus gehören. Kommen
+ *  Effekte dazu, verschieben sich die Nummern; was dann nicht mehr passt, fällt auf die Vorgabe des Modus zurück.
+ *  @param gruppen Modus je Effekt, in der Reihenfolge der Bühne */
+export function wahlPruefen(w: PartyWahl, gruppen: readonly string[], paletten: number): void {
   const ok = (i: unknown, n: number) => Number.isInteger(i) && (i as number) >= 0 && (i as number) < n;
-  if (!ok(w.effekt, effekte)) w.effekt = VORGABE.effekt;
-  if (!ok(w.zuletzt.chill, effekte)) w.zuletzt.chill = VORGABE.zuletzt.chill;
-  if (!ok(w.zuletzt.effekt, effekte)) w.zuletzt.effekt = VORGABE.zuletzt.effekt;
+  const passt = (i: unknown, gruppe: string) => ok(i, gruppen.length) && gruppen[i as number] === gruppe;
+  if (w.gruppe !== "chill" && w.gruppe !== "effekt") w.gruppe = "chill";
+  if (!passt(w.zuletzt.chill, "chill")) w.zuletzt.chill = VORGABE.zuletzt.chill;
+  if (!passt(w.zuletzt.effekt, "effekt")) w.zuletzt.effekt = VORGABE.zuletzt.effekt;
+  if (!passt(w.effekt, w.gruppe)) w.effekt = w.zuletzt[w.gruppe];
   if (!ok(w.palette, paletten)) w.palette = 0;
   if (!ok(w.staerke, 3)) w.staerke = 2;
-  if (w.gruppe !== "chill" && w.gruppe !== "effekt") w.gruppe = "chill";
 }
 
 export function wahlSpeichern(w: PartyWahl): void {

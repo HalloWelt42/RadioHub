@@ -59,4 +59,8 @@ export default {
   e_wasserlicht_hilfe: "Sieć światła jak z basenu",
   e_sternenhimmel: "Gwiaździste niebo",
   e_sternenhimmel_hilfe: "Niebo pełne gwiazd, które powoli się obraca",
+  e_kaninchenbau: "Królicza nora",
+  e_kaninchenbau_hilfe: "Dziura z dźwięku: krawędź drży z muzyką, drabiny, nici, kreski i spirale lecą w twoją stronę",
+  e_strudel: "Wir",
+  e_strudel_hilfe: "Tunel czasoprzestrzenny z kolorowych wzorów, który wiruje i wciąga, pierścienie światła w rytm",
 };
