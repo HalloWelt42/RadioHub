@@ -184,6 +184,10 @@
         {#if !text.zeitlich}<div class="mu-hinweis"><i class="fa-solid fa-circle-info"></i>{t("musik.liedtextOhneZeit")}</div>{/if}
       {:else if text}
         <div class="mu-hinweis"><i class="fa-solid fa-microphone-slash"></i>{t("musik.liedtextKeiner")}</div>
+        <div class="mu-akt mu-liedwege">
+          <button type="button" class="knopf" onclick={wahlOeffnen}><i class="fa-solid fa-list-check"></i>{t("musik.liedtextAndere")}</button>
+          <button type="button" class="knopf" onclick={bearbeitenOeffnen}><i class="fa-solid fa-pen"></i>{t("musik.liedtextSelbst")}</button>
+        </div>
       {:else}
         <div class="mu-hinweis"><i class="fa-solid fa-spinner fa-spin"></i>{t("musik.liedtextSucht")}</div>
       {/if}

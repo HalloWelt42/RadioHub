@@ -140,6 +140,8 @@
           <span class="rh-breit">{t("musik.kuenstlerZahl", { n: zahl(stand?.kuenstler ?? 0) })}</span></div>
         <Suchfeld wert={suche} gedaechtnis={musikSuchverlauf} name="musik-suche" platzhalter={t("musik.suchen")} beschriftung={t("musik.suchen")}
                   hilfe={t("musik.suchen")} onsuche={(s) => (suche = s)} onfokus={() => { if (unterseite !== "sammlung") actions.navigateTo("/musik"); }} />
+        <button class="knopf" type="button" class:aktiv={musik.party} aria-pressed={musik.party} title={t("musik.partyHilfe")}
+                onclick={() => musik.partyUmschalten()}><i class="fa-solid fa-champagne-glasses"></i><span class="rh-breit">{t("musik.party")}</span></button>
         <button class="knopf" type="button" title={t("musik.zufallHilfe")} onclick={zufall} disabled={!stand?.titel}><i class="fa-solid fa-shuffle"></i><span class="rh-breit">{t("musik.zufall")}</span></button>
         <button class="knopf" type="button" title={t("musik.uebernehmenHilfe")} onclick={() => wahl?.click()} disabled={!!uebernahme}>
           <i class="fa-solid fa-{uebernahme ? 'spinner fa-spin' : 'cloud-arrow-up'}"></i><span class="rh-breit">{uebernahme ? `${uebernahme.fertig} / ${uebernahme.gesamt}` : t("musik.uebernehmen")}</span></button>
@@ -177,7 +179,7 @@
              aria-valuemin={BREITE.min} aria-valuemax={BREITE.max} aria-valuenow={listenBreite}
              onpointerdown={teilerGreifen} onpointermove={teilerZiehen} onpointerup={teilerLoslassen} onpointercancel={teilerLoslassen}
              onkeydown={teilerTaste} ondblclick={() => { listenBreite = BREITE.vorgabe; breiteSpeichern(); }}></div>
-        <RechteSpalte />
+        <RechteSpalte {kuenstlerId} />
       </div>
     {:else}
       <div class="mu-flaeche">

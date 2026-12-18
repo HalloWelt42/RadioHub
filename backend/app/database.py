@@ -862,9 +862,21 @@ DROP TABLE musik_liedtext;
 ALTER TABLE musik_liedtext_neu RENAME TO musik_liedtext;
 """
 
+# Ähnliches (RAD-182, 18.12.2026): Einbettung der Merkmale je Titel und Modell; das Merkmal zeigt, ob sie noch passt
+STUFE_31 = """
+CREATE TABLE musik_einbettung (
+    titel_id TEXT NOT NULL REFERENCES musik_titel(id) ON DELETE CASCADE,
+    modell TEXT NOT NULL,
+    merkmal TEXT NOT NULL,
+    vektor BLOB NOT NULL,
+    angelegt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (titel_id, modell)
+) WITHOUT ROWID;
+"""
+
 STUFEN: list[str] = [STUFE_1, STUFE_2, STUFE_3, STUFE_4, STUFE_5, STUFE_6, STUFE_7, STUFE_8, STUFE_9, STUFE_10, STUFE_11, STUFE_12, STUFE_13,
                      STUFE_14, STUFE_15, STUFE_16, STUFE_17, STUFE_18, STUFE_19, STUFE_20, STUFE_21, STUFE_22, STUFE_23, STUFE_24,
-                     STUFE_25, STUFE_26, STUFE_27, STUFE_28, STUFE_29, STUFE_30]
+                     STUFE_25, STUFE_26, STUFE_27, STUFE_28, STUFE_29, STUFE_30, STUFE_31]
 
 # Spalten, die der frühere Start einem älteren Bestand per ALTER nachgetragen hat (Tabelle, Spalte, Festlegung).
 NACHTRAEGE: list[tuple[str, str, str]] = [

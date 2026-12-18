@@ -39,6 +39,7 @@ from .services.archivsicherung import archivsicherung
 from .services.aufnahmen import aufnahmen
 from .services.musik import bestand as musikbestand
 from .services.musik import liedtext as musikliedtext
+from .services.musik import aehnlich as musikaehnlich
 from .services.musik import abgleich as musikabgleich
 from .services.musik import pruefung as musikpruefung
 from .services.musik import netzbilder as musiknetzbilder
@@ -98,6 +99,7 @@ class Radiobetrieb(Begleiter):
         self.geruest.einstellungen.anbieten("transkription_app", self.geruest.kellerwolke_apps_angebot())
         self.geruest.einstellungen.anbieten("mitlesen_hoerdienst", self.geruest.leitstelle_angebot("hoeren"))
         self.geruest.einstellungen.anbieten("mitlesen_modell", self.geruest.leitstelle_angebot("uebersetzen"))
+        self.geruest.einstellungen.anbieten("musik_aehnlich_modell", self.geruest.leitstelle_angebot("einbettung"))
         self.geruest.einstellungen.regel(einstellungen.regeln_pruefen)
         try:
             self.datenbank = await database.einrichten(DB_PATH)
@@ -114,6 +116,9 @@ class Radiobetrieb(Begleiter):
         musiknetzbilder.netz = podcast_service.netz
         musikliedtext.dienst_von = lambda: (musikliedtext.Liedtextdienst(a) if (a := einstellungen.stand().liedtext_dienst.strip())
                                             else None)
+        musikaehnlich.leitstelle = lambda: self.geruest.leitstelle
+        musikaehnlich.modell = lambda: einstellungen.stand().musik_aehnlich_modell
+        musikaehnlich.ki_an = lambda: einstellungen.stand().musik_aehnlich_ki
         mitleser.leitstelle = lambda: self.geruest.leitstelle
         mitleser.hoerdienst = lambda: einstellungen.stand().mitlesen_hoerdienst
         mitleser.modell = lambda: einstellungen.stand().mitlesen_modell

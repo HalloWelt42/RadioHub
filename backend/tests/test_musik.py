@@ -662,3 +662,39 @@ def test_leiste_ordnungen(client, tmp_path):
             assert client.get(f"/api/musik/{art}", params={"ordnung": o}).status_code == 200, (art, o)
     assert [k["name"] for k in client.get("/api/musik/kuenstler", params={"ordnung": "titel"}).json()][0] == "Zappa"
     assert client.get("/api/musik/kuenstler", params={"ordnung": "quatsch"}).status_code == 422
+
+
+def test_aehnliches_konventionell_und_ki(client, tmp_path, monkeypatch):
+    """RAD-182 (18.12.2026): ohne Leitstelle greift der konventionelle Weg und sagt warum; mit Einbettungen die KI."""
+    import asyncio
+    from app.database import db_session
+    from app.services.musik import aehnlich
+    a = _hoch(client, _ton(tmp_path / "a.mp3", kuenstler="Depeche Mode", titel="Enjoy", frequenz=500))
+    b = _hoch(client, _ton(tmp_path / "b.mp3", kuenstler="Covenant", titel="Bullet", frequenz=600))
+    c = _hoch(client, _ton(tmp_path / "c.mp3", kuenstler="Heino", titel="Blau", frequenz=700))
+    with db_session() as conn:
+        conn.execute("UPDATE musik_titel SET genre = 'Synthpop' WHERE id IN (?, ?)", (a["titel_id"], b["titel_id"]))
+        conn.execute("UPDATE musik_titel SET genre = 'Schlager' WHERE id = ?", (c["titel_id"],))
+    monkeypatch.setattr(aehnlich, "leitstelle", lambda: None)
+    r = client.get("/api/musik/aehnliches", params={"titel_id": a["titel_id"]}).json()
+    assert r["weg"] == "konventionell" and r["grund"] == "ohne_leitstelle"
+    assert [t["titel"] for t in r["titel"]] == ["Bullet"]                       # gleiches Genre, Heino passt nicht
+
+    class Einb:
+        def __init__(self, v): self.vektoren = v
+
+    class Probe:
+        async def einbetten(self, texte, modell=None, titel=""):
+            return Einb([[1.0, 0.1] if "Synthpop" in x else [0.0, 1.0] for x in texte])
+
+    monkeypatch.setattr(aehnlich, "leitstelle", lambda: Probe())
+    monkeypatch.setattr(aehnlich, "modell", lambda: "probe-modell")
+    monkeypatch.setattr(aehnlich, "_anstossen", lambda name: None)
+    r = client.get("/api/musik/aehnliches", params={"titel_id": a["titel_id"]}).json()
+    assert r["weg"] == "konventionell" and r["grund"] == "lernt" and r["gelernt"] == 0 and r["gesamt"] == 3
+    asyncio.run(aehnlich._nachholen("probe-modell"))
+    r = client.get("/api/musik/aehnliches", params={"titel_id": a["titel_id"]}).json()
+    assert r["weg"] == "ki" and r["gelernt"] == 3 and [t["titel"] for t in r["titel"]][0] == "Bullet"
+    monkeypatch.setattr(aehnlich, "ki_an", lambda: False)
+    assert client.get("/api/musik/aehnliches", params={"kuenstler_id": r["titel"][0]["kuenstler_id"]}).json()["grund"] == "abgeschaltet"
+    assert client.get("/api/musik/aehnliches").status_code == 422

@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 from ..ablage.wiedergabe import ausliefern
 from ..config import get_arbeit_dir
 from ..database import db_session
-from ..services.musik import abgleich, bearbeiten, bestand, liedtext, netzbilder, pruefung, uebernahme, vorschlaege
+from ..services.musik import abgleich, aehnlich, bearbeiten, bestand, liedtext, netzbilder, pruefung, uebernahme, vorschlaege
 from ..services.musik.liedtext import Liedtext
 from ..services.musik.bestand import MusikFehler
 from ..services.musik.modell import (Album, AlbumMitTiteln, Doppel, Ergebnis, Fassung, Folge, Kuenstler, KuenstlerSeite, Liste, ListeMitTiteln,
@@ -285,6 +285,15 @@ async def titel_liedtext_kandidaten(titel_id: str, q: Optional[str] = Query(None
     """Treffer des Liedtextdiensts zur Wahl von Hand (passende Länge und Zeitmarken zuerst)."""
     try:
         return await liedtext.kandidaten(titel_id, q)
+    except MusikFehler as f:
+        raise _fehler(f) from f
+
+
+@router.get("/aehnliches")
+async def aehnliches(titel_id: Optional[str] = Query(None, max_length=64), kuenstler_id: Optional[str] = Query(None, max_length=64)) -> aehnlich.Aehnliches:
+    """Ähnliche Titel zu einem Titel oder Künstler; die Antwort nennt, ob die KI oder der konventionelle Weg greift."""
+    try:
+        return aehnlich.aehnliches(titel_id, kuenstler_id)
     except MusikFehler as f:
         raise _fehler(f) from f
 

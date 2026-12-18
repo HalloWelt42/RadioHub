@@ -14,6 +14,8 @@ export interface Schreibweise { text: string; herkunft: "auto" | "hand" }
 /** Liedtext (RAD-182): Zeilen mit Beginn in Sekunden, wenn die Quelle Zeitmarken hat */
 export interface Liedzeile { ab: number | null; text: string }
 /** Treffer des Liedtextdiensts zur Wahl von Hand */
+/** Ähnliches: welcher Weg greift (KI über Einbettungen oder konventionell) und warum */
+export interface Aehnliches { weg: "ki" | "konventionell"; grund: "" | "abgeschaltet" | "ohne_leitstelle" | "lernt" | "fehler"; modell: string; gelernt: number; gesamt: number; titel: Titel[] }
 /** Ordnung der linken Leiste; Zufall würfelt bei jedem Abruf neu */
 export type Ordnung = "name" | "titel" | "neu" | "gehoert" | "zuletzt" | "jahr" | "zufall";
 export interface Liedkandidat { kuenstler: string; titel: string; album: string; dauer_s: number | null; zeitlich: boolean; text: string }
@@ -69,6 +71,8 @@ export const musikquelle = {
   kuenstler: (suche = "", grenze = 500, ordnung: Ordnung = "name"): Promise<Kuenstler[]> =>
     api.fetch(`${P}/kuenstler?${q({ suche, grenze, ordnung })}`),
   kuenstlerSeite: (id: string, folge: Folge = "gehoert"): Promise<KuenstlerSeite> => api.fetch(`${P}/kuenstler/${encodeURIComponent(id)}?${q({ folge })}`),
+  aehnliches: (titelId: string | null, kuenstlerId: string | null): Promise<Aehnliches> =>
+    api.fetch(`${P}/aehnliches?${q(titelId ? { titel_id: titelId } : { kuenstler_id: kuenstlerId ?? "" })}`),
   liedkandidaten: (id: string, q?: string): Promise<Liedkandidat[]> =>
     api.fetch(`${P}/titel/${encodeURIComponent(id)}/liedtext/kandidaten${q ? `?q=${encodeURIComponent(q)}` : ""}`),
   liedtextVonHand: (id: string, text: string): Promise<Liedtext> =>

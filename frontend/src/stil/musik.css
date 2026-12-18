@@ -268,7 +268,7 @@
 .mu-rechts-wahl button i { margin-right: 6px; }
 /* Reiter: Symbole, der Text nur bei breiter Spalte (Nutzer 18.12.2026) */
 .mu-rechts { container: rechts / inline-size; }
-@container rechts (max-width: 380px) { .mu-reitertext { display: none; } .mu-rechts-wahl button i { margin-right: 0; } }
+@container rechts (max-width: 480px) { .mu-reitertext { display: none; } .mu-rechts-wahl button i { margin-right: 0; } }
 .mu-rechts-alben { overflow: auto; min-height: 0; padding: 4px 14px 14px 6px; }
 /* enge Künstlerseite: die Alben stehen rechts, die Titel nehmen die ganze Breite */
 .mu-seite.kompakt > .mu-spalten { grid-template-columns: minmax(0, 1fr); }
@@ -295,7 +295,10 @@
 .mu-liedkandidat small, .mu-liedkandidat .laenge { color: inherit; opacity: .7; }
 .mu-liedkandidat .laenge { text-align: right; }
 .mu-liedvorschau { margin: 0; max-height: 14em; overflow: auto; white-space: pre-wrap; font: inherit; color: var(--text-2); }
-.mu-liedfeld textarea { width: 100%; min-height: 18em; resize: vertical; font: inherit; }
+.eingabe.mu-liedfeld { height: auto; flex: none; align-items: stretch; padding: 8px 10px; }
+.mu-liedfeld textarea { inline-size: 100%; min-block-size: 18em; resize: vertical; font: inherit; line-height: 1.5;
+  border: 0; background: transparent; color: var(--text); }
+.mu-liedfeld textarea:focus { outline: none; }
 .mu-liedwahl .mu-akt { justify-content: flex-end; }
 
 /* Bereinigung (RAD-182): fehlende Bilder, Abgleich der Albumangaben, Vorschläge */
@@ -403,3 +406,29 @@
   .mu-be-feld { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .mu-be-name { padding-top: 0; }
 }
+
+/* Werkzeugzeile der Musik (Party, Zufall, Hochladen): so hoch wie die runden Tasten der Seiten (Nutzer 18.12.2026) */
+.rh-musik .rh-werkzeug-zeile > .knopf { block-size: var(--knopf-hoehe); min-block-size: 0; align-self: center; }
+
+/* Ähnliches (rechte Spalte): oben der Weg, der greift; darunter die Titel */
+.mu-aehnlich { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; padding: 0 14px 14px 6px; }
+.mu-aehnlich-weg { display: flex; align-items: center; gap: 10px; padding: 6px 10px; margin-bottom: 8px; border-radius: 4px; background: var(--mu-glas, transparent); }
+.mu-aehnlich-weg > i { color: var(--text-3); }
+.mu-aehnlich-weg.ki > i { color: var(--akzent); }
+.mu-aehnlich-weg b, .mu-aehnlich-weg small { display: block; }
+.mu-aehnlich-weg small { color: var(--text-3); }
+.mu-aehnlich-liste { overflow: auto; min-height: 0; display: flex; flex-direction: column; gap: 4px; }
+.mu-aehnlich-zeile { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 4px 6px; border-radius: 4px; background: var(--mu-glas, transparent); }
+.mu-aehnlich-zeile.spielt b { color: var(--akzent); }
+.mu-aehnlich-zeile .mu-cover { inline-size: 40px; block-size: 40px; }
+.mu-aehnlich-zeile b, .mu-aehnlich-zeile small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-aehnlich-zeile small { color: var(--text-3); }
+/* schmale Spalte: alle drei Tasten bleiben, nur kleiner, damit der Titel lesbar bleibt */
+.mu-aehnlich { container: aehnlich / inline-size; }
+@container aehnlich (max-width: 380px) {
+  .mu-aehnlich-zeile .mu-akt { gap: 3px; }
+  .mu-aehnlich-zeile .mu-akt > .rund { inline-size: 32px; block-size: 32px; }
+}
+
+.mu-liedwege { flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.mu-liedwege .knopf i { margin-right: 6px; }
