@@ -25,6 +25,8 @@
   let gewaehlt = $state<KuenstlerTreffer | null>(null);
   let bildNehmen = $state(true);
   let speichert = $state(false);
+  /** der Künstler hat ein Bild (sonst zeigt der Kopf das Symbol) */
+  let bildDa = $state(true);
 
   const geaendert = $derived(!!b && neu.trim() !== "" && neu.trim() !== b.name);
   const bild = $derived(gewaehlt?.bild && bildNehmen ? gewaehlt.bild : null);
@@ -107,7 +109,7 @@
 <div class="rh-geteilt-schleier" use:obersteEbene role="presentation" onpointerdown={(e) => { if (e.target === e.currentTarget) onzu(); }}>
   <div class="rh-geteilt mu-bearbeiten ohne-quellen" role="dialog" aria-modal="true" aria-label={t("musik.kuenstlerBearbeiten")}>
     <div class="mu-be-kopf">
-      <span class="mu-be-bild" style:background-image={`url("${musikquelle.kuenstlerBild(kennung)}")`}><i class="fa-solid fa-user"></i></span>
+      <span class="mu-be-bild">{#if bildDa}<img src={musikquelle.kuenstlerBild(kennung)} alt="" onerror={() => (bildDa = false)} />{:else}<i class="fa-solid fa-user"></i>{/if}</span>
       <span><b>{t("musik.kuenstlerBearbeiten")}</b>
         {#if b}<small>{b.name} · {t("musik.titelZahl", { n: b.titelzahl })} · {t("musik.albenZahl", { n: b.albenzahl })}</small>{/if}</span>
       <button class="rund" type="button" aria-label={t("common.schliessen")} title={t("common.schliessen")} onclick={onzu}><i class="fa-solid fa-xmark"></i></button>

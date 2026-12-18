@@ -378,6 +378,7 @@
 .mu-be-bild { inline-size: 56px; block-size: 56px; border-radius: var(--r1, 3px); background: var(--mulde) center / cover no-repeat; box-shadow: var(--rh-mulde);
   display: grid; place-items: center; color: var(--text-3); font-size: 1.4em; }
 .mu-be-bild[style*="background-image"] i { visibility: hidden; }
+.mu-be-bild > img { inline-size: 100%; block-size: 100%; object-fit: cover; border-radius: inherit; }
 .mu-be-bild.mini { inline-size: 28px; block-size: 28px; font-size: .8em; }
 .mu-be-cover { padding-block: 3px; justify-self: start; }
 .mu-be-bild.klein { inline-size: 44px; block-size: 44px; font-size: 1.1em; }
