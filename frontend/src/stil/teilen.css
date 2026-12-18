@@ -33,7 +33,8 @@
 .rh-teilen-wahl.blatt .knopf { min-block-size: 44px; }
 
 /* Karte Mit dir geteilt */
-.rh-geteilt-schleier { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 16px;
+/* über dem Kopf der App (z-index 200); Fenster in Seiten hängen dazu per obersteEbene am Dokument */
+.rh-geteilt-schleier { position: fixed; inset: 0; z-index: 250; display: grid; place-items: center; padding: 16px;
   background: color-mix(in srgb, var(--schattenfarbe) 55%, transparent); }
 .rh-geteilt { inline-size: min(440px, 100%); display: flex; flex-direction: column; gap: 10px; padding: 14px;
   background: var(--flaeche); border-radius: var(--r2); box-shadow: var(--schatten), 0 18px 50px color-mix(in srgb, var(--schattenfarbe) 35%, transparent); }

@@ -368,8 +368,6 @@
 .mu-mehr { margin-top: 6px; }
 
 /* Titel bearbeiten (RAD-182, Entwurf 03): Angaben links mit Vorschlägen, Musikdienst rechts; am Telefon untereinander */
-/* über dem Kopf der App (z-index 200), damit das Fenster die ganze Höhe nutzt */
-.rh-geteilt-schleier.mu-be-schleier { z-index: 250; }
 .rh-geteilt.mu-bearbeiten { inline-size: min(1080px, 100%); max-block-size: calc(100dvh - 32px); padding: 0; gap: 0; overflow: hidden;
   display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; }
 .mu-be-kopf { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--rand); }

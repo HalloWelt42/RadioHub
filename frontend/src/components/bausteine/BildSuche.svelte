@@ -2,6 +2,7 @@
   // Bild aus dem Netz wählen (RAD-181, für die Musik verallgemeinert RAD-182): sucht nach einem Begriff (änderbar), zeigt
   // die Vorschläge der Quellen zur Wahl, passende zuerst und markiert; ein Klick übernimmt das Bild. Was gesucht und
   // übernommen wird, entscheidet der Aufrufer (Abo, Album, Künstler).
+  import { obersteEbene } from "../../lib/oberste-ebene";
   import { onMount } from "svelte";
   import { t } from "../../lib/i18n.svelte.js";
 
@@ -54,7 +55,7 @@
 
 <svelte:window onkeydown={(e) => { if (e.key === "Escape") onzu(); }} />
 
-<div class="rh-geteilt-schleier" role="presentation" onpointerdown={(e) => { if (e.target === e.currentTarget) onzu(); }}>
+<div class="rh-geteilt-schleier" role="presentation" use:obersteEbene onpointerdown={(e) => { if (e.target === e.currentTarget) onzu(); }}>
   <div class="rh-geteilt rh-coversuche" role="dialog" aria-modal="true" aria-label={texte.kopf}>
     <p class="rh-geteilt-kopf"><i class="fa-solid fa-{symbol}"></i>{texte.kopf}
       <button class="knopf rh-geteilt-zu" type="button" aria-label={t("radio.schliessen")} title={t("radio.schliessen")} onclick={onzu}><i class="fa-solid fa-xmark"></i></button></p>

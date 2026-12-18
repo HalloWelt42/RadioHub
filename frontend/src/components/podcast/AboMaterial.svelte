@@ -1,6 +1,7 @@
 <script lang="ts">
   // Zusatzmaterial einer Sammlung (RAD-181, Entwurf RAD-181/02): nach Gruppen gegliedert, etwa je Folge ohne Ton;
   // Stücke ohne Gruppe stehen vorn unter "Zur Sammlung". Die Großansicht blättert durch alle Stücke.
+  import { obersteEbene } from "../../lib/oberste-ebene";
   import { onMount } from "svelte";
   import { t } from "../../lib/i18n.svelte.js";
   import { podcastquelle, type Abo, type Zusatzstueck } from "../../lib/podcasts";
@@ -33,7 +34,7 @@
 
 <svelte:window onkeydown={(e) => { if (e.key === "Escape" && !gross) onzu(); }} />
 
-<div class="rh-geteilt-schleier" role="presentation" onpointerdown={(e) => { if (e.target === e.currentTarget) onzu(); }}>
+<div class="rh-geteilt-schleier" use:obersteEbene role="presentation" onpointerdown={(e) => { if (e.target === e.currentTarget) onzu(); }}>
   <div class="rh-geteilt rh-abomaterial" role="dialog" aria-modal="true" aria-label={t("podcastAnsicht.hoerspiel.zusatz")}>
     <p class="rh-geteilt-kopf"><i class="fa-solid fa-paperclip"></i>{abo.titel} · {t("podcastAnsicht.hoerspiel.zusatz")}
       <button class="knopf rh-geteilt-zu" type="button" aria-label={t("radio.schliessen")} title={t("radio.schliessen")} onclick={onzu}><i class="fa-solid fa-xmark"></i></button></p>

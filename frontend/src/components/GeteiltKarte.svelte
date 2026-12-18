@@ -3,6 +3,7 @@
   // nach einem Tipp, darum steht die Quelle bereit und der große Knopf startet sie (eine Folge ab der Stelle). Danach hört
   // er weiter wie mit einem vorübergehenden Abo: nichts wird angelegt, Abonnieren ist ein eigener Knopf. Unten die
   // Brücke zu PRO. Gelesen wird die Adresse einmal beim Start; Schließen nimmt die Felder des Teilens aus der Adresse.
+  import { obersteEbene } from "../lib/oberste-ebene";
   import { onMount } from "svelte";
   import { t } from "../lib/i18n.svelte.js";
   import { actions } from "../lib/store.svelte.js";
@@ -100,7 +101,7 @@
 </script>
 
 {#if offen}
-  <div class="rh-geteilt-schleier" role="presentation" onpointerdown={(e) => { if (e.target === e.currentTarget) schliessen(); }}>
+  <div class="rh-geteilt-schleier" use:obersteEbene role="presentation" onpointerdown={(e) => { if (e.target === e.currentTarget) schliessen(); }}>
     <div class="rh-geteilt" role="dialog" aria-modal="true" aria-label={t("teilen.geteilt")}>
       <p class="rh-geteilt-kopf"><i class="fa-solid fa-share-nodes"></i>{t("teilen.geteilt")}
         <button class="knopf rh-geteilt-zu" type="button" aria-label={t("teilen.schliessen")} title={t("teilen.schliessen")} onclick={schliessen}><i class="fa-solid fa-xmark"></i></button></p>

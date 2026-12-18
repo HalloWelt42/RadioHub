@@ -3,6 +3,7 @@
   // aus dem jetzigen Titel gedeutet, aus dem gewählten Treffer des Musikdiensts), rechts die Suche im Musikdienst. Ein
   // gewählter Treffer füllt die Felder als Vorschlag; geändert wird erst mit Speichern. Am Telefon stehen die Spalten
   // untereinander.
+  import { obersteEbene } from "../../lib/oberste-ebene";
   import { onMount } from "svelte";
   import { actions } from "../../lib/store.svelte.js";
   import { t } from "../../lib/i18n.svelte.js";
@@ -115,7 +116,7 @@
 
 <svelte:window onkeydown={(e) => { if (e.key === "Escape") zu(); }} />
 
-<div class="rh-geteilt-schleier mu-be-schleier" role="presentation" onpointerdown={(e) => { if (e.target === e.currentTarget) zu(); }}>
+<div class="rh-geteilt-schleier mu-be-schleier" use:obersteEbene role="presentation" onpointerdown={(e) => { if (e.target === e.currentTarget) zu(); }}>
   <div class="rh-geteilt mu-bearbeiten" role="dialog" aria-modal="true" aria-label={t("musik.bearbeitenKopf")}>
     <div class="mu-be-kopf">
       <span class="mu-be-bild" style:background-image={b?.album_id ? `url("${musikquelle.albumBild(b.album_id)}")` : undefined}><i class="fa-solid fa-compact-disc"></i></span>
