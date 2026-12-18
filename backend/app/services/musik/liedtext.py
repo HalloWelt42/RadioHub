@@ -108,6 +108,25 @@ async def _aus_datei(pfad: str) -> str:
         return ""
 
 
+_WORT = re.compile(r"[^\W\d_]{3,}", re.UNICODE)
+
+
+def sprachnaehe(titel: str, text: str) -> float:
+    """Anteil der Titelwörter, die im Text vorkommen: der Originaltext enthält seinen Titel fast immer, eine
+    Übersetzung kaum (ein deutscher Titel in einem englischen Text)."""
+    woerter = {w.lower() for w in _WORT.findall(titel)}
+    if not woerter:
+        return 0.0
+    im_text = {w.lower() for w in _WORT.findall(text)}
+    return len(woerter & im_text) / len(woerter)
+
+
+def rang(titel: str, text: str, dauer: Optional[float], zeitlich: bool, soll_s: float) -> tuple:
+    """Kleiner ist besser: Titel im Text (Originalsprache), passende Länge, Zeitmarken, nächste Länge."""
+    abstand = abs((dauer or 0) - soll_s)
+    return (-round(sprachnaehe(titel, text), 1), abstand > 4, not zeitlich, abstand)
+
+
 class Kandidat(BaseModel):
     """Ein Treffer des Liedtextdiensts zur Wahl von Hand."""
     kuenstler: str
@@ -136,19 +155,18 @@ class Liedtextdienst:
         return (eintrag.get("syncedLyrics") or eintrag.get("plainLyrics") or "").strip()
 
     async def suchen(self, kuenstler: str, titel: str, album: str, dauer_s: float) -> str:
+        """Alle Treffer (der genaue und die der Suche) treten gegeneinander an; der genaue allein lieferte etwa bei
+        Rammstein eine englische Übersetzung (Nutzer 18.12.2026)."""
         async with httpx.AsyncClient(transport=self._transport, timeout=_FRIST_S, headers={"User-Agent": _KENNUNG}) as c:
             genau = {"artist_name": kuenstler, "track_name": titel, "album_name": album, "duration": round(dauer_s)}
             r = await c.get(f"{self.adresse}/api/get", params={k: v for k, v in genau.items() if v})
-            if r.status_code == 200 and (text := self._text(r.json())):
-                return text
+            treffer = [r.json()] if r.status_code == 200 else []
             r = await c.get(f"{self.adresse}/api/search", params={"artist_name": kuenstler, "track_name": titel})
-            if r.status_code != 200:
-                return ""
-            treffer = [e for e in r.json() if self._text(e)]
-            # nächstliegende Länge zuerst, Zeitmarken vor reinem Text
-            treffer.sort(key=lambda e: (abs((e.get("duration") or 0) - dauer_s) > 4, not e.get("syncedLyrics"),
-                                        abs((e.get("duration") or 0) - dauer_s)))
-            return self._text(treffer[0]) if treffer else ""
+            if r.status_code == 200:
+                treffer += r.json()
+        treffer = [e for e in treffer if self._text(e)]
+        treffer.sort(key=lambda e: rang(titel, self._text(e), e.get("duration"), bool(e.get("syncedLyrics")), dauer_s))
+        return self._text(treffer[0]) if treffer else ""
 
     async def kandidaten(self, suche: str) -> list[Kandidat]:
         """Alle Treffer einer freien Suche (Künstler und Titel in einem Feld), mit Text."""
@@ -230,7 +248,7 @@ async def kandidaten(titel_id: str, suche: Optional[str] = None) -> list[Kandida
     except (httpx.HTTPError, ValueError) as f:
         raise MusikFehler("Der Liedtextdienst ist gerade nicht erreichbar", 503) from f
     dauer = t["dauer_s"] or 0
-    liste.sort(key=lambda k: (not (k.dauer_s and abs(k.dauer_s - dauer) <= 4), not k.zeitlich, abs((k.dauer_s or 0) - dauer)))
+    liste.sort(key=lambda k: rang(t["titel"], k.text, k.dauer_s, k.zeitlich, dauer))
     return liste[:30]
 
 

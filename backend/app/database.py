@@ -874,9 +874,22 @@ CREATE TABLE musik_einbettung (
 ) WITHOUT ROWID;
 """
 
+# Künstlerbild mit Zeilennummer (RAD-182, 18.12.2026, gemessen im Betrieb): ohne sie lag die Kennung in derselben Zeile
+# wie das Bild, jede Prüfung "hat ein Bild" las die Bilddaten mit (0,56 s für 1000 Künstler, danach 0,003 s)
+STUFE_32 = """
+CREATE TABLE musik_kuenstlerbild_neu (
+    kuenstler_id TEXT PRIMARY KEY REFERENCES musik_kuenstler(id) ON DELETE CASCADE,
+    inhalt BLOB NOT NULL,
+    typ TEXT NOT NULL
+);
+INSERT INTO musik_kuenstlerbild_neu (kuenstler_id, inhalt, typ) SELECT kuenstler_id, inhalt, typ FROM musik_kuenstlerbild;
+DROP TABLE musik_kuenstlerbild;
+ALTER TABLE musik_kuenstlerbild_neu RENAME TO musik_kuenstlerbild;
+"""
+
 STUFEN: list[str] = [STUFE_1, STUFE_2, STUFE_3, STUFE_4, STUFE_5, STUFE_6, STUFE_7, STUFE_8, STUFE_9, STUFE_10, STUFE_11, STUFE_12, STUFE_13,
                      STUFE_14, STUFE_15, STUFE_16, STUFE_17, STUFE_18, STUFE_19, STUFE_20, STUFE_21, STUFE_22, STUFE_23, STUFE_24,
-                     STUFE_25, STUFE_26, STUFE_27, STUFE_28, STUFE_29, STUFE_30, STUFE_31]
+                     STUFE_25, STUFE_26, STUFE_27, STUFE_28, STUFE_29, STUFE_30, STUFE_31, STUFE_32]
 
 # Spalten, die der frühere Start einem älteren Bestand per ALTER nachgetragen hat (Tabelle, Spalte, Festlegung).
 NACHTRAEGE: list[tuple[str, str, str]] = [

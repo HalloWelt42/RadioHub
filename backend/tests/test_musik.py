@@ -698,3 +698,14 @@ def test_aehnliches_konventionell_und_ki(client, tmp_path, monkeypatch):
     monkeypatch.setattr(aehnlich, "ki_an", lambda: False)
     assert client.get("/api/musik/aehnliches", params={"kuenstler_id": r["titel"][0]["kuenstler_id"]}).json()["grund"] == "abgeschaltet"
     assert client.get("/api/musik/aehnliches").status_code == 422
+
+
+def test_liedtext_originalsprache_vor_uebersetzung():
+    """18.12.2026: Rammstein kam auf Englisch; der Text, der seinen Titel enthält, gewinnt vor der Übersetzung."""
+    from app.services.musik.liedtext import rang
+    titel = "Wollt ihr das Bett in Flammen sehen"
+    englisch = "Do you want to see the bed in flames"
+    deutsch = "Wollt ihr das Bett in Flammen sehen\\nWollt ihr in Haut und Haaren untergehen"
+    kandidaten = [(englisch, 200, True), (deutsch, 200, False)]
+    kandidaten.sort(key=lambda k: rang(titel, k[0], k[1], k[2], 200))
+    assert kandidaten[0][0] == deutsch
