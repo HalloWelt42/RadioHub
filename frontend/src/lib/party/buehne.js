@@ -300,6 +300,32 @@ const EFFEKTE = [
         const g = l.createRadialGradient(px, py, 0, px, py, r * 2.2); g.addColorStop(0, rgba(f, hell)); g.addColorStop(.45, rgba(f, hell * .55)); g.addColorStop(1, rgba(f, 0));
         l.fillStyle = g; l.beginPath(); l.ellipse(px, py, r * 2.2 * dehn, r * 2.2 * Math.min(1.6, Math.sqrt(dehn)), 0, 0, Math.PI * 2); l.fill();
       }
+      this.vorn(t, s, sx, sy);
+    },
+    /* Lichtpunkte nach vorn: Strahlen, die zum Betrachter zeigen, treffen den Dunst kurz vor seinem Auge. So nah gesehen
+       wirken sie stark vergrößert (NAH), ganz unscharf und ziehen schneller in Gegenrichtung zur Rückwand. Ihre Bahn ist
+       ein flaches U wie ein lachender Mund (KRUEMMUNG); streift ein Strahl das Auge, blendet das Bild kurz weich auf */
+    vorn(t, s, sx, sy) {
+      const w = ebene.width, h = ebene.height, NAH = 3.2, KRUEMMUNG = .55, AUGE = .35, mx = w / 2, my = h * .55;
+      let blenden = 0, blendFarbe = null;
+      for (const [lon, el, z] of this.punkte) {
+        const a = lon + this.dreh, ca = Math.cos(a);
+        if (ca > -.15) continue;
+        const quer = -Math.tan(a), hoch = AUGE + Math.tan(el) - Math.tan(el) * (1 / -ca - 1) * KRUEMMUNG;
+        const px = mx + quer * sx * NAH, py = my - hoch * sy * NAH;
+        const rand = Math.min(1, (-ca - .15) / .3), r = (2 + z * 2.5) * NAH * 3.2;
+        if (px < -r || px > w + r || py < -r || py > h + r) continue;
+        const f = farbe(Math.floor(z * 4)), hell = (.5 + .5 * Math.abs(Math.sin(t * 1.3 + z * 30))) * this.glanz * s * rand * .42;
+        const g = l.createRadialGradient(px, py, 0, px, py, r);
+        g.addColorStop(0, rgba(f, hell)); g.addColorStop(.3, rgba(f, hell * .8)); g.addColorStop(.65, rgba(f, hell * .3)); g.addColorStop(1, rgba(f, 0));
+        l.fillStyle = g; l.beginPath(); l.arc(px, py, r, 0, Math.PI * 2); l.fill();
+        const nah = Math.max(0, 1 - Math.hypot(quer, hoch) / .16);
+        if (nah > blenden) { blenden = nah; blendFarbe = f; }
+      }
+      if (blenden <= 0) return;
+      const a = blenden * blenden * .75 * s, R = Math.max(w, h) * .8, g = l.createRadialGradient(mx, my, 0, mx, my, R);
+      g.addColorStop(0, rgba(mische(blendFarbe, [255, 255, 255], .5), a)); g.addColorStop(.25, rgba(blendFarbe, a * .45)); g.addColorStop(1, rgba(blendFarbe, 0));
+      l.fillStyle = g; l.fillRect(0, 0, w, h);
     },
     scharf(t, s) {
       /* die Kugel selbst: Facetten aus Spiegelplättchen */
