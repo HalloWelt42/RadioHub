@@ -9,6 +9,7 @@ import puffer from './puffer/ja.js';
 import einschlafen from './einschlafen/ja.js';
 import teilen from './teilen/ja.js';
 import musik from './musik/ja.js';
+import party from './party/ja.js';
 
 export default {
   radio,
@@ -19,6 +20,7 @@ export default {
   einschlafen,
   teilen,
   musik,
+  party,
 
   telefon: {
     fernWahl: "ボタンで操作する機器", fernWeg: "{name} に現在接続できません", fernGestartet: "{name} で再生中",

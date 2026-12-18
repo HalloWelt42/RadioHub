@@ -9,6 +9,7 @@ import puffer from './puffer/ru.js';
 import einschlafen from './einschlafen/ru.js';
 import teilen from './teilen/ru.js';
 import musik from './musik/ru.js';
+import party from './party/ru.js';
 
 export default {
   radio,
@@ -19,6 +20,7 @@ export default {
   einschlafen,
   teilen,
   musik,
+  party,
 
   telefon: {
     fernWahl: "Устройство, которым управляют кнопки", fernWeg: "{name} сейчас недоступно", fernGestartet: "Играет на {name}",

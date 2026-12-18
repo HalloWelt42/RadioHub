@@ -9,6 +9,7 @@ import puffer from './puffer/sk.js';
 import einschlafen from './einschlafen/sk.js';
 import teilen from './teilen/sk.js';
 import musik from './musik/sk.js';
+import party from './party/sk.js';
 
 export default {
   // === Radio mit Senderfilterung (RAD-7) ===
@@ -20,6 +21,7 @@ export default {
   einschlafen,
   teilen,
   musik,
+  party,
 
   // === Phone view ===
   telefon: {

@@ -9,6 +9,7 @@ import puffer from './puffer/hu.js';
 import einschlafen from './einschlafen/hu.js';
 import teilen from './teilen/hu.js';
 import musik from './musik/hu.js';
+import party from './party/hu.js';
 
 export default {
   radio,
@@ -19,6 +20,7 @@ export default {
   einschlafen,
   teilen,
   musik,
+  party,
 
   telefon: {
     fernWahl: "A gombokkal vezérelt eszköz", fernWeg: "{name} most nem érhető el", fernGestartet: "Lejátszás itt: {name}",

@@ -9,6 +9,7 @@ import puffer from './puffer/tr.js';
 import einschlafen from './einschlafen/tr.js';
 import teilen from './teilen/tr.js';
 import musik from './musik/tr.js';
+import party from './party/tr.js';
 
 export default {
   radio,
@@ -19,6 +20,7 @@ export default {
   einschlafen,
   teilen,
   musik,
+  party,
 
   telefon: {
     fernWahl: "Tuşların yönettiği cihaz", fernWeg: "{name} şu anda ulaşılamıyor", fernGestartet: "{name} üzerinde çalıyor",

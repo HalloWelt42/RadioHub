@@ -23,13 +23,16 @@ class Musikzustand {
   gezogenesAlbum = $state<Album | null>(null);
   /** Alben der offenen Künstlerseite, wenn sie in enger Ansicht als Reiter der rechten Spalte stehen (sonst null) */
   seitenAlben = $state<Album[] | null>(null);
-  /** Partymodus (Nutzer 18.12.2026): gilt über die ganze Oberfläche, solange Musik spielt; die Wahl bleibt gespeichert.
-   *  Die Gestaltung wird noch ausgearbeitet. */
-  party = $state(localStorage.getItem("radiohub_musik_party") === "1");
+  /** Partymodus (RAD-182): eine Ebene über der ganzen App (components/party/PartyEbene.svelte), mit Esc oder dem
+   *  Kreuz beendet. Offen ist sie nur bis zum Neuladen; ihre Einstellungen merkt sich lib/party/wahl.ts */
+  party = $state(false);
 
   partyUmschalten(): void {
     this.party = !this.party;
-    localStorage.setItem("radiohub_musik_party", this.party ? "1" : "0");
+  }
+
+  partyBeenden(): void {
+    this.party = false;
   }
 
   geaendert(): void {

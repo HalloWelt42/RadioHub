@@ -9,6 +9,7 @@ import puffer from './puffer/ro.js';
 import einschlafen from './einschlafen/ro.js';
 import teilen from './teilen/ro.js';
 import musik from './musik/ro.js';
+import party from './party/ro.js';
 
 export default {
   radio,
@@ -19,6 +20,7 @@ export default {
   einschlafen,
   teilen,
   musik,
+  party,
 
   telefon: {
     fernWahl: "Dispozitivul comandat de taste", fernWeg: "{name} nu este disponibil acum", fernGestartet: "Se redă pe {name}",

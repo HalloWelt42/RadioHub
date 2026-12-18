@@ -9,6 +9,7 @@ import puffer from './puffer/no.js';
 import einschlafen from './einschlafen/no.js';
 import teilen from './teilen/no.js';
 import musik from './musik/no.js';
+import party from './party/no.js';
 
 export default {
   // === Radio med stasjonsfiltrering (RAD-7) ===
@@ -20,6 +21,7 @@ export default {
   einschlafen,
   teilen,
   musik,
+  party,
 
   // === Telefonvisning ===
   telefon: {
