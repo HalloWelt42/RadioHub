@@ -114,6 +114,13 @@
     }
   }
 
+  // Tippen führt von einer offenen Seite zurück zur Übersicht der Wahl, damit die Treffer sichtbar sind; eine angetippte
+  // Zeile öffnet ihre Seite auch bei stehendem Suchwort, zurück stehen die Treffer wieder da (RAD-196)
+  function suchen(s: string) {
+    suche = s;
+    if (s.trim() && (kuenstlerId || albumId || listeId)) actions.navigateTo(wahl === "listen" ? "/musik/listen" : "/musik");
+  }
+
   function waehlen(w: Wahl) {
     wahl = w;
     suche = "";
@@ -132,7 +139,7 @@
 <div class="tf-radio mt-musik">
     <div class="t-suche tp-suche">
       <Suchfeld wert={suche} gedaechtnis={verlauf} name="musik-suche" platzhalter={t("musik.telefonSuchen")}
-                beschriftung={t("musik.telefonSuchen")} hilfe={t("musik.suchen")} onsuche={(s) => (suche = s)} />
+                beschriftung={t("musik.telefonSuchen")} hilfe={t("musik.suchen")} onsuche={suchen} />
       <span class="t-treffer" title={t("musik.zaehlerHilfe")}>
         <ak-segmente art="7" stellen="5" farbe="gruen" text={zaehler === null ? "-----" : zahl(zaehler)}></ak-segmente>
         <span class="tp-treffer-wort">{t(zaehlwort)}</span></span>
@@ -144,7 +151,7 @@
   {#if treffer}
     <div class="tf-liste">{@render titelreihe(treffer, true)}
       {#if !treffer.length}<p class="rh-still mt-leer">{t("musik.keineTreffer")}</p>{/if}</div>
-  {:else if kuenstlerId && seite && !gesucht}
+  {:else if kuenstlerId && seite}
     <div class="tf-liste">
       <div class="mt-kopf">
         {#if seite.bild}<div class="mu-collage einzeln"><KuenstlerBild kuenstler={seite} /></div>
@@ -166,7 +173,7 @@
       <div class="mt-abschnitt"><span>{t("musik.topTitel")}</span><span>{seite.top.length}</span></div>
       {@render titelreihe(seite.top, false)}
     </div>
-  {:else if albumId && album && !gesucht}
+  {:else if albumId && album}
     <div class="tf-liste">
       <div class="mt-kopf">
         <span class="mu-cover mt-albumbild"><Cover albumId={album.id} bild={album.bild} gross /></span>
@@ -180,7 +187,7 @@
       </div>
       {@render titelreihe(album.titel_liste, !album.kuenstler)}
     </div>
-  {:else if listeId && liste && !gesucht}
+  {:else if listeId && liste}
     <div class="tf-liste">
       <div class="mt-kopf">
         <span class="mu-cover mt-albumbild"><span class="mu-ohne"><i class="fa-solid fa-list-ul"></i></span></span>
