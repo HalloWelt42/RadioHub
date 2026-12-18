@@ -651,6 +651,7 @@ def test_kuenstlernamen_in_schichten_deuten(client, tmp_path):
                             ("Du erinnerst mich an Liebe Ich und Ich", "Du erinnerst mich an Liebe"),
                             ("K-Ci & JoJo", "All My Life"), ("Chicane with Máire Brennan", "Saltwater"), ("16 Volt", "Breathe")):
             eintragen(conn, name, titel)
+        eintragen(conn, "C & C Music Factory", "Gonna Make You Sweat", "Gonna Make You Sweat")   # Album nennt ihn selbst: bleibt
     vorschau = {z["name"]: (z["ziel"], z["grund"]) for z in client.get("/api/musik/zusammenfuehrungen").json()}
     assert vorschau == {
         "50 Cent, Akon": ("50 Cent", "anker"), "Argy, Mama": ("Argy", "haeufig"), "Argy, TMB": ("Argy", "haeufig"),
@@ -664,7 +665,7 @@ def test_kuenstlernamen_in_schichten_deuten(client, tmp_path):
     assert client.post("/api/musik/zusammenfuehrungen", json={"kuenstler_ids": ids}).json()["zahl"] == 13
     assert client.get("/api/musik/zusammenfuehrungen").json() == []
     namen = sorted(k["name"] for k in client.get("/api/musik/kuenstler").json())
-    assert namen == ["16Volt", "50 Cent", "Argy", "Butch U", "Chicane", "Eminem", "Ich und Ich", "JoJo", "K-Ci & JoJo", "Lady Gaga",
+    assert namen == ["16Volt", "50 Cent", "Argy", "Butch U", "C & C Music Factory", "Chicane", "Eminem", "Ich und Ich", "JoJo", "K-Ci & JoJo", "Lady Gaga",
                      "Nik Kershaw", "Nik Kershaw Band",
                      "Robert Miles", "Robert Miles, Trilok Gurtu", "Rosenstein - Wagener", "Simon & Garfunkel"]
     titel = {t["titel"]: (t["kuenstler"], t["gaeste"]) for t in client.get("/api/musik/titel", params={"grenze": 100}).json()}
@@ -978,3 +979,26 @@ def test_kuenstler_umbenennen_und_zusammenfuehren(client, tmp_path):
     assert v["ziel_id"] is None
     assert [k["name"] for k in client.get("/api/musik/kuenstler").json()] == ["Nirvana (Band)"]
     assert client.get("/api/musik/zusammenfuehrungen").json() == []     # von Hand gesetzt: keine Umdeutung
+
+
+def test_platzhalter_als_kuenstler_sammel_cd(client, tmp_path):
+    """RAD-182 (18.12.2026: "sammel-CDs haben keine künstler, sie stecken ja in den teilen"): "<Unbekannt>" als Albumkünstler
+    macht das Album zum Sampler; als Titelkünstler liest die Prüfung den echten aus dem Titel, auch ohne Trenner."""
+    from app.database import db_session
+    from app.services.musik import bestand, pruefung
+    with db_session() as conn:
+        kid, sch = bestand.kuenstler_fuer(conn, "<Unbekannt>")
+        aid = bestand.album_fuer(conn, "The Best of Discopop Vol. 2", kid, sch, None)
+        tid, _ = bestand.titel_fuer(conn, kid, sch, "Alice Cooper - Poison", 200)
+        bestand.platz_setzen(conn, aid, tid, 1, 1)
+        akid, asch = bestand.kuenstler_fuer(conn, "Acylum")
+        bestand.platz_setzen(conn, bestand.album_fuer(conn, "Schwarzdekadent", akid, asch, None),
+                             bestand.titel_fuer(conn, akid, asch, "Mental Disorder", 200)[0], 1, 1)
+        ukid, usch = bestand.kuenstler_fuer(conn, "Unbekannt")
+        bestand.titel_fuer(conn, ukid, usch, "Acylum Alone", 200)
+        assert bestand.albumkuenstler_richten(conn) == 1
+    album = next(a for a in client.get("/api/musik/alben").json() if a["titel"].startswith("The Best"))
+    assert album["kuenstler_id"] is None                                   # Sampler
+    pruefung.bestand_pruefen()
+    neu = {(x["feld"], x["neu"]) for g in client.get("/api/musik/vorschlaege").json() for x in g["aenderungen"]}
+    assert {("kuenstler", "Alice Cooper"), ("titel", "Poison"), ("kuenstler", "Acylum"), ("titel", "Alone")} <= neu

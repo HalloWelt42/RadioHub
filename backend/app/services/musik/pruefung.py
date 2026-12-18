@@ -12,7 +12,8 @@ import html
 
 from ...database import db_session
 from . import dateiname
-from .schluessel import kuenstler_zerlegen, ohne_spurnummer, titel_zerlegen
+from . import deutung
+from .schluessel import kein_kuenstler, kuenstler_zerlegen, ohne_spurnummer, titel_zerlegen
 from .vorschlaege import vorschlagen
 
 #: Künstler, unter dem Titel ohne erkennbaren Künstler landen (uebernahme)
@@ -23,11 +24,14 @@ def bestand_pruefen() -> int:
     """Liefert die Zahl neuer Vorschläge."""
     neu = 0
     with db_session() as conn:
+        anker = deutung.Anker(conn)
         for t in conn.execute("""SELECT t.id, t.titel, t.gaeste, k.name AS kuenstler FROM musik_titel t
                                  JOIN musik_kuenstler k ON k.id = t.kuenstler_id""").fetchall():
             name, gaeste, titel = html.unescape(t["kuenstler"]), [], html.unescape(t["titel"])
-            if name == UNBEKANNT or dateiname.nummer_als_kuenstler(name, titel):
+            if name == UNBEKANNT or kein_kuenstler(name) or dateiname.nummer_als_kuenstler(name, titel):
                 aus_name, titel, _ = dateiname.deuten(titel)
+                if not aus_name and (vorn := deutung.kuenstler_vorn_im_titel(titel, anker)) is not None:
+                    aus_name, titel = vorn                   # "Acylum Alone": bekannter Künstler am Anfang
                 name = aus_name or name
             else:
                 titel = dateiname.ohne_anhaengsel(titel)

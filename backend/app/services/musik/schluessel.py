@@ -22,6 +22,15 @@ def kompakt(text: str) -> str:
     return _ZEICHEN.sub("", schluessel(text))
 
 
+#: Angaben, die keinen Künstler nennen ("<Unbekannt>", "Unknown Artist"): als Albumkünstler wird das Album ein Sampler, als
+#: Titelkünstler steht der echte meist im Titel ("Alice Cooper - Poison"; Nutzer 18.12.2026: "sammel-CDs haben keine künstler")
+_KEIN_KUENSTLER = {"unbekannt", "unknown", "unknownartist", "unbekannterkunstler", "unbekannterinterpret", "artist", "interpret"}
+
+
+def kein_kuenstler(name: str) -> bool:
+    return kompakt(name or "") in _KEIN_KUENSTLER
+
+
 def titelschluessel(text: str) -> str:
     """Für Titel: nur Buchstaben und Ziffern, damit Satzzeichen nicht trennen ("I'm" = "I m" = "Im")."""
     return _ZEICHEN.sub("", schluessel(text))

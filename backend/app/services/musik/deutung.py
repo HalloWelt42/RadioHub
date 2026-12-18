@@ -30,7 +30,7 @@ from collections import Counter
 from dataclasses import dataclass
 from typing import Literal
 
-from .schluessel import kompakt, ohne_kanalzusatz, schluessel
+from .schluessel import kein_kuenstler, kompakt, ohne_kanalzusatz, schluessel
 
 Grund = Literal["schreibweise", "kanal", "werbung", "klammer", "album", "anker", "haeufig", "titel_hinten", "titel_vorn", "platzhalter", "fremd"]
 
@@ -92,7 +92,7 @@ class Anker:
                 self.hand.add(sch)
             if archiv:
                 self.bestaetigt.add(sch)
-            if sauber(name) and (archiv or album or titel >= ANKER_TITEL or herkunft == "hand"):
+            if sauber(name) and not kein_kuenstler(name) and (archiv or album or titel >= ANKER_TITEL or herkunft == "hand"):
                 self._genau.setdefault(sch, (kid, name))
                 # zusammengeschrieben zählt der gewichtigste ("16Volt" mit 13 Titeln vor "16 Volt" mit 2)
                 k = kompakt(sch)
@@ -144,7 +144,14 @@ def _gruppen(text: str) -> list[list[str]]:
 
 def deuten(name: str, titel: list[str], albumkuenstler: list[str], anker: Anker,
            haeufig_vorn: Counter[str] | None = None) -> Deutung | None:
-    """Die Deutung eines Künstlernamens oder None, wenn er so bleibt."""
+    """Die Deutung eines Künstlernamens oder None, wenn er so bleibt (auch, wenn sie nur denselben Namen ergäbe: "C & C
+    Music Factory" auf einem Album von C & C Music Factory)."""
+    d = _deuten(name, titel, albumkuenstler, anker, haeufig_vorn)
+    return None if d is None or (schluessel(d.kuenstler) == schluessel(name) and not d.titel) else d
+
+
+def _deuten(name: str, titel: list[str], albumkuenstler: list[str], anker: Anker,
+            haeufig_vorn: Counter[str] | None) -> Deutung | None:
     if schluessel(name) in anker.hand or schluessel(name) in anker.bestaetigt:
         return None
     # Schicht 1: nur anders geschrieben als ein gewichtigerer Künstler
@@ -209,4 +216,15 @@ def _nach_woertern(name: str, titel: list[str], anker: Anker) -> Deutung | None:
         if ohne_namen and len(kompakt(vorn)) >= KERN_MIN:
             return Deutung(a[1], titel=vorn, grund="platzhalter")
         return None
+    return None
+
+
+def kuenstler_vorn_im_titel(titel: str, anker: Anker) -> tuple[str, str] | None:
+    """(Künstler, Titel) aus einem Titel ohne Trenner, der mit einem bekannten Künstler beginnt ("Acylum Alone" unter
+    "Unbekannt"); nur, wenn ein Rest bleibt."""
+    woerter = titel.split()
+    for n in range(len(woerter) - 1, 0, -1):
+        vorn = " ".join(woerter[:n])
+        if len(kompakt(vorn)) >= KERN_MIN and (a := anker.finden(vorn)) is not None:
+            return a[1], " ".join(woerter[n:]).strip(" -_")
     return None

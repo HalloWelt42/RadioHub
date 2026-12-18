@@ -18,7 +18,7 @@ from ...database import db_session
 from ..podcast import EIGENES_BILD_HOECHSTENS as BILD_HOECHSTENS, PodcastService
 from . import bestand, tags
 from .modell import Angaben, Ergebnis
-from .schluessel import schluessel
+from .schluessel import kein_kuenstler, schluessel
 
 log = logging.getLogger(__name__)
 
@@ -73,7 +73,7 @@ def _eintragen(a: Angaben, kuenstler: str, pfad: str, summe: str, groesse: int) 
             conn.execute("UPDATE musik_titel SET genre = ? WHERE id = ? AND genre = ''", (a.genre, tid))
         if a.album:
             albumname = a.albumkuenstler or kuenstler
-            if schluessel(albumname) in SAMPLER:
+            if schluessel(albumname) in SAMPLER or kein_kuenstler(albumname):
                 aid = bestand.album_fuer(conn, a.album, None, "", a.jahr)
             elif schluessel(albumname) == schluessel(kuenstler):
                 aid = bestand.album_fuer(conn, a.album, kid, sch, a.jahr)

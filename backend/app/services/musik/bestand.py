@@ -15,7 +15,7 @@ from .modell import (Umbenennung, Album, AlbumMitTiteln, AlbumVerweis, Doppel, F
                      Schreibweise, Sperre, Stand, Titel, Zusammenfuehrung)
 from .kodierung import reparieren
 from . import deutung
-from .schluessel import schluessel, sortname, sperrschluessel, titelschluessel
+from .schluessel import kein_kuenstler, schluessel, sortname, sperrschluessel, titelschluessel
 
 #: Ein Titel gleichen Namens beim selben Künstler gilt als derselbe, wenn die Längen höchstens so weit auseinander liegen
 DAUER_SPIEL_S = 4.0
@@ -461,6 +461,11 @@ def albumkuenstler_richten(conn: sqlite3.Connection) -> int:
     Läuft über den fertigen Bestand (Start, Annehmen von Vorschlägen), nicht je übernommener Datei: dort hätte ein Album
     beim ersten Titel erst einen Künstler und würde beim nächsten zerrissen."""
     zahl = 0
+    # ein Platzhalter als Albumkünstler ("<Unbekannt>") nennt keinen: Sampler
+    for album_id, name in conn.execute("""SELECT a.id, k.name FROM musik_album a JOIN musik_kuenstler k ON k.id = a.kuenstler_id""").fetchall():
+        if kein_kuenstler(name):
+            conn.execute("UPDATE musik_album SET kuenstler_id = NULL WHERE id = ?", (album_id,))
+            zahl += 1
     for (album_id,) in conn.execute("""SELECT a.id FROM musik_album a WHERE a.kuenstler_id IS NOT NULL
                                        AND NOT EXISTS (SELECT 1 FROM musik_titel t WHERE t.kuenstler_id = a.kuenstler_id)""").fetchall():
         kuenstler = [z[0] for z in conn.execute("""SELECT DISTINCT t.kuenstler_id FROM musik_albumplatz p
@@ -687,6 +692,8 @@ def zusammenfuehrungen() -> list[Zusammenfuehrung]:
 def _verschmelzen(conn: sqlite3.Connection, von: str, ziel: str, titel_neu: str = "") -> None:
     """Künstler `von` geht in `ziel` auf: Titel, Alben, Bild und Schreibweisen wandern, gleiche Titel werden eins (wie bei
     der Übernahme). `titel_neu` ersetzt Platzhaltertitel ("Unknown"), deren Name im Künstlernamen stand."""
+    if von == ziel:
+        raise MusikFehler("Ein Künstler kann nicht in sich selbst aufgehen", 422)
     for t in conn.execute("SELECT id, titel, dauer_s FROM musik_titel WHERE kuenstler_id = ?", (von,)).fetchall():
         conn.execute("UPDATE musik_titel SET kuenstler_id = ? WHERE id = ?", (ziel, t["id"]))
         if titel_neu and deutung.platzhalter(t["titel"]):

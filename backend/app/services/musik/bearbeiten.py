@@ -28,7 +28,7 @@ from ...ablage import ablage, orte
 from ...database import db_session
 from . import bestand, dateiname, netzbilder, tags
 from .bestand import DAUER_SPIEL_S, MusikFehler
-from .schluessel import kuenstler_zerlegen, schluessel, titel_zerlegen, titelschluessel
+from .schluessel import kein_kuenstler, kuenstler_zerlegen, schluessel, titel_zerlegen, titelschluessel
 from .uebernahme import SAMPLER
 
 log = logging.getLogger(__name__)
@@ -264,7 +264,7 @@ def _gleicher_titel(conn: sqlite3.Connection, titel_id: str, kuenstler_id: str, 
 def _album_fuer(conn: sqlite3.Connection, a: TitelAngaben, kuenstler_id: str, schreibweise: str) -> str:
     """Das Album der Angaben (wie bei der Übernahme): Sampler ohne Künstler, sonst beim Albumkünstler."""
     albumname = a.albumkuenstler.strip() or a.kuenstler
-    if schluessel(albumname) in SAMPLER:
+    if schluessel(albumname) in SAMPLER or kein_kuenstler(albumname):
         return bestand.album_fuer(conn, a.album, None, "", a.jahr)
     if schluessel(albumname) == schluessel(a.kuenstler):
         return bestand.album_fuer(conn, a.album, kuenstler_id, schreibweise, a.jahr)
