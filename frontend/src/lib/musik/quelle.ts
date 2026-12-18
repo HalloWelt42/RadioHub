@@ -47,7 +47,7 @@ export interface Liste { id: string; name: string; titelzahl: number; magisch?: 
 export interface ListeMitTiteln extends Liste { titel_liste: Titel[] }
 export interface OffeneZuordnung { text: string; kuenstler_id: string; titelzahl: number; beispiel: string; vorschlag_id: string | null; vorschlag: string | null }
 /** Künstler, der eigentlich ein anderer mit Gästen ist ("50 Cent, Akon"); ziel_id leer: der Hauptkünstler entsteht erst */
-export interface Zusammenfuehrung { kuenstler_id: string; name: string; ziel: string; ziel_id: string | null; gaeste: string; titelzahl: number; titel: string }
+export interface Zusammenfuehrung { kuenstler_id: string; name: string; ziel: string; ziel_id: string | null; titelzahl: number; titel: string; grund: string }
 export interface Doppel { titel: Titel; fassungen: Fassung[] }
 /** Bild aus dem Netz zur Wahl; `passt`: Künstler (und Album) stimmen überein. `vorschau` geht über die eigene App */
 export interface Netzbild { quelle: string; titel: string; bild: string; passt: boolean; vorschau: string }
@@ -89,8 +89,9 @@ const P = "/api/musik";
 
 export const musikquelle = {
   stand: (): Promise<Stand> => api.fetch(`${P}/stand`),
-  kuenstler: (suche = "", grenze = 500, ordnung: Ordnung = "name"): Promise<Kuenstler[]> =>
-    api.fetch(`${P}/kuenstler?${q({ suche, grenze, ordnung })}`),
+  kuenstler: (suche = "", grenze = 500, ordnung: Ordnung = "name", ab = 0, saat = 0): Promise<Kuenstler[]> =>
+    api.fetch(`${P}/kuenstler?${q({ suche, grenze, ordnung, ab, saat })}`),
+  kuenstlerZahl: (suche = ""): Promise<number> => api.fetch(`${P}/kuenstler-zahl?${q({ suche })}`).then((a: { zahl: number }) => a.zahl),
   kuenstlerSeite: (id: string, folge: Folge = "gehoert"): Promise<KuenstlerSeite> => api.fetch(`${P}/kuenstler/${encodeURIComponent(id)}?${q({ folge })}`),
   aehnliches: (titelId: string | null, kuenstlerId: string | null, methode: AehnlichMethode): Promise<Aehnliches> =>
     api.fetch(`${P}/aehnliches?${q({ ...(titelId ? { titel_id: titelId } : { kuenstler_id: kuenstlerId ?? "" }), methode })}`),
@@ -103,7 +104,9 @@ export const musikquelle = {
   liedtextGehoert: (id: string): Promise<Hoerstand> => api.fetch(`${P}/titel/${encodeURIComponent(id)}/liedtext/gehoert`),
   liedtext: (id: string, neu = false): Promise<Liedtext> => api.fetch(`${P}/titel/${encodeURIComponent(id)}/liedtext${neu ? "?neu=true" : ""}`),
   folgeSetzen: (id: string, titelIds: string[]) => api.fetch(`${P}/kuenstler/${encodeURIComponent(id)}/folge`, json("PUT", { titel_ids: titelIds })),
-  alben: (suche = "", grenze = 500, ordnung: Ordnung = "name"): Promise<Album[]> => api.fetch(`${P}/alben?${q({ suche, grenze, ordnung })}`),
+  alben: (suche = "", grenze = 500, ordnung: Ordnung = "name", ab = 0, saat = 0): Promise<Album[]> =>
+    api.fetch(`${P}/alben?${q({ suche, grenze, ordnung, ab, saat })}`),
+  albenZahl: (suche = ""): Promise<number> => api.fetch(`${P}/alben-zahl?${q({ suche })}`).then((a: { zahl: number }) => a.zahl),
   album: (id: string): Promise<AlbumMitTiteln> => api.fetch(`${P}/alben/${encodeURIComponent(id)}`),
   titel: (suche = "", grenze = 200, kuenstler?: string): Promise<Titel[]> => api.fetch(`${P}/titel?${q({ suche, grenze, ...(kuenstler ? { kuenstler } : {}) })}`),
   fassungen: (titelId: string): Promise<Fassung[]> => api.fetch(`${P}/titel/${encodeURIComponent(titelId)}/fassungen`),

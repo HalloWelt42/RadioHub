@@ -336,8 +336,9 @@ def test_liedtext_aus_den_angaben_der_datei():
 
 
 def test_zusaetze_beim_uebernehmen(client, tmp_path):
-    """feat. wandert in die Gäste, Remastered und Radio Edit sind Fassungen desselben Titels (auch kürzer)."""
-    a = _hoch(client, _ton(tmp_path / "a.mp3", kuenstler="Eminem feat. Rihanna", titel="Love the Way You Lie", sekunden=6))
+    """feat. im Titel wandert in die Gäste, im Künstlernamen fällt es weg (Nutzer 18.12.2026: "es gibt keine Gäste in
+    Künstlernamen"); Remastered und Radio Edit sind Fassungen desselben Titels (auch kürzer)."""
+    a = _hoch(client, _ton(tmp_path / "a.mp3", kuenstler="Eminem feat. Dr. Dre", titel="Love the Way You Lie (feat. Rihanna)", sekunden=6))
     b = _hoch(client, _ton(tmp_path / "b.mp3", kuenstler="Eminem", titel="Love the Way You Lie (Radio Edit)", sekunden=3, frequenz=500))
     assert b["art"] == "fassung" and b["titel_id"] == a["titel_id"] and "(Radio Edit)" in b["pfad"]
     t = client.get("/api/musik/titel", params={"suche": "Love"}).json()
@@ -359,18 +360,18 @@ def test_bestand_pruefen_schlaegt_vor_und_aendert_erst_beim_annehmen(client, tmp
         bestand.titel_fuer(conn, uid, usch, "Alison Wonderland \u2013 Run (Official Video) (192 kbit_s)", 100)
         hid, hsch = bestand.kuenstler_fuer(conn, "Louie &amp; Marc")
         bestand.titel_fuer(conn, hid, hsch, "Ride", 100)
-    assert pruefung.bestand_pruefen() == 6          # Künstler, Titel, Gast; Künstler und Titel des Unbekannten; &amp;
+    assert pruefung.bestand_pruefen() == 5          # Künstler, Titel; Künstler und Titel des Unbekannten; &amp; (kein Gast)
     assert pruefung.bestand_pruefen() == 0          # nichts doppelt
     with db_session() as conn:                     # noch nichts geändert
         assert conn.execute("SELECT COUNT(*) FROM musik_titel").fetchone()[0] == 4
     gruppen = client.get("/api/musik/vorschlaege").json()
     ids = [x["id"] for g in gruppen for x in g["aenderungen"]]
-    assert {x["neu"] for g in gruppen for x in g["aenderungen"]} == {"Nena", "Leuchtturm", "Udo", "Alison Wonderland", "Run", "Louie & Marc"}
+    assert {x["neu"] for g in gruppen for x in g["aenderungen"]} == {"Nena", "Leuchtturm", "Alison Wonderland", "Run", "Louie & Marc"}
     assert client.post("/api/musik/vorschlaege/annehmen", json={"ids": ids}).status_code == 200
     with db_session() as conn:
         zeilen = conn.execute("SELECT t.id, t.titel, t.gaeste, t.gespielt, k.name FROM musik_titel t JOIN musik_kuenstler k ON k.id = t.kuenstler_id ORDER BY k.name").fetchall()
         assert [(z["titel"], z["name"]) for z in zeilen] == [("Run", "Alison Wonderland"), ("Ride", "Louie & Marc"), ("Leuchtturm", "Nena")]
-        assert zeilen[2]["id"] == a["titel_id"] and zeilen[2]["gespielt"] == 3 and zeilen[2]["gaeste"] == "Udo"
+        assert zeilen[2]["id"] == a["titel_id"] and zeilen[2]["gespielt"] == 3 and zeilen[2]["gaeste"] == ""
         assert conn.execute("SELECT zusatz FROM musik_fassung WHERE id = 'f2'").fetchone()[0] == "Remastered 2009"
         assert sorted(z[0] for z in conn.execute("SELECT name FROM musik_kuenstler")) == ["Alison Wonderland", "Louie & Marc", "Nena"]
     assert vorschlaege.offen() == 0
@@ -610,73 +611,64 @@ def test_musikdienst_suche_passende_laenge_und_album(client, monkeypatch):
     assert bearbeiten.DIENST_SPIEL_S >= 1
 
 
-def test_kuenstler_mit_gaesten_zusammenfuehren(client, tmp_path):
-    """RAD-182 (18.12.2026): "50 Cent, Akon" ist 50 Cent mit Gast Akon; "Argy, X" zweimal vorn reicht auch ohne Argy allein."""
-    from app.database import db_session
-    _hoch(client, _ton(tmp_path / "a.mp3", kuenstler="50 Cent", titel="In da Club"))
-    # Altbestand wie vor der Regel: eigene Künstler mit Gästen im Namen
-    with db_session() as conn:
-        from app.services.musik import bestand
-        for name, titel in (("50 Cent, Akon", "I'll Still Kill"), ("Argy, Mama", "Aria"), ("Argy, TMB", "Pantera"), ("Simon & Garfunkel", "Boxer")):
-            kid, sch = bestand.kuenstler_fuer(conn, name)
-            bestand.titel_fuer(conn, kid, sch, titel, 200)
-    vorschau = {z["name"]: (z["ziel"], z["ziel_id"] is not None, z["gaeste"]) for z in client.get("/api/musik/zusammenfuehrungen").json()}
-    assert vorschau == {"50 Cent, Akon": ("50 Cent", True, "Akon"), "Argy, Mama": ("Argy", False, "Mama"), "Argy, TMB": ("Argy", False, "TMB")}
-    ids = [z["kuenstler_id"] for z in client.get("/api/musik/zusammenfuehrungen").json()]
-    assert client.post("/api/musik/zusammenfuehrungen", json={"kuenstler_ids": ids}).json()["zahl"] == 3
-    namen = sorted(k["name"] for k in client.get("/api/musik/kuenstler").json())
-    assert namen == ["50 Cent", "Argy", "Simon & Garfunkel"]
-    titel = {t["titel"]: t["gaeste"] for t in client.get("/api/musik/titel").json()}
-    assert titel["I'll Still Kill"] == "Akon" and titel["Aria"] == "Mama"
-    assert client.get("/api/musik/zusammenfuehrungen").json() == []
-    # neue Übernahmen folgen derselben Regel
-    neu = _hoch(client, _ton(tmp_path / "b.mp3", kuenstler="50 Cent, Snoop Dogg", titel="P.I.M.P.", frequenz=500))
-    t = next(x for x in client.get("/api/musik/titel").json() if x["id"] == neu["titel_id"])
-    assert (t["kuenstler"], t["gaeste"]) == ("50 Cent", "Snoop Dogg")
-
-
-def test_titel_im_kuenstler_und_hauptkuenstler_vom_album(client, tmp_path):
-    """RAD-182 (18.12.2026: "macht aus einem künstler duzende", "titel und künstler vermischt"): Kanalzusatz und Rest hinter
-    einem bekannten Künstler werden zusammengeführt; neue Übernahmen nehmen den Hauptkünstler auch aus der Albumangabe."""
+def test_kuenstlernamen_in_schichten_deuten(client, tmp_path):
+    """RAD-182 (18.12.2026: "macht aus einem künstler duzende", "mehrschichtig und ausschlüsse, bekannte künstler ist gutes
+    matching", "es gibt keine Gäste in Künstlernamen", "100% sichere nicht einbeziehen"): jede Schicht mit einem Fall aus
+    dem Bestand; der Rest des Namens fällt weg, vom Archiv Bestätigtes und echte Namen bleiben."""
     from app.database import db_session
     from app.services.musik import bestand
-    _hoch(client, _ton(tmp_path / "a.mp3", kuenstler="Nik Kershaw", titel="Wouldn't It Be Good"))
+
+    def eintragen(conn, name: str, titel: str, album: str = "") -> str:
+        kid, sch = bestand.kuenstler_fuer(conn, name)
+        tid, _ = bestand.titel_fuer(conn, kid, sch, titel, 200)
+        if album:
+            bestand.platz_setzen(conn, bestand.album_fuer(conn, album, kid, sch, None), tid, 1, 1)
+        return kid
+
     with db_session() as conn:
-        for name, titel in (("Nik Kershaw - I Won't", "Let The Sun Go Down On Me"), ("Butch U - Topic", "Get Low"),
-                            ("Rosenstein - Wagener", "Clouds")):
-            kid, sch = bestand.kuenstler_fuer(conn, name)
-            bestand.titel_fuer(conn, kid, sch, titel, 200)
-    vorschau = {z["name"]: (z["ziel"], z["ziel_id"] is not None, z["gaeste"]) for z in client.get("/api/musik/zusammenfuehrungen").json()}
-    assert vorschau == {"Nik Kershaw - I Won't": ("Nik Kershaw", True, ""), "Butch U - Topic": ("Butch U", False, "")}
+        # Anker: bekannte Künstler mit eigenem Album
+        for name, titel, album in (("50 Cent", "In da Club", "Get Rich"), ("Robert Miles", "Children", "Dreamland"),
+                                   ("Nik Kershaw", "Wouldn't It Be Good", "Human Racing"), ("Eminem", "Not Afraid", "Recovery"),
+                                   ("Lady Gaga", "Just Dance", "The Fame"), ("Ich und Ich", "Stark", "Vom selben Stern")):
+            eintragen(conn, name, titel, album)
+        # vom Archiv bestätigt: bleibt, obwohl Robert Miles darin steckt
+        kid = eintragen(conn, "Robert Miles, Trilok Gurtu", "Golden Rust", "Miles Gurtu")
+        conn.execute("INSERT INTO musik_abgleich (album_id, gefunden) SELECT id, 1 FROM musik_album WHERE kuenstler_id = ?", (kid,))
+        # Altbestand vor den Regeln
+        for name, titel in (("50 Cent, Akon", "I'll Still Kill"), ("Argy, Mama", "Aria"), ("Argy, TMB", "Pantera"),
+                            ("Simon & Garfunkel", "Boxer"), ("Fedez, Robert Miles", "Bimbi per strada (Children)"),
+                            ("Eminem Whoo Kid", "Mixtape Intro"), ("Nik Kershaw Band", "Dancing Girls"),
+                            ("Nik Kershaw - I Won't", "Let The Sun Go Down On Me"), ("Rosenstein - Wagener", "Clouds"),
+                            ("Butch U - Topic", "Get Low"), ("LadyGagaVEVO", "Poker Face"),
+                            ("Nik Kershaw (feat. Elton John)", "Old Friends"), ("Nik Kershaw The Riddle (get tune.net)", "Unknown"),
+                            ("Du erinnerst mich an Liebe Ich und Ich", "Du erinnerst mich an Liebe")):
+            eintragen(conn, name, titel)
+    vorschau = {z["name"]: (z["ziel"], z["grund"]) for z in client.get("/api/musik/zusammenfuehrungen").json()}
+    assert vorschau == {
+        "50 Cent, Akon": ("50 Cent", "anker"), "Argy, Mama": ("Argy", "haeufig"), "Argy, TMB": ("Argy", "haeufig"),
+        "Fedez, Robert Miles": ("Robert Miles", "anker"), "Eminem Whoo Kid": ("Eminem", "fremd"),
+        "Nik Kershaw - I Won't": ("Nik Kershaw", "anker"), "Butch U - Topic": ("Butch U", "kanal"),
+        "LadyGagaVEVO": ("Lady Gaga", "kanal"), "Nik Kershaw (feat. Elton John)": ("Nik Kershaw", "klammer"),
+        "Nik Kershaw The Riddle (get tune.net)": ("Nik Kershaw", "platzhalter"),
+        "Du erinnerst mich an Liebe Ich und Ich": ("Ich und Ich", "titel_vorn")}
     ids = [z["kuenstler_id"] for z in client.get("/api/musik/zusammenfuehrungen").json()]
-    assert client.post("/api/musik/zusammenfuehrungen", json={"kuenstler_ids": ids}).json()["zahl"] == 2
+    assert client.post("/api/musik/zusammenfuehrungen", json={"kuenstler_ids": ids}).json()["zahl"] == 11
+    assert client.get("/api/musik/zusammenfuehrungen").json() == []
     namen = sorted(k["name"] for k in client.get("/api/musik/kuenstler").json())
-    assert namen == ["Butch U", "Nik Kershaw", "Rosenstein - Wagener"]
-    # Hauptkünstler noch unbekannt, aber die Albumangabe nennt ihn
-    neu = _hoch(client, _ton(tmp_path / "b.mp3", kuenstler="Secret Garden, Cathrine Iversen", titel="Sigma", album="Winter Poem",
-                             nummer=1, albumkuenstler="Secret Garden", frequenz=500))
-    t = next(x for x in client.get("/api/musik/titel").json() if x["id"] == neu["titel_id"])
-    assert (t["kuenstler"], t["gaeste"]) == ("Secret Garden", "Cathrine Iversen")
-    # Kanalzusatz zusammengeschrieben, Gäste in Klammern, Titel hinter dem Namen (Nutzer: "abweichender teil ... vermutlich
-    # der titel")
-    with db_session() as conn:
-        for name, titel in (("NikKershawVEVO", "The Riddle"), ("Nik Kershaw (feat. Elton John)", "Old Friends"),
-                            ("Nik Kershaw Wouldn't It Be Good (get tune.net)", "Wouldn't It Be Good"), ("Nik Kershaw Band", "Dancing Girls"),
-                            ("Nik Kershaw The Riddle (get tune.net)", "Unknown"), ("Nik Kershaw; Elton John", "Old Friends Live")):
-            kid, sch = bestand.kuenstler_fuer(conn, name)
-            bestand.titel_fuer(conn, kid, sch, titel, 200)
-    vorschau = {z["name"]: (z["ziel"], z["gaeste"]) for z in client.get("/api/musik/zusammenfuehrungen").json()}
-    assert vorschau == {"NikKershawVEVO": ("Nik Kershaw", ""), "Nik Kershaw (feat. Elton John)": ("Nik Kershaw", "Elton John"),
-                        "Nik Kershaw Wouldn't It Be Good (get tune.net)": ("Nik Kershaw", ""),
-                        "Nik Kershaw The Riddle (get tune.net)": ("Nik Kershaw", ""), "Nik Kershaw; Elton John": ("Nik Kershaw", "Elton John")}
-    ids = [z["kuenstler_id"] for z in client.get("/api/musik/zusammenfuehrungen").json()]
-    assert client.post("/api/musik/zusammenfuehrungen", json={"kuenstler_ids": ids}).json()["zahl"] == 5
-    titel = {t["titel"]: (t["kuenstler"], t["gaeste"]) for t in client.get("/api/musik/titel").json()}
-    assert titel["The Riddle"] == ("Nik Kershaw", "") and "Unknown" not in titel
-    # ein bekannter Künstler mit Rest hinter dem Strich wird bei der Übernahme gleich er selbst
-    neu = _hoch(client, _ton(tmp_path / "c.mp3", kuenstler="Nik Kershaw - The Riddle", titel="Wide Boy", frequenz=600))
-    t = next(x for x in client.get("/api/musik/titel").json() if x["id"] == neu["titel_id"])
-    assert t["kuenstler"] == "Nik Kershaw"
+    assert namen == ["50 Cent", "Argy", "Butch U", "Eminem", "Ich und Ich", "Lady Gaga", "Nik Kershaw", "Nik Kershaw Band",
+                     "Robert Miles", "Robert Miles, Trilok Gurtu", "Rosenstein - Wagener", "Simon & Garfunkel"]
+    titel = {t["titel"]: (t["kuenstler"], t["gaeste"]) for t in client.get("/api/musik/titel", params={"grenze": 100}).json()}
+    assert titel["The Riddle"] == ("Nik Kershaw", "") and "Unknown" not in titel        # der Titel stand im Namen
+    assert titel["Bimbi per strada (Children)"] == ("Robert Miles", "")                 # der Rest wird kein Gast
+    # neue Übernahmen folgen denselben Schichten
+    for datei, kuenstler, ttl, albumkuenstler, album, erwartet in (
+            ("b.mp3", "50 Cent, Snoop Dogg", "P.I.M.P.", "", "", "50 Cent"),
+            ("c.mp3", "Secret Garden, Cathrine Iversen", "Sigma", "Secret Garden", "Winter Poem", "Secret Garden"),
+            ("d.mp3", "Nik Kershaw - The Riddle", "Wide Boy", "", "", "Nik Kershaw")):
+        neu = _hoch(client, _ton(tmp_path / datei, kuenstler=kuenstler, titel=ttl, album=album, nummer=1 if album else 0,
+                                 albumkuenstler=albumkuenstler, frequenz=300 + len(datei) * 50 + ord(datei[0])))
+        t = next(x for x in client.get("/api/musik/titel", params={"grenze": 100}).json() if x["id"] == neu["titel_id"])
+        assert (t["kuenstler"], t["gaeste"]) == (erwartet, "")
 
 
 def test_falscher_liedtext_waehlen_bearbeiten_verwerfen(client, tmp_path, monkeypatch):
@@ -915,3 +907,47 @@ def test_export_album_als_mp3_mit_wiedergabeliste_und_titel_im_original(client, 
 def test_export_dateiname_ohne_pfadzeichen():
     assert export.dateiname('AC/DC: "Back" in Black?.') == "AC_DC_ _Back_ in Black_"
     assert export.dateiname("...") == "Musik"
+
+
+def test_sammelalbum_fuer_kuenstler_ohne_album(client, tmp_path):
+    """RAD-182 (18.12.2026: "künstler die garkein album haben kommen zudem in eine sammelalbum mixed"): ein gemeinsames
+    Sammelalbum; bekommt der Künstler ein Album, verlässt er es; Scheinalben "_Einzeltitel" lösen sich auf."""
+    from app.database import db_session
+    from app.services.musik import bestand
+    _hoch(client, _ton(tmp_path / "a.mp3", kuenstler="Rockwell", titel="Somebody's Watching Me"))
+    _hoch(client, _ton(tmp_path / "b.mp3", kuenstler="Indila", titel="Tourner dans le vide", album="Mini World"))
+    alben = {a["titel"]: a for a in client.get("/api/musik/alben").json()}
+    assert alben["Mixed"]["sammel"] and alben["Mixed"]["kuenstler"] is None and alben["Mixed"]["titelzahl"] == 1
+    # ein Scheinalbum aus der Zeit vor der Regel löst sich auf, sein Titel landet im Sammelalbum
+    with db_session() as conn:
+        kid, sch = bestand.kuenstler_fuer(conn, "Genesis")
+        tid, _ = bestand.titel_fuer(conn, kid, sch, "Mama", 300)
+        bestand.platz_setzen(conn, bestand.album_fuer(conn, "_Einzeltitel", kid, sch, None), tid, 1, 1)
+        assert bestand.scheinalben_aufloesen(conn) == 1
+    alben = {a["titel"]: a for a in client.get("/api/musik/alben").json()}
+    assert "_Einzeltitel" not in alben and alben["Mixed"]["titelzahl"] == 2
+    # bekommt Rockwell ein Album, verlässt er das Sammelalbum
+    _hoch(client, _ton(tmp_path / "c.mp3", kuenstler="Rockwell", titel="Obscene Phone Caller", album="Captured"))
+    alben = {a["titel"]: a for a in client.get("/api/musik/alben").json()}
+    assert alben["Mixed"]["titelzahl"] == 1
+
+
+def test_leiste_seitenweise_mit_zahl_und_albumsuche(client, tmp_path):
+    """RAD-182 (18.12.2026: "woher kommt diese zahl", "dynamisch nachladen", "suchbegriff findet album nicht"): Seiten
+    setzen sich lückenlos fort, auch gemischt; die Zahl zählt alles; die Künstlersuche findet über den Albumnamen."""
+    from app.database import db_session
+    from app.services.musik import bestand
+    with db_session() as conn:
+        for i in range(25):
+            kid, sch = bestand.kuenstler_fuer(conn, f"Künstler {i:02d}")
+            tid, _ = bestand.titel_fuer(conn, kid, sch, f"Titel {i}", 200)
+            bestand.platz_setzen(conn, bestand.album_fuer(conn, "Minor Earth, Major Sky" if i == 7 else f"Album {i}", kid, sch, None), tid, 1, 1)
+    for ordnung in ("name", "zufall"):
+        seiten = [client.get("/api/musik/kuenstler", params={"grenze": 10, "ab": ab, "ordnung": ordnung, "saat": 42}).json()
+                  for ab in (0, 10, 20)]
+        ids = [k["id"] for s in seiten for k in s]
+        assert len(ids) == 25 and len(set(ids)) == 25
+    assert client.get("/api/musik/kuenstler-zahl").json() == {"zahl": 25}
+    assert [k["name"] for k in client.get("/api/musik/kuenstler", params={"suche": "minor"}).json()] == ["Künstler 07"]
+    assert client.get("/api/musik/kuenstler-zahl", params={"suche": "minor"}).json() == {"zahl": 1}
+    assert client.get("/api/musik/alben-zahl", params={"suche": "minor"}).json() == {"zahl": 1}

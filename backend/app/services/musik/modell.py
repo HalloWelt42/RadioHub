@@ -86,6 +86,7 @@ class Album(BaseModel):
     jahr: Optional[int]
     titelzahl: int
     bild: bool = False
+    sammel: bool = Field(False, description="Sammelalbum für Titel von Künstlern ohne eigenes Album")
 
 
 class AlbumMitTiteln(Album):
@@ -159,14 +160,15 @@ class ListeMitTiteln(Liste):
 
 
 class Zusammenfuehrung(BaseModel):
-    """Ein Künstler, der eigentlich ein anderer mit Gästen ist ("50 Cent, Akon" = 50 Cent mit Gast Akon)."""
+    """Ein Künstler, dessen Name fremden Inhalt trägt ("Fedez, Robert Miles", "Eminem Whoo Kid", "Indila - Topic")."""
     kuenstler_id: str
     name: str
     ziel: str = Field(description="der Hauptkünstler, zu dem die Titel gehen")
     ziel_id: Optional[str] = Field(None, description="schon vorhanden; leer: entsteht beim Zusammenführen")
-    gaeste: str
     titelzahl: int
     titel: str = Field("", description="stand der Titel im Künstlernamen (Titel nur \"Unknown\"), wird er dieser")
+    grund: str = Field("anker", description="Schicht der Deutung (deutung.Grund): kanal, werbung, klammer, album, anker, haeufig, "
+                                            "titel_hinten, titel_vorn, platzhalter, fremd")
 
 
 class OffeneZuordnung(BaseModel):

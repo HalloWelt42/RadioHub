@@ -73,10 +73,10 @@ def deuten(probe: dict, dateiname: str = "", ordner: tuple[str, ...] = ()) -> An
     kuenstler = ohne_kanalzusatz(kuenstler)
     nummer = _zahl(tags.get("track")) or nummer_vorn or nummer_datei
     titel = _ohne_nummer(titel, nummer)
-    # Zusätze (RAD-182): Gäste aus Titel und Künstler, Art der Fassung aus dem Titel
-    titel, zusatz, gaeste_titel = titel_zerlegen(titel)
-    kuenstler, gaeste_kuenstler = kuenstler_zerlegen(kuenstler)
-    gaeste = ", ".join(g for g in (gaeste_kuenstler, gaeste_titel) if g)
+    # Zusätze (RAD-182): Gäste nur aus dem Titelfeld, Art der Fassung aus dem Titel; "feat. X" im Künstlerfeld fällt weg
+    # (Nutzer 18.12.2026: "es gibt keine Gäste in Künstlernamen")
+    titel, zusatz, gaeste = titel_zerlegen(titel)
+    kuenstler = kuenstler_zerlegen(kuenstler)[0]
     jahr = _zahl(tags.get("date") or tags.get("year")) or None
     return Angaben(kuenstler=kuenstler, albumkuenstler=ohne_kanalzusatz(ohne_spurnummer(tags.get("album_artist") or tags.get("albumartist") or "")[0]),
                    album=tags.get("album", "").strip(), titel=titel, gaeste=gaeste, zusatz=zusatz, nummer=nummer,

@@ -82,9 +82,9 @@
   {#each zeilen.zeilen as x (x.id)}
     <TitelZeile titel={x} spalten={SPALTEN} nr={x.nummer || ""} onspielen={() => spielen(titel, x)}>
       {#snippet unterzeile()}{x.kuenstler_id !== album!.kuenstler_id ? x.kuenstler : ""}{x.kuenstler_id !== album!.kuenstler_id && x.gaeste ? " " : ""}{x.gaeste ? t("musik.mitGaesten", { namen: x.gaeste }) : ""}{/snippet}
-      {#snippet zusatz()}{#if x.auch_in.length}<i class="fa-solid fa-link"></i>{#each x.auch_in as b, n (b.id)}{#if n} · {/if}<button
-          type="button" class="mu-auch-link" draggable="false" title={b.titel}
-          onclick={(e) => { e.stopPropagation(); actions.navigateTo(`/musik/album/${b.id}`); }}>{b.titel}</button>{/each}{/if}{/snippet}
+      {#snippet zusatz()}{#if x.auch_in.length}<i class="fa-solid fa-link"></i>{#each x.auch_in as b, n (b.id)}{#if n} · {/if}<a
+          class="mu-auch-link" href="/musik/album/{b.id}" draggable="false" title={b.titel}
+          onclick={(e) => { e.preventDefault(); e.stopPropagation(); actions.navigateTo(`/musik/album/${b.id}`); }}>{b.titel}</a>{/each}{/if}{/snippet}
     </TitelZeile>
   {/each}
   </div>

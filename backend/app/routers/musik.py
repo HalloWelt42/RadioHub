@@ -45,10 +45,20 @@ def stand() -> Stand:
     return bestand.stand()
 
 
+class Anzahl(BaseModel):
+    zahl: int
+
+
 @router.get("/kuenstler")
 def kuenstler(suche: str = Query("", max_length=200), grenze: int = Query(200, ge=1, le=1000),
-              ab: int = Query(0, ge=0), ordnung: bestand.Ordnung = "name") -> list[Kuenstler]:
-    return bestand.kuenstler_liste(suche, grenze, ab, ordnung)
+              ab: int = Query(0, ge=0), ordnung: bestand.Ordnung = "name",
+              saat: int = Query(0, ge=0, le=2**31, description="Startwert der Zufallsordnung")) -> list[Kuenstler]:
+    return bestand.kuenstler_liste(suche, grenze, ab, ordnung, saat)
+
+
+@router.get("/kuenstler-zahl")
+def kuenstler_zahl(suche: str = Query("", max_length=200)) -> Anzahl:
+    return Anzahl(zahl=bestand.kuenstler_zahl(suche))
 
 
 class Titelauswahl(BaseModel):
@@ -108,8 +118,13 @@ async def album_bild_setzen(album_id: str, request: Request, nur_wenn_leer: bool
 
 @router.get("/alben")
 def alben(suche: str = Query("", max_length=200), grenze: int = Query(200, ge=1, le=1000), ab: int = Query(0, ge=0),
-          ordnung: bestand.Ordnung = "name") -> list[Album]:
-    return bestand.alben(suche, grenze, ab, ordnung)
+          ordnung: bestand.Ordnung = "name", saat: int = Query(0, ge=0, le=2**31)) -> list[Album]:
+    return bestand.alben(suche, grenze, ab, ordnung, saat)
+
+
+@router.get("/alben-zahl")
+def alben_zahl(suche: str = Query("", max_length=200)) -> Anzahl:
+    return Anzahl(zahl=bestand.alben_zahl(suche))
 
 
 @router.get("/titel")

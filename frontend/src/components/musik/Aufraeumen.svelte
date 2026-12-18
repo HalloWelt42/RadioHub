@@ -148,7 +148,7 @@
       {#each gaeste.slice(0, gaesteSicht) as z (z.kuenstler_id)}
         <div class="mu-vorschlag mu-gast">
           <span class="ort" title={z.name}>{z.name}</span>
-          <span class="wechsel"><i class="fa-solid fa-arrow-right"></i> <b>{z.ziel}</b>{#if !z.ziel_id} <i class="fa-solid fa-plus" title={t("musik.kuenstlerEntsteht")}></i>{/if} · {z.gaeste}</span>
+          <span class="wechsel"><i class="fa-solid fa-arrow-right"></i> <b>{z.ziel}</b>{#if !z.ziel_id} <i class="fa-solid fa-plus" title={t("musik.kuenstlerEntsteht")}></i>{/if}</span>
           <span class="mess">{t("musik.titelZahl", { n: z.titelzahl })}</span>
           <span class="mu-akt"><RundTaste symbol="check" text={t("musik.zusammenfuehren")} onclick={() => zusammenfuehren([z.kuenstler_id])} /></span>
         </div>

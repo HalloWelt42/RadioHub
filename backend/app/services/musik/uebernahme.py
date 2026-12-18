@@ -64,9 +64,9 @@ async def eingebettetes_cover(datei: Path) -> tuple[bytes, str] | None:
 def _eintragen(a: Angaben, kuenstler: str, pfad: str, summe: str, groesse: int) -> tuple[str, str, bool, str | None]:
     aid = None
     with db_session() as conn:
-        # "50 Cent, Akon": der bekannte Künstler mit Gästen, kein eigener Künstler (bestand.hauptkuenstler)
-        kuenstler, gast = bestand.hauptkuenstler(conn, kuenstler, a.albumkuenstler, a.titel)
-        gaeste = ", ".join(g for g in (gast, a.gaeste) if g)
+        # "Fedez, Robert Miles": der bekannte Künstler, der Rest des Namens fällt weg (bestand.hauptkuenstler)
+        kuenstler = bestand.hauptkuenstler(conn, kuenstler, a.albumkuenstler, a.titel)
+        gaeste = a.gaeste
         kid, sch = bestand.kuenstler_fuer(conn, kuenstler)
         tid, neu = bestand.titel_fuer(conn, kid, sch, a.titel, a.dauer_s, a.zusatz, gaeste)
         if a.genre:
@@ -81,6 +81,7 @@ def _eintragen(a: Angaben, kuenstler: str, pfad: str, summe: str, groesse: int) 
                 akid, asch = bestand.kuenstler_fuer(conn, albumname)
                 aid = bestand.album_fuer(conn, a.album, akid, asch, a.jahr)
             bestand.platz_setzen(conn, aid, tid, a.scheibe, a.nummer)
+        bestand.sammelalbum_richten(conn, [kid])
         fid = bestand.fassung_eintragen(conn, tid, pfad, summe, groesse, a.model_dump())
     return tid, fid, neu, aid
 

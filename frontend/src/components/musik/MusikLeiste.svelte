@@ -1,6 +1,6 @@
 <script lang="ts">
   // Linke Leiste der Sammlung (RAD-182, Entwurf 01): Künstler oder Alben von A bis Z (zuletzt gehört ist eine magische Liste)
-  import { Stueckweise } from "../../lib/musik/stueckweise.svelte";
+  import { amEnde, Nachladen } from "../../lib/musik/nachladen.svelte";
   import { albumZiehen } from "../../lib/musik/ziehen";
   import { actions } from "../../lib/store.svelte.js";
   import { t } from "../../lib/i18n.svelte.js";
@@ -11,8 +11,6 @@
 
   let { gewaehlt = null, suche = "" }: { gewaehlt?: string | null; suche?: string } = $props();
   let art = $state<"kuenstler" | "alben">("kuenstler");
-  let kuenstler = $state<Kuenstler[]>([]);
-  let alben = $state<Album[]>([]);
 
   // zweite feste Zeile (Nutzer 18.12.2026): Ordnung je Art, gespeichert; der Würfel mischt bei jedem Druck neu
   const ORDNUNGEN: { id: Ordnung; symbol: string; text: string }[] = [
@@ -26,31 +24,35 @@
   const SCHLUESSEL = "radiohub_musik_ordnung_";
   const gemerkt = (a: string): Ordnung => (localStorage.getItem(SCHLUESSEL + a) as Ordnung | null) ?? "name";
   let ordnung = $state<{ kuenstler: Ordnung; alben: Ordnung }>({ kuenstler: gemerkt("kuenstler"), alben: gemerkt("alben") });
-  let wurf = $state(0);
+  // Startwert der Zufallsordnung: jeder Druck auf den Würfel mischt neu, das Nachladen setzt dieselbe Folge fort
+  const neueSaat = () => Math.floor(Math.random() * 2 ** 31);
+  let saat = $state(neueSaat());
   function ordnen(o: Ordnung) {
     ordnung[art] = o;
     localStorage.setItem(SCHLUESSEL + art, o);
-    if (o === "zufall") wurf++;
+    if (o === "zufall") saat = neueSaat();
   }
+
+  // seitenweise vom Server (Nutzer 18.12.2026: "die liste sollte eher dynamisch nachladen"); der Kopf zählt die ganze Liste
+  let suchwort = "";
+  const kuenstler = new Nachladen<Kuenstler>((ab, n) => musikquelle.kuenstler(suchwort, n, ordnung.kuenstler, ab, saat),
+                                             () => musikquelle.kuenstlerZahl(suchwort));
+  const alben = new Nachladen<Album>((ab, n) => musikquelle.alben(suchwort, n, ordnung.alben, ab, saat),
+                                     () => musikquelle.albenZahl(suchwort));
+  const liste = $derived(art === "kuenstler" ? kuenstler : alben);
 
   // nur das Tippen wartet kurz auf die nächste Taste; Ordnung, Würfel und Wechsel laden sofort (Nutzer 18.12.2026: träge)
   let letzteSuche: string | null = null;
-  let anfrage = 0;
   $effect(() => {
     void musik.fassung;
-    void wurf;
-    const s = suche, a = art, o = ordnung[art];
+    void saat;
+    const s = suche, l = liste;
+    void ordnung[art];
     const warten = letzteSuche !== null && s !== letzteSuche ? 200 : 0;
     letzteSuche = s;
-    const nr = ++anfrage;
-    const uhr = setTimeout(() => {
-      if (a === "kuenstler") void musikquelle.kuenstler(s, 1000, o).then((k) => { if (nr === anfrage) kuenstler = k; }).catch(() => {});
-      else void musikquelle.alben(s, 1000, o).then((x) => { if (nr === anfrage) alben = x; }).catch(() => {});
-    }, warten);
+    const uhr = setTimeout(() => { suchwort = s; l.neu(); }, warten);
     return () => clearTimeout(uhr);
   });
-  const kuenstlerZeilen = new Stueckweise(() => kuenstler, () => `${art}|${ordnung[art]}|${wurf}`);
-  const albenZeilen = new Stueckweise(() => alben, () => `${art}|${ordnung[art]}|${wurf}`);
 </script>
 
 <aside class="rh-filter rh-podcast-leiste" aria-label={t("musik.leiste")}>
@@ -69,19 +71,19 @@
   </div>
   <!-- Kopf außerhalb des Rollbereichs: er bleibt stehen, nur die Liste rollt (Nutzer 18.12.2026) -->
   <div class="rh-gruppe-kopf mu-leistenkopf"><h3>{t(art === "kuenstler" ? "musik.kuenstler" : "musik.alben")}</h3>
-    <span style="color:var(--text-3)">{(art === "kuenstler" ? kuenstler : alben).length}</span></div>
+    <span style="color:var(--text-3)">{liste.gesamt?.toLocaleString() ?? ""}</span></div>
   <div class="rh-filter-rollt">
     <section class="rh-gruppe mu-leistenliste">
       <div class="rh-facetten rh-abos">
         {#if art === "kuenstler"}
-          {#each kuenstlerZeilen.zeilen as k (k.id)}
+          {#each kuenstler.eintraege as k (k.id)}
             <div role="button" tabindex="0" class="rh-facette rh-abo" class:aktiv={k.id === gewaehlt} aria-pressed={k.id === gewaehlt}
                  onclick={() => actions.navigateTo(`/musik/kuenstler/${k.id}`)} onkeydown={(e) => e.key === "Enter" && actions.navigateTo(`/musik/kuenstler/${k.id}`)}>
               <span class="rh-logo-bild klein mit-bild"><KuenstlerBild kuenstler={k} /></span>
               <span class="rh-abo-name">{k.name}</span><span class="rh-abo-ende"><span class="rh-zahl">{k.titelzahl}</span></span></div>
           {/each}
         {:else}
-          {#each albenZeilen.zeilen as a (a.id)}
+          {#each alben.eintraege as a (a.id)}
             <div role="button" tabindex="0" class="rh-facette rh-abo" class:aktiv={a.id === gewaehlt} aria-pressed={a.id === gewaehlt} use:albumZiehen={a}
                  onclick={() => actions.navigateTo(`/musik/album/${a.id}`)} onkeydown={(e) => e.key === "Enter" && actions.navigateTo(`/musik/album/${a.id}`)}>
               <span class="rh-logo-bild klein mit-bild"><Cover albumId={a.id} bild={a.bild} /></span>
@@ -89,6 +91,8 @@
               <span class="rh-abo-ende"><span class="rh-zahl">{a.titelzahl}</span></span></div>
           {/each}
         {/if}
+        <!-- Ende der Liste: in Sicht lädt die nächste Seite; neu gesetzt je Seite, damit ein kurzer Rest weiterlädt -->
+        {#key liste.eintraege.length}<div aria-hidden="true" use:amEnde={() => liste.mehr()}></div>{/key}
       </div></section>
   </div>
 </aside>

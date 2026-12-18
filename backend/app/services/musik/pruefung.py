@@ -31,8 +31,7 @@ def bestand_pruefen() -> int:
                 name = aus_name or name
             else:
                 titel = dateiname.ohne_anhaengsel(titel)
-            haupt, gast = kuenstler_zerlegen(ohne_spurnummer(name)[0])
-            gaeste.append(gast)
+            haupt = kuenstler_zerlegen(ohne_spurnummer(name)[0])[0]   # Gäste nie aus dem Künstlernamen
             grund, _, gast_im_titel = titel_zerlegen(titel)
             gaeste.append(gast_im_titel)
             if haupt and haupt != t["kuenstler"]:

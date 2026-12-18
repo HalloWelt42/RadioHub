@@ -126,9 +126,8 @@ def gedeutet(titel: str, kuenstler: str) -> Vorschlag:
     rest, zusatz, gaeste_titel = titel_zerlegen(rest)
     if not zusatz and (m := _KLAMMER_HINTEN.match(rest)):
         rest, zusatz = m.group(1).strip(), m.group(2).strip()
-    name, gaeste_kuenstler = kuenstler_zerlegen(aus_name or kuenstler)
-    gaeste = ", ".join(g for g in (gaeste_kuenstler, gaeste_titel) if g)
-    return Vorschlag(titel=rest or None, zusatz=zusatz or None, kuenstler=name if aus_name else None, gaeste=gaeste or None)
+    name = kuenstler_zerlegen(aus_name or kuenstler)[0]   # Gäste nur aus dem Titel, nie aus dem Künstlernamen
+    return Vorschlag(titel=rest or None, zusatz=zusatz or None, kuenstler=name if aus_name else None, gaeste=gaeste_titel or None)
 
 
 def bearbeitung(titel_id: str, album_id: Optional[str] = None) -> Bearbeitung:
@@ -140,7 +139,8 @@ def bearbeitung(titel_id: str, album_id: Optional[str] = None) -> Bearbeitung:
         platz = conn.execute(
             """SELECT p.album_id, p.scheibe, p.nummer, a.titel, a.jahr, ak.name AS albumkuenstler FROM musik_albumplatz p
                JOIN musik_album a ON a.id = p.album_id LEFT JOIN musik_kuenstler ak ON ak.id = a.kuenstler_id
-               WHERE p.titel_id = ? ORDER BY p.album_id = ? DESC, p.album_id LIMIT 1""", (titel_id, album_id or "")).fetchone()
+               WHERE p.titel_id = ? AND a.sammel = 0 ORDER BY p.album_id = ? DESC, p.album_id LIMIT 1""",
+            (titel_id, album_id or "")).fetchone()   # das Sammelalbum ergibt sich von selbst, es ist kein Album des Titels
         f = _beste_fassung(conn, titel_id)
     albumkuenstler = (platz["albumkuenstler"] or "") if platz else ""
     jetzt = TitelAngaben(

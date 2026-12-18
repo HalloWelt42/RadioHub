@@ -482,7 +482,9 @@
 .mu-liedleer .mu-hinweis { margin: 0; }
 .mu-liedleer .mu-liedwege { justify-content: center; margin-top: 0; }
 /* "Auch in": jedes Album ein eigener Link; der Klick gehört nur ihm, nicht der Zeile (Nutzer 18.12.2026) */
-.mu-auch-link { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+/* Verweis im Text (kein Knopf): ein Knopf ist ein Block in der Zeile und verschwand bei Überlänge ganz hinter "…",
+   ein Verweis wird lesbar gekürzt und bleibt anklickbar (Nutzer 18.12.2026) */
+.mu-auch-link { color: var(--text-2); text-decoration: none; cursor: pointer; }
 .mu-auch-link:hover { color: var(--akzent); text-decoration: underline; }
 /* Liedtext abgleichen (RAD-182): oben Rückgängig, Versatz der Spur, Start hier, Mitklopfen; je Zeile Zeit mit
    Tasten und darunter der Text. Laufende Zeile und beim Mitklopfen die nächste nur über die Fläche markiert */

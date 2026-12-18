@@ -912,9 +912,15 @@ INSERT INTO musik_abspiel (id, titel_id, zeit)
     SELECT lower(hex(randomblob(16))), id, zuletzt_gespielt FROM musik_titel WHERE zuletzt_gespielt IS NOT NULL;
 """
 
+# Sammelalbum (RAD-182, Nutzer 18.12.2026: "künstler die garkein album haben kommen zudem in eine sammelalbum mixed"):
+# genau ein Album trägt die Marke; es gehört keinem Künstler und füllt sich nur nach der Regel in bestand.sammelalbum_richten
+STUFE_35 = """
+ALTER TABLE musik_album ADD COLUMN sammel INTEGER NOT NULL DEFAULT 0;
+"""
+
 STUFEN: list[str] = [STUFE_1, STUFE_2, STUFE_3, STUFE_4, STUFE_5, STUFE_6, STUFE_7, STUFE_8, STUFE_9, STUFE_10, STUFE_11, STUFE_12, STUFE_13,
                      STUFE_14, STUFE_15, STUFE_16, STUFE_17, STUFE_18, STUFE_19, STUFE_20, STUFE_21, STUFE_22, STUFE_23, STUFE_24,
-                     STUFE_25, STUFE_26, STUFE_27, STUFE_28, STUFE_29, STUFE_30, STUFE_31, STUFE_32, STUFE_33, STUFE_34]
+                     STUFE_25, STUFE_26, STUFE_27, STUFE_28, STUFE_29, STUFE_30, STUFE_31, STUFE_32, STUFE_33, STUFE_34, STUFE_35]
 
 # Spalten, die der frühere Start einem älteren Bestand per ALTER nachgetragen hat (Tabelle, Spalte, Festlegung).
 NACHTRAEGE: list[tuple[str, str, str]] = [
