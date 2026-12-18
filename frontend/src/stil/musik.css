@@ -463,3 +463,6 @@
 
 /* Zeilen außerhalb der Sicht ohne Layout und Malen (gemessen 18.12.2026: Künstlerseite 530 auf 350 ms) */
 .mu-zeile, .mu-titelzeile, .rh-musik .rh-abos > .rh-abo { content-visibility: auto; contain-intrinsic-size: auto 54px; }
+/* die Leiste leiht sich die Abo-Zeilen der Podcasts; deren 26px links sind dort der Platz für den Ziehgriff, den es hier
+   nicht gibt (Nutzer 18.12.2026: seitlicher Abstand) */
+.rh-musik .rh-abos > .rh-abo { padding-left: 8px; }
