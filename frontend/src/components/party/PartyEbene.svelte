@@ -84,12 +84,18 @@
     if (!erster) { buehne.neuerTitel(); karteZeigen(); }
   });
 
-  /* Ruhe: nach drei Sekunden ohne Bewegung verschwinden Leiste und Zeiger */
+  /* Ruhe: nach drei Sekunden ohne Bewegung verschwinden Leiste und Zeiger, auch wenn die Maus auf der Leiste ruht;
+     verlässt sie das Fenster, sofort. Jede Bewegung, jeder Klick und jede Taste holt die Leiste zurück */
+  const RUHE_MS = 3000;
   let ruheUhr: ReturnType<typeof setTimeout> | undefined;
   function wach() {
     still = false;
     clearTimeout(ruheUhr);
-    ruheUhr = setTimeout(() => { if (!ebene?.querySelector(".pa-leiste:hover")) still = true; else wach(); }, 3000);
+    ruheUhr = setTimeout(ruhen, RUHE_MS);
+  }
+  function ruhen() {
+    clearTimeout(ruheUhr);
+    still = true;
   }
 
   function beenden() {
@@ -164,11 +170,13 @@
     const vb = () => (vollbild = !!document.fullscreenElement);
     addEventListener("resize", groesse);
     document.addEventListener("fullscreenchange", vb);
+    document.documentElement.addEventListener("mouseleave", ruhen);
     return () => {
       cancelAnimationFrame(lauf);
       clearTimeout(ruheUhr); clearTimeout(karteUhr);
       removeEventListener("resize", groesse);
       document.removeEventListener("fullscreenchange", vb);
+      document.documentElement.removeEventListener("mouseleave", ruhen);
       abgriff?.frei(); abgriff = null;
     };
   });
