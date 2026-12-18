@@ -204,13 +204,13 @@
       </p>
     {/if}
     {#if sicht}
-      <div class="pa-leiste">
+      <div class="pa-leiste rh-tastenfeld">
         <section class="pa-gruppe">
           <div class="ak-tastenreihe">
             <span class="pa-schlag" title={t("party.tempoHilfe")}><span class="pa-led" bind:this={schlagLed}></span><span class="pa-bpm"><span bind:this={tempoAnzeige}>---</span><small>BPM</small></span></span>
             <ak-taster art="glas" symbol="fa-backward-step" farbe="weiss" licht="bernstein" modus="tasten"
               use:taste={{ hilfe: t("party.zurueck"), beiDruck: () => actions.navigatePrev() }}></ak-taster>
-            <ak-taster art="glas" symbol="fa-play" farbe="gruen" licht="gruen"
+            <ak-taster class="rh-t-gruen" art="glas" symbol="fa-play" farbe="gruen" licht="gruen"
               use:taste={{ an: appState.isPlaying, licht: appState.isPlaying ? "an" : "aus", symbol: appState.isPlaying ? "fa-pause" : "fa-play",
                            hilfe: t(appState.isPlaying ? "party.pause" : "party.spielen"), beiDruck: () => actions.togglePause() }}></ak-taster>
             <ak-taster art="glas" symbol="fa-forward-step" farbe="weiss" licht="bernstein" modus="tasten"
@@ -283,7 +283,8 @@
   .pa-leiste { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 18px; padding: 10px 14px; border-radius: 6px; max-width: 100%;
                background: linear-gradient(#22252c, #16181d); border: 1px solid #2c3038; box-shadow: 0 12px 30px rgba(0, 0, 0, .6); }
   .pa-gruppe { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-  .pa-schlag { display: inline-flex; align-items: center; gap: 8px; padding: 0 10px; height: 100%; min-height: 42px; border-radius: 4px; background: #0a0b0d; }
+  .pa-gruppe .ak-tastenreihe { flex-wrap: nowrap; align-items: center; gap: 8px; --ak-tastenreihe-h: var(--rh-taste); }
+  .pa-schlag { display: inline-flex; align-items: center; gap: 8px; padding: 0 10px; height: 100%; min-height: var(--rh-taste); border-radius: 4px; background: #0a0b0d; }
   .pa-led { width: 10px; height: 10px; border-radius: 50%; background: #1a1206; }
   .pa-bpm { display: inline-flex; align-items: baseline; gap: 4px; font-family: Barlow, sans-serif; font-variant-numeric: tabular-nums; color: #ff9900; font-size: 1.25rem; min-width: 5.5ch; }
   .pa-bpm small { font-size: .65rem; color: #8d6a33; }

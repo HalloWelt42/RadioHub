@@ -133,21 +133,22 @@
 .rh-transport, .rh-betrieb { flex-wrap: nowrap; align-items: center; gap: 8px; --ak-tastenreihe-h: var(--rh-taste); }
 /* Kappen nach den Marken --rh-taste-* (radio-marken.css, RAD-58): dunkel Klavierlack, hell Elfenbein; an oder aus
    ändert weder Kappe noch Symbolfarbe, gedrückt sinkt die Kappe. Die Symbolfarbe hängt an der Taste (rh-t-gruen,
-   rh-t-rot, sonst --rh-taste-symbol). */
-.rh-steuerung ak-taster[art="glas"] .ak-taster-knopf { inline-size: var(--rh-taste); block-size: var(--rh-taste); font-size: var(--gross);
+   rh-t-rot, sonst --rh-taste-symbol). Dieselben Kappen trägt jedes Tastenfeld mit der Klasse rh-tastenfeld, etwa die
+   Leiste des Partymodus (Nutzer 18.12.2026: "baue bitte die tasten wie beim player gleiches design"). */
+:is(.rh-steuerung, .rh-tastenfeld) ak-taster[art="glas"] .ak-taster-knopf { inline-size: var(--rh-taste); block-size: var(--rh-taste); font-size: var(--gross);
   border-radius: var(--rh-taste-ecke); }
-.rh-steuerung ak-taster[art="glas"] .ak-taster-knopf:not(:disabled),
-.rh-steuerung ak-taster[art="glas"][an] .ak-taster-knopf:not(:disabled) {
+:is(.rh-steuerung, .rh-tastenfeld) ak-taster[art="glas"] .ak-taster-knopf:not(:disabled),
+:is(.rh-steuerung, .rh-tastenfeld) ak-taster[art="glas"][an] .ak-taster-knopf:not(:disabled) {
   background-color: var(--rh-taste-grund); background-image: var(--rh-taste-bild); box-shadow: var(--rh-taste-schatten); color: var(--rh-taste-symbol); }
-.rh-steuerung ak-taster[art="glas"].rh-t-gruen .ak-taster-knopf:not(:disabled) { color: var(--rh-taste-symbol-gruen); }
-.rh-steuerung ak-taster[art="glas"].rh-t-rot .ak-taster-knopf:not(:disabled) { color: var(--rh-taste-symbol-rot); }
-.rh-steuerung ak-taster[art="glas"] .ak-taster-knopf:not(:disabled):active,
-.rh-steuerung ak-taster[art="glas"].gedrueckt .ak-taster-knopf:not(:disabled) { box-shadow: var(--rh-taste-gedrueckt); }
-.rh-steuerung ak-taster[art="glas"] .ak-taster-knopf:disabled { cursor: default; background-color: var(--rh-taste-gesperrt-grund); background-image: none;
+:is(.rh-steuerung, .rh-tastenfeld) ak-taster[art="glas"].rh-t-gruen .ak-taster-knopf:not(:disabled) { color: var(--rh-taste-symbol-gruen); }
+:is(.rh-steuerung, .rh-tastenfeld) ak-taster[art="glas"].rh-t-rot .ak-taster-knopf:not(:disabled) { color: var(--rh-taste-symbol-rot); }
+:is(.rh-steuerung, .rh-tastenfeld) ak-taster[art="glas"] .ak-taster-knopf:not(:disabled):active,
+:is(.rh-steuerung, .rh-tastenfeld) ak-taster[art="glas"].gedrueckt .ak-taster-knopf:not(:disabled) { box-shadow: var(--rh-taste-gedrueckt); }
+:is(.rh-steuerung, .rh-tastenfeld) ak-taster[art="glas"] .ak-taster-knopf:disabled { cursor: default; background-color: var(--rh-taste-gesperrt-grund); background-image: none;
   box-shadow: var(--rh-taste-gesperrt-schatten); color: var(--rh-taste-gesperrt-symbol); }
 /* Tastenlicht flach in voller Farbe mit leichtem Glimmen nach außen, ohne Glanz und Verlauf (Nutzer 22.11.2026) */
-.rh-steuerung ak-led[art="schlitz"] .ak-led-licht { background: color-mix(in srgb, var(--farbe) 16%, #0c0e11); box-shadow: var(--rh-tastenlicht-rahmen); }
-.rh-steuerung ak-led[art="schlitz"] .ak-led-licht::after { background: var(--farbe);
+:is(.rh-steuerung, .rh-tastenfeld) ak-led[art="schlitz"] .ak-led-licht { background: color-mix(in srgb, var(--farbe) 16%, #0c0e11); box-shadow: var(--rh-tastenlicht-rahmen); }
+:is(.rh-steuerung, .rh-tastenfeld) ak-led[art="schlitz"] .ak-led-licht::after { background: var(--farbe);
   box-shadow: 0 0 4px color-mix(in srgb, var(--farbe) 75%, transparent), 0 0 10px color-mix(in srgb, var(--farbe) 35%, transparent); }
 .rh-gespiegelt { scale: -1 1; }
 /* Drehwahl der Bitrate: kleine Kappe, breite Zelle für den Wert darunter; Rastnamen zeigt der Appkern erst ab 150 Pixeln */
