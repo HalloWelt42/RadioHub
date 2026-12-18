@@ -12,6 +12,8 @@
   import Telefon from "./components/telefon/Telefon.svelte";
   import MusikAnsicht from "./components/musik/MusikAnsicht.svelte";
   import { musikZaehlen } from "./lib/musik/spielen.svelte";
+  import { musikstandFuehren } from "./lib/musik/musikstand.svelte";
+  import { tonelement } from "./spieler/tonelement";
   import Kopf from "./schale/Kopf.svelte";
   import Meldung from "./schale/Meldung.svelte";
   import { appState, actions } from "./lib/store.svelte.js";
@@ -49,6 +51,7 @@
   messungStarten();
   einschlafenBinden();
   musikZaehlen();
+  musikstandFuehren(tonelement());
 
   // Neue Fassung erkennen; neu geladen wird nur auf Wunsch über den Hinweis (RAD-20)
   $effect(() => {

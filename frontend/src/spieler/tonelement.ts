@@ -5,6 +5,7 @@ import * as engine from "../lib/playerEngine.js";
 import { hoerstand } from "../lib/hoerstand";
 import { appState } from "../lib/store.svelte.js";
 import { stummVerbinden } from "../lib/stumm";
+import { musikFortsetzen } from "../lib/musik/musikstand.svelte";
 import { app, type AppZustand } from "./app";
 
 let element: HTMLAudioElement | null = null;
@@ -31,7 +32,9 @@ export function tonelement(): HTMLAudioElement {
 /** Einmal beim Öffnen: der zuletzt gehörte Sender steht bereit; lief er noch, spielt PRO dort weiter, wo man war (RAD-167) */
 function wiederherstellen(): void {
   const s = hoerstand();
-  if (!s || appState.isPlaying || appState.currentStation || appState.currentEpisode || appState.currentRecording) return;
+  if (appState.isPlaying || appState.currentStation || appState.currentEpisode || appState.currentRecording) return;
+  if (musikFortsetzen()) return;   // lief zuletzt Musik, spielt sie dort weiter (RAD-182)
+  if (!s) return;
   app.currentStation = s.sender as AppZustand["currentStation"];
   if (s.spielt && engine.faehigkeiten().zeitversatz) void engine.fortsetzen(s.sender, s.puffer);
 }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   // Liedtext zum laufenden Musiktitel (RAD-182, "Karaokemodus" = Liedtext mitlaufend): die aktuelle Zeile hervorgehoben
   // und in der Mitte gehalten; ein Klick auf eine Zeile springt dorthin. Ohne Zeitmarken steht der Text still da.
   // Rechner (rechte Spalte) und Telefon (Blatt) nutzen dieselbe Ansicht.
@@ -48,11 +49,24 @@
   const jetzt = $derived(text?.zeitlich ? aktuelleZeile(text.zeilen, zeit) : -1);
 
   // die aktuelle Zeile mittig halten, ohne die Seite zu rollen
+  // vor der ersten Zeile (Titelanfang, neuer Titel) steht das Feld oben (Nutzer 18.12.2026: blieb am Ende des alten Titels)
   $effect(() => {
     const i = jetzt;
-    const zeile = feld?.querySelector<HTMLElement>(`[data-zeile="${i}"]`);
-    if (!feld || !zeile) return;
+    if (!feld) return;
+    const zeile = i >= 0 ? feld.querySelector<HTMLElement>(`[data-zeile="${i}"]`) : null;
+    if (!zeile) { feld.scrollTo({ top: 0, behavior: "smooth" }); return; }
     feld.scrollTo({ top: zeile.offsetTop - feld.clientHeight / 2 + zeile.clientHeight / 2, behavior: "smooth" });
+  });
+
+  // ein neuer Text (anderer Titel, anderer Treffer) springt ohne Rollbewegung an seine Stelle: oben oder, mitten im
+  // Titel geöffnet, gleich an die laufende Zeile
+  $effect(() => {
+    void text;
+    const f = feld;
+    if (!f) return;
+    const i = untrack(() => jetzt);
+    const zeile = i >= 0 ? f.querySelector<HTMLElement>(`[data-zeile="${i}"]`) : null;
+    f.scrollTop = zeile ? zeile.offsetTop - f.clientHeight / 2 + zeile.clientHeight / 2 : 0;
   });
 
   // Falscher Liedtext (Nutzer 18.12.2026): andere Treffer wählen (mit Vorschau), von Hand bearbeiten oder entfernen.
