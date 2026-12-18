@@ -159,7 +159,7 @@
             <button type="button" class="mu-be-treffer" class:gewaehlt={gewaehlt === x} onclick={() => waehlen(x)}>
               <span class="mu-be-bild klein">{#if x.vorschau}<img src={x.vorschau} alt="" loading="lazy" onerror={(e) => (e.currentTarget as HTMLImageElement).remove()} />{/if}<i class="fa-solid fa-compact-disc"></i></span>
               <span><b>{x.name}</b>
-                <small><i class="fa-solid fa-{SYMBOL[x.quelle]}" title={t(`musik.quelle_${x.quelle}`)}></i> {x.kuenstler || t("musik.sampler")}{#if x.jahr}{` · ${x.jahr}`}{/if}{#if x.titelzahl}{` · ${t("musik.titelZahl", { n: x.titelzahl }`})}{/if}</small></span>
+                <small><i class="fa-solid fa-{SYMBOL[x.quelle]}" title={t(`musik.quelle_${x.quelle}`)}></i> {x.kuenstler || t("musik.sampler")}{#if x.jahr}{` · ${x.jahr}`}{/if}{#if x.titelzahl}{` · ${t("musik.titelZahl", { n: x.titelzahl })}`}{/if}</small></span>
               <span class="mu-be-passt" class:an={x.passt}>{#if x.passt}<i class="fa-solid fa-check"></i>{/if}</span>
             </button>
           {/each}
