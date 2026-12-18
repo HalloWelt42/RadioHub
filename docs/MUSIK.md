@@ -104,3 +104,32 @@ fünfter Reiter, Künstlerseite, Titelmenü mit "lange drücken: löschen und sp
 ## Später
 
 - Hörbücher, die TubeVault in der Musik führt (32), gehören zu Hörspielen und Hörbüchern (RAD-181), nicht hierher.
+
+## Ähnliches nach Klang (RAD-182, geklärt am 18.12.2026)
+
+Wunsch des Nutzers: "falls machbar musikähnlichkeit mit vektoren ki erfassen ... fest als metadaten pro titel und album
+hinterlegen für die ähnlichkeitssuche nach musik. dann ermöglichen alles nach einem charakter, ähnlichkeit zu spielen";
+"kann ja immer mal laufen langsam im background ohne prio".
+
+Entscheidungen im Dialog:
+
+| Frage | Wahl |
+| --- | --- |
+| Modell | "Nur CLAP" (Studien 2026: CLAP und MuQ-MuLan treffen menschliches Ähnlichkeitsempfinden am besten, MERT dahinter) |
+| Ausschnitte | "Drei Stellen": je 10 s bei einem Viertel, der Mitte und drei Vierteln, gemittelt; Intro und Ausklang zählen nicht |
+| Suche nach Beschreibung | "Später": erst Ähnliches nach Klang, die Textsuche ("ruhig, düster, Synthesizer") nutzt dieselben Daten danach |
+
+Aufbau (nach den festen Regeln: KI nur über die Leitstelle, der Mac rechnet, der Pi liefert Daten):
+
+1. **Leitstelle:** neue Fähigkeit "Klang einbetten" (Ton rein, Vektor raus), mit Priorität Hintergrund; sie läuft nur,
+   wenn keine andere Arbeit ansteht. Das Modell heißt in Oberfläche und Steckbrief CLAP mit seinem echten Namen.
+2. **Dienst auf dem Mac:** hört Ausschnitte mit CLAP und liefert je Ausschnitt einen normierten Vektor (512 Werte).
+   Vorher kurz messen: Rechenzeit je Ausschnitt, Speicher, Laden nach Leerlauf.
+3. **RadioHub (Pi):** schneidet mit ffmpeg die drei Ausschnitte aus der besten Fassung, schickt sie an die Leitstelle,
+   mittelt und speichert den Vektor je Titel als eigener Raum "klang" neben Merkmale und Liedtext. Der Lernlauf folgt dem
+   vorhandenen Muster: Stapel, einer zugleich, Lernstand sichtbar, Fehler als Meldung. Ein Album ist der Mittelwert seiner
+   Titel.
+4. **Oberfläche:** "Klang" als weitere Taste in der zweiten Tastenzeile von Ähnliches. Solange ein Titel noch nicht
+   gehört ist, springen die Merkmale ein und die Zeile sagt warum, mit Lernstand.
+5. **Prüfung:** zu einigen Titeln verschiedener Richtung (Gothic, Elektro, Pop, Klassik) die Trefferliste ansehen und
+   dem Nutzer zeigen, bevor der Lauf über den ganzen Bestand geht.
