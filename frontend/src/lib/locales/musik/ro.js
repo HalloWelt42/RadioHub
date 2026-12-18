@@ -2,6 +2,7 @@
 export default {
   sammlung: "Colecție",
   listen: "Playlisturi",
+  listeArt: "Listă",
   zuordnung: "Atribuire",
   aufraeumen: "Curățenie",
   leiste: "Artiști și albume",
@@ -35,6 +36,7 @@ export default {
   zuletztGehoert: "Ascultate recent",
   topTitel: "Piese de top",
   nachGehoert: "după ce asculți",
+  spalteGehoert: "Ascultări",
   folge: "Ordine",
   folgeOriginal: "Ca pe albume",
   folgeName: "După nume",

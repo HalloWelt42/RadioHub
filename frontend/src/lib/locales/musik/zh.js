@@ -2,6 +2,7 @@
 export default {
   sammlung: "收藏",
   listen: "歌单",
+  listeArt: "列表",
   zuordnung: "归类",
   aufraeumen: "整理",
   leiste: "艺人和专辑",
@@ -35,6 +36,7 @@ export default {
   zuletztGehoert: "最近播放",
   topTitel: "热门歌曲",
   nachGehoert: "根据你的收听",
+  spalteGehoert: "播放次数",
   folge: "顺序",
   folgeOriginal: "按专辑顺序",
   folgeName: "按名称",

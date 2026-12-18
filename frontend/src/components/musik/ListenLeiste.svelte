@@ -1,6 +1,7 @@
 <script lang="ts">
   // Listenleiste rechts neben der Sammlung (RAD-182, Nutzer 17.12.2026): alle Listen als Ablageziele. Ein Titel, den man
-  // auf eine Liste zieht, kommt hinten an; ein Klick öffnet die Liste. Neue Listen entstehen oben im Feld.
+  // auf eine Liste zieht, kommt hinten an; ein Klick öffnet die Liste. Neue Listen entstehen oben im Feld. Dieselbe Leiste
+  // ist die linke Spalte der Seite Listen (dort mit der offenen Liste hervorgehoben, eine neue öffnet sich gleich).
   import { actions } from "../../lib/store.svelte.js";
   import { t } from "../../lib/i18n.svelte.js";
   import { musikquelle, type Liste } from "../../lib/musik/quelle";
@@ -8,7 +9,9 @@
   import { albumZurListe, zurListe } from "../../lib/musik/titelaktionen";
   import { eigene, listenName, listenSymbol } from "../../lib/musik/listen";
   import { musik } from "../../lib/musik/zustand.svelte";
+  import RundTaste from "./RundTaste.svelte";
 
+  let { aktiv = null, neueOeffnen = false }: { aktiv?: string | null; neueOeffnen?: boolean } = $props();
   let listen = $state<Liste[]>([]);
   let name = $state("");
   let ziel = $state<string | null>(null);
@@ -41,9 +44,10 @@
     e.preventDefault();
     if (!name.trim()) return;
     try {
-      await musikquelle.listeAnlegen(name);
+      const neu = await musikquelle.listeAnlegen(name);
       name = "";
       musik.geaendert();
+      if (neueOeffnen) actions.navigateTo(`/musik/listen/${neu.id}`);
     } catch (f) {
       actions.showToast((f as Error).message, "error");
     }
@@ -57,14 +61,13 @@
   <form class="mu-neu-liste" onsubmit={anlegen}>
     <div class="auswahl rh-suchfeld" style="flex:1"><label class="suche"><i class="fa-solid fa-list-ul"></i>
       <input type="text" bind:value={name} maxlength="200" placeholder={t("musik.neueListe")} aria-label={t("musik.neueListe")} />
-      {#if name}<button class="rund" type="button" aria-label={t("musik.eingabeLeeren")} title={t("musik.eingabeLeeren")} onclick={() => (name = "")}>
-        <i class="fa-solid fa-xmark"></i></button>{/if}</label></div>
-    <button type="submit" class="rund" title={t("musik.anlegen")} aria-label={t("musik.anlegen")} disabled={!name.trim()}><i class="fa-solid fa-plus"></i></button>
+      {#if name}<RundTaste symbol="xmark" text={t("musik.eingabeLeeren")} onclick={() => (name = "")} />{/if}</label></div>
+    <RundTaste typ="submit" symbol="plus" text={t("musik.anlegen")} gesperrt={!name.trim()} />
   </form>
   </div>
   <div class="mu-rollt">
   {#each listen as l (l.id)}
-    <button type="button" class="mu-listeintrag" class:magisch={!!l.magisch} class:ziel={ziel === l.id} title={l.magisch ? `${listenName(l)}: ${t("musik.magischHilfe")}` : l.name}
+    <button type="button" class="mu-listeintrag" class:magisch={!!l.magisch} class:ziel={ziel === l.id} class:aktiv={l.id === aktiv} title={l.magisch ? `${listenName(l)}: ${t("musik.magischHilfe")}` : l.name}
       onclick={() => actions.navigateTo(`/musik/listen/${l.id}`)}
       ondragover={(e) => ueber(e, l)} ondragleave={() => ziel === l.id && (ziel = null)} ondrop={(e) => ablegen(e, l)}>
       <i class="fa-solid fa-{(ziel === l.id || musik.gezogen || musik.gezogenesAlbum) && !l.magisch ? 'circle-plus' : listenSymbol(l)} mu-listsymbol"></i><span>{listenName(l)}</span><span>{l.titelzahl}</span></button>

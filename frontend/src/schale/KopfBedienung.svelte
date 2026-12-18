@@ -1,11 +1,11 @@
 <script lang="ts">
   // Bedienung rechts im Kopf (Nutzer 22.11.2026, RAD-71): ohne Tafel, alles mit einem Klick. Ein Knopf für das Thema
-  // schaltet reihum Hell, Dunkel, System und zeigt das geltende Symbol; Schrift kleiner und größer, die Sprache als Flagge mit Aufklappliste (RAD-99) und Abmelden. Alles sind
-  // gewöhnliche Knöpfe (rund); das gewählte Thema und die gewählte Sprache tragen die Akzentfarbe. Die Vorlage wählt man
-  // in den Einstellungen unter Darstellung. Die Sprache gilt für alle Geräte und wird sofort gespeichert. Ganz vorn mit
+  // schaltet reihum Hell, Dunkel, System und zeigt das geltende Symbol; die Sprache als Flagge mit Aufklappliste (RAD-99) und Abmelden. Alles sind
+  // gewöhnliche Knöpfe (rund); das gewählte Thema und die gewählte Sprache tragen die Akzentfarbe. Vorlage und Schriftgröße wählt
+  // man in den Einstellungen unter Aussehen (Nutzer 18.12.2026: die Schrifttasten gehören nicht in den Kopf). Die Sprache gilt für alle Geräte und wird sofort gespeichert. Ganz vorn mit
   // Backend der Knopf Geräte (Übergabe, RAD-18), in der Basic der Knopf Datenschutz und Herkunft (RAD-123).
   import { abmelden, ohneAnmeldung, Rueckfrage, sitzung } from "appkern-oberflaeche";
-  import { darstellung, darstellungSetzen, schriftAmRand, schriftSchritt } from "../lib/darstellung.svelte";
+  import { darstellung, darstellungSetzen } from "../lib/darstellung.svelte";
   import { t } from "../lib/i18n.svelte.js";
   import { SPRACHEN } from "../lib/sprache.svelte";
   import Hinweise from "./Hinweise.svelte";
@@ -45,12 +45,6 @@
           title={t("schale.themaWechsel", { jetzt: t(`schale.thema_${THEMEN[themaJetzt][0]}`), danach: t(`schale.thema_${themaDanach}`) })}
           aria-label={t("schale.themaWechsel", { jetzt: t(`schale.thema_${THEMEN[themaJetzt][0]}`), danach: t(`schale.thema_${themaDanach}`) })}
           onclick={() => darstellungSetzen({ thema: themaDanach })}><i class="fa-solid {THEMEN[themaJetzt][1]}"></i></button>
-  <div class="rh-kopf-gruppe" role="group" aria-label={t("schale.schrift")}>
-    <button class="rund" type="button" title={t("schale.kleiner")} aria-label={t("schale.kleiner")} disabled={schriftAmRand(-1)}
-            onclick={() => schriftSchritt(-1)}><i class="fa-solid fa-minus"></i></button>
-    <button class="rund" type="button" title={t("schale.groesser")} aria-label={t("schale.groesser")} disabled={schriftAmRand(1)}
-            onclick={() => schriftSchritt(1)}><i class="fa-solid fa-plus"></i></button>
-  </div>
   {#if SPRACHEN.length > 1}<Sprachwahl />{/if}
   {#if mitKonto && !ohneAnmeldung()}
     {#if geraet}

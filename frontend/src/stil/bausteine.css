@@ -66,7 +66,6 @@ a:is(.rh-pro, .rh-basic):focus-visible { outline: 1px solid var(--ak-fokus-rand)
 
 /* Bedienung rechts im Kopf (RAD-71): Gruppen gewöhnlicher Knöpfe; gewählt trägt die Akzentfarbe wie ein offener Aufklapper */
 .rh-kopf-bedienung { display: flex; align-items: center; gap: 14px; }
-.rh-kopf-gruppe { display: flex; gap: 4px; }
 .rh-kopf-bedienung .rund { inline-size: var(--rh-taste-klein); block-size: var(--rh-taste-klein); }
 /* Geräte (RAD-18): Zahl der anderen Geräte am Knopf; blinkt ruhig, solange woanders etwas spielt; Feld darunter */
 .rh-geraete { position: relative; }

@@ -3,17 +3,14 @@
   // gehört" mit der ganzen Sammlung) zeigen erst STUECK Zeilen und legen beim Rollen ans Ende das nächste Stück nach.
   import { actions } from "../../lib/store.svelte.js";
   import { t } from "../../lib/i18n.svelte.js";
-  import { zeit, type Titel } from "../../lib/musik/quelle";
-  import { laufenderTitel, spielen } from "../../lib/musik/spielen.svelte";
-  import { musik } from "../../lib/musik/zustand.svelte";
-  import { titelZiehen } from "../../lib/musik/ziehen";
-  import Cover from "./Cover.svelte";
-  import Guete from "./Guete.svelte";
-  import TitelTasten from "./TitelTasten.svelte";
+  import type { Titel } from "../../lib/musik/quelle";
+  import { spielen } from "../../lib/musik/spielen.svelte";
+  import TitelZeile from "./TitelZeile.svelte";
+  import TitelKopfzeile from "./TitelKopfzeile.svelte";
 
   /** onentfernen: in einer eigenen Liste den Titel an Stelle i herausnehmen */
   let { titel, onentfernen }: { titel: Titel[]; onentfernen?: (stelle: number) => void } = $props();
-  const laeuft = $derived(laufenderTitel());
+  const spalten = $derived({ nr: true, cover: true, guete: true, laenge: true, tasten: onentfernen ? 4 : 3 } as const);
 
   const STUECK = 200;
   let gezeigt = $state(STUECK);
@@ -28,13 +25,11 @@
   }
 </script>
 
+{#if titel.length}<TitelKopfzeile {spalten} />{/if}
 {#each sichtbar as x, i (`${x.id}-${i}`)}
-  <div class="mu-zeile" class:spielt={laeuft === x.id} class:wird-gezogen={musik.gezogen?.id === x.id} use:titelZiehen={x} style="grid-template-columns: 22px 40px minmax(0, 1fr) 100px 44px auto">
-    <span class="nr">{i + 1}</span><span class="mu-cover"><Cover albumId={x.album_id} gross /></span>
-    <span class="titel"><b>{x.titel}</b><small><button type="button" class="mu-chip link mu-kopf-zurueck" style="padding:0;background:none"
-      onclick={() => actions.navigateTo(`/musik/kuenstler/${x.kuenstler_id}`)}>{x.kuenstler}</button>{#if x.gaeste} {t("musik.mitGaesten", { namen: x.gaeste })}{/if}</small></span>
-    <Guete beste={x.beste} /><span class="laenge">{zeit(x.dauer_s)}</span>
-    <TitelTasten titel={x} onspielen={() => spielen(titel, x)} onentfernen={onentfernen && (() => onentfernen(i))} />
-  </div>
+  <TitelZeile titel={x} {spalten} nr={i + 1} onspielen={() => spielen(titel, x)} onentfernen={onentfernen && (() => onentfernen(i))}>
+    {#snippet unterzeile()}<button type="button" class="mu-chip link mu-kopf-zurueck" style="padding:0;background:none"
+      onclick={() => actions.navigateTo(`/musik/kuenstler/${x.kuenstler_id}`)}>{x.kuenstler}</button>{#if x.gaeste} {t("musik.mitGaesten", { namen: x.gaeste })}{/if}{/snippet}
+  </TitelZeile>
 {/each}
 {#if titel.length > gezeigt}<div class="mu-hinweis" use:nachlegen>{t("musik.titelZahl", { n: titel.length - gezeigt })}</div>{/if}

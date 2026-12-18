@@ -1,6 +1,7 @@
 <script lang="ts">
   // Tasten an einer Titelzeile (RAD-182, Nutzer 17.12.2026): Abspielen, Favorit,
   // in einer eigenen Liste das X zum Herausnehmen (der Titel bleibt in der Sammlung), dahinter das Menü mit Listen und Löschen.
+  import RundTaste from "./RundTaste.svelte";
   import { t } from "../../lib/i18n.svelte.js";
   import type { Titel } from "../../lib/musik/quelle";
   import { laufenderTitel } from "../../lib/musik/spielen.svelte";
@@ -12,11 +13,11 @@
 </script>
 
 <span class="mu-akt">
-  <button type="button" class="rund" class:an={laeuft} title={t("musik.abspielen")} aria-label={t("musik.abspielen")} onclick={onspielen}><i class="fa-solid fa-{laeuft ? 'stop' : 'play'}"></i></button>
-  <button type="button" class="rund" class:an={x.favorit} aria-pressed={x.favorit} title={t(x.favorit ? "musik.favoritAus" : "musik.favoritAn")}
-    aria-label={t(x.favorit ? "musik.favoritAus" : "musik.favoritAn")} onclick={() => void favoritUmschalten(x)}><i class="fa-{x.favorit ? 'solid' : 'regular'} fa-heart"></i></button>
+  <RundTaste symbol={`${laeuft ? 'stop' : 'play'}`} text={t("musik.abspielen")} an={laeuft} onclick={onspielen} />
+  <RundTaste symbol="heart" art={x.favorit ? "solid" : "regular"} an={x.favorit} gedrueckt={x.favorit}
+    text={t(x.favorit ? "musik.favoritAus" : "musik.favoritAn")} onclick={() => void favoritUmschalten(x)} />
   {#if onentfernen}
-    <button type="button" class="rund" title={t("musik.ausListe")} aria-label={t("musik.ausListe")} onclick={onentfernen}><i class="fa-solid fa-xmark"></i></button>
+    <RundTaste symbol="xmark" text={t("musik.ausListe")} onclick={onentfernen} />
   {/if}
-  <button type="button" class="rund" title={t("musik.mehr")} aria-label={t("musik.mehr")} onclick={(e) => musik.menueOeffnen(x, e)}><i class="fa-solid fa-ellipsis"></i></button>
+  <RundTaste symbol="ellipsis" text={t("musik.mehr")} onclick={(e) => musik.menueOeffnen(x, e)} />
 </span>

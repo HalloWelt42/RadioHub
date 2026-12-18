@@ -2,6 +2,7 @@
 export default {
   sammlung: "Samling",
   listen: "Spellistor",
+  listeArt: "Lista",
   zuordnung: "Tilldelning",
   aufraeumen: "Städa",
   leiste: "Artister och album",
@@ -35,6 +36,7 @@ export default {
   zuletztGehoert: "Nyligen spelat",
   topTitel: "Topplåtar",
   nachGehoert: "efter ditt lyssnande",
+  spalteGehoert: "Spelningar",
   folge: "Ordning",
   folgeOriginal: "Som på albumen",
   folgeName: "Efter namn",

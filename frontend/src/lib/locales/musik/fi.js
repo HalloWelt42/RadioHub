@@ -2,6 +2,7 @@
 export default {
   sammlung: "Kokoelma",
   listen: "Soittolistat",
+  listeArt: "Lista",
   zuordnung: "Kohdistus",
   aufraeumen: "Siivous",
   leiste: "Artistit ja albumit",
@@ -35,6 +36,7 @@ export default {
   zuletztGehoert: "Viimeksi kuunnellut",
   topTitel: "Suosituimmat",
   nachGehoert: "kuuntelusi mukaan",
+  spalteGehoert: "Kuuntelut",
   folge: "Järjestys",
   folgeOriginal: "Kuten albumeilla",
   folgeName: "Nimen mukaan",

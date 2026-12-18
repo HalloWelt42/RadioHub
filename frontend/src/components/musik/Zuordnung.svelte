@@ -3,6 +3,7 @@
   // kann, als Karten zum Greifen; rechts Künstler als Ablagefächer mit ihren Schreibweisen (Zauberstab von selbst, Hand
   // von dir). Ablegen ordnet alle Titel dieses Namens zu und gilt auch künftig; das gestrichelte Fach legt einen neuen
   // Künstler an. Der Haken nimmt den Vorschlag, der Doppelhaken lässt den Namen als eigenen Künstler.
+  import RundTaste from "./RundTaste.svelte";
   import { actions } from "../../lib/store.svelte.js";
   import { t } from "../../lib/i18n.svelte.js";
   import { musikquelle, type Kuenstler, type KuenstlerSeite, type OffeneZuordnung } from "../../lib/musik/quelle";
@@ -86,10 +87,8 @@
         <span><b>{o.text}</b><small>{t("musik.titelZahl", { n: o.titelzahl })}{o.beispiel ? ` · ${o.beispiel}` : ""}</small>
           {#if o.vorschlag}<span class="vorschlag"><i class="fa-solid fa-lightbulb"></i>{t("musik.vorschlag", { name: o.vorschlag })}</span>{/if}</span>
         <span class="mu-akt">
-          {#if o.vorschlag_id}<button type="button" class="rund" title={t("musik.vorschlagNehmen")} aria-label={t("musik.vorschlagNehmen")}
-            onclick={() => zuordnen(o.text, o.vorschlag_id, o.vorschlag ?? "")}><i class="fa-solid fa-check"></i></button>{/if}
-          <button type="button" class="rund" title={t("musik.eigenerKuenstler")} aria-label={t("musik.eigenerKuenstler")}
-            onclick={() => zuordnen(o.text, o.kuenstler_id, o.text)}><i class="fa-solid fa-check-double"></i></button>
+          {#if o.vorschlag_id}<RundTaste symbol="check" text={t("musik.vorschlagNehmen")} onclick={() => zuordnen(o.text, o.vorschlag_id, o.vorschlag ?? "")} />{/if}
+          <RundTaste symbol="check-double" text={t("musik.eigenerKuenstler")} onclick={() => zuordnen(o.text, o.kuenstler_id, o.text)} />
         </span>
       </div>
     {/each}

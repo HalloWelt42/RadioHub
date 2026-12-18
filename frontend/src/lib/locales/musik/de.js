@@ -2,6 +2,7 @@
 export default {
   sammlung: "Sammlung",
   listen: "Listen",
+  listeArt: "Liste",
   zuordnung: "Zuordnung",
   aufraeumen: "Aufräumen",
   leiste: "Künstler und Alben",
@@ -35,6 +36,7 @@ export default {
   zuletztGehoert: "Zuletzt gehört",
   topTitel: "Top-Titel",
   nachGehoert: "nach deinem Hören",
+  spalteGehoert: "Gehört",
   folge: "Reihenfolge",
   folgeOriginal: "Wie auf den Alben",
   folgeName: "Nach Namen",

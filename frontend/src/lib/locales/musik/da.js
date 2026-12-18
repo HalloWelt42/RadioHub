@@ -2,6 +2,7 @@
 export default {
   sammlung: "Samling",
   listen: "Playlister",
+  listeArt: "Liste",
   zuordnung: "Tilknytning",
   aufraeumen: "Ryd op",
   leiste: "Kunstnere og albums",
@@ -35,6 +36,7 @@ export default {
   zuletztGehoert: "Senest afspillet",
   topTitel: "Topnumre",
   nachGehoert: "efter din lytning",
+  spalteGehoert: "Afspilninger",
   folge: "Rækkefølge",
   folgeOriginal: "Som på albummene",
   folgeName: "Efter navn",

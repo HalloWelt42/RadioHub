@@ -2,6 +2,7 @@
 export default {
   sammlung: "Gyűjtemény",
   listen: "Lejátszási listák",
+  listeArt: "Lista",
   zuordnung: "Hozzárendelés",
   aufraeumen: "Rendrakás",
   leiste: "Előadók és albumok",
@@ -35,6 +36,7 @@ export default {
   zuletztGehoert: "Nemrég hallgatott",
   topTitel: "Toplista",
   nachGehoert: "a hallgatásod alapján",
+  spalteGehoert: "Lejátszás",
   folge: "Sorrend",
   folgeOriginal: "Ahogy az albumokon",
   folgeName: "Név szerint",

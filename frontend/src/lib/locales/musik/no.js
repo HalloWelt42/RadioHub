@@ -2,6 +2,7 @@
 export default {
   sammlung: "Samling",
   listen: "Spillelister",
+  listeArt: "Liste",
   zuordnung: "Tilordning",
   aufraeumen: "Rydd opp",
   leiste: "Artister og album",
@@ -35,6 +36,7 @@ export default {
   zuletztGehoert: "Nylig spilt",
   topTitel: "Toppspor",
   nachGehoert: "etter lyttingen din",
+  spalteGehoert: "Avspillinger",
   folge: "Rekkefølge",
   folgeOriginal: "Som på albumene",
   folgeName: "Etter navn",

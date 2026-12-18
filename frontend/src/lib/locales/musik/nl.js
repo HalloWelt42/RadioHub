@@ -2,6 +2,7 @@
 export default {
   sammlung: "Collectie",
   listen: "Playlists",
+  listeArt: "Lijst",
   zuordnung: "Toewijzing",
   aufraeumen: "Opruimen",
   leiste: "Artiesten en albums",
@@ -35,6 +36,7 @@ export default {
   zuletztGehoert: "Recent beluisterd",
   topTitel: "Topnummers",
   nachGehoert: "op basis van je luistergedrag",
+  spalteGehoert: "Gespeeld",
   folge: "Volgorde",
   folgeOriginal: "Zoals op de albums",
   folgeName: "Op naam",

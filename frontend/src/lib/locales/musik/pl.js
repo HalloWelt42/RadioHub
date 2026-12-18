@@ -2,6 +2,7 @@
 export default {
   sammlung: "Kolekcja",
   listen: "Playlisty",
+  listeArt: "Lista",
   zuordnung: "Przypisanie",
   aufraeumen: "Porządki",
   leiste: "Wykonawcy i albumy",
@@ -35,6 +36,7 @@ export default {
   zuletztGehoert: "Ostatnio słuchane",
   topTitel: "Najczęściej słuchane",
   nachGehoert: "według twojego słuchania",
+  spalteGehoert: "Odtworzenia",
   folge: "Kolejność",
   folgeOriginal: "Jak na albumach",
   folgeName: "Według nazwy",

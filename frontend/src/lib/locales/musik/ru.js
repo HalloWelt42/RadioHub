@@ -2,6 +2,7 @@
 export default {
   sammlung: "Коллекция",
   listen: "Плейлисты",
+  listeArt: "Список",
   zuordnung: "Привязка",
   aufraeumen: "Порядок",
   leiste: "Исполнители и альбомы",
@@ -35,6 +36,7 @@ export default {
   zuletztGehoert: "Недавно слушали",
   topTitel: "Топ-треки",
   nachGehoert: "по вашим прослушиваниям",
+  spalteGehoert: "Прослушивания",
   folge: "Порядок",
   folgeOriginal: "Как на альбомах",
   folgeName: "По названию",

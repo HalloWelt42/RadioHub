@@ -2,6 +2,7 @@
 export default {
   sammlung: "Sbírka",
   listen: "Playlisty",
+  listeArt: "Seznam",
   zuordnung: "Přiřazení",
   aufraeumen: "Úklid",
   leiste: "Interpreti a alba",
@@ -35,6 +36,7 @@ export default {
   zuletztGehoert: "Naposledy poslouchané",
   topTitel: "Top skladby",
   nachGehoert: "podle vašeho poslechu",
+  spalteGehoert: "Přehrání",
   folge: "Pořadí",
   folgeOriginal: "Jako na albech",
   folgeName: "Podle názvu",

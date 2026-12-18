@@ -2,6 +2,7 @@
 export default {
   sammlung: "コレクション",
   listen: "プレイリスト",
+  listeArt: "リスト",
   zuordnung: "割り当て",
   aufraeumen: "整理",
   leiste: "アーティストとアルバム",
@@ -35,6 +36,7 @@ export default {
   zuletztGehoert: "最近聴いた曲",
   topTitel: "トップ曲",
   nachGehoert: "あなたの再生履歴から",
+  spalteGehoert: "再生数",
   folge: "並び順",
   folgeOriginal: "アルバム順",
   folgeName: "名前順",

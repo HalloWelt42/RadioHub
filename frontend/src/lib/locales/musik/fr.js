@@ -2,6 +2,7 @@
 export default {
   sammlung: "Collection",
   listen: "Playlists",
+  listeArt: "Liste",
   zuordnung: "Attribution",
   aufraeumen: "Ranger",
   leiste: "Artistes et albums",
@@ -35,6 +36,7 @@ export default {
   zuletztGehoert: "Écoutés récemment",
   topTitel: "Top titres",
   nachGehoert: "selon vos écoutes",
+  spalteGehoert: "Écoutes",
   folge: "Ordre",
   folgeOriginal: "Comme sur les albums",
   folgeName: "Par nom",

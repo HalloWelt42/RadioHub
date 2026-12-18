@@ -2,6 +2,7 @@
 export default {
   sammlung: "Raccolta",
   listen: "Playlist",
+  listeArt: "Playlist",
   zuordnung: "Assegnazione",
   aufraeumen: "Riordina",
   leiste: "Artisti e album",
@@ -35,6 +36,7 @@ export default {
   zuletztGehoert: "Ascoltati di recente",
   topTitel: "Brani top",
   nachGehoert: "in base ai tuoi ascolti",
+  spalteGehoert: "Ascolti",
   folge: "Ordine",
   folgeOriginal: "Come negli album",
   folgeName: "Per nome",

@@ -4,6 +4,7 @@
   // Fassung lässt sich probehören, und im Kopf geht der ganze Titel weg. Darunter frühere Sperren zum Zurücknehmen.
   // Oben die Bereinigung aus dem Netz (17.12.2026): fehlende Bilder suchen, Albumangaben abgleichen; der Abgleich ändert
   // nichts selbst, seine Unterschiede stehen als Vorschläge zum Annehmen oder Verwerfen darunter.
+  import RundTaste from "./RundTaste.svelte";
   import { actions } from "../../lib/store.svelte.js";
   import { t } from "../../lib/i18n.svelte.js";
   import { musikquelle, type Doppel, type Fassung, type Sperre, type Zusammenfuehrung } from "../../lib/musik/quelle";
@@ -91,8 +92,8 @@
   {@const offen = bereinigung.offen(lauf)}
   {@const gestoppt = bereinigung.gestoppt(lauf)}
   {@const text = offen ? t("musik.stoppen") : gestoppt ? t("musik.fortsetzen") : start}
-  <span class="mu-akt"><button type="button" class="rund" disabled={!offen && !gestoppt && nichtsZuTun} title={text} aria-label={text}
-    onclick={() => bedienen(lauf)}><i class="fa-solid {offen ? 'fa-stop' : gestoppt ? 'fa-play' : symbol}"></i></button></span>
+  <span class="mu-akt"><RundTaste symbol={offen ? "stop" : gestoppt ? "play" : symbol.replace(/^fa-/, "")} {text}
+    gesperrt={!offen && !gestoppt && nichtsZuTun} onclick={() => bedienen(lauf)} /></span>
 {/snippet}
 
 <div class="mu-spalte">
@@ -115,15 +116,14 @@
   {/if}
   {#if vorschlagszahl}
     <div class="mu-abschnitt" style="margin-top:14px"><h3>{t("musik.vorschlaege")} · {vorschlagszahl}</h3>
-      <span class="mu-akt"><button type="button" class="rund" title={t("musik.alleAnnehmen")} aria-label={t("musik.alleAnnehmen")}
-        onclick={() => entscheiden(true, bereinigung.vorschlaege.flatMap((a) => a.aenderungen.map((x) => x.id)))}><i class="fa-solid fa-check-double"></i></button></span></div>
+      <span class="mu-akt"><RundTaste symbol="check-double" text={t("musik.alleAnnehmen")} onclick={() => entscheiden(true, bereinigung.vorschlaege.flatMap((a) => a.aenderungen.map((x) => x.id)))} /></span></div>
     {#each bereinigung.vorschlaege as a (a.art + a.gruppe)}
       <div class="mu-gruppe">
         <div class="mu-z"><button type="button" class="mu-chip link mu-kopf-zurueck" style="padding:0;background:none"
           onclick={() => actions.navigateTo(a.art === "album" ? `/musik/album/${a.gruppe}` : `/musik/kuenstler/${a.gruppe}`)}><b>{a.art === "album" && a.kuenstler ? `${a.kuenstler} - ${a.name}` : a.name}</b></button>
           <span class="mu-akt">
-            <button type="button" class="rund" title={t("musik.annehmen")} aria-label={t("musik.annehmen")} onclick={() => entscheiden(true, a.aenderungen.map((x) => x.id))}><i class="fa-solid fa-check"></i></button>
-            <button type="button" class="rund" title={t("musik.verwerfen")} aria-label={t("musik.verwerfen")} onclick={() => entscheiden(false, a.aenderungen.map((x) => x.id))}><i class="fa-solid fa-xmark"></i></button>
+            <RundTaste symbol="check" text={t("musik.annehmen")} onclick={() => entscheiden(true, a.aenderungen.map((x) => x.id))} />
+            <RundTaste symbol="xmark" text={t("musik.verwerfen")} onclick={() => entscheiden(false, a.aenderungen.map((x) => x.id))} />
           </span></div>
         {#each a.aenderungen as x (x.id)}
           <div class="mu-vorschlag">
@@ -131,8 +131,8 @@
             <span class="ort" title={x.titel}>{x.titel}</span>
             <span class="wechsel"><s>{wert(x.alt)}</s> <i class="fa-solid fa-arrow-right"></i> <b>{wert(x.neu)}</b></span>
             <span class="mu-akt">
-              <button type="button" class="rund" title={t("musik.annehmen")} aria-label={t("musik.annehmen")} onclick={() => entscheiden(true, [x.id])}><i class="fa-solid fa-check"></i></button>
-              <button type="button" class="rund" title={t("musik.verwerfen")} aria-label={t("musik.verwerfen")} onclick={() => entscheiden(false, [x.id])}><i class="fa-solid fa-xmark"></i></button>
+              <RundTaste symbol="check" text={t("musik.annehmen")} onclick={() => entscheiden(true, [x.id])} />
+              <RundTaste symbol="xmark" text={t("musik.verwerfen")} onclick={() => entscheiden(false, [x.id])} />
             </span>
           </div>
         {/each}
@@ -143,16 +143,14 @@
   <!-- Künstler mit Gästen im Namen ("50 Cent, Akon", Nutzer 18.12.2026): Vorschau, dann einzeln oder alle auf einmal -->
   {#if gaeste.length}
     <div class="mu-abschnitt" style="margin-top:18px"><h3>{t("musik.kuenstlerGaeste")} · {gaeste.length}</h3><span>{t("musik.kuenstlerGaesteHilfe")}</span>
-      <span class="mu-akt"><button type="button" class="rund" title={t("musik.alleZusammenfuehren")} aria-label={t("musik.alleZusammenfuehren")}
-        onclick={() => zusammenfuehren(gaeste.map((z) => z.kuenstler_id))}><i class="fa-solid fa-check-double"></i></button></span></div>
+      <span class="mu-akt"><RundTaste symbol="check-double" text={t("musik.alleZusammenfuehren")} onclick={() => zusammenfuehren(gaeste.map((z) => z.kuenstler_id))} /></span></div>
     <div class="mu-gruppe">
       {#each gaeste.slice(0, gaesteSicht) as z (z.kuenstler_id)}
         <div class="mu-vorschlag mu-gast">
           <span class="ort" title={z.name}>{z.name}</span>
           <span class="wechsel"><i class="fa-solid fa-arrow-right"></i> <b>{z.ziel}</b>{#if !z.ziel_id} <i class="fa-solid fa-plus" title={t("musik.kuenstlerEntsteht")}></i>{/if} · {z.gaeste}</span>
           <span class="mess">{t("musik.titelZahl", { n: z.titelzahl })}</span>
-          <span class="mu-akt"><button type="button" class="rund" title={t("musik.zusammenfuehren")} aria-label={t("musik.zusammenfuehren")}
-            onclick={() => zusammenfuehren([z.kuenstler_id])}><i class="fa-solid fa-check"></i></button></span>
+          <span class="mu-akt"><RundTaste symbol="check" text={t("musik.zusammenfuehren")} onclick={() => zusammenfuehren([z.kuenstler_id])} /></span>
         </div>
       {/each}
       {#if gaeste.length > gaesteSicht}
@@ -173,9 +171,7 @@
         <div class="mu-fassung" class:gewinner={i === 0} style="grid-template-columns: 22px 112px minmax(0, 1fr) 90px auto 64px">
           <span class="zeichen"><i class="fa-solid fa-{i === 0 ? 'star' : 'clone'}"></i></span><Guete beste={guete(f)} />
           <span class="ort" title={f.pfad}>{#if f.zusatz}<b>{f.zusatz}</b> · {/if}{f.pfad}</span><span class="mess">{mb(f.groesse)}</span>
-          <span class="mu-akt"><button type="button" class="rund" class:an={laufendeFassung() === f.id}
-            title={t(laufendeFassung() === f.id ? "musik.probeAus" : "musik.probehoeren")} aria-label={t(laufendeFassung() === f.id ? "musik.probeAus" : "musik.probehoeren")}
-            onclick={() => fassungenProbehoeren(d.titel, d.fassungen, f, guete)}><i class="fa-solid fa-{laufendeFassung() === f.id ? 'stop' : 'play'}"></i></button></span>
+          <span class="mu-akt"><RundTaste symbol={`${laufendeFassung() === f.id ? 'stop' : 'play'}`} text={t(laufendeFassung() === f.id ? "musik.probeAus" : "musik.probehoeren")} an={laufendeFassung() === f.id} onclick={() => fassungenProbehoeren(d.titel, d.fassungen, f, guete)} /></span>
           {#if i === 0}<span class="folge">{t("musik.bleibt")}</span>
           {:else}<span class="mu-akt"><HaltenTaste klasse="rund" titel={`${t("musik.langeDruecken")}\n${f.pfad}`} onausgeloest={() => entfernen(f)}><i class="fa-solid fa-trash-can"></i></HaltenTaste></span>{/if}
         </div>
@@ -187,6 +183,6 @@
   {#if sperren.length}<div class="mu-abschnitt" style="margin-top:18px"><h3>{t("musik.sperrliste")}</h3><span>{t("musik.sperrlisteHilfe")}</span></div>{/if}
   {#each sperren as s (s.id)}
     <div class="mu-sperre"><span><b>{s.titel}</b> · {s.kuenstler}</span><span>{new Date(s.gesperrt_am.replace(" ", "T") + "Z").toLocaleDateString()}</span>
-      <button type="button" class="rund" title={t("musik.zuruecknehmen")} aria-label={t("musik.zuruecknehmen")} onclick={() => zuruecknehmen(s)}><i class="fa-solid fa-rotate-left"></i></button></div>
+      <RundTaste symbol="rotate-left" text={t("musik.zuruecknehmen")} onclick={() => zuruecknehmen(s)} /></div>
   {/each}
 </div>

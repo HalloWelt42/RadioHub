@@ -7,6 +7,7 @@
   //  - Rückgängig über alle Schritte.
   // Zeilen ohne Zeit werden beim Speichern zwischen ihre Nachbarn verteilt (sonst fielen sie beim Einlesen weg).
   // Gespeichert wird als LRC mit eingerechnetem Versatz (TubeVault rechnet ihn nicht ein und verliert ihn beim Speichern).
+  import RundTaste from "./RundTaste.svelte";
   import { t } from "../../lib/i18n.svelte.js";
   import type { Liedtext } from "../../lib/musik/quelle";
   import { aktuelleZeile } from "../../lib/musik/liedtext";
@@ -147,20 +148,17 @@
 
 <div class="mu-abgleich">
   <div class="mu-abgleich-werkzeug">
-    <button type="button" class="rund" title={t("musik.rueckgaengig")} aria-label={t("musik.rueckgaengig")} disabled={!verlauf.length}
-      onclick={rueckgaengig}><i class="fa-solid fa-rotate-left"></i></button>
+    <RundTaste symbol="rotate-left" text={t("musik.rueckgaengig")} gesperrt={!verlauf.length} onclick={rueckgaengig} />
     <span class="mu-abgleich-versatz" role="group" aria-label={t("musik.versatz")}>
-      <button type="button" class="rund" title={t("musik.frueher")} aria-label={t("musik.frueher")} onclick={() => verschieben(-SCHRITT_S)}><i class="fa-solid fa-backward-step"></i></button>
+      <RundTaste symbol="backward-step" text={t("musik.frueher")} onclick={() => verschieben(-SCHRITT_S)} />
       <button type="button" class="knopf mu-abgleich-wert" title={t("musik.versatzNull")} aria-label={t("musik.versatzNull")} onclick={versatzNull}>
         {versatz > 0 ? "+" : ""}{versatz.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 2 })} s</button>
-      <button type="button" class="rund" title={t("musik.spaeter")} aria-label={t("musik.spaeter")} onclick={() => verschieben(SCHRITT_S)}><i class="fa-solid fa-forward-step"></i></button>
+      <RundTaste symbol="forward-step" text={t("musik.spaeter")} onclick={() => verschieben(SCHRITT_S)} />
     </span>
-    <button type="button" class="rund" title={t("musik.startHier")} aria-label={t("musik.startHier")} disabled={!zeilen.some((z) => z.ab !== null)}
-      onclick={startHier}><i class="fa-solid fa-crosshairs"></i></button>
-    <button type="button" class="rund" class:aktiv={klopfen} title={t("musik.mitklopfen")} aria-label={t("musik.mitklopfen")} aria-pressed={klopfen}
-      disabled={!zeilen.length} onclick={klopfenUmschalten}><i class="fa-solid fa-hand-pointer"></i></button>
+    <RundTaste symbol="crosshairs" text={t("musik.startHier")} gesperrt={!zeilen.some((z) => z.ab !== null)} onclick={startHier} />
+    <RundTaste symbol="hand-pointer" text={t("musik.mitklopfen")} aktiv={klopfen} gedrueckt={klopfen} gesperrt={!zeilen.length} onclick={klopfenUmschalten} />
     {#if gehoert && onhoeren}
-      <button type="button" class="rund" title={t("musik.neuHoeren")} aria-label={t("musik.neuHoeren")} onclick={onhoeren}><i class="fa-solid fa-ear-listen"></i></button>
+      <RundTaste symbol="ear-listen" text={t("musik.neuHoeren")} onclick={onhoeren} />
     {/if}
   </div>
   {#if gehoert}<div class="mu-hinweis"><i class="fa-solid fa-ear-listen"></i>{t("musik.gehoertHinweis")}</div>{/if}
@@ -180,15 +178,15 @@
         <div class="mu-abgleich-zeit">
           <button type="button" class="knopf mu-abgleich-wert" title={t("musik.zeileSpringen")} aria-label={t("musik.zeileSpringen")}
             disabled={z.ab === null} onclick={() => springen(z.ab)}>{z.ab === null ? t("musik.ohneZeit") : zeitText(z.ab + versatz)}</button>
-          <button type="button" class="rund" title={t("musik.frueher")} aria-label={t("musik.frueher")} onclick={() => zeileUm(i, -SCHRITT_S)}><i class="fa-solid fa-minus"></i></button>
-          <button type="button" class="rund" title={t("musik.spaeter")} aria-label={t("musik.spaeter")} onclick={() => zeileUm(i, SCHRITT_S)}><i class="fa-solid fa-plus"></i></button>
-          <button type="button" class="rund" title={t("musik.zeileJetzt")} aria-label={t("musik.zeileJetzt")} onclick={() => zeileJetzt(i)}><i class="fa-solid fa-crosshairs"></i></button>
-          <button type="button" class="rund" title={t("musik.zeileEinfuegen")} aria-label={t("musik.zeileEinfuegen")} onclick={() => einfuegen(i)}><i class="fa-solid fa-turn-down"></i></button>
+          <RundTaste symbol="minus" text={t("musik.frueher")} onclick={() => zeileUm(i, -SCHRITT_S)} />
+          <RundTaste symbol="plus" text={t("musik.spaeter")} onclick={() => zeileUm(i, SCHRITT_S)} />
+          <RundTaste symbol="crosshairs" text={t("musik.zeileJetzt")} onclick={() => zeileJetzt(i)} />
+          <RundTaste symbol="turn-down" text={t("musik.zeileEinfuegen")} onclick={() => einfuegen(i)} />
         </div>
         <div class="mu-abgleich-text">
           <span class="eingabe"><input type="text" bind:value={z.text} maxlength="500" aria-label={t("musik.zeileText")}
             onbeforeinput={() => vorEingabe(i)} /></span>
-          <button type="button" class="rund" title={t("musik.zeileEntfernen")} aria-label={t("musik.zeileEntfernen")} onclick={() => entfernen(i)}><i class="fa-solid fa-xmark"></i></button>
+          <RundTaste symbol="xmark" text={t("musik.zeileEntfernen")} onclick={() => entfernen(i)} />
         </div>
       </div>
     {/each}

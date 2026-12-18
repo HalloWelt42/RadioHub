@@ -1,24 +1,23 @@
 <script lang="ts">
-  // Listen (RAD-182): feste Listen anlegen, öffnen, abspielen, löschen. Titel kommen über das Menü eines Titels dazu.
+  // Listen (RAD-182): links die Listenleiste (dieselbe wie rechts neben der Sammlung), rechts die offene Liste mit
+  // demselben Kopf wie Album und Künstler und denselben Titelzeilen. Titel kommen per Ziehen oder Titelmenü dazu.
+  import RundTaste from "./RundTaste.svelte";
   import HaltenTaste from "../bausteine/HaltenTaste.svelte";
   import { actions } from "../../lib/store.svelte.js";
   import { t } from "../../lib/i18n.svelte.js";
-  import { musikquelle, type Liste, type ListeMitTiteln } from "../../lib/musik/quelle";
+  import { musikquelle, type ListeMitTiteln } from "../../lib/musik/quelle";
   import { spielen } from "../../lib/musik/spielen.svelte";
   import { musik } from "../../lib/musik/zustand.svelte";
   import TitelListe from "./TitelListe.svelte";
+  import ListenLeiste from "./ListenLeiste.svelte";
+  import SeitenKopf from "./SeitenKopf.svelte";
+  import Collage from "./Collage.svelte";
   import { ausListe } from "../../lib/musik/titelaktionen";
-  import { eigene, listenName, listenSymbol } from "../../lib/musik/listen";
+  import { listenName } from "../../lib/musik/listen";
 
   let { kennung = null }: { kennung?: string | null } = $props();
-  let listen = $state<Liste[]>([]);
   let offen = $state<ListeMitTiteln | null>(null);
-  let name = $state("");
 
-  $effect(() => {
-    void musik.fassung;
-    void musikquelle.listen().then((l) => (listen = l)).catch((f: Error) => actions.showToast(f.message, "error"));
-  });
   $effect(() => {
     void musik.fassung;
     const k = kennung;
@@ -26,18 +25,8 @@
     void musikquelle.liste(k).then((l) => { if (k === kennung) offen = l; }).catch((f: Error) => actions.showToast(f.message, "error"));
   });
 
-  async function anlegen(e: SubmitEvent) {
-    e.preventDefault();
-    if (!name.trim()) return;
-    try {
-      const neu = await musikquelle.listeAnlegen(name);
-      name = "";
-      musik.geaendert();
-      actions.navigateTo(`/musik/listen/${neu.id}`);
-    } catch (f) {
-      actions.showToast((f as Error).message, "error");
-    }
-  }
+  /** Cover der Liste: die Alben ihrer Titel in Listenfolge, jedes einmal */
+  const alben = $derived([...new Set((offen?.titel_liste ?? []).map((x) => x.album_id).filter((a): a is string => !!a))]);
 
   async function wuerfeln() {
     try {
@@ -61,32 +50,23 @@
 </script>
 
 <div class="mu-gross mu-listen">
-  <section class="mu-spalte">
-    <form class="mu-neu-liste" onsubmit={anlegen}>
-      <div class="auswahl rh-suchfeld" style="flex:1"><label class="suche"><i class="fa-solid fa-list-ul"></i>
-        <input type="text" bind:value={name} maxlength="200" placeholder={t("musik.neueListe")} aria-label={t("musik.neueListe")} /></label></div>
-      <button type="submit" class="rund" title={t("musik.anlegen")} aria-label={t("musik.anlegen")} disabled={!name.trim()}><i class="fa-solid fa-plus"></i></button>
-    </form>
-    {#each listen as l (l.id)}
-      <button type="button" class="mu-listeintrag" class:magisch={!!l.magisch} class:aktiv={l.id === kennung} onclick={() => actions.navigateTo(`/musik/listen/${l.id}`)}>
-        <i class="fa-solid fa-{listenSymbol(l)} mu-listsymbol"></i><span>{listenName(l)}</span><span>{l.titelzahl}</span></button>
-    {/each}
-    {#if !eigene(listen).length}<div class="mu-hinweis"><i class="fa-solid fa-circle-info"></i>{t("musik.keineListen")}</div>{/if}
-  </section>
+  <section class="mu-spalte"><ListenLeiste aktiv={kennung} neueOeffnen /></section>
   <section class="mu-spalte">
     {#if offen}
-      <div class="mu-ergebnis"><b>{listenName(offen)}</b><span>{t("musik.titelZahl", { n: offen.titelzahl })}</span>
-        <span class="mu-akt">
-          <button type="button" class="rund" title={t("musik.allesSpielen")} aria-label={t("musik.allesSpielen")} disabled={!offen.titel_liste.length} onclick={() => spielen(offen!.titel_liste)}><i class="fa-solid fa-play"></i></button>
-          <button type="button" class="rund" title={t("musik.zufaellig")} aria-label={t("musik.zufaellig")} disabled={!offen.titel_liste.length} onclick={() => spielen(offen!.titel_liste, undefined, true)}><i class="fa-solid fa-shuffle"></i></button>
-          {#if offen.magisch === "zufall"}
-            <button type="button" class="rund" title={t("musik.neuWuerfeln")} aria-label={t("musik.neuWuerfeln")} onclick={wuerfeln}><i class="fa-solid fa-dice"></i></button>
-          {:else if !offen.magisch}
+      <SeitenKopf art={t("musik.listeArt")} titel={listenName(offen)}>
+        {#snippet bild()}<Collage {alben} />{/snippet}
+        {#snippet meta()}<span>{t("musik.titelZahl", { n: offen!.titelzahl })}</span>{/snippet}
+        {#snippet chips()}{#if offen!.magisch}<span class="mu-chip"><i class="fa-solid fa-wand-magic-sparkles"></i>{t("musik.magischHilfe")}</span>{/if}{/snippet}
+        {#snippet tasten()}
+          <RundTaste symbol="play" text={t("musik.allesSpielen")} gesperrt={!offen!.titel_liste.length} onclick={() => spielen(offen!.titel_liste)} />
+          <RundTaste symbol="shuffle" text={t("musik.zufaellig")} gesperrt={!offen!.titel_liste.length} onclick={() => spielen(offen!.titel_liste, undefined, true)} />
+          {#if offen!.magisch === "zufall"}
+            <RundTaste symbol="dice" text={t("musik.neuWuerfeln")} onclick={wuerfeln} />
+          {:else if !offen!.magisch}
             <HaltenTaste klasse="rund" titel={`${t("musik.langeDruecken")}\n${t("musik.listeLoeschenHinweis")}`} onausgeloest={loeschen}><i class="fa-solid fa-trash-can"></i></HaltenTaste>
-          {/if}
-        </span></div>
-      {#if offen.magisch}<div class="mu-hinweis"><i class="fa-solid fa-wand-magic-sparkles"></i>{t("musik.magischHilfe")}</div>
-      {:else if !offen.titel_liste.length}<div class="mu-hinweis"><i class="fa-solid fa-circle-info"></i>{t("musik.listeLeer")}</div>{/if}
+          {/if}{/snippet}
+      </SeitenKopf>
+      {#if !offen.magisch && !offen.titel_liste.length}<div class="mu-hinweis"><i class="fa-solid fa-circle-info"></i>{t("musik.listeLeer")}</div>{/if}
       <TitelListe titel={offen.titel_liste} onentfernen={offen.magisch ? undefined : (stelle) => void ausListe(offen!, stelle)} />
     {:else}
       <div class="mu-hinweis"><i class="fa-solid fa-circle-info"></i>{t("musik.listeWaehlen")}</div>

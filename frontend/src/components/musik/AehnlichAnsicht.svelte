@@ -6,8 +6,7 @@
   import { musikquelle, type Aehnliches, type AehnlichMethode } from "../../lib/musik/quelle";
   import { laufenderTitel, spielen } from "../../lib/musik/spielen.svelte";
   import { musik } from "../../lib/musik/zustand.svelte";
-  import Cover from "./Cover.svelte";
-  import TitelTasten from "./TitelTasten.svelte";
+  import TitelZeile from "./TitelZeile.svelte";
 
   let { kuenstlerId = null }: { kuenstlerId?: string | null } = $props();
   const titelId = $derived(laufenderTitel());
@@ -84,11 +83,9 @@
     </div>
     <div class="mu-aehnlich-liste">
       {#each antwort.titel as x (x.id)}
-        <div class="mu-aehnlich-zeile" class:spielt={titelId === x.id}>
-          <span class="mu-cover"><Cover albumId={x.album_id} /></span>
-          <span class="titel"><b>{x.titel}</b><small>{x.kuenstler}</small></span>
-          <TitelTasten titel={x} onspielen={() => spielen(antwort!.titel, x)} />
-        </div>
+        <TitelZeile titel={x} spalten={{ cover: true }} onspielen={() => spielen(antwort!.titel, x)}>
+          {#snippet unterzeile()}{x.kuenstler}{/snippet}
+        </TitelZeile>
       {:else}
         <div class="mu-hinweis"><i class="fa-solid fa-circle-info"></i>{t("musik.aehnlichKeins")}</div>
       {/each}

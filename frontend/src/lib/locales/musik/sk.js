@@ -2,6 +2,7 @@
 export default {
   sammlung: "Zbierka",
   listen: "Playlisty",
+  listeArt: "Zoznam",
   zuordnung: "Priradenie",
   aufraeumen: "Upratovanie",
   leiste: "Interpreti a albumy",
@@ -35,6 +36,7 @@ export default {
   zuletztGehoert: "Naposledy počúvané",
   topTitel: "Top skladby",
   nachGehoert: "podľa vášho počúvania",
+  spalteGehoert: "Prehrania",
   folge: "Poradie",
   folgeOriginal: "Ako na albumoch",
   folgeName: "Podľa názvu",

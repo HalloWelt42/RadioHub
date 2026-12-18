@@ -1,4 +1,5 @@
 <script lang="ts">
+  import RundTaste from "./RundTaste.svelte";
   import { untrack } from "svelte";
   // Liedtext zum laufenden Musiktitel (RAD-182, "Karaokemodus" = Liedtext mitlaufend): die aktuelle Zeile hervorgehoben
   // und in der Mitte gehalten; ein Klick auf eine Zeile springt dorthin. Ohne Zeitmarken steht der Text still da.
@@ -193,18 +194,16 @@
     <div class="mu-liedkopf">
       <span><b>{titel?.name ?? ""}</b><small>{titel?.station_name ?? ""}</small></span>
       <span class="mu-liedtasten">
-      <button type="button" class="rund" title={t("musik.liedtextNeu")} aria-label={t("musik.liedtextNeu")} disabled={laedt}
-        onclick={() => { modus = "lesen"; if (titelId) void holen(titelId, true); }}><i class="fa-solid fa-rotate" class:fa-spin={laedt}></i></button>
-      <button type="button" class="rund" class:aktiv={modus === "wahl"} title={t("musik.liedtextAndere")} aria-label={t("musik.liedtextAndere")}
-        onclick={() => (modus === "wahl" ? (modus = "lesen") : wahlOeffnen())}><i class="fa-solid fa-list-check"></i></button>
-      <button type="button" class="rund" class:aktiv={hoertGerade}
-        title={hoertGerade ? t("musik.hoerenStoppen") : hoeren?.vorschlag ? t("musik.gehoertPruefen") : t("musik.liedtextHoeren")}
-        aria-label={hoertGerade ? t("musik.hoerenStoppen") : hoeren?.vorschlag ? t("musik.gehoertPruefen") : t("musik.liedtextHoeren")}
-        onclick={ohrGedrueckt}><i class="fa-solid {hoertGerade ? 'fa-spinner fa-spin' : 'fa-ear-listen'}"></i></button>
-      <button type="button" class="rund" class:aktiv={modus === "abgleich"} title={t("musik.liedtextAbgleichen")} aria-label={t("musik.liedtextAbgleichen")}
-        disabled={!text} onclick={() => { vorlage = null; modus = modus === "abgleich" ? "lesen" : "abgleich"; }}><i class="fa-solid fa-sliders"></i></button>
-      <button type="button" class="rund" class:aktiv={modus === "bearbeiten"} title={t("musik.liedtextBearbeiten")} aria-label={t("musik.liedtextBearbeiten")}
-        onclick={() => (modus === "bearbeiten" ? (modus = "lesen") : bearbeitenOeffnen())}><i class="fa-solid fa-pen"></i></button>
+      <RundTaste symbol={laedt ? "rotate fa-spin" : "rotate"} text={t("musik.liedtextNeu")} gesperrt={laedt}
+        onclick={() => { modus = "lesen"; if (titelId) void holen(titelId, true); }} />
+      <RundTaste symbol="list-check" text={t("musik.liedtextAndere")} aktiv={modus === "wahl"}
+        onclick={() => (modus === "wahl" ? (modus = "lesen") : wahlOeffnen())} />
+      <RundTaste symbol={hoertGerade ? "spinner fa-spin" : "ear-listen"} aktiv={hoertGerade} onclick={ohrGedrueckt}
+        text={hoertGerade ? t("musik.hoerenStoppen") : hoeren?.vorschlag ? t("musik.gehoertPruefen") : t("musik.liedtextHoeren")} />
+      <RundTaste symbol="sliders" text={t("musik.liedtextAbgleichen")} aktiv={modus === "abgleich"} gesperrt={!text}
+        onclick={() => { vorlage = null; modus = modus === "abgleich" ? "lesen" : "abgleich"; }} />
+      <RundTaste symbol="pen" text={t("musik.liedtextBearbeiten")} aktiv={modus === "bearbeiten"}
+        onclick={() => (modus === "bearbeiten" ? (modus = "lesen") : bearbeitenOeffnen())} />
       <HaltenTaste klasse="rund" titel={`${t("musik.langeDruecken")}\n${t("musik.liedtextEntfernenHinweis")}`} gesperrt={!text?.zeilen.length}
         onausgeloest={entfernen}><i class="fa-solid fa-trash-can"></i></HaltenTaste>
       </span>

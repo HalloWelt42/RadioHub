@@ -2,6 +2,7 @@
 export default {
   sammlung: "Collection",
   listen: "Playlists",
+  listeArt: "Playlist",
   zuordnung: "Mapping",
   aufraeumen: "Tidy up",
   leiste: "Artists and albums",
@@ -35,6 +36,7 @@ export default {
   zuletztGehoert: "Recently played",
   topTitel: "Top tracks",
   nachGehoert: "based on your listening",
+  spalteGehoert: "Plays",
   folge: "Order",
   folgeOriginal: "As on the albums",
   folgeName: "By name",

@@ -2,6 +2,7 @@
 export default {
   sammlung: "Coleção",
   listen: "Playlists",
+  listeArt: "Lista",
   zuordnung: "Atribuição",
   aufraeumen: "Arrumar",
   leiste: "Artistas e álbuns",
@@ -35,6 +36,7 @@ export default {
   zuletztGehoert: "Ouvidas recentemente",
   topTitel: "Faixas top",
   nachGehoert: "com base no que ouves",
+  spalteGehoert: "Audições",
   folge: "Ordem",
   folgeOriginal: "Como nos álbuns",
   folgeName: "Por nome",

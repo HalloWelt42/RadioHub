@@ -2,6 +2,7 @@
 export default {
   sammlung: "Koleksiyon",
   listen: "Çalma listeleri",
+  listeArt: "Liste",
   zuordnung: "Eşleştirme",
   aufraeumen: "Düzenle",
   leiste: "Sanatçılar ve albümler",
@@ -35,6 +36,7 @@ export default {
   zuletztGehoert: "Son dinlenenler",
   topTitel: "En çok dinlenenler",
   nachGehoert: "dinlediklerine göre",
+  spalteGehoert: "Dinlenme",
   folge: "Sıra",
   folgeOriginal: "Albümlerdeki gibi",
   folgeName: "Ada göre",

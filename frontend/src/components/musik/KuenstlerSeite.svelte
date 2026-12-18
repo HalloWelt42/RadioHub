@@ -1,17 +1,18 @@
 <script lang="ts">
   // Künstlerseite (RAD-182, Entwurf 01 Bild 1): Kopf mit Collage, Zahlen und Schreibweisen, links die meistgehörten
   // Titel, rechts die Alben. Beliebtheit ist hier, wie oft du den Titel gehört hast.
+  import RundTaste from "./RundTaste.svelte";
   import { actions } from "../../lib/store.svelte.js";
   import { t } from "../../lib/i18n.svelte.js";
-  import { musikquelle, zeit, type Folge, type KuenstlerSeite, collageWahl } from "../../lib/musik/quelle";
-  import { laufenderTitel, spielen } from "../../lib/musik/spielen.svelte";
+  import { musikquelle, type Folge, type KuenstlerSeite } from "../../lib/musik/quelle";
+  import { spielen } from "../../lib/musik/spielen.svelte";
   import { musik } from "../../lib/musik/zustand.svelte";
-  import { titelZiehen } from "../../lib/musik/ziehen";
-  import Cover from "./Cover.svelte";
+  import Collage from "./Collage.svelte";
   import KuenstlerBild from "./KuenstlerBild.svelte";
   import BildSuche from "../bausteine/BildSuche.svelte";
-  import Guete from "./Guete.svelte";
-  import TitelTasten from "./TitelTasten.svelte";
+  import SeitenKopf from "./SeitenKopf.svelte";
+  import TitelZeile, { type Spalten } from "./TitelZeile.svelte";
+  import TitelKopfzeile from "./TitelKopfzeile.svelte";
   import AlbenRaster from "./AlbenRaster.svelte";
   import { Stueckweise } from "../../lib/musik/stueckweise.svelte";
 
@@ -40,8 +41,6 @@
     musikquelle.kuenstlerSeite(k, f).then((s) => { if (k === kennung) { seite = s; fehler = ""; } }).catch((f: Error) => (fehler = f.message));
   });
 
-  // vier Cover als 2x2, sonst nur das erste Cover über die ganze Fläche (eines oder zwei in vier Feldern würden gestaucht)
-  const collage = $derived(collageWahl((seite?.alben ?? []).filter((a) => a.bild)));
   // Stimmung der Fläche: Künstlerbild, sonst das Cover des neuesten Albums, sonst Farbe aus dem Namen
   $effect(() => {
     if (!seite) return;
@@ -61,7 +60,8 @@
     actions.showToast(t("musik.bildUebernommen"), "success");
   }
   const meist = $derived(Math.max(1, ...(seite?.top ?? []).map((x) => x.gespielt)));
-  const laeuft = $derived(laufenderTitel());
+  /** Kopfzeile und Zeilen teilen ein Raster (wie auf der Albumseite); die Zusatzspalte zeigt, wie oft gehört */
+  const SPALTEN: Spalten = { nr: true, cover: true, zusatz: "70px", guete: true, laenge: true };
 
   /** spielt die Titel in der gezeigten Folge */
   function alleSpielen(mischen: boolean) {
@@ -116,43 +116,35 @@
 {:else if seite}
  <!-- Kopf steht, die Spalten rollen je für sich; schmal untereinander rollt nur die eine Liste (Nutzer 18.12.2026) -->
  <div class="mu-seite" class:kompakt bind:clientWidth={breite}>
-  <div class="mu-kopf">
-    {#if seite.bild}<div class="mu-collage einzeln"><KuenstlerBild kuenstler={seite} /></div>
-    {:else}<div class="mu-collage" class:einzeln={collage.length < 4}>{#each collage.length ? collage : [null] as a, i (a?.id ?? i)}<Cover albumId={a?.id} />{/each}</div>{/if}
-    <div><h2>{seite.name}</h2>
-      <div class="mu-meta"><span>{t("musik.titelZahl", { n: seite.titelzahl })}</span><span>{t("musik.albenZahl", { n: seite.albenzahl })}</span></div>
-      {#if seite.schreibweisen.length > 1}
-        <div class="mu-chips">
-          <button type="button" class="mu-chip link mu-kopf-zurueck" title={t("musik.zuordnungOeffnen")} onclick={() => actions.navigateTo("/musik/zuordnung")}>
-            <i class="fa-solid fa-right-left"></i>{t("musik.schreibweisenZusammen", { n: seite.schreibweisen.length })}</button>
-        </div>
-      {/if}
-    </div>
-    <div class="mu-akt" style="gap:8px">
+  <SeitenKopf art={t("musik.kuenstler")} titel={seite.name}>
+    {#snippet bild()}
+      {#if seite!.bild}<div class="mu-collage einzeln"><KuenstlerBild kuenstler={seite!} /></div>
+      {:else}<Collage alben={seite!.alben.filter((a) => a.bild).map((a) => a.id)} />{/if}{/snippet}
+    {#snippet meta()}<span>{t("musik.titelZahl", { n: seite!.titelzahl })}</span><span>{t("musik.albenZahl", { n: seite!.albenzahl })}</span>{/snippet}
+    {#snippet chips()}{#if seite!.schreibweisen.length > 1}
+      <button type="button" class="mu-chip link mu-kopf-zurueck" title={t("musik.zuordnungOeffnen")} onclick={() => actions.navigateTo("/musik/zuordnung")}>
+        <i class="fa-solid fa-right-left"></i>{t("musik.schreibweisenZusammen", { n: seite!.schreibweisen.length })}</button>{/if}{/snippet}
+    {#snippet tasten()}
+      <RundTaste symbol="play" text={t("musik.allesSpielen")} onclick={() => alleSpielen(false)} />
+      <RundTaste symbol="shuffle" text={t("musik.zufaellig")} onclick={() => alleSpielen(true)} />
+      <RundTaste symbol="image-portrait" text={t("musik.kuenstlerbildSuchen")} onclick={() => (imNetz = true)} />
       <div class="segment mu-folge" role="group" aria-label={t("musik.folge")}>
         {#each FOLGEN as f (f.id)}
           <button type="button" class:aktiv={folge === f.id} aria-pressed={folge === f.id} title={t(f.text)} aria-label={t(f.text)} onclick={() => folgeWaehlen(f.id)}><i class="fa-solid fa-{f.symbol}"></i></button>
         {/each}
-      </div>
-      <button type="button" class="rund" title={t("musik.allesSpielen")} aria-label={t("musik.allesSpielen")} onclick={() => alleSpielen(false)}><i class="fa-solid fa-play"></i></button>
-      <button type="button" class="rund" title={t("musik.zufaellig")} aria-label={t("musik.zufaellig")} onclick={() => alleSpielen(true)}><i class="fa-solid fa-shuffle"></i></button>
-      <button type="button" class="rund" title={t("musik.kuenstlerbildSuchen")} aria-label={t("musik.kuenstlerbildSuchen")} onclick={() => (imNetz = true)}><i class="fa-solid fa-image-portrait"></i></button>
-    </div>
-  </div>
+      </div>{/snippet}
+  </SeitenKopf>
   <div class="mu-spalten">
     <section>
-      <div class="mu-abschnitt"><h3>{t(folge === "gehoert" ? "musik.topTitel" : "musik.titel")}</h3><span>{t(FOLGEN.find((f) => f.id === folge)!.text)}</span></div>
+      <TitelKopfzeile spalten={SPALTEN} zusatz={t("musik.spalteGehoert")} />
       <div class="mu-rollt">
       {#each zeilen.zeilen as x, i (x.id)}
-        <div class="mu-zeile" class:spielt={laeuft === x.id} class:wird-gezogen={musik.gezogen?.id === x.id} use:titelZiehen={x}
-             class:davor={marke?.id === x.id && !marke.danach} class:danach={marke?.id === x.id && marke.danach} role="listitem"
+        <TitelZeile titel={x} spalten={SPALTEN} nr={i + 1} onspielen={() => spielen(seite!.top, x)} role="listitem"
+             klasse={marke?.id === x.id ? (marke.danach ? "danach" : "davor") : ""}
              ondragover={(e) => ueber(e, x.id)} ondragleave={() => marke?.id === x.id && (marke = null)} ondrop={umsetzen}>
-          <span class="nr">{i + 1}</span><span class="mu-cover"><Cover albumId={x.album_id} gross /></span>
-          <span class="titel"><b>{x.titel}</b>{#if x.favorit}<small><i class="fa-solid fa-heart"></i> {t("musik.favorit")}</small>{/if}</span>
-          <span class="mu-beliebt" title={t("musik.gehoertMal", { n: x.gespielt })}><span style:width="{(x.gespielt / meist) * 100}%"></span></span>
-          <Guete beste={x.beste} /><span class="laenge">{zeit(x.dauer_s)}</span>
-          <TitelTasten titel={x} onspielen={() => spielen(seite!.top, x)} />
-        </div>
+          {#snippet unterzeile()}{#if x.favorit}<i class="fa-solid fa-heart"></i> {t("musik.favorit")}{/if}{/snippet}
+          {#snippet zusatz()}<span class="mu-beliebt" title={t("musik.gehoertMal", { n: x.gespielt })}><span style:width="{(x.gespielt / meist) * 100}%"></span></span>{/snippet}
+        </TitelZeile>
       {/each}
       </div>
     </section>
