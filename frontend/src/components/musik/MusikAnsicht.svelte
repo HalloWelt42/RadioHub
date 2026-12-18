@@ -71,6 +71,9 @@
   let listenBreite = $state(begrenzt(Number(localStorage.getItem(BREITE_SCHLUESSEL)) || BREITE.vorgabe));
   let teilung: HTMLDivElement | undefined = $state();
   let zieht = $state(false);
+  /** Breite unter dem Zeiger während des Ziehens: nur eine Führungslinie wandert mit, die Seite ordnet sich erst beim
+   *  Loslassen einmal neu (Nutzer 18.12.2026: jede Zwischenbreite ließ die ganze Oberfläche stocken) */
+  let vorschau = $state<number | null>(null);
 
   function breiteSpeichern() {
     localStorage.setItem(BREITE_SCHLUESSEL, String(listenBreite));
@@ -78,13 +81,17 @@
   function teilerGreifen(e: PointerEvent) {
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     zieht = true;
+    vorschau = listenBreite;
   }
   function teilerZiehen(e: PointerEvent) {
-    if (zieht && teilung) listenBreite = begrenzt(teilung.getBoundingClientRect().right - e.clientX);
+    if (zieht && teilung) vorschau = begrenzt(teilung.getBoundingClientRect().right - e.clientX);
   }
+  /** jedes Ende des Zeigers beendet das Ziehen (Loslassen, Abbruch, verlorener Fang), sonst bliebe der Zeiger hängen */
   function teilerLoslassen() {
     if (!zieht) return;
     zieht = false;
+    if (vorschau !== null) listenBreite = vorschau;
+    vorschau = null;
     breiteSpeichern();
   }
   function teilerTaste(e: KeyboardEvent) {
@@ -187,6 +194,7 @@
     </div>
     {#if unterseite === "sammlung"}
       <div class="mu-teilung" class:zieht bind:this={teilung} style:--mu-listenbreite="{listenBreite}px">
+        {#if vorschau !== null}<div class="mu-teiler-geist" style:right="{vorschau + 5}px" aria-hidden="true"></div>{/if}
         <div class="mu-flaeche">
           {#if kuenstlerId}
             {#key kuenstlerId}<KuenstlerSeite kennung={kuenstlerId} />{/key}
@@ -204,6 +212,7 @@
         <div class="mu-teiler" role="separator" tabindex="0" aria-orientation="vertical" aria-label={t("musik.listenBreite")} title={t("musik.listenBreite")}
              aria-valuemin={BREITE.min} aria-valuemax={BREITE.max} aria-valuenow={listenBreite}
              onpointerdown={teilerGreifen} onpointermove={teilerZiehen} onpointerup={teilerLoslassen} onpointercancel={teilerLoslassen}
+             onlostpointercapture={teilerLoslassen}
              onkeydown={teilerTaste} ondblclick={() => { listenBreite = BREITE.vorgabe; breiteSpeichern(); }}></div>
         <RechteSpalte {kuenstlerId} />
       </div>

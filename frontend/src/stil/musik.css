@@ -204,6 +204,10 @@
 .mu-teiler::before { content: ""; position: absolute; inset: 4px 4px 14px; border-radius: 1px; background: var(--rand); }
 .mu-teiler:hover::before, .mu-teiler:focus-visible::before, .mu-teilung.zieht .mu-teiler::before { background: var(--akzent); }
 .mu-teiler:focus-visible { outline: none; }
+.mu-teilung { position: relative; }
+.mu-teiler-geist { position: absolute; top: 4px; bottom: 14px; inline-size: 2px; margin-right: -1px; background: var(--akzent); z-index: 5; pointer-events: none; }
+/* während des Ziehens wählt nichts Text aus und nichts unter dem Zeiger reagiert */
+.mu-teilung.zieht > :not(.mu-teiler) { pointer-events: none; }
 .mu-listenleiste { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; padding: 4px 0 0 6px; }
 .mu-listenleiste > .mu-rollt { overflow: auto; min-height: 0; padding: 0 14px 14px 0; }
 .mu-listenkopf { padding-right: 14px; }
