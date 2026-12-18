@@ -72,6 +72,7 @@ export default {
   sucheLeeren: 'Clear search',
   verlauf: 'Recent searches',
   verlaufLoeschen: 'Clear history',
+  verlaufStreichen: 'Remove from history',
   sortierungTitel: 'Sort order',
   sortierung: { stimmen: 'Popularity', name: 'Name', qualitaet: 'Quality', bitrate: 'Bitrate' },
   sortierungHinweis: { stimmen: 'most popular first', name: 'A to Z', qualitaet: 'best first', bitrate: 'highest first' },

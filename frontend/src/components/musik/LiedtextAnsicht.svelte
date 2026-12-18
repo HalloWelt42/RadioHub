@@ -4,7 +4,9 @@
   // Rechner (rechte Spalte) und Telefon (Blatt) nutzen dieselbe Ansicht.
   import { t } from "../../lib/i18n.svelte.js";
   import { appState } from "../../lib/store.svelte.js";
-  import { musikquelle, type Liedtext } from "../../lib/musik/quelle";
+  import { musikquelle, zeit as dauer, type Liedkandidat, type Liedtext } from "../../lib/musik/quelle";
+  import { actions } from "../../lib/store.svelte.js";
+  import HaltenTaste from "../bausteine/HaltenTaste.svelte";
   import { laufenderTitel } from "../../lib/musik/spielen.svelte";
   import { aktuelleZeile } from "../../lib/musik/liedtext";
   import { anhaengen, tonelement } from "../../spieler/tonelement";
@@ -53,6 +55,69 @@
     feld.scrollTo({ top: zeile.offsetTop - feld.clientHeight / 2 + zeile.clientHeight / 2, behavior: "smooth" });
   });
 
+  // Falscher Liedtext (Nutzer 18.12.2026): andere Treffer wählen (mit Vorschau), von Hand bearbeiten oder entfernen.
+  // Gewähltes und Bearbeitetes gilt fest; "Neu suchen" fragt den Dienst wieder automatisch.
+  type Modus = "lesen" | "wahl" | "bearbeiten";
+  let modus = $state<Modus>("lesen");
+  let suche = $state("");
+  let kandidaten = $state<Liedkandidat[] | null>(null);
+  let gewaehlt = $state<Liedkandidat | null>(null);
+  let entwurf = $state("");
+
+  $effect(() => {
+    void titelId;
+    modus = "lesen";
+  });
+
+  async function treffer(q?: string) {
+    if (!titelId) return;
+    kandidaten = null;
+    gewaehlt = null;
+    try {
+      kandidaten = await musikquelle.liedkandidaten(titelId, q);
+    } catch (f) {
+      kandidaten = [];
+      actions.showToast((f as Error).message, "error");
+    }
+  }
+
+  function wahlOeffnen() {
+    suche = "";
+    modus = "wahl";
+    void treffer();
+  }
+
+  /** zurück in LRC, damit die Zeitmarken beim Bearbeiten erhalten bleiben */
+  function alsText(l: Liedtext): string {
+    const marke = (s: number) => `[${String(Math.floor(s / 60)).padStart(2, "0")}:${(s % 60).toFixed(2).padStart(5, "0")}]`;
+    return l.zeilen.map((z) => (z.ab !== null ? marke(z.ab) : "") + z.text).join("\n");
+  }
+
+  function bearbeitenOeffnen() {
+    entwurf = text ? alsText(text) : "";
+    modus = "bearbeiten";
+  }
+
+  async function uebernehmen(neu: string) {
+    if (!titelId) return;
+    try {
+      text = await musikquelle.liedtextVonHand(titelId, neu);
+      modus = "lesen";
+      actions.showToast(t("musik.liedtextGespeichert"), "success");
+    } catch (f) {
+      actions.showToast((f as Error).message, "error");
+    }
+  }
+
+  async function entfernen() {
+    if (!titelId) return;
+    try {
+      text = await musikquelle.liedtextVerwerfen(titelId);
+    } catch (f) {
+      actions.showToast((f as Error).message, "error");
+    }
+  }
+
   function springen(ab: number | null) {
     if (ab !== null) tonelement().currentTime = ab;
   }
@@ -65,8 +130,45 @@
     <div class="mu-liedkopf">
       <span><b>{titel?.name ?? ""}</b><small>{titel?.station_name ?? ""}</small></span>
       <button type="button" class="rund" title={t("musik.liedtextNeu")} aria-label={t("musik.liedtextNeu")} disabled={laedt}
-        onclick={() => titelId && holen(titelId, true)}><i class="fa-solid fa-rotate" class:fa-spin={laedt}></i></button>
+        onclick={() => { modus = "lesen"; if (titelId) void holen(titelId, true); }}><i class="fa-solid fa-rotate" class:fa-spin={laedt}></i></button>
+      <button type="button" class="rund" class:aktiv={modus === "wahl"} title={t("musik.liedtextAndere")} aria-label={t("musik.liedtextAndere")}
+        onclick={() => (modus === "wahl" ? (modus = "lesen") : wahlOeffnen())}><i class="fa-solid fa-list-check"></i></button>
+      <button type="button" class="rund" class:aktiv={modus === "bearbeiten"} title={t("musik.liedtextBearbeiten")} aria-label={t("musik.liedtextBearbeiten")}
+        onclick={() => (modus === "bearbeiten" ? (modus = "lesen") : bearbeitenOeffnen())}><i class="fa-solid fa-pen"></i></button>
+      <HaltenTaste klasse="rund" titel={`${t("musik.langeDruecken")}\n${t("musik.liedtextEntfernenHinweis")}`} gesperrt={!text?.zeilen.length}
+        onausgeloest={entfernen}><i class="fa-solid fa-trash-can"></i></HaltenTaste>
     </div>
+    {#if modus === "wahl"}
+      <div class="mu-liedwahl">
+        <form class="auswahl rh-suchfeld" onsubmit={(e) => { e.preventDefault(); void treffer(suche.trim() || undefined); }}>
+          <label class="suche"><i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" bind:value={suche} maxlength="300" placeholder={t("musik.liedtextSuchfeld")} aria-label={t("musik.liedtextSuchfeld")} /></label></form>
+        <div class="mu-liedtreffer">
+          {#if kandidaten === null}<div class="mu-hinweis"><i class="fa-solid fa-spinner fa-spin"></i>{t("musik.liedtextSucht")}</div>
+          {:else if !kandidaten.length}<div class="mu-hinweis"><i class="fa-solid fa-microphone-slash"></i>{t("musik.liedtextKeiner")}</div>
+          {:else}
+            {#each kandidaten as k, i (i)}
+              <button type="button" class="mu-liedkandidat" class:aktiv={gewaehlt === k} onclick={() => (gewaehlt = k)}>
+                <span><b>{k.titel}</b><small>{k.kuenstler}{k.album ? ` · ${k.album}` : ""}</small></span>
+                {#if k.zeitlich}<i class="fa-solid fa-clock" title={t("musik.liedtextMitZeit")}></i>{/if}
+                <span class="laenge">{k.dauer_s ? dauer(k.dauer_s) : ""}</span></button>
+            {/each}
+          {/if}
+        </div>
+        {#if gewaehlt}
+          <pre class="mu-liedvorschau">{gewaehlt.text.replace(/\[\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?\]/g, "")}</pre>
+          <div class="mu-akt"><button type="button" class="knopf" onclick={() => (modus = "lesen")}>{t("musik.abbrechen")}</button>
+            <button type="button" class="knopf primaer" onclick={() => uebernehmen(gewaehlt!.text)}>{t("musik.liedtextUebernehmen")}</button></div>
+        {/if}
+      </div>
+    {:else if modus === "bearbeiten"}
+      <div class="mu-liedwahl">
+        <span class="eingabe mu-liedfeld"><textarea bind:value={entwurf} spellcheck="false" aria-label={t("musik.liedtextBearbeiten")}></textarea></span>
+        <div class="mu-hinweis"><i class="fa-solid fa-circle-info"></i>{t("musik.liedtextBearbeitenHilfe")}</div>
+        <div class="mu-akt"><button type="button" class="knopf" onclick={() => (modus = "lesen")}>{t("musik.abbrechen")}</button>
+          <button type="button" class="knopf primaer" disabled={!entwurf.trim()} onclick={() => uebernehmen(entwurf)}>{t("musik.speichern")}</button></div>
+      </div>
+    {:else}
     <div class="mu-liedzeilen" bind:this={feld}>
       {#if fehler}
         <div class="mu-hinweis"><i class="fa-solid fa-triangle-exclamation"></i>{fehler}</div>
@@ -86,5 +188,6 @@
         <div class="mu-hinweis"><i class="fa-solid fa-spinner fa-spin"></i>{t("musik.liedtextSucht")}</div>
       {/if}
     </div>
+    {/if}
   {/if}
 </section>

@@ -6,6 +6,8 @@
   //   /musik/listen[/<id>]    Listen               /musik/zuordnung, /musik/aufraeumen   Großansichten
   // MIDI gehört nicht hierher (Nutzer 17.12.2026).
   import { appState, actions } from "../../lib/store.svelte.js";
+  import Suchfeld from "../radio/Suchfeld.svelte";
+  import { musikSuchverlauf } from "../../lib/radio/suchverlauf";
   import { t } from "../../lib/i18n.svelte.js";
   import { api } from "../../lib/api.js";
   import { kopf } from "../../lib/sitzung";
@@ -136,9 +138,8 @@
             aria-label={String(stand?.titel ?? 0)}></ak-segmente>
           <span class="ak-etikett">{t(unterseite === "zuordnung" ? "musik.offen" : "musik.titel")}</span>
           <span class="rh-breit">{t("musik.kuenstlerZahl", { n: zahl(stand?.kuenstler ?? 0) })}</span></div>
-        <div class="auswahl rh-suchfeld"><label class="suche" role="search"><i class="fa-solid fa-magnifying-glass"></i>
-          <input type="search" bind:value={suche} placeholder={t("musik.suchen")} aria-label={t("musik.suchen")}
-                 onfocus={() => { if (unterseite !== "sammlung") actions.navigateTo("/musik"); }} /></label></div>
+        <Suchfeld wert={suche} gedaechtnis={musikSuchverlauf} name="musik-suche" platzhalter={t("musik.suchen")} beschriftung={t("musik.suchen")}
+                  hilfe={t("musik.suchen")} onsuche={(s) => (suche = s)} onfokus={() => { if (unterseite !== "sammlung") actions.navigateTo("/musik"); }} />
         <button class="knopf" type="button" title={t("musik.zufallHilfe")} onclick={zufall} disabled={!stand?.titel}><i class="fa-solid fa-shuffle"></i><span class="rh-breit">{t("musik.zufall")}</span></button>
         <button class="knopf" type="button" title={t("musik.uebernehmenHilfe")} onclick={() => wahl?.click()} disabled={!!uebernahme}>
           <i class="fa-solid fa-{uebernahme ? 'spinner fa-spin' : 'cloud-arrow-up'}"></i><span class="rh-breit">{uebernahme ? `${uebernahme.fertig} / ${uebernahme.gesamt}` : t("musik.uebernehmen")}</span></button>

@@ -51,13 +51,16 @@
 </script>
 
 <section class="mu-listenleiste" class:zieht={!!musik.gezogen || !!musik.gezogenesAlbum} aria-label={t("musik.listen")}>
-  <div class="mu-abschnitt"><h3>{t("musik.listen")}</h3><span>{listen.length}</span></div>
+  <!-- Kopf steht (Überschrift mit kurzem Hinweis, neue Liste), nur die Listen rollen (Nutzer 18.12.2026) -->
+  <div class="mu-listenkopf">
+  <div class="mu-abschnitt"><h3>{t("musik.listen")}</h3><span class="mu-listenhinweis" title={t("musik.listenZiehen")}><i class="fa-solid fa-hand-pointer"></i>{t("musik.listenZiehen")}</span><span>{listen.length}</span></div>
   <form class="mu-neu-liste" onsubmit={anlegen}>
     <div class="auswahl rh-suchfeld" style="flex:1"><label class="suche"><i class="fa-solid fa-list-ul"></i>
       <input type="text" bind:value={name} maxlength="200" placeholder={t("musik.neueListe")} aria-label={t("musik.neueListe")} /></label></div>
     <button type="submit" class="rund" title={t("musik.anlegen")} aria-label={t("musik.anlegen")} disabled={!name.trim()}><i class="fa-solid fa-plus"></i></button>
   </form>
-  <div class="mu-hinweis"><i class="fa-solid fa-hand-pointer"></i>{t("musik.listenZiehen")}</div>
+  </div>
+  <div class="mu-rollt">
   {#each listen as l (l.id)}
     <button type="button" class="mu-listeintrag" class:magisch={!!l.magisch} class:ziel={ziel === l.id} title={l.magisch ? `${listenName(l)}: ${t("musik.magischHilfe")}` : l.name}
       onclick={() => actions.navigateTo(`/musik/listen/${l.id}`)}
@@ -65,4 +68,5 @@
       <i class="fa-solid fa-{(ziel === l.id || musik.gezogen || musik.gezogenesAlbum) && !l.magisch ? 'circle-plus' : listenSymbol(l)} mu-listsymbol"></i><span>{listenName(l)}</span><span>{l.titelzahl}</span></button>
   {/each}
   {#if !eigene(listen).length}<div class="mu-hinweis"><i class="fa-solid fa-circle-info"></i>{t("musik.keineListen")}</div>{/if}
+  </div>
 </section>

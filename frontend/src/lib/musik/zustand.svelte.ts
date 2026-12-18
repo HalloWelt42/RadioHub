@@ -19,6 +19,8 @@ class Musikzustand {
   gezogen = $state<Titel | null>(null);
   /** Album, das gerade gezogen wird: alle seine Titel kommen auf die Liste */
   gezogenesAlbum = $state<Album | null>(null);
+  /** Alben der offenen Künstlerseite, wenn sie in enger Ansicht als Reiter der rechten Spalte stehen (sonst null) */
+  seitenAlben = $state<Album[] | null>(null);
 
   geaendert(): void {
     this.fassung++;

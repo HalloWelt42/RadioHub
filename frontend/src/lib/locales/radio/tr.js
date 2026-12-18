@@ -69,6 +69,7 @@ export default {
   sucheLeeren: 'Aramayı temizle',
   verlauf: 'Son aramalar',
   verlaufLoeschen: 'Geçmişi sil',
+  verlaufStreichen: 'Geçmişten kaldır',
   sortierungTitel: 'Sıralama',
   sortierung: { stimmen: 'Popülerlik', name: 'Ad', qualitaet: 'Kalite', bitrate: 'Bit hızı' },
   sortierungHinweis: { stimmen: 'en popüler önce', name: 'A dan Z ye', qualitaet: 'en iyi önce', bitrate: 'en yüksek önce' },

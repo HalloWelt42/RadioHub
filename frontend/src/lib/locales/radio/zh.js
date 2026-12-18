@@ -69,6 +69,7 @@ export default {
   sucheLeeren: '清空搜索',
   verlauf: '最近搜索',
   verlaufLoeschen: '清除历史',
+  verlaufStreichen: '从历史中移除',
   sortierungTitel: '排序',
   sortierung: { stimmen: '人气', name: '名称', qualitaet: '音质', bitrate: '码率' },
   sortierungHinweis: { stimmen: '最受欢迎在前', name: 'A 到 Z', qualitaet: '最佳在前', bitrate: '最高在前' },

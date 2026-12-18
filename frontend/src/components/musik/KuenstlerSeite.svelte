@@ -6,12 +6,13 @@
   import { musikquelle, zeit, type Folge, type KuenstlerSeite, collageWahl } from "../../lib/musik/quelle";
   import { laufenderTitel, spielen } from "../../lib/musik/spielen.svelte";
   import { musik } from "../../lib/musik/zustand.svelte";
-  import { albumZiehen, titelZiehen } from "../../lib/musik/ziehen";
+  import { titelZiehen } from "../../lib/musik/ziehen";
   import Cover from "./Cover.svelte";
   import KuenstlerBild from "./KuenstlerBild.svelte";
   import BildSuche from "../bausteine/BildSuche.svelte";
   import Guete from "./Guete.svelte";
   import TitelTasten from "./TitelTasten.svelte";
+  import AlbenRaster from "./AlbenRaster.svelte";
 
   let { kennung }: { kennung: string } = $props();
   let seite = $state<KuenstlerSeite | null>(null);
@@ -88,11 +89,31 @@
       musik.geaendert();
     }
   }
+
+  // Enge Ansicht (Nutzer 18.12.2026): reicht die Breite nicht für Titel und Alben nebeneinander, wandern die Alben als
+  // Reiter in die rechte Spalte; nur ohne rechte Spalte (schmales Fenster) stehen sie unter den Titeln.
+  const KOMPAKT_PX = 780;
+  let breite = $state(0);
+  let rechtsDa = $state(false);
+  $effect(() => {
+    const m = matchMedia("(min-width: 1001px)");
+    const stellen = () => (rechtsDa = m.matches);
+    stellen();
+    m.addEventListener("change", stellen);
+    return () => m.removeEventListener("change", stellen);
+  });
+  const kompakt = $derived(rechtsDa && breite > 0 && breite <= KOMPAKT_PX);
+  $effect(() => {
+    musik.seitenAlben = kompakt && seite ? seite.alben : null;
+    return () => (musik.seitenAlben = null);
+  });
 </script>
 
 {#if fehler}
   <div class="rh-ohne-treffer"><i class="fa-solid fa-triangle-exclamation"></i><b>{fehler}</b></div>
 {:else if seite}
+ <!-- Kopf steht, die Spalten rollen je für sich; schmal untereinander rollt nur die eine Liste (Nutzer 18.12.2026) -->
+ <div class="mu-seite" class:kompakt bind:clientWidth={breite}>
   <div class="mu-kopf">
     {#if seite.bild}<div class="mu-collage einzeln"><KuenstlerBild kuenstler={seite} /></div>
     {:else}<div class="mu-collage" class:einzeln={collage.length < 4}>{#each collage.length ? collage : [null] as a, i (a?.id ?? i)}<Cover albumId={a?.id} />{/each}</div>{/if}
@@ -119,6 +140,7 @@
   <div class="mu-spalten">
     <section>
       <div class="mu-abschnitt"><h3>{t(folge === "gehoert" ? "musik.topTitel" : "musik.titel")}</h3><span>{t(FOLGEN.find((f) => f.id === folge)!.text)}</span></div>
+      <div class="mu-rollt">
       {#each seite.top as x, i (x.id)}
         <div class="mu-zeile" class:spielt={laeuft === x.id} class:wird-gezogen={musik.gezogen?.id === x.id} use:titelZiehen={x}
              class:davor={marke?.id === x.id && !marke.danach} class:danach={marke?.id === x.id && marke.danach} role="listitem"
@@ -130,18 +152,16 @@
           <TitelTasten titel={x} onspielen={() => spielen(seite!.top, x)} />
         </div>
       {/each}
-    </section>
-    <section>
-      <div class="mu-abschnitt"><h3>{t("musik.alben")}</h3><span>{seite.alben.length}</span></div>
-      <div class="mu-alben">
-        {#each seite.alben as a (a.id)}
-          <button type="button" class="mu-album" class:wird-gezogen={musik.gezogenesAlbum?.id === a.id} use:albumZiehen={a} onclick={() => actions.navigateTo(`/musik/album/${a.id}`)}>
-            <div class="mu-cover"><Cover albumId={a.id} bild={a.bild} /></div><b title={a.titel}>{a.titel}</b>
-            <small><span>{a.jahr ?? ""}</span><span>{a.titelzahl}</span></small></button>
-        {/each}
       </div>
     </section>
+    {#if !kompakt}
+      <section>
+        <div class="mu-abschnitt"><h3>{t("musik.alben")}</h3><span>{seite.alben.length}</span></div>
+        <div class="mu-rollt"><AlbenRaster alben={seite.alben} /></div>
+      </section>
+    {/if}
   </div>
+ </div>
 {:else}
   <div class="rh-ohne-treffer"><i class="fa-solid fa-spinner fa-spin"></i></div>
 {/if}

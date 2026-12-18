@@ -18,7 +18,7 @@ from ..services.musik import abgleich, bearbeiten, bestand, liedtext, netzbilder
 from ..services.musik.liedtext import Liedtext
 from ..services.musik.bestand import MusikFehler
 from ..services.musik.modell import (Album, AlbumMitTiteln, Doppel, Ergebnis, Fassung, Folge, Kuenstler, KuenstlerSeite, Liste, ListeMitTiteln,
-                                     OffeneZuordnung, Sperre, Stand, Titel)
+                                     OffeneZuordnung, Sperre, Stand, Titel, Zusammenfuehrung)
 from ..services.podcast import EIGENES_BILD_HOECHSTENS, PodcastService
 from ..services.musik.tags import KeinTon
 
@@ -44,8 +44,8 @@ def stand() -> Stand:
 
 @router.get("/kuenstler")
 def kuenstler(suche: str = Query("", max_length=200), grenze: int = Query(200, ge=1, le=1000),
-              ab: int = Query(0, ge=0)) -> list[Kuenstler]:
-    return bestand.kuenstler_liste(suche, grenze, ab)
+              ab: int = Query(0, ge=0), ordnung: bestand.Ordnung = "name") -> list[Kuenstler]:
+    return bestand.kuenstler_liste(suche, grenze, ab, ordnung)
 
 
 class Titelauswahl(BaseModel):
@@ -104,8 +104,9 @@ async def album_bild_setzen(album_id: str, request: Request, nur_wenn_leer: bool
 
 
 @router.get("/alben")
-def alben(suche: str = Query("", max_length=200), grenze: int = Query(200, ge=1, le=1000), ab: int = Query(0, ge=0)) -> list[Album]:
-    return bestand.alben(suche, grenze, ab)
+def alben(suche: str = Query("", max_length=200), grenze: int = Query(200, ge=1, le=1000), ab: int = Query(0, ge=0),
+          ordnung: bestand.Ordnung = "name") -> list[Album]:
+    return bestand.alben(suche, grenze, ab, ordnung)
 
 
 @router.get("/titel")
@@ -119,6 +120,25 @@ def titel(suche: str = Query("", max_length=200), grenze: int = Query(100, ge=1,
 @router.get("/zuordnungen/offen")
 def offene_zuordnungen() -> list[OffeneZuordnung]:
     return bestand.offene_zuordnungen()
+
+
+@router.get("/zusammenfuehrungen")
+def zusammenfuehrungen() -> list[Zusammenfuehrung]:
+    """Künstler, die eigentlich ein anderer mit Gästen sind ("50 Cent, Akon"), zum Zusammenführen."""
+    return bestand.zusammenfuehrungen()
+
+
+class Kuenstlerauswahl(BaseModel):
+    kuenstler_ids: list[str] = Field(min_length=1, max_length=5000)
+
+
+class Zusammengefuehrt(BaseModel):
+    zahl: int
+
+
+@router.post("/zusammenfuehrungen")
+def zusammenfuehren(wahl: Kuenstlerauswahl) -> Zusammengefuehrt:
+    return Zusammengefuehrt(zahl=bestand.zusammenfuehren(wahl.kuenstler_ids))
 
 
 @router.get("/doppel")
@@ -234,6 +254,37 @@ async def titel_liedtext_setzen(titel_id: str, request: Request) -> Gesetzt:
         text = roh.decode("cp1252", errors="replace")
     try:
         return Gesetzt(gesetzt=liedtext.aus_begleitdatei(titel_id, text))
+    except MusikFehler as f:
+        raise _fehler(f) from f
+
+
+class LiedtextVonHand(BaseModel):
+    text: str = Field(min_length=1, max_length=200_000)
+
+
+@router.put("/titel/{titel_id}/liedtext/hand")
+def titel_liedtext_von_hand(titel_id: str, wahl: LiedtextVonHand) -> Liedtext:
+    """Gewählten Treffer oder bearbeiteten Text übernehmen; gilt fest wie einer aus der Datei."""
+    try:
+        return liedtext.von_hand(titel_id, wahl.text)
+    except MusikFehler as f:
+        raise _fehler(f) from f
+
+
+@router.delete("/titel/{titel_id}/liedtext")
+def titel_liedtext_verwerfen(titel_id: str) -> Liedtext:
+    """Ein falscher Liedtext verschwindet; neu suchen holt wieder einen."""
+    try:
+        return liedtext.verwerfen(titel_id)
+    except MusikFehler as f:
+        raise _fehler(f) from f
+
+
+@router.get("/titel/{titel_id}/liedtext/kandidaten")
+async def titel_liedtext_kandidaten(titel_id: str, q: Optional[str] = Query(None, max_length=300)) -> list[liedtext.Kandidat]:
+    """Treffer des Liedtextdiensts zur Wahl von Hand (passende Länge und Zeitmarken zuerst)."""
+    try:
+        return await liedtext.kandidaten(titel_id, q)
     except MusikFehler as f:
         raise _fehler(f) from f
 

@@ -57,6 +57,7 @@
 {#if fehler}
   <div class="rh-ohne-treffer"><i class="fa-solid fa-triangle-exclamation"></i><b>{fehler}</b></div>
 {:else if album}
+ <div class="mu-seite mu-seite-album">
   <div class="mu-albumkopf">
     <div class="mu-cover">{#key bildStand}<Cover albumId={album.id} bild={album.bild} gross />{/key}</div>
     <div><span class="art">{album.kuenstler_id ? t("musik.album") : t("musik.sampler")}{album.jahr ? ` · ${album.jahr}` : ""}</span><h2>{album.titel}</h2>
@@ -75,6 +76,7 @@
   </div>
   <div class="mu-kopfzeile" style="grid-template-columns: 34px minmax(0,1fr) minmax(0,.9fr) 104px 52px 96px">
     <span>{t("musik.nr")}</span><span>{t("musik.titel")}</span><span>{t("musik.auchIn")}</span><span>{t("musik.guete")}</span><span>{t("musik.laenge")}</span><span></span></div>
+  <div class="mu-rollt">
   {#each titel as x (x.id)}
     <div class="mu-titelzeile" class:spielt={laeuft === x.id} class:wird-gezogen={musik.gezogen?.id === x.id} use:titelZiehen={x}>
       <span class="nr">{x.nummer || ""}</span><span><b>{x.titel}</b>{#if x.kuenstler_id !== album.kuenstler_id || x.gaeste}<small style="display:block;color:var(--text-3)">{x.kuenstler_id !== album.kuenstler_id ? x.kuenstler : ""}{x.kuenstler_id !== album.kuenstler_id && x.gaeste ? " " : ""}{x.gaeste ? t("musik.mitGaesten", { namen: x.gaeste }) : ""}</small>{/if}</span>
@@ -83,6 +85,8 @@
       <TitelTasten titel={x} onspielen={() => spielen(titel, x)} />
     </div>
   {/each}
+  </div>
+ </div>
 {:else}
   <div class="rh-ohne-treffer"><i class="fa-solid fa-spinner fa-spin"></i></div>
 {/if}

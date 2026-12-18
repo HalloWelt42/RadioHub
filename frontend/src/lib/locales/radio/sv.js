@@ -70,6 +70,7 @@ export default {
   sucheLeeren: 'Rensa sökning',
   verlauf: 'Senaste sökningar',
   verlaufLoeschen: 'Rensa historik',
+  verlaufStreichen: 'Ta bort från historik',
   sortierungTitel: 'Sortering',
   sortierung: { stimmen: 'Popularitet', name: 'Namn', qualitaet: 'Kvalitet', bitrate: 'Bithastighet' },
   sortierungHinweis: { stimmen: 'populärast först', name: 'A till Ö', qualitaet: 'bäst först', bitrate: 'högst först' },

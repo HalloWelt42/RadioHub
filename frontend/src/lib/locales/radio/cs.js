@@ -71,6 +71,7 @@ export default {
   sucheLeeren: 'Vymazat hledání',
   verlauf: 'Poslední hledání',
   verlaufLoeschen: 'Smazat historii',
+  verlaufStreichen: 'Odebrat z historie',
   sortierungTitel: 'Řazení',
   sortierung: { stimmen: 'Oblíbenost', name: 'Název', qualitaet: 'Kvalita', bitrate: 'Datový tok' },
   sortierungHinweis: { stimmen: 'nejoblíbenější první', name: 'A až Z', qualitaet: 'nejlepší první', bitrate: 'nejvyšší první' },

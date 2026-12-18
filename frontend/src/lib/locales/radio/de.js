@@ -72,6 +72,7 @@ export default {
   sucheLeeren: 'Suche leeren',
   verlauf: 'Letzte Suchen',
   verlaufLoeschen: 'Verlauf löschen',
+  verlaufStreichen: 'Aus dem Verlauf streichen',
   sortierungTitel: 'Sortierung',
   sortierung: { stimmen: 'Beliebtheit', name: 'Name', qualitaet: 'Qualität', bitrate: 'Bitrate' },
   sortierungHinweis: { stimmen: 'beliebteste zuerst', name: 'A bis Z', qualitaet: 'beste zuerst', bitrate: 'höchste zuerst' },

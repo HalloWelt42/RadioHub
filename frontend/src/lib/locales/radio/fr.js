@@ -72,6 +72,7 @@ export default {
   sucheLeeren: "Effacer la recherche",
   verlauf: "Recherches récentes",
   verlaufLoeschen: "Effacer l'historique",
+  verlaufStreichen: "Retirer de l'historique",
   sortierungTitel: "Tri",
   sortierung: { stimmen: "Popularité", name: "Nom", qualitaet: "Qualité", bitrate: "Débit" },
   sortierungHinweis: { stimmen: "plus populaires d'abord", name: "de A à Z", qualitaet: "meilleures d'abord", bitrate: "plus élevé d'abord" },

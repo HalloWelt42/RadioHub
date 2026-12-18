@@ -32,7 +32,9 @@ _FRIST_S = 15
 _ZEIT = re.compile(r"\[(\d{1,3}):(\d{1,2}(?:[.:]\d{1,3})?)\]")
 _KENNUNG = "RadioHub/1.0"
 
-Herkunft = Literal["datei", "dienst", "keiner"]
+Herkunft = Literal["datei", "dienst", "hand", "keiner"]
+#: diese Herkünfte ersetzt keine Begleitdatei mehr (die Datei selbst und die Wahl von Hand)
+_FEST: set[str] = {"datei", "hand"}
 
 
 class Zeile(BaseModel):
@@ -106,8 +108,19 @@ async def _aus_datei(pfad: str) -> str:
         return ""
 
 
+class Kandidat(BaseModel):
+    """Ein Treffer des Liedtextdiensts zur Wahl von Hand."""
+    kuenstler: str
+    titel: str
+    album: str = ""
+    dauer_s: Optional[float] = None
+    zeitlich: bool
+    text: str
+
+
 class Dienst(Protocol):
     async def suchen(self, kuenstler: str, titel: str, album: str, dauer_s: float) -> str: ...
+    async def kandidaten(self, suche: str) -> list[Kandidat]: ...
 
 
 class Liedtextdienst:
@@ -137,6 +150,16 @@ class Liedtextdienst:
                                         abs((e.get("duration") or 0) - dauer_s)))
             return self._text(treffer[0]) if treffer else ""
 
+    async def kandidaten(self, suche: str) -> list[Kandidat]:
+        """Alle Treffer einer freien Suche (Künstler und Titel in einem Feld), mit Text."""
+        async with httpx.AsyncClient(transport=self._transport, timeout=_FRIST_S, headers={"User-Agent": _KENNUNG}) as c:
+            r = await c.get(f"{self.adresse}/api/search", params={"q": suche})
+        if r.status_code != 200:
+            return []
+        return [Kandidat(kuenstler=e.get("artistName") or "", titel=e.get("trackName") or "", album=e.get("albumName") or "",
+                         dauer_s=e.get("duration"), zeitlich=bool(e.get("syncedLyrics")), text=text)
+                for e in r.json() if (text := self._text(e))]
+
 
 #: von betrieb.py gesetzt: liest die Einstellung bei jedem Aufruf; None heißt nur Texte aus den Dateien
 dienst_von: Callable[[], Optional[Dienst]] = lambda: None
@@ -164,10 +187,51 @@ def aus_begleitdatei(titel_id: str, text: str) -> bool:
         if conn.execute("SELECT 1 FROM musik_titel WHERE id = ?", (titel_id,)).fetchone() is None:
             raise MusikFehler("Titel nicht gefunden", 404)
         da = conn.execute("SELECT herkunft FROM musik_liedtext WHERE titel_id = ?", (titel_id,)).fetchone()
-    if da and da["herkunft"] == "datei":
+    if da and da["herkunft"] in _FEST:
         return False
     _merken(titel_id, "datei", text.strip())
     return True
+
+
+def _titel_da(titel_id: str) -> None:
+    with db_session() as conn:
+        if conn.execute("SELECT 1 FROM musik_titel WHERE id = ?", (titel_id,)).fetchone() is None:
+            raise MusikFehler("Titel nicht gefunden", 404)
+
+
+def von_hand(titel_id: str, text: str) -> Liedtext:
+    """Ein gewählter Treffer oder ein bearbeiteter Text; gilt fest (keine Begleitdatei ersetzt ihn)."""
+    _titel_da(titel_id)
+    if not zerlegen(text):
+        raise MusikFehler("Der Liedtext ist leer", 422)
+    _merken(titel_id, "hand", text.strip())
+    return _fertig("hand", text)
+
+
+def verwerfen(titel_id: str) -> Liedtext:
+    """Ein falscher Text verschwindet; bis zur nächsten Suche gilt der Titel als ohne Liedtext."""
+    _titel_da(titel_id)
+    _merken(titel_id, "keiner", "")
+    return _fertig("keiner", "")
+
+
+async def kandidaten(titel_id: str, suche: Optional[str] = None) -> list[Kandidat]:
+    """Treffer des Liedtextdiensts zur Wahl; ohne Suche nach Künstler und Titel. Passende Länge zuerst."""
+    with db_session() as conn:
+        t = conn.execute("""SELECT t.titel, k.name AS kuenstler, t.dauer_s FROM musik_titel t
+                            JOIN musik_kuenstler k ON k.id = t.kuenstler_id WHERE t.id = ?""", (titel_id,)).fetchone()
+    if t is None:
+        raise MusikFehler("Titel nicht gefunden", 404)
+    dienst = dienst_von()
+    if dienst is None:
+        raise MusikFehler("Kein Liedtextdienst eingestellt", 409)
+    try:
+        liste = await dienst.kandidaten((suche or f"{t['kuenstler']} {t['titel']}").strip())
+    except (httpx.HTTPError, ValueError) as f:
+        raise MusikFehler("Der Liedtextdienst ist gerade nicht erreichbar", 503) from f
+    dauer = t["dauer_s"] or 0
+    liste.sort(key=lambda k: (not (k.dauer_s and abs(k.dauer_s - dauer) <= 4), not k.zeitlich, abs((k.dauer_s or 0) - dauer)))
+    return liste[:30]
 
 
 async def liedtext(titel_id: str, neu: bool = False) -> Liedtext:

@@ -72,6 +72,7 @@ export default {
   sucheLeeren: "Cancella ricerca",
   verlauf: "Ricerche recenti",
   verlaufLoeschen: "Cancella cronologia",
+  verlaufStreichen: "Rimuovi dalla cronologia",
   sortierungTitel: "Ordinamento",
   sortierung: { stimmen: "Popolarità", name: "Nome", qualitaet: "Qualità", bitrate: "Bitrate" },
   sortierungHinweis: { stimmen: "più popolari prima", name: "dalla A alla Z", qualitaet: "migliori prima", bitrate: "più alta prima" },

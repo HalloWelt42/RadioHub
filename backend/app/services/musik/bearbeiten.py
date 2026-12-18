@@ -92,6 +92,7 @@ class Treffer(BaseModel):
     genre: str = ""
     dauer_s: Optional[float] = None
     bild: str = ""
+    cover: str = Field("", description="das Albumcover groß, zum Übernehmen beim Speichern")
     passt: bool = Field(False, description="Titel: Länge passt; Album: der Titel steht darauf")
     angaben: Vorschlag
 
@@ -100,6 +101,7 @@ class Aenderung(BaseModel):
     angaben: TitelAngaben
     album_id: Optional[str] = Field(None, description="das bisherige Album, dessen Platz ersetzt wird")
     fassung_id: Optional[str] = Field(None, description="die Fassung, die den Zusatz trägt")
+    cover: Optional[str] = Field(None, max_length=1000, description="Albumcover aus dem Netz, das das Album danach trägt")
 
 
 # ----- Lesen -----------------------------------------------------------------------------------------------------------
@@ -218,12 +220,13 @@ async def suchen(text: str, dauer_s: float = 0, titel: str = "") -> list[Treffer
         kuenstler = (s.get("artist") or {}).get("name", "")
         gefunden.append((Treffer(
             art="titel", name=s.get("title", ""), kuenstler=kuenstler, album=album.get("title", ""), dauer_s=dauer or None,
-            bild=album.get("cover_medium") or "", passt=bool(dauer_s and dauer and abs(dauer - dauer_s) <= DIENST_SPIEL_S),
+            bild=album.get("cover_medium") or "", cover=album.get("cover_xl") or "", passt=bool(dauer_s and dauer and abs(dauer - dauer_s) <= DIENST_SPIEL_S),
             angaben=Vorschlag(titel=name, zusatz=zusatz or None, gaeste=gaeste or None, kuenstler=kuenstler or None,
                               album=album.get("title") or None)), str(album.get("id", ""))))
     for a in alben.get("data", []):
         gefunden.append((Treffer(art="album", name=a.get("title", ""), kuenstler=(a.get("artist") or {}).get("name", ""),
-                                 titelzahl=a.get("nb_tracks"), bild=a.get("cover_medium") or "", angaben=Vorschlag()),
+                                 titelzahl=a.get("nb_tracks"), bild=a.get("cover_medium") or "",
+                                 cover=a.get("cover_xl") or "", angaben=Vorschlag()),
                          str(a.get("id", ""))))
     # passende Titel zuerst, dann Alben, dann die übrigen Titel; für die ersten wird das Album nachgeladen (Jahr, Genre, Spur)
     gefunden.sort(key=lambda g: 0 if g[0].passt else 1 if g[0].art == "album" else 2)
@@ -271,6 +274,7 @@ def _album_fuer(conn: sqlite3.Connection, a: TitelAngaben, kuenstler_id: str, sc
 
 class _Gespeichert(BaseModel):
     titel_id: str
+    album_id: Optional[str]
     ordner: str
     album: str
     titel: str
@@ -307,7 +311,7 @@ def _anwenden(titel_id: str, aenderung: Aenderung) -> _Gespeichert:
                                  WHERE t.id = ?""", (album_id, titel_id)).fetchone()[0]
         album = conn.execute("SELECT titel FROM musik_album WHERE id = ?", (album_id,)).fetchone() if album_id else None
         fassungen = [(z[0], z[1], z[2]) for z in conn.execute("SELECT id, pfad, zusatz FROM musik_fassung WHERE titel_id = ?", (titel_id,))]
-    return _Gespeichert(titel_id=titel_id, ordner=ordner, album=album[0] if album else "", titel=a.titel.strip(),
+    return _Gespeichert(titel_id=titel_id, album_id=album_id, ordner=ordner, album=album[0] if album else "", titel=a.titel.strip(),
                         nummer=a.nummer if album_id else 0, fassungen=fassungen)
 
 
@@ -332,4 +336,11 @@ async def speichern(titel_id: str, aenderung: Aenderung) -> str:
     """Angaben übernehmen; liefert die Kennung des Titels danach (bei Vereinigung die des anderen)."""
     g = await asyncio.to_thread(_anwenden, titel_id, aenderung)
     await _umziehen(g)
+    if aenderung.cover and g.album_id:
+        # das Cover des gewählten Treffers (Nutzer 18.12.2026: "albencover sollte er auch nehmen falls auswahl")
+        try:
+            bestand.albumbild_setzen(g.album_id, *await netzbilder.bild_laden(aenderung.cover))
+        except (ValueError, httpx.HTTPError) as f:
+            log.info("radio.musik: Cover %s nicht übernommen (%s)", aenderung.cover, f)
+            raise MusikFehler(f"Angaben gespeichert, das Cover ließ sich nicht laden: {f}", 502) from f
     return g.titel_id

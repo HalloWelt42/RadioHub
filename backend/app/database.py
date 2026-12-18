@@ -848,9 +848,23 @@ STUFE_29 = """
 ALTER TABLE musik_titel ADD COLUMN genre TEXT NOT NULL DEFAULT '';
 """
 
+# Liedtext von Hand (RAD-182, 18.12.2026: "wie geh ich mit falschen liedtexten um"): gewählter Treffer oder bearbeiteter
+# Text heißt "hand" und wird wie einer aus der Datei nicht mehr überschrieben; SQLite ändert keine CHECK-Regel, daher neu
+STUFE_30 = """
+CREATE TABLE musik_liedtext_neu (
+    titel_id TEXT PRIMARY KEY REFERENCES musik_titel(id) ON DELETE CASCADE,
+    herkunft TEXT NOT NULL CHECK (herkunft IN ('datei', 'dienst', 'hand', 'keiner')),
+    text TEXT NOT NULL DEFAULT '',
+    geholt_am TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+) WITHOUT ROWID;
+INSERT INTO musik_liedtext_neu (titel_id, herkunft, text, geholt_am) SELECT titel_id, herkunft, text, geholt_am FROM musik_liedtext;
+DROP TABLE musik_liedtext;
+ALTER TABLE musik_liedtext_neu RENAME TO musik_liedtext;
+"""
+
 STUFEN: list[str] = [STUFE_1, STUFE_2, STUFE_3, STUFE_4, STUFE_5, STUFE_6, STUFE_7, STUFE_8, STUFE_9, STUFE_10, STUFE_11, STUFE_12, STUFE_13,
                      STUFE_14, STUFE_15, STUFE_16, STUFE_17, STUFE_18, STUFE_19, STUFE_20, STUFE_21, STUFE_22, STUFE_23, STUFE_24,
-                     STUFE_25, STUFE_26, STUFE_27, STUFE_28, STUFE_29]
+                     STUFE_25, STUFE_26, STUFE_27, STUFE_28, STUFE_29, STUFE_30]
 
 # Spalten, die der frühere Start einem älteren Bestand per ALTER nachgetragen hat (Tabelle, Spalte, Festlegung).
 NACHTRAEGE: list[tuple[str, str, str]] = [

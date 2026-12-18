@@ -71,6 +71,7 @@ export default {
   sucheLeeren: 'Ryd søgning',
   verlauf: 'Seneste søgninger',
   verlaufLoeschen: 'Ryd historik',
+  verlaufStreichen: 'Fjern fra historik',
   sortierungTitel: 'Sortering',
   sortierung: { stimmen: 'Popularitet', name: 'Navn', qualitaet: 'Kvalitet', bitrate: 'Bitrate' },
   sortierungHinweis: { stimmen: 'mest populære først', name: 'A til Å', qualitaet: 'bedste først', bitrate: 'højeste først' },

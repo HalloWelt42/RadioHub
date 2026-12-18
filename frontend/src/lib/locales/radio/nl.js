@@ -70,6 +70,7 @@ export default {
   sucheLeeren: 'Zoekopdracht wissen',
   verlauf: 'Recente zoekopdrachten',
   verlaufLoeschen: 'Geschiedenis wissen',
+  verlaufStreichen: 'Uit geschiedenis verwijderen',
   sortierungTitel: 'Sortering',
   sortierung: { stimmen: 'Populariteit', name: 'Naam', qualitaet: 'Kwaliteit', bitrate: 'Bitrate' },
   sortierungHinweis: { stimmen: 'populairste eerst', name: 'A tot Z', qualitaet: 'beste eerst', bitrate: 'hoogste eerst' },

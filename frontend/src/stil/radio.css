@@ -275,6 +275,9 @@
 .rh-suchfeld .auswahl-liste { inline-size: 100%; }
 .rh-suchfeld .auswahl-liste button { display: flex; flex-direction: row; gap: 10px; align-items: center; white-space: normal; overflow-wrap: anywhere; }
 .rh-suchfeld .auswahl-liste button i { color: var(--text-3); }
+/* Verlaufseintrag mit eigenem X zum Streichen */
+.rh-suchfeld .auswahl-liste .rh-verlauf-zeile { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.rh-suchfeld .auswahl-liste .rh-verlauf-streichen { padding-inline: 10px; justify-content: center; }
 .rh-suchfeld .auswahl-liste .rh-verlauf-weg { color: var(--text-3); font-size: var(--marke); justify-content: center; }
 /* eigene Stream-Adresse bearbeiten */
 /* Bearbeiten der Adresse in genau der Höhe und Breite der angezeigten Adresse: nichts darunter oder daneben rückt (RAD-59) */

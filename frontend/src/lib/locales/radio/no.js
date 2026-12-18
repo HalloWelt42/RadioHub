@@ -72,6 +72,7 @@ export default {
   sucheLeeren: 'Tøm søket',
   verlauf: 'Siste søk',
   verlaufLoeschen: 'Slett historikk',
+  verlaufStreichen: 'Fjern fra historikk',
   sortierungTitel: 'Sortering',
   sortierung: { stimmen: 'Popularitet', name: 'Navn', qualitaet: 'Kvalitet', bitrate: 'Bitrate' },
   sortierungHinweis: { stimmen: 'mest populære først', name: 'A til Å', qualitaet: 'beste først', bitrate: 'høyeste først' },

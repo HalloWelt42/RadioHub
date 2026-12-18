@@ -69,6 +69,7 @@ export default {
   sucheLeeren: 'Golește căutarea',
   verlauf: 'Căutări recente',
   verlaufLoeschen: 'Șterge istoricul',
+  verlaufStreichen: 'Elimină din istoric',
   sortierungTitel: 'Sortare',
   sortierung: { stimmen: 'Popularitate', name: 'Nume', qualitaet: 'Calitate', bitrate: 'Bitrate' },
   sortierungHinweis: { stimmen: 'cele mai populare întâi', name: 'A la Z', qualitaet: 'cele mai bune întâi', bitrate: 'cel mai mare întâi' },

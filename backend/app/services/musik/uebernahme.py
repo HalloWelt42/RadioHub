@@ -64,8 +64,11 @@ async def eingebettetes_cover(datei: Path) -> tuple[bytes, str] | None:
 def _eintragen(a: Angaben, kuenstler: str, pfad: str, summe: str, groesse: int) -> tuple[str, str, bool, str | None]:
     aid = None
     with db_session() as conn:
+        # "50 Cent, Akon": der bekannte Künstler mit Gästen, kein eigener Künstler (bestand.hauptkuenstler)
+        kuenstler, gast = bestand.hauptkuenstler(conn, kuenstler)
+        gaeste = ", ".join(g for g in (gast, a.gaeste) if g)
         kid, sch = bestand.kuenstler_fuer(conn, kuenstler)
-        tid, neu = bestand.titel_fuer(conn, kid, sch, a.titel, a.dauer_s, a.zusatz, a.gaeste)
+        tid, neu = bestand.titel_fuer(conn, kid, sch, a.titel, a.dauer_s, a.zusatz, gaeste)
         if a.genre:
             conn.execute("UPDATE musik_titel SET genre = ? WHERE id = ? AND genre = ''", (a.genre, tid))
         if a.album:

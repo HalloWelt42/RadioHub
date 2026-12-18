@@ -72,6 +72,7 @@ export default {
   sucheLeeren: 'Limpar pesquisa',
   verlauf: 'Pesquisas recentes',
   verlaufLoeschen: 'Limpar histórico',
+  verlaufStreichen: 'Remover do histórico',
   sortierungTitel: 'Ordenação',
   sortierung: { stimmen: 'Popularidade', name: 'Nome', qualitaet: 'Qualidade', bitrate: 'Bitrate' },
   sortierungHinweis: { stimmen: 'mais populares primeiro', name: 'A a Z', qualitaet: 'melhores primeiro', bitrate: 'mais alta primeiro' },

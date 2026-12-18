@@ -6,7 +6,7 @@
   // nichts selbst, seine Unterschiede stehen als Vorschläge zum Annehmen oder Verwerfen darunter.
   import { actions } from "../../lib/store.svelte.js";
   import { t } from "../../lib/i18n.svelte.js";
-  import { musikquelle, type Doppel, type Fassung, type Sperre } from "../../lib/musik/quelle";
+  import { musikquelle, type Doppel, type Fassung, type Sperre, type Zusammenfuehrung } from "../../lib/musik/quelle";
   import { musik } from "../../lib/musik/zustand.svelte";
   import Guete from "./Guete.svelte";
   import HaltenTaste from "../bausteine/HaltenTaste.svelte";
@@ -16,6 +16,24 @@
 
   let doppel = $state<Doppel[] | null>(null);
   let sperren = $state<Sperre[]>([]);
+  let gaeste = $state<Zusammenfuehrung[]>([]);
+  /** so viele Zeilen zeigt die Liste, der Rest kommt auf Wunsch (es können Hunderte sein) */
+  let gaesteSicht = $state(30);
+
+  $effect(() => {
+    void musik.fassung;
+    void musikquelle.zusammenfuehrungen().then((z) => (gaeste = z)).catch((f: Error) => actions.showToast(f.message, "error"));
+  });
+
+  async function zusammenfuehren(ids: string[]) {
+    try {
+      const { zahl } = await musikquelle.zusammenfuehren(ids);
+      actions.showToast(t("musik.zusammengefuehrt", { n: zahl }), "success");
+      musik.geaendert();
+    } catch (f) {
+      actions.showToast((f as Error).message, "error");
+    }
+  }
 
   $effect(() => {
     void musik.fassung;
@@ -120,6 +138,27 @@
         {/each}
       </div>
     {/each}
+  {/if}
+
+  <!-- Künstler mit Gästen im Namen ("50 Cent, Akon", Nutzer 18.12.2026): Vorschau, dann einzeln oder alle auf einmal -->
+  {#if gaeste.length}
+    <div class="mu-abschnitt" style="margin-top:18px"><h3>{t("musik.kuenstlerGaeste")} · {gaeste.length}</h3><span>{t("musik.kuenstlerGaesteHilfe")}</span>
+      <span class="mu-akt"><button type="button" class="rund" title={t("musik.alleZusammenfuehren")} aria-label={t("musik.alleZusammenfuehren")}
+        onclick={() => zusammenfuehren(gaeste.map((z) => z.kuenstler_id))}><i class="fa-solid fa-check-double"></i></button></span></div>
+    <div class="mu-gruppe">
+      {#each gaeste.slice(0, gaesteSicht) as z (z.kuenstler_id)}
+        <div class="mu-vorschlag mu-gast">
+          <span class="ort" title={z.name}>{z.name}</span>
+          <span class="wechsel"><i class="fa-solid fa-arrow-right"></i> <b>{z.ziel}</b>{#if !z.ziel_id} <i class="fa-solid fa-plus" title={t("musik.kuenstlerEntsteht")}></i>{/if} · {z.gaeste}</span>
+          <span class="mess">{t("musik.titelZahl", { n: z.titelzahl })}</span>
+          <span class="mu-akt"><button type="button" class="rund" title={t("musik.zusammenfuehren")} aria-label={t("musik.zusammenfuehren")}
+            onclick={() => zusammenfuehren([z.kuenstler_id])}><i class="fa-solid fa-check"></i></button></span>
+        </div>
+      {/each}
+      {#if gaeste.length > gaesteSicht}
+        <button type="button" class="knopf mu-mehr" onclick={() => (gaesteSicht += 100)}>{t("musik.weitere", { n: gaeste.length - gaesteSicht })}</button>
+      {/if}
+    </div>
   {/if}
 
   <div class="mu-abschnitt" style="margin-top:18px"><h3>{t("musik.doppel")}</h3><span>{t("musik.doppelHilfe")}</span></div>

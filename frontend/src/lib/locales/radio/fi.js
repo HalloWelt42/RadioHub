@@ -72,6 +72,7 @@ export default {
   sucheLeeren: 'Tyhjennä haku',
   verlauf: 'Viimeisimmät haut',
   verlaufLoeschen: 'Tyhjennä historia',
+  verlaufStreichen: 'Poista historiasta',
   sortierungTitel: 'Lajittelu',
   sortierung: { stimmen: 'Suosio', name: 'Nimi', qualitaet: 'Laatu', bitrate: 'Bittinopeus' },
   sortierungHinweis: { stimmen: 'suosituimmat ensin', name: 'A-Ö', qualitaet: 'paras ensin', bitrate: 'suurin ensin' },

@@ -1,24 +1,40 @@
 <script lang="ts">
-  // Rechte Spalte der Sammlung (RAD-182): Listen zum Hineinziehen oder der mitlaufende Liedtext; die Wahl bleibt gespeichert.
+  // Rechte Spalte der Sammlung (RAD-182): Listen zum Hineinziehen, der mitlaufende Liedtext und in enger Ansicht die Alben
+  // der offenen Künstlerseite; die Wahl bleibt gespeichert. Reiter zeigen Symbole, Text nur bei breiter Spalte.
   import { t } from "../../lib/i18n.svelte.js";
+  import { musik } from "../../lib/musik/zustand.svelte";
   import ListenLeiste from "./ListenLeiste.svelte";
   import LiedtextAnsicht from "./LiedtextAnsicht.svelte";
+  import AlbenRaster from "./AlbenRaster.svelte";
 
   const SCHLUESSEL = "radiohub_musik_rechts";
-  type Inhalt = "listen" | "liedtext";
-  let inhalt = $state<Inhalt>(localStorage.getItem(SCHLUESSEL) === "liedtext" ? "liedtext" : "listen");
+  type Inhalt = "listen" | "liedtext" | "alben";
+  const REITER: { id: Inhalt; symbol: string; text: string }[] = [
+    { id: "listen", symbol: "list-ul", text: "musik.listen" },
+    { id: "liedtext", symbol: "microphone-lines", text: "musik.liedtext" },
+    { id: "alben", symbol: "compact-disc", text: "musik.alben" },
+  ];
+  const gespeichert = localStorage.getItem(SCHLUESSEL);
+  let wahl = $state<Inhalt>(gespeichert === "liedtext" || gespeichert === "alben" ? gespeichert : "listen");
+  // ohne Alben der Seite fällt der Reiter weg; die Wahl bleibt für die nächste enge Künstlerseite gespeichert
+  const reiter = $derived(REITER.filter((r) => r.id !== "alben" || musik.seitenAlben));
+  const inhalt = $derived(wahl === "alben" && !musik.seitenAlben ? "listen" : wahl);
   function waehlen(neu: Inhalt) {
-    inhalt = neu;
+    wahl = neu;
     localStorage.setItem(SCHLUESSEL, neu);
   }
 </script>
 
 <div class="mu-rechts">
   <div class="segment mu-rechts-wahl" role="group">
-    <button type="button" class:aktiv={inhalt === "listen"} aria-pressed={inhalt === "listen"} onclick={() => waehlen("listen")}>
-      <i class="fa-solid fa-list-ul"></i>{t("musik.listen")}</button>
-    <button type="button" class:aktiv={inhalt === "liedtext"} aria-pressed={inhalt === "liedtext"} onclick={() => waehlen("liedtext")}>
-      <i class="fa-solid fa-microphone-lines"></i>{t("musik.liedtext")}</button>
+    {#each reiter as r (r.id)}
+      <button type="button" class:aktiv={inhalt === r.id} aria-pressed={inhalt === r.id} title={t(r.text)} aria-label={t(r.text)} onclick={() => waehlen(r.id)}>
+        <i class="fa-solid fa-{r.symbol}"></i><span class="mu-reitertext">{t(r.text)}</span></button>
+    {/each}
   </div>
-  {#if inhalt === "listen"}<ListenLeiste />{:else}<LiedtextAnsicht />{/if}
+  {#if inhalt === "listen"}<ListenLeiste />
+  {:else if inhalt === "liedtext"}<LiedtextAnsicht />
+  {:else if musik.seitenAlben}
+    <section class="mu-rechts-alben" aria-label={t("musik.alben")}><AlbenRaster alben={musik.seitenAlben} /></section>
+  {/if}
 </div>

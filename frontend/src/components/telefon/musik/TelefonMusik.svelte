@@ -5,7 +5,7 @@
   import { appState, actions } from "../../../lib/store.svelte.js";
   import { t } from "../../../lib/i18n.svelte.js";
   import { zahl } from "../../../lib/radio/anzeige";
-  import { Suchverlauf } from "../../../lib/radio/suchverlauf";
+  import { musikSuchverlauf } from "../../../lib/radio/suchverlauf";
   import { musikquelle, type Album, type Kuenstler, type KuenstlerSeite, type Liste, type ListeMitTiteln, type AlbumMitTiteln, type Stand,
     type Titel, collageWahl } from "../../../lib/musik/quelle";
   import { laufenderTitel, spielen } from "../../../lib/musik/spielen.svelte";
@@ -20,7 +20,7 @@
   import TitelBearbeiten from "../../musik/TitelBearbeiten.svelte";
 
   type Wahl = "kuenstler" | "alben" | "listen";
-  const verlauf = new Suchverlauf("radiohub_musik_suche");
+  const verlauf = musikSuchverlauf;
 
   const teile = $derived((appState.routeSegments ?? []) as string[]);
   const kuenstlerId = $derived(teile[0] === "kuenstler" ? teile[1] ?? null : null);

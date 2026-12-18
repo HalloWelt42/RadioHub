@@ -69,6 +69,7 @@ export default {
   sucheLeeren: '検索をクリア',
   verlauf: '最近の検索',
   verlaufLoeschen: '履歴を消去',
+  verlaufStreichen: '履歴から削除',
   sortierungTitel: '並べ替え',
   sortierung: { stimmen: '人気', name: '名前', qualitaet: '音質', bitrate: 'ビットレート' },
   sortierungHinweis: { stimmen: '人気順', name: 'A から Z', qualitaet: '高音質順', bitrate: '高い順' },

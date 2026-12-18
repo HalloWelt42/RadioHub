@@ -69,6 +69,7 @@ export default {
   sucheLeeren: 'Keresés törlése',
   verlauf: 'Legutóbbi keresések',
   verlaufLoeschen: 'Előzmények törlése',
+  verlaufStreichen: 'Törlés az előzményekből',
   sortierungTitel: 'Rendezés',
   sortierung: { stimmen: 'Népszerűség', name: 'Név', qualitaet: 'Minőség', bitrate: 'Bitráta' },
   sortierungHinweis: { stimmen: 'legnépszerűbb elöl', name: 'A-tól Z-ig', qualitaet: 'legjobb elöl', bitrate: 'legmagasabb elöl' },

@@ -26,6 +26,9 @@
   let suchFehler = $state("");
   let gewaehlt = $state<Treffer | null>(null);
   let speichert = $state(false);
+  /** das Cover des gewählten Treffers mit übernehmen (Nutzer 18.12.2026) */
+  let coverNehmen = $state(true);
+  const cover = $derived(gewaehlt?.cover && coverNehmen && werte?.album.trim() ? gewaehlt.cover : null);
 
   const zu = () => (musik.bearbeiten = null);
 
@@ -82,7 +85,7 @@
     if (!b || !werte || !werte.titel.trim() || !werte.kuenstler.trim()) return;
     speichert = true;
     try {
-      await musikquelle.titelSpeichern(b.titel_id, { ...werte, jahr: werte.jahr || null }, b.album_id, b.fassung_id);
+      await musikquelle.titelSpeichern(b.titel_id, { ...werte, jahr: werte.jahr || null }, b.album_id, b.fassung_id, cover);
       actions.showToast(t("musik.gespeichert"), "success");
       musik.geaendert();
       zu();
@@ -134,6 +137,12 @@
           <h4>{t("musik.angaben")}</h4>
           {#each TEXTFELDER as feld (feld)}
             {@render zeile(feld)}
+            {#if feld === "album" && gewaehlt?.cover}
+              <div class="mu-be-feld"><span></span>
+                <button type="button" class="mu-be-chip mu-be-cover" class:gewaehlt={coverNehmen} aria-pressed={coverNehmen} onclick={() => (coverNehmen = !coverNehmen)}>
+                  <span class="mu-be-bild mini" style:background-image={`url("${gewaehlt.vorschau}")`}></span>
+                  <i class="fa-{coverNehmen ? 'solid fa-square-check' : 'regular fa-square'}"></i>{t("musik.coverUebernehmen")}</button></div>
+            {/if}
           {/each}
           <div class="mu-be-feld"><span class="mu-be-name">{t("musik.feld_nummer")} · {t("musik.feld_scheibe")} · {t("musik.feld_jahr")}</span>
             <div><div class="mu-be-zahlen">

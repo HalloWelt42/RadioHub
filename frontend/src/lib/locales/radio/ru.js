@@ -69,6 +69,7 @@ export default {
   sucheLeeren: 'Очистить поиск',
   verlauf: 'Недавние запросы',
   verlaufLoeschen: 'Очистить историю',
+  verlaufStreichen: 'Убрать из истории',
   sortierungTitel: 'Сортировка',
   sortierung: { stimmen: 'Популярность', name: 'Название', qualitaet: 'Качество', bitrate: 'Битрейт' },
   sortierungHinweis: { stimmen: 'сначала популярные', name: 'от А до Я', qualitaet: 'сначала лучшие', bitrate: 'сначала высокий' },

@@ -40,6 +40,13 @@ export class Suchverlauf {
     return this.liste;
   }
 
+  /** einen Eintrag streichen */
+  streichen(suche: string): string[] {
+    this.liste = this.alle().filter((x) => x !== suche);
+    this.schreiben(this.liste);
+    return this.liste;
+  }
+
   vergessen(): string[] {
     this.liste = [];
     this.schreiben(this.liste);
@@ -48,3 +55,5 @@ export class Suchverlauf {
 }
 
 export const senderSuchverlauf = new Suchverlauf("radiohub_search_history");
+/** Musik: Rechner und Telefon teilen einen Verlauf */
+export const musikSuchverlauf = new Suchverlauf("radiohub_musik_suche");

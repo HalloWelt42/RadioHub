@@ -598,3 +598,67 @@ def test_musikdienst_suche_passende_laenge_und_album(client, monkeypatch):
     assert album["passt"] and album["angaben"]["nummer"] == 2 and album["angaben"]["album"].startswith("Alita")
     assert treffer[-1]["name"] == "Other"
     assert bearbeiten.DIENST_SPIEL_S >= 1
+
+
+def test_kuenstler_mit_gaesten_zusammenfuehren(client, tmp_path):
+    """RAD-182 (18.12.2026): "50 Cent, Akon" ist 50 Cent mit Gast Akon; "Argy, X" zweimal vorn reicht auch ohne Argy allein."""
+    from app.database import db_session
+    _hoch(client, _ton(tmp_path / "a.mp3", kuenstler="50 Cent", titel="In da Club"))
+    # Altbestand wie vor der Regel: eigene Künstler mit Gästen im Namen
+    with db_session() as conn:
+        from app.services.musik import bestand
+        for name, titel in (("50 Cent, Akon", "I'll Still Kill"), ("Argy, Mama", "Aria"), ("Argy, TMB", "Pantera"), ("Simon & Garfunkel", "Boxer")):
+            kid, sch = bestand.kuenstler_fuer(conn, name)
+            bestand.titel_fuer(conn, kid, sch, titel, 200)
+    vorschau = {z["name"]: (z["ziel"], z["ziel_id"] is not None, z["gaeste"]) for z in client.get("/api/musik/zusammenfuehrungen").json()}
+    assert vorschau == {"50 Cent, Akon": ("50 Cent", True, "Akon"), "Argy, Mama": ("Argy", False, "Mama"), "Argy, TMB": ("Argy", False, "TMB")}
+    ids = [z["kuenstler_id"] for z in client.get("/api/musik/zusammenfuehrungen").json()]
+    assert client.post("/api/musik/zusammenfuehrungen", json={"kuenstler_ids": ids}).json()["zahl"] == 3
+    namen = sorted(k["name"] for k in client.get("/api/musik/kuenstler").json())
+    assert namen == ["50 Cent", "Argy", "Simon & Garfunkel"]
+    titel = {t["titel"]: t["gaeste"] for t in client.get("/api/musik/titel").json()}
+    assert titel["I'll Still Kill"] == "Akon" and titel["Aria"] == "Mama"
+    assert client.get("/api/musik/zusammenfuehrungen").json() == []
+    # neue Übernahmen folgen derselben Regel
+    neu = _hoch(client, _ton(tmp_path / "b.mp3", kuenstler="50 Cent, Snoop Dogg", titel="P.I.M.P.", frequenz=500))
+    t = next(x for x in client.get("/api/musik/titel").json() if x["id"] == neu["titel_id"])
+    assert (t["kuenstler"], t["gaeste"]) == ("50 Cent", "Snoop Dogg")
+
+
+def test_falscher_liedtext_waehlen_bearbeiten_verwerfen(client, tmp_path, monkeypatch):
+    """RAD-182 (18.12.2026): andere Treffer zur Wahl, von Hand gilt fest (keine Begleitdatei ersetzt ihn), verwerfen."""
+    from app.services.musik import liedtext
+    a = _hoch(client, _ton(tmp_path / "a.mp3", kuenstler="Nena", titel="Irgendwie", sekunden=3))
+    tid = a["titel_id"]
+
+    class Probe:
+        async def suchen(self, kuenstler, titel, album, dauer_s):
+            return "Falsch"
+
+        async def kandidaten(self, suche):
+            return [liedtext.Kandidat(kuenstler="Nena", titel="Irgendwie (Live)", dauer_s=300, zeitlich=False, text="Live"),
+                    liedtext.Kandidat(kuenstler="Nena", titel="Irgendwie", dauer_s=3, zeitlich=True, text="[00:01.00]Richtig")]
+
+    monkeypatch.setattr(liedtext, "dienst_von", lambda: Probe())
+    assert client.get(f"/api/musik/titel/{tid}/liedtext").json()["zeilen"][0]["text"] == "Falsch"
+    kand = client.get(f"/api/musik/titel/{tid}/liedtext/kandidaten").json()
+    assert kand[0]["titel"] == "Irgendwie" and kand[0]["zeitlich"]                    # passende Länge zuerst
+    r = client.put(f"/api/musik/titel/{tid}/liedtext/hand", json={"text": kand[0]["text"]}).json()
+    assert r["herkunft"] == "hand" and r["zeitlich"]
+    assert client.put(f"/api/musik/titel/{tid}/liedtext", content="Aus Begleitdatei".encode()).json()["gesetzt"] is False
+    assert client.get(f"/api/musik/titel/{tid}/liedtext").json()["zeilen"][0]["text"] == "Richtig"
+    assert client.delete(f"/api/musik/titel/{tid}/liedtext").json()["herkunft"] == "keiner"
+    assert client.get(f"/api/musik/titel/{tid}/liedtext").json()["zeilen"] == []
+    assert client.put(f"/api/musik/titel/{tid}/liedtext/hand", json={"text": " "}).status_code == 422
+
+
+def test_leiste_ordnungen(client, tmp_path):
+    """Linke Leiste (18.12.2026): jede Ordnung antwortet für Künstler und Alben, Titelzahl ordnet absteigend."""
+    _hoch(client, _ton(tmp_path / "a.mp3", kuenstler="Abba", titel="Eins", frequenz=500))
+    _hoch(client, _ton(tmp_path / "b.mp3", kuenstler="Zappa", titel="Zwei", frequenz=600))
+    _hoch(client, _ton(tmp_path / "c.mp3", kuenstler="Zappa", titel="Drei", frequenz=700))
+    for o in ("name", "titel", "neu", "gehoert", "zuletzt", "jahr", "zufall"):
+        for art in ("kuenstler", "alben"):
+            assert client.get(f"/api/musik/{art}", params={"ordnung": o}).status_code == 200, (art, o)
+    assert [k["name"] for k in client.get("/api/musik/kuenstler", params={"ordnung": "titel"}).json()][0] == "Zappa"
+    assert client.get("/api/musik/kuenstler", params={"ordnung": "quatsch"}).status_code == 422

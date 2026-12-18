@@ -7,8 +7,10 @@
   import { t } from "../../lib/i18n.svelte.js";
   import { senderSuchverlauf, type Suchverlauf } from "../../lib/radio/suchverlauf";
 
-  let { wert, onsuche, platzhalter = "", beschriftung = "", hilfe = "", name = "sender-suche", gedaechtnis = senderSuchverlauf, sofortFokus = false }: {
-    wert: string; onsuche: (suche: string) => void; platzhalter?: string; beschriftung?: string; hilfe?: string; name?: string;
+  let { wert, onsuche, onfokus, platzhalter = "", beschriftung = "", hilfe = "", name = "sender-suche", gedaechtnis = senderSuchverlauf, sofortFokus = false }: {
+    wert: string; onsuche: (suche: string) => void;
+    /** beim Betreten des Felds (etwa zurück zur Übersicht, wo die Treffer stehen) */
+    onfokus?: () => void; platzhalter?: string; beschriftung?: string; hilfe?: string; name?: string;
     /** beim Erscheinen gleich ins Feld (etwa nach "Abonnieren") */
     sofortFokus?: boolean;
     /** wo der Verlauf liegt (je Bereich einer) */
@@ -93,7 +95,7 @@
     <i class="fa-solid fa-magnifying-glass"></i>
     <input bind:this={feld} bind:value={text} type="search" {name} placeholder={platzhalter || t("radio.suchePlatzhalter")}
            aria-label={beschriftung || t("radio.sucheLabel")} title={hilfe || t("radio.sucheMinusHilfe")} autocomplete="off" spellcheck="false" enterkeyhint="search" oninput={eingabe} onkeydown={taste}
-           onfocus={() => (offen = !text && verlauf.length > 0)} />
+           onfocus={() => { offen = !text && verlauf.length > 0; onfokus?.(); }} />
     {#if text}
       <button class="rund" type="button" aria-label={t("radio.sucheLeeren")} title={t("radio.sucheLeeren")} onclick={leeren}>
         <i class="fa-solid fa-xmark"></i></button>
@@ -105,7 +107,11 @@
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="auswahl-liste" role="listbox" tabindex="-1" aria-label={t("radio.verlauf")} onmousedown={(e) => e.preventDefault()}>
       {#each verlauf as s (s)}
-        <button type="button" role="option" aria-selected="false" onclick={() => waehlen(s)}><i class="fa-solid fa-clock-rotate-left"></i>{s}</button>
+        <div class="rh-verlauf-zeile">
+          <button type="button" role="option" aria-selected="false" onclick={() => waehlen(s)}><i class="fa-solid fa-clock-rotate-left"></i>{s}</button>
+          <button type="button" class="rh-verlauf-streichen" title={t("radio.verlaufStreichen")} aria-label={t("radio.verlaufStreichen")}
+            onclick={() => { verlauf = gedaechtnis.streichen(s); offen = verlauf.length > 0; feld?.focus(); }}><i class="fa-solid fa-xmark"></i></button>
+        </div>
       {/each}
       <button type="button" class="rh-verlauf-weg" onclick={() => { verlauf = vergessen(); offen = false; feld?.focus(); }}>
         {t("radio.verlaufLoeschen")}</button>

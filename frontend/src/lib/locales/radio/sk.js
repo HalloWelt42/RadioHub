@@ -71,6 +71,7 @@ export default {
   sucheLeeren: 'Vymazať hľadanie',
   verlauf: 'Posledné hľadania',
   verlaufLoeschen: 'Vymazať históriu',
+  verlaufStreichen: 'Odobrať z histórie',
   sortierungTitel: 'Zoradenie',
   sortierung: { stimmen: 'Obľúbenosť', name: 'Názov', qualitaet: 'Kvalita', bitrate: 'Dátový tok' },
   sortierungHinweis: { stimmen: 'najobľúbenejšie prvé', name: 'A až Z', qualitaet: 'najlepšie prvé', bitrate: 'najvyšší prvý' },

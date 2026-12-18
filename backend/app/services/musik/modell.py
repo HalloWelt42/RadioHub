@@ -152,6 +152,16 @@ class ListeMitTiteln(Liste):
     titel_liste: list[Titel]
 
 
+class Zusammenfuehrung(BaseModel):
+    """Ein Künstler, der eigentlich ein anderer mit Gästen ist ("50 Cent, Akon" = 50 Cent mit Gast Akon)."""
+    kuenstler_id: str
+    name: str
+    ziel: str = Field(description="der Hauptkünstler, zu dem die Titel gehen")
+    ziel_id: Optional[str] = Field(None, description="schon vorhanden; leer: entsteht beim Zusammenführen")
+    gaeste: str
+    titelzahl: int
+
+
 class OffeneZuordnung(BaseModel):
     """Eine Schreibweise, die die App nicht sicher zuordnen kann, mit Vorschlag."""
     text: str

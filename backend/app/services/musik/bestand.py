@@ -4,13 +4,15 @@ Alle Funktionen arbeiten in einer Verbindung (`db_session`); was zusammengehört
 """
 from __future__ import annotations
 
+import re
 import sqlite3
 import uuid
-from typing import Optional
+from collections import Counter
+from typing import Literal, Optional
 
 from ...database import db_session
 from .modell import (Album, AlbumMitTiteln, Doppel, Fassung, Kuenstler, KuenstlerSeite, Liste, ListeMitTiteln, OffeneZuordnung,
-                     Schreibweise, Sperre, Stand, Titel)
+                     Schreibweise, Sperre, Stand, Titel, Zusammenfuehrung)
 from .kodierung import reparieren
 from .schluessel import schluessel, sortname, sperrschluessel, titelschluessel
 
@@ -156,14 +158,42 @@ def stand() -> Stand:
                      gesperrt=z("SELECT COUNT(*) FROM musik_sperre"))
 
 
-def kuenstler_liste(suche: str = "", grenze: int = 200, ab: int = 0) -> list[Kuenstler]:
-    """Künstler nach Sortiername; mit `suche` nur die, deren Name oder eine Schreibweise sie enthält."""
+#: Ordnungen der linken Leiste (Nutzer 18.12.2026: "mehr Sortier- und Würfelmöglichkeiten"); Zufall würfelt bei jedem Abruf neu
+Ordnung = Literal["name", "titel", "neu", "gehoert", "zuletzt", "jahr", "zufall"]
+_GESPIELT_K = "(SELECT COALESCE(SUM(t.gespielt), 0) FROM musik_titel t WHERE t.kuenstler_id = k.id)"
+_ZULETZT_K = "(SELECT MAX(t.zuletzt_gespielt) FROM musik_titel t WHERE t.kuenstler_id = k.id)"
+_KUENSTLER_ORDNUNG: dict[str, str] = {
+    "name": "k.sortname",
+    "titel": "titelzahl DESC, k.sortname",
+    "neu": "(SELECT MAX(t.angelegt) FROM musik_titel t WHERE t.kuenstler_id = k.id) DESC, k.sortname",
+    "gehoert": f"{_GESPIELT_K} DESC, k.sortname",
+    "zuletzt": f"{_ZULETZT_K} IS NULL, {_ZULETZT_K} DESC, k.sortname",
+    "jahr": "(SELECT MIN(a.jahr) FROM musik_album a WHERE a.kuenstler_id = k.id) IS NULL, "
+            "(SELECT MIN(a.jahr) FROM musik_album a WHERE a.kuenstler_id = k.id), k.sortname",
+    "zufall": "random()",
+}
+_ALBUM_ORDNUNG: dict[str, str] = {
+    "name": "a.schluessel",
+    "titel": "titelzahl DESC, a.schluessel",
+    "neu": "a.angelegt DESC, a.schluessel",
+    "gehoert": f"(SELECT COALESCE(SUM(t.gespielt), 0) FROM musik_albumplatz p JOIN musik_titel t ON t.id = p.titel_id "
+               f"WHERE p.album_id = a.id) DESC, a.schluessel",
+    "zuletzt": "(SELECT MAX(t.zuletzt_gespielt) FROM musik_albumplatz p JOIN musik_titel t ON t.id = p.titel_id "
+               "WHERE p.album_id = a.id) IS NULL, (SELECT MAX(t.zuletzt_gespielt) FROM musik_albumplatz p "
+               "JOIN musik_titel t ON t.id = p.titel_id WHERE p.album_id = a.id) DESC, a.schluessel",
+    "jahr": "a.jahr IS NULL, a.jahr DESC, a.schluessel",
+    "zufall": "random()",
+}
+
+
+def kuenstler_liste(suche: str = "", grenze: int = 200, ab: int = 0, ordnung: Ordnung = "name") -> list[Kuenstler]:
+    """Künstler in der gewählten Ordnung; mit `suche` nur die, deren Name oder eine Schreibweise sie enthält."""
     such = f"%{schluessel(suche)}%"
     with db_session() as conn:
         zeilen = conn.execute(f"""SELECT {_KUENSTLER_SPALTEN}
             FROM musik_kuenstler k
             WHERE ? = '%%' OR EXISTS (SELECT 1 FROM musik_schreibweise s WHERE s.kuenstler_id = k.id AND s.schluessel LIKE ?)
-            ORDER BY k.sortname LIMIT ? OFFSET ?""", (such, such, grenze, ab)).fetchall()
+            ORDER BY {_KUENSTLER_ORDNUNG[ordnung]} LIMIT ? OFFSET ?""", (such, such, grenze, ab)).fetchall()
     return [Kuenstler(**dict(z)) for z in zeilen]
 
 
@@ -233,12 +263,12 @@ def album(album_id: str) -> AlbumMitTiteln:
     return AlbumMitTiteln(**_album(a).model_dump(), titel_liste=liste_)
 
 
-def alben(suche: str = "", grenze: int = 200, ab: int = 0) -> list[Album]:
-    """Alle Alben nach Titel; mit `suche` nur die, deren Titel oder Künstler sie enthält."""
+def alben(suche: str = "", grenze: int = 200, ab: int = 0, ordnung: Ordnung = "name") -> list[Album]:
+    """Alle Alben in der gewählten Ordnung; mit `suche` nur die, deren Titel oder Künstler sie enthält."""
     such = f"%{schluessel(suche)}%"
     with db_session() as conn:
         zeilen = conn.execute(f"""SELECT {_ALBUM_SPALTEN} FROM musik_album a LEFT JOIN musik_kuenstler k ON k.id = a.kuenstler_id
-            WHERE ? = '%%' OR a.schluessel LIKE ? OR lower(k.name) LIKE ? ORDER BY a.schluessel LIMIT ? OFFSET ?""",
+            WHERE ? = '%%' OR a.schluessel LIKE ? OR lower(k.name) LIKE ? ORDER BY {_ALBUM_ORDNUNG[ordnung]} LIMIT ? OFFSET ?""",
                               (such, such, such, grenze, ab)).fetchall()
     return [_album(z) for z in zeilen]
 
@@ -548,6 +578,89 @@ def zuordnen(text: str, kuenstler_id: Optional[str]) -> KuenstlerSeite:
                          (da["kuenstler_id"],))
         aufraeumen(conn)
     return kuenstler_seite(kuenstler_id)
+
+
+# ----- Künstler mit Gästen (Nutzer 18.12.2026: "jeder künstler einzeln der der gleiche ist, wie korrigiert man sowas ohne
+# aufwand?") -------------------------------------------------------------------------------------------------------------
+
+#: Trenner zwischen Hauptkünstler und Gästen; "&" nur, wenn der erste Name schon als Künstler bekannt ist ("Simon & Garfunkel")
+_GAST_TRENNER = re.compile(r"\s*,\s*|\s+(?:feat\.?|ft\.?|featuring|x|vs\.?)\s+", re.IGNORECASE)
+_UND = re.compile(r"\s+&\s+")
+
+
+def _zerlegt(name: str) -> tuple[str, str, bool] | None:
+    """(Hauptkünstler, Gäste, nur mit "&" getrennt) oder None, wenn der Name keine Gäste nennt."""
+    for muster, nur_und in ((_GAST_TRENNER, False), (_UND, True)):
+        teile = muster.split(name, maxsplit=1)
+        if len(teile) == 2 and teile[0].strip() and teile[1].strip():
+            gaeste = ", ".join(g.strip() for g in _GAST_TRENNER.split(teile[1]) if g.strip())
+            return teile[0].strip(), gaeste, nur_und
+    return None
+
+
+def hauptkuenstler(conn: sqlite3.Connection, name: str) -> tuple[str, str]:
+    """(Künstler, Gäste) für eine neue Übernahme: nennt der Name zuerst einen bekannten Künstler ("50 Cent, Akon"), gilt der,
+    der Rest sind Gäste. Ist die ganze Schreibweise von Hand einem anderen Künstler gegeben, bleibt sie."""
+    z = _zerlegt(name)
+    haupt = conn.execute("SELECT kuenstler_id FROM musik_schreibweise WHERE schluessel = ?", (schluessel(z[0]),)).fetchone() if z else None
+    if not z or haupt is None:
+        return name, ""
+    hand = conn.execute("SELECT kuenstler_id FROM musik_schreibweise WHERE schluessel = ? AND herkunft = 'hand'", (schluessel(name),)).fetchone()
+    return (name, "") if hand and hand[0] != haupt[0] else (z[0], z[1])
+
+
+def zusammenfuehrungen() -> list[Zusammenfuehrung]:
+    """Künstler, deren Name mit einem anderen beginnt und Gäste anhängt. Ziel ist der bekannte Künstler; ist er noch keiner,
+    reicht es, wenn derselbe erste Name mindestens zweimal so vorn steht ("Argy, Mama", "Argy, TMB")."""
+    with db_session() as conn:
+        kuenstler = conn.execute("""SELECT k.id, k.name, (SELECT COUNT(*) FROM musik_titel t WHERE t.kuenstler_id = k.id) AS zahl
+                                    FROM musik_kuenstler k ORDER BY k.sortname""").fetchall()
+        bekannt = {z[0]: z[1] for z in conn.execute("SELECT schluessel, kuenstler_id FROM musik_schreibweise")}
+    namen = {k["id"]: k["name"] for k in kuenstler}
+    zerlegt = {k["id"]: z for k in kuenstler if k["zahl"] and (z := _zerlegt(k["name"]))}
+    vorn = Counter(schluessel(z[0]) for z in zerlegt.values() if not z[2])
+    liste: list[Zusammenfuehrung] = []
+    for k in kuenstler:
+        if (z := zerlegt.get(k["id"])) is None:
+            continue
+        haupt, gaeste, nur_und = z
+        ziel_id = bekannt.get(schluessel(haupt))
+        if ziel_id == k["id"] or (ziel_id is None and (nur_und or vorn[schluessel(haupt)] < 2)):
+            continue
+        liste.append(Zusammenfuehrung(kuenstler_id=k["id"], name=k["name"], ziel=namen.get(ziel_id, haupt) if ziel_id else haupt,
+                                      ziel_id=ziel_id, gaeste=gaeste, titelzahl=k["zahl"]))
+    return liste
+
+
+def zusammenfuehren(kuenstler_ids: list[str]) -> int:
+    """Die gewählten Zusammenführungen ausführen: Titel und Alben gehen zum Hauptkünstler, die übrigen Namen werden Gäste der
+    Titel, die Schreibweise zeigt künftig auf ihn. Gleiche Titel werden eins (wie bei der Übernahme). Liefert die Anzahl."""
+    gewaehlt = [z for z in zusammenfuehrungen() if z.kuenstler_id in set(kuenstler_ids)]
+    with db_session() as conn:
+        for z in gewaehlt:
+            ziel, _ = kuenstler_fuer(conn, z.ziel) if z.ziel_id is None else (z.ziel_id, "")
+            for t in conn.execute("SELECT id, titel, gaeste, dauer_s FROM musik_titel WHERE kuenstler_id = ?", (z.kuenstler_id,)).fetchall():
+                gaeste = ", ".join(g for g in (z.gaeste, t["gaeste"]) if g)
+                conn.execute("UPDATE musik_titel SET kuenstler_id = ?, gaeste = ? WHERE id = ?", (ziel, gaeste, t["id"]))
+                for (anderer, dauer) in conn.execute("SELECT id, dauer_s FROM musik_titel WHERE kuenstler_id = ? AND schluessel = ? AND id <> ?",
+                                                     (ziel, titelschluessel(t["titel"]), t["id"])).fetchall():
+                    if not dauer or not t["dauer_s"] or abs(dauer - t["dauer_s"]) <= DAUER_SPIEL_S:
+                        titel_vereinen(conn, t["id"], anderer)
+                        break
+            conn.execute("UPDATE musik_schreibweise SET kuenstler_id = ?, herkunft = 'hand' WHERE kuenstler_id = ?", (ziel, z.kuenstler_id))
+            for a in conn.execute("SELECT id, schluessel FROM musik_album WHERE kuenstler_id = ?", (z.kuenstler_id,)).fetchall():
+                da = conn.execute("SELECT id FROM musik_album WHERE kuenstler_id = ? AND schluessel = ?", (ziel, a["schluessel"])).fetchone()
+                if da:
+                    conn.execute("UPDATE OR IGNORE musik_albumplatz SET album_id = ? WHERE album_id = ?", (da[0], a["id"]))
+                    conn.execute("DELETE FROM musik_album WHERE id = ?", (a["id"],))
+                else:
+                    conn.execute("UPDATE musik_album SET kuenstler_id = ? WHERE id = ?", (ziel, a["id"]))
+            conn.execute("UPDATE OR IGNORE musik_kuenstlerbild SET kuenstler_id = ? WHERE kuenstler_id = ?", (ziel, z.kuenstler_id))
+            conn.execute("DELETE FROM musik_kuenstlerfolge WHERE kuenstler_id = ?", (z.kuenstler_id,))
+            conn.execute("DELETE FROM musik_kuenstler WHERE id = ?", (z.kuenstler_id,))
+        if gewaehlt:
+            aufraeumen(conn)
+    return len(gewaehlt)
 
 
 def titel_entfernen(titel_id: str) -> list[str]:

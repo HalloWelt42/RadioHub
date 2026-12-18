@@ -13,7 +13,11 @@ export interface Kuenstler { id: string; name: string; titelzahl: number; albenz
 export interface Schreibweise { text: string; herkunft: "auto" | "hand" }
 /** Liedtext (RAD-182): Zeilen mit Beginn in Sekunden, wenn die Quelle Zeitmarken hat */
 export interface Liedzeile { ab: number | null; text: string }
-export interface Liedtext { herkunft: "datei" | "dienst" | "keiner"; zeitlich: boolean; zeilen: Liedzeile[] }
+/** Treffer des Liedtextdiensts zur Wahl von Hand */
+/** Ordnung der linken Leiste; Zufall würfelt bei jedem Abruf neu */
+export type Ordnung = "name" | "titel" | "neu" | "gehoert" | "zuletzt" | "jahr" | "zufall";
+export interface Liedkandidat { kuenstler: string; titel: string; album: string; dauer_s: number | null; zeitlich: boolean; text: string }
+export interface Liedtext { herkunft: "datei" | "dienst" | "hand" | "keiner"; zeitlich: boolean; zeilen: Liedzeile[] }
 export type Folge = "gehoert" | "original" | "name" | "eigene";
 export interface KuenstlerSeite extends Kuenstler { schreibweisen: Schreibweise[]; alben: Album[]; top: Titel[]; folge: Folge }
 export interface Fassung { id: string; format: string; verlustfrei: boolean; bits: number | null; rate: number | null; kbit: number | null; groesse: number; dauer_s: number; pfad: string; zusatz?: string }
@@ -24,6 +28,8 @@ export type Magisch = "zuletzt" | "meist" | "favoriten" | "zufall" | "nie";
 export interface Liste { id: string; name: string; titelzahl: number; magisch?: Magisch | null }
 export interface ListeMitTiteln extends Liste { titel_liste: Titel[] }
 export interface OffeneZuordnung { text: string; kuenstler_id: string; titelzahl: number; beispiel: string; vorschlag_id: string | null; vorschlag: string | null }
+/** Künstler, der eigentlich ein anderer mit Gästen ist ("50 Cent, Akon"); ziel_id leer: der Hauptkünstler entsteht erst */
+export interface Zusammenfuehrung { kuenstler_id: string; name: string; ziel: string; ziel_id: string | null; gaeste: string; titelzahl: number }
 export interface Doppel { titel: Titel; fassungen: Fassung[] }
 /** Bild aus dem Netz zur Wahl; `passt`: Künstler (und Album) stimmen überein. `vorschau` geht über die eigene App */
 export interface Netzbild { quelle: string; titel: string; bild: string; passt: boolean; vorschau: string }
@@ -51,7 +57,7 @@ export interface Bearbeitung {
 }
 export interface Treffer {
   art: "titel" | "album"; name: string; kuenstler: string; album: string; jahr: number | null; titelzahl: number | null; genre: string;
-  dauer_s: number | null; bild: string; passt: boolean; angaben: Vorschlag; vorschau: string;
+  dauer_s: number | null; bild: string; cover: string; passt: boolean; angaben: Vorschlag; vorschau: string;
 }
 
 const q = (werte: Record<string, string | number>) => new URLSearchParams(Object.entries(werte).map(([k, v]) => [k, String(v)])).toString();
@@ -60,11 +66,17 @@ const P = "/api/musik";
 
 export const musikquelle = {
   stand: (): Promise<Stand> => api.fetch(`${P}/stand`),
-  kuenstler: (suche = "", grenze = 500): Promise<Kuenstler[]> => api.fetch(`${P}/kuenstler?${q({ suche, grenze })}`),
+  kuenstler: (suche = "", grenze = 500, ordnung: Ordnung = "name"): Promise<Kuenstler[]> =>
+    api.fetch(`${P}/kuenstler?${q({ suche, grenze, ordnung })}`),
   kuenstlerSeite: (id: string, folge: Folge = "gehoert"): Promise<KuenstlerSeite> => api.fetch(`${P}/kuenstler/${encodeURIComponent(id)}?${q({ folge })}`),
+  liedkandidaten: (id: string, q?: string): Promise<Liedkandidat[]> =>
+    api.fetch(`${P}/titel/${encodeURIComponent(id)}/liedtext/kandidaten${q ? `?q=${encodeURIComponent(q)}` : ""}`),
+  liedtextVonHand: (id: string, text: string): Promise<Liedtext> =>
+    api.fetch(`${P}/titel/${encodeURIComponent(id)}/liedtext/hand`, json("PUT", { text })),
+  liedtextVerwerfen: (id: string): Promise<Liedtext> => api.fetch(`${P}/titel/${encodeURIComponent(id)}/liedtext`, { method: "DELETE" }),
   liedtext: (id: string, neu = false): Promise<Liedtext> => api.fetch(`${P}/titel/${encodeURIComponent(id)}/liedtext${neu ? "?neu=true" : ""}`),
   folgeSetzen: (id: string, titelIds: string[]) => api.fetch(`${P}/kuenstler/${encodeURIComponent(id)}/folge`, json("PUT", { titel_ids: titelIds })),
-  alben: (suche = "", grenze = 500): Promise<Album[]> => api.fetch(`${P}/alben?${q({ suche, grenze })}`),
+  alben: (suche = "", grenze = 500, ordnung: Ordnung = "name"): Promise<Album[]> => api.fetch(`${P}/alben?${q({ suche, grenze, ordnung })}`),
   album: (id: string): Promise<AlbumMitTiteln> => api.fetch(`${P}/alben/${encodeURIComponent(id)}`),
   titel: (suche = "", grenze = 200, kuenstler?: string): Promise<Titel[]> => api.fetch(`${P}/titel?${q({ suche, grenze, ...(kuenstler ? { kuenstler } : {}) })}`),
   fassungen: (titelId: string): Promise<Fassung[]> => api.fetch(`${P}/titel/${encodeURIComponent(titelId)}/fassungen`),
@@ -76,6 +88,8 @@ export const musikquelle = {
   sperreAufheben: (id: string) => api.fetch(`${P}/sperren/${encodeURIComponent(id)}`, json("DELETE")),
   offen: (): Promise<OffeneZuordnung[]> => api.fetch(`${P}/zuordnungen/offen`),
   zuordnen: (text: string, kuenstlerId: string | null): Promise<KuenstlerSeite> => api.fetch(`${P}/zuordnungen`, json("POST", { text, kuenstler_id: kuenstlerId })),
+  zusammenfuehrungen: (): Promise<Zusammenfuehrung[]> => api.fetch(`${P}/zusammenfuehrungen`),
+  zusammenfuehren: (ids: string[]): Promise<{ zahl: number }> => api.fetch(`${P}/zusammenfuehrungen`, json("POST", { kuenstler_ids: ids })),
   doppel: (): Promise<Doppel[]> => api.fetch(`${P}/doppel`),
   listen: (): Promise<Liste[]> => api.fetch(`${P}/listen`),
   liste: (id: string): Promise<ListeMitTiteln> => api.fetch(`${P}/listen/${encodeURIComponent(id)}`),
@@ -99,8 +113,8 @@ export const musikquelle = {
   bearbeitung: (titelId: string, albumId?: string | null): Promise<Bearbeitung> =>
     api.fetch(`${P}/titel/${encodeURIComponent(titelId)}/bearbeitung${albumId ? `?${q({ album_id: albumId })}` : ""}`),
   angabenDerDatei: (titelId: string): Promise<Vorschlag> => api.fetch(`${P}/titel/${encodeURIComponent(titelId)}/angaben-der-datei`),
-  titelSpeichern: (titelId: string, angaben: TitelAngaben, albumId: string | null, fassungId: string): Promise<Titel> =>
-    api.fetch(`${P}/titel/${encodeURIComponent(titelId)}`, json("PUT", { angaben, album_id: albumId, fassung_id: fassungId })),
+  titelSpeichern: (titelId: string, angaben: TitelAngaben, albumId: string | null, fassungId: string, cover: string | null): Promise<Titel> =>
+    api.fetch(`${P}/titel/${encodeURIComponent(titelId)}`, json("PUT", { angaben, album_id: albumId, fassung_id: fassungId, cover })),
   musikdienst: async (suche: string, dauer: number, titel: string): Promise<Treffer[]> =>
     ((await api.fetch(`${P}/musikdienst/suche?${q({ q: suche, dauer_s: dauer, titel })}`)) as Omit<Treffer, "vorschau">[])
       .map((v) => ({ ...v, vorschau: v.bild ? `${api.baseUrl}/api/podcasts/cover-vorschau?${q({ adresse: v.bild })}` : "" })),
