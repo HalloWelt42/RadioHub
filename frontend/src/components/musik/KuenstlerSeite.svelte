@@ -39,6 +39,14 @@
 
   // vier Cover als 2x2, sonst nur das erste Cover über die ganze Fläche (eines oder zwei in vier Feldern würden gestaucht)
   const collage = $derived(collageWahl((seite?.alben ?? []).filter((a) => a.bild)));
+  // Stimmung der Fläche: Künstlerbild, sonst das Cover des neuesten Albums, sonst Farbe aus dem Namen
+  $effect(() => {
+    if (!seite) return;
+    const bild = seite.bild ? musikquelle.kuenstlerBild(seite.id, String(musik.bilder))
+      : seite.bild_album_id ? musikquelle.albumBild(seite.bild_album_id) : null;
+    musik.stimmung = { bild, name: seite.name };
+  });
+  $effect(() => () => { musik.stimmung = null; });
   let imNetz = $state(false);
 
   async function ausNetz(adresse: string) {
@@ -115,7 +123,7 @@
         <div class="mu-zeile" class:spielt={laeuft === x.id} class:wird-gezogen={musik.gezogen?.id === x.id} use:titelZiehen={x}
              class:davor={marke?.id === x.id && !marke.danach} class:danach={marke?.id === x.id && marke.danach} role="listitem"
              ondragover={(e) => ueber(e, x.id)} ondragleave={() => marke?.id === x.id && (marke = null)} ondrop={umsetzen}>
-          <span class="nr">{i + 1}</span><span class="mu-cover"><Cover albumId={x.album_id} /></span>
+          <span class="nr">{i + 1}</span><span class="mu-cover"><Cover albumId={x.album_id} gross /></span>
           <span class="titel"><b>{x.titel}</b>{#if x.favorit}<small><i class="fa-solid fa-heart"></i> {t("musik.favorit")}</small>{/if}</span>
           <span class="mu-beliebt" title={t("musik.gehoertMal", { n: x.gespielt })}><span style:width="{(x.gespielt / meist) * 100}%"></span></span>
           <Guete beste={x.beste} /><span class="laenge">{zeit(x.dauer_s)}</span>

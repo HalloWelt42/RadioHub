@@ -264,10 +264,12 @@ MAGISCH: dict[str, tuple[str, str]] = {
     "meist": ("WHERE t.gespielt > 0", "ORDER BY t.gespielt DESC, t.zuletzt_gespielt DESC"),
     "favoriten": ("WHERE t.favorit = 1", "ORDER BY k.sortname, t.titel"),
     "zufall": ("JOIN musik_zufall z ON z.titel_id = t.id", "ORDER BY z.platz"),
+    "nie": ("WHERE t.gespielt = 0 AND t.zuletzt_gespielt IS NULL", "ORDER BY t.angelegt DESC, k.sortname, t.titel"),
 }
 _VORSILBE = "magisch-"
-#: Favoriten sind eine Auswahl von Hand, darum ohne die Grenze der übrigen
-_GRENZE = {"favoriten": 5000}
+#: ohne die Grenze der übrigen (-1: ganz ohne): Favoriten sind eine Auswahl von Hand, "nie gehört" soll die ganze Sammlung
+#: durchgehen lassen (Nutzer 18.12.2026, "ohne grenze der menge")
+_GRENZE = {"favoriten": 5000, "nie": -1}
 
 
 def _magisch(liste_id: str) -> Optional[str]:
@@ -281,6 +283,12 @@ def _magische_titel(conn: sqlite3.Connection, art: str) -> list[sqlite3.Row]:
     bedingung, ordnung = MAGISCH[art]
     return conn.execute(f"""SELECT {_TITEL_SPALTEN} FROM musik_titel t JOIN musik_kuenstler k ON k.id = t.kuenstler_id
                             {bedingung} {ordnung} LIMIT ?""", (_GRENZE.get(art, MAGISCH_GRENZE),)).fetchall()
+
+
+def _magische_zahl(conn: sqlite3.Connection, art: str) -> int:
+    bedingung, _ = MAGISCH[art]
+    return conn.execute(f"""SELECT COUNT(*) FROM (SELECT 1 FROM musik_titel t JOIN musik_kuenstler k ON k.id = t.kuenstler_id
+                            {bedingung} LIMIT ?)""", (_GRENZE.get(art, MAGISCH_GRENZE),)).fetchone()[0]
 
 
 def wuerfeln() -> ListeMitTiteln:
@@ -578,7 +586,7 @@ def favorit(titel_id: str, an: bool) -> None:
 def listen() -> list[Liste]:
     """Erst die magischen Listen in fester Reihenfolge, dann die eigenen nach Namen."""
     with db_session() as conn:
-        magisch = [Liste(id=_VORSILBE + art, name=art, titelzahl=len(_magische_titel(conn, art)), magisch=art) for art in MAGISCH]
+        magisch = [Liste(id=_VORSILBE + art, name=art, titelzahl=_magische_zahl(conn, art), magisch=art) for art in MAGISCH]
         zeilen = conn.execute("""SELECT l.id, l.name, (SELECT COUNT(*) FROM musik_listenplatz p WHERE p.liste_id = l.id) AS titelzahl
                                  FROM musik_liste l ORDER BY l.name""").fetchall()
     return magisch + [Liste(**dict(z)) for z in zeilen]

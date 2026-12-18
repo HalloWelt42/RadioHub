@@ -274,3 +274,27 @@
 @container (max-width: 560px) { .mu-vorschlag { grid-template-columns: minmax(0, 1fr) auto; } .mu-vorschlag .feld, .mu-vorschlag .ort { grid-column: 1; } .mu-vorschlag .wechsel { grid-column: 1; } .mu-vorschlag .mu-akt { grid-column: 2; grid-row: 1 / span 3; } }
 
 .mu-fassung .rund.an i { color: var(--akzent); }
+
+/* Cover groß (CoverGross): über allem, Bild so groß wie das Fenster erlaubt */
+.mu-cover-gross { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.mu-cover-gross img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mu-grossbild { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 24px; }
+.mu-grossbild-grund { position: absolute; inset: 0; border: 0; padding: 0; background: rgba(0, 0, 0, .82); cursor: zoom-out; }
+.mu-grossbild img { position: relative; max-width: min(92vw, 1200px); max-height: 88vh; object-fit: contain; border-radius: 4px; pointer-events: none; }
+.mu-grossbild-zu { position: absolute; top: 14px; right: 14px; }
+
+/* Stimmung hinter Künstler- und Albumseite (Stimmung.svelte): stark weichgezeichnetes Bild oder Farbflächen aus dem Namen */
+.rh-musik > main.rh-haupt { isolation: isolate; }
+.mu-stimmung { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.mu-stimmung > div { position: absolute; inset: -120px; opacity: var(--mu-stimmung-staerke, .34); }
+.mu-stimmung .bild { background-size: cover; background-position: center; filter: blur(90px) saturate(1.5); }
+.mu-stimmung .farbe { background: radial-gradient(60% 70% at 20% 15%, hsl(var(--ton) 60% 45%), transparent 70%),
+  radial-gradient(55% 65% at 85% 80%, hsl(calc(var(--ton) + 50) 55% 40%), transparent 70%); filter: blur(40px); }
+:root[data-theme="hell"] .mu-stimmung, :root:not([data-theme]) .mu-stimmung { --mu-stimmung-staerke: .24; }
+/* Flächen über der Stimmung: Milchglas, im Hellen weiß, im Dunklen schwarz, beides durchscheinend (Nutzer 18.12.2026) */
+.rh-haupt:has(> .mu-stimmung) { --mu-glas: rgba(0, 0, 0, .34); }
+:root[data-theme="hell"] .rh-haupt:has(> .mu-stimmung), :root:not([data-theme]) .rh-haupt:has(> .mu-stimmung) { --mu-glas: rgba(255, 255, 255, .5); }
+/* nur die Fläche der Zeile, ihre Tasten und Texte bleiben, wie sie sind */
+.rh-haupt:has(> .mu-stimmung) .mu-zeile:not(.spielt) {
+  background: var(--mu-glas); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.rh-haupt:has(> .mu-stimmung) .mu-zeile:not(.spielt):hover { background: color-mix(in srgb, var(--mu-glas), var(--text) 8%); }

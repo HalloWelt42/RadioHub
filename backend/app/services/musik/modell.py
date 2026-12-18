@@ -136,7 +136,7 @@ class Ergebnis(BaseModel):
     meldung: str = ""
 
 
-Magisch = Literal["zuletzt", "meist", "favoriten", "zufall"]
+Magisch = Literal["zuletzt", "meist", "favoriten", "zufall", "nie"]
 
 
 class Liste(BaseModel):

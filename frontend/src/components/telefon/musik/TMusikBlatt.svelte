@@ -26,7 +26,7 @@
 <button class="t-schleier" type="button" aria-label={t("common.schliessen")} onclick={onzu}></button>
 <div class="t-blatt mt-blatt" role="dialog" aria-label={x.titel}>
   <div class="t-blatt-kopf">
-    <div class="mt-blatt-titel"><span class="mu-cover"><Cover albumId={x.album_id} /></span>
+    <div class="mt-blatt-titel"><span class="mu-cover"><Cover albumId={x.album_id} gross /></span>
       <span><b>{x.titel}</b><small>{x.kuenstler}{#if x.beste} · {x.beste}{/if}</small></span></div>
     <button class="rund" type="button" aria-label={t("common.schliessen")} onclick={onzu}><i class="fa-solid fa-xmark"></i></button>
   </div>

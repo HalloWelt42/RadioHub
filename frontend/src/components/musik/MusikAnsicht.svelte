@@ -20,6 +20,8 @@
   import MusikLeiste from "./MusikLeiste.svelte";
   import TitelListe from "./TitelListe.svelte";
   import TitelMenue from "./TitelMenue.svelte";
+  import CoverGross from "./CoverGross.svelte";
+  import Stimmung from "./Stimmung.svelte";
   import Zuordnung from "./Zuordnung.svelte";
 
   const teile = $derived((appState.routeSegments ?? []) as string[]);
@@ -125,6 +127,7 @@
 <div class="rh-musik">
   <MusikLeiste gewaehlt={kuenstlerId ?? albumId} {suche} />
   <main class="rh-haupt">
+    {#if kuenstlerId || albumId}<Stimmung />{/if}
     <div class="rh-werkzeug">
       <div class="rh-werkzeug-zeile">
         <div class="rh-zaehler" title={t("musik.zaehlerHilfe")}>
@@ -188,3 +191,4 @@
   </main>
 </div>
 {#if musik.menue}<TitelMenue />{/if}
+<CoverGross />

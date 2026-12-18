@@ -19,7 +19,7 @@ export interface KuenstlerSeite extends Kuenstler { schreibweisen: Schreibweise[
 export interface Fassung { id: string; format: string; verlustfrei: boolean; bits: number | null; rate: number | null; kbit: number | null; groesse: number; dauer_s: number; pfad: string; zusatz?: string }
 export interface Stand { kuenstler: number; alben: number; titel: number; fassungen: number; groesse: number; gesperrt: number }
 export interface Sperre { id: string; kuenstler: string; titel: string; gesperrt_am: string }
-export type Magisch = "zuletzt" | "meist" | "favoriten" | "zufall";
+export type Magisch = "zuletzt" | "meist" | "favoriten" | "zufall" | "nie";
 /** `magisch`: füllt sich selbst, steht oben, lässt sich nicht von Hand ändern (Name dann aus den Texten) */
 export interface Liste { id: string; name: string; titelzahl: number; magisch?: Magisch | null }
 export interface ListeMitTiteln extends Liste { titel_liste: Titel[] }

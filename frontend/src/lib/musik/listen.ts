@@ -8,6 +8,7 @@ const MAGISCH: Record<Magisch, { text: string; symbol: string }> = {
   meist: { text: "musik.magischMeist", symbol: "fire" },
   favoriten: { text: "musik.magischFavoriten", symbol: "heart" },
   zufall: { text: "musik.zufall", symbol: "dice" },
+  nie: { text: "musik.magischNie", symbol: "ear-deaf" },
 };
 
 export const listenName = (l: Liste): string => (l.magisch ? t(MAGISCH[l.magisch].text) : l.name);

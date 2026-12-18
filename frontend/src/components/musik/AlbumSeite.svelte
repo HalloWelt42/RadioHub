@@ -16,6 +16,9 @@
 
   let { kennung }: { kennung: string } = $props();
   let album = $state<AlbumMitTiteln | null>(null);
+  // Stimmung der Fläche: das Cover, sonst Farbe aus dem Namen
+  $effect(() => { if (album) musik.stimmung = { bild: album.bild ? `${musikquelle.albumBild(album.id)}?v=${bildStand}` : null, name: album.titel }; });
+  $effect(() => () => { musik.stimmung = null; });
   let fehler = $state("");
   let bildStand = $state(0);
   let wahl: HTMLInputElement | undefined = $state();
@@ -55,7 +58,7 @@
   <div class="rh-ohne-treffer"><i class="fa-solid fa-triangle-exclamation"></i><b>{fehler}</b></div>
 {:else if album}
   <div class="mu-albumkopf">
-    <div class="mu-cover">{#key bildStand}<Cover albumId={album.id} bild={album.bild} />{/key}</div>
+    <div class="mu-cover">{#key bildStand}<Cover albumId={album.id} bild={album.bild} gross />{/key}</div>
     <div><span class="art">{album.kuenstler_id ? t("musik.album") : t("musik.sampler")}{album.jahr ? ` · ${album.jahr}` : ""}</span><h2>{album.titel}</h2>
       <div class="mu-meta">
         {#if album.kuenstler_id}<button type="button" class="mu-chip link mu-kopf-zurueck" onclick={() => actions.navigateTo(`/musik/kuenstler/${album!.kuenstler_id}`)}>{album.kuenstler}</button>{/if}

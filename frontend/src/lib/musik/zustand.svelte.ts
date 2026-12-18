@@ -7,6 +7,10 @@ class Musikzustand {
   menue = $state<{ titel: Titel; anker: DOMRect } | null>(null);
   /** steigt nach jeder Änderung an der Sammlung */
   fassung = $state(0);
+  /** Bild (oder ohne Bild der Name für die Farbe) der offenen Künstler- oder Albumseite, hinter der ganzen Fläche */
+  stimmung = $state<{ bild: string | null; name: string } | null>(null);
+  /** Album, dessen Cover gerade groß über der Seite steht */
+  grossbild = $state<string | null>(null);
   /** steigt, wenn ein Bild aus dem Netz übernommen ist (gleiche Adresse, neues Bild) */
   bilder = $state(0);
   /** Titel, der gerade gezogen wird (zu einer Liste in der Listenleiste) */

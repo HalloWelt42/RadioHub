@@ -16,6 +16,7 @@
   import KuenstlerBild from "../../musik/KuenstlerBild.svelte";
   import TMusikTitel from "./TMusikTitel.svelte";
   import TMusikBlatt from "./TMusikBlatt.svelte";
+  import CoverGross from "../../musik/CoverGross.svelte";
 
   type Wahl = "kuenstler" | "alben" | "listen";
   const verlauf = new Suchverlauf("radiohub_musik_suche");
@@ -148,7 +149,7 @@
   {:else if albumId && album}
     <div class="tf-liste">
       <div class="mt-kopf">
-        <span class="mu-cover mt-albumbild"><Cover albumId={album.id} bild={album.bild} /></span>
+        <span class="mu-cover mt-albumbild"><Cover albumId={album.id} bild={album.bild} gross /></span>
         <div><h2>{album.titel}</h2>
           <small>{#if album.kuenstler_id}<button type="button" class="mt-verweis" onclick={() => actions.navigateTo(`/musik/kuenstler/${album!.kuenstler_id}`)}>{album.kuenstler}</button>{:else}{t("musik.sampler")}{/if}
             · {album.jahr ? `${album.jahr} · ` : ""}{t("musik.titelZahl", { n: album.titel_liste.length })}</small>
@@ -209,3 +210,4 @@
 </div>
 
 {#if blatt}<TMusikBlatt titel={blatt} onzu={() => (blatt = null)} />{/if}
+<CoverGross />
