@@ -7,7 +7,8 @@ ohne Klammerzusätze, genau gleich bevorzugt) und vergleicht, vorsichtig, weil d
 - Schreibweise eines Titels: nur, wenn sie sich bloß in Groß- und Kleinschreibung oder Satzzeichen unterscheidet und
   keine Satzzeichen verliert ("Nothing S Impossible" wird "Nothing's Impossible", "Mirror I: Birth" bleibt)
 Alben mit Platzhalter statt Namen ("<Unbekannt>", "Unbekanntes Album (27.08.2018 00:52:14)", meist Sammel-CDs) sucht der
-Auftrag über ihre Titelliste: je Titel die Alben des Dienstes, die ihn führen; das Album, das die meisten trägt (mindestens
+Auftrag über ihre Titelliste: je Titel die Alben, die ihn führen, zuerst im freien Musikarchiv (es kennt Sammel-CDs
+vollständig, musikarchiv.py), sonst beim Dienst; das Album, das die meisten trägt (mindestens
 zwei und die Hälfte der gefragten), wird als Name vorgeschlagen (Nutzer 18.12.2026: "was fehlt ist der albentitel").
 Geändert wird nichts von selbst: Unterschiede werden Vorschläge (vorschlaege.py).
 """
@@ -23,7 +24,7 @@ from appkern.auftraege import Art, Kontext, Phase
 from pydantic import BaseModel
 
 from ...database import db_session
-from . import dateiname, netzbilder
+from . import dateiname, musikarchiv, netzbilder
 
 from .schluessel import kein_albumname, kein_kuenstler, schluessel, titel_zerlegen, titelschluessel
 from .vorschlaege import vorschlagen
@@ -85,12 +86,13 @@ TITEL_JE_SUCHE = 10
 
 
 def zu_pruefen(alle: bool) -> list[tuple[str, str, str]]:
-    """(id, Künstler, Album) der Alben eines Künstlers, die noch nicht abgeglichen sind (mit `alle` jedes), nach id; Alben
+    """(id, Künstler, Album) der Alben eines Künstlers, die noch nicht gefunden wurden (mit `alle` jedes; nicht gefundene
+    kommen wieder, die Quellen wachsen), nach id; Alben
     mit Platzhalter statt Namen sucht ohne_namen()."""
     with db_session() as conn:
         return [(z[0], z[1], z[2]) for z in conn.execute(
             f"""SELECT a.id, k.name, a.titel FROM musik_album a JOIN musik_kuenstler k ON k.id = a.kuenstler_id
-                {'' if alle else 'WHERE a.id NOT IN (SELECT album_id FROM musik_abgleich)'} ORDER BY a.id""")
+                {'' if alle else 'WHERE a.id NOT IN (SELECT album_id FROM musik_abgleich WHERE gefunden = 1)'} ORDER BY a.id""")
                 if not kein_albumname(z[2])]
 
 
@@ -99,7 +101,7 @@ def ohne_namen(alle: bool) -> list[tuple[str, str, list[tuple[str, str]]]]:
     Platzhalter steht im Titel ("Alice Cooper - Poison")."""
     with db_session() as conn:
         alben = conn.execute(f"""SELECT id, titel FROM musik_album
-                                 {'' if alle else 'WHERE id NOT IN (SELECT album_id FROM musik_abgleich)'} ORDER BY id""").fetchall()
+                                 {'' if alle else 'WHERE id NOT IN (SELECT album_id FROM musik_abgleich WHERE gefunden = 1)'} ORDER BY id""").fetchall()
         ergebnis = []
         for a in alben:
             if not kein_albumname(a["titel"]):
@@ -129,7 +131,15 @@ def album_waehlen(treffer: list[list[tuple[str, str]]]) -> tuple[str, str] | Non
     return album if zahl >= 2 and zahl * 2 >= len(treffer) else None
 
 
+#: Kennungen aus dem Musikarchiv tragen diese Vorsilbe (die übrigen stammen vom Dienst)
+ARCHIV = "archiv:"
+
+
 async def _albumname_suchen(c: httpx.AsyncClient, spuren: list[tuple[str, str]]) -> tuple[str, str] | None:
+    """(Kennung, Name) des Albums mit den meisten Titeln, zuerst im Musikarchiv, sonst beim Dienst."""
+    archiv = [[(ARCHIV + k, n) for k, n in await musikarchiv.alben_mit_titel(c, kuenstler, titel)] for kuenstler, titel in spuren]
+    if gefunden := album_waehlen(archiv):
+        return gefunden
     treffer = []
     for kuenstler, titel in spuren:
         daten = await netzbilder.dienst_holen(c, "/search", q=f'artist:"{kuenstler}" track:"{titel}"', limit=25)
@@ -163,6 +173,12 @@ async def _abgleichen(k: Kontext) -> AbgleichErgebnis:
                 jahr = int(datum[:4]) if datum[:4].isdigit() and datum[:4] != "0000" else None
                 neu += await asyncio.to_thread(vergleichen, album_id, jahr, spuren, schluessel(treffer.name) == schluessel(titel))
                 gefunden += 1
+            if not treffer and (archiv := await musikarchiv.album_finden(c, name, titel)):
+                # Nischen und Sampler (Indie, Gothic, Elektro) kennt oft nur das Archiv (Nutzer 18.12.2026)
+                neu += await asyncio.to_thread(vergleichen, album_id, archiv[2], await musikarchiv.spuren(c, archiv[0]),
+                                               musikarchiv.gleicher_albumname(archiv[1], titel))
+                treffer = archiv
+                gefunden += 1
         except (httpx.HTTPError, ValueError) as f:
             log.info("radio.musik: Abgleich für %s nicht möglich (%s)", titel, f)
             continue
@@ -179,7 +195,8 @@ async def _abgleichen(k: Kontext) -> AbgleichErgebnis:
             treffer = await _albumname_suchen(c, spuren) if len(spuren) >= 2 else None
             if treffer:
                 neu += await asyncio.to_thread(_namen_vorschlagen, album_id, platzhalter, treffer[1])
-                spuren_dienst = (await netzbilder.dienst_holen(c, f"/album/{treffer[0]}/tracks", limit=300)).get("data", [])
+                spuren_dienst = (await musikarchiv.spuren(c, treffer[0].removeprefix(ARCHIV)) if treffer[0].startswith(ARCHIV)
+                                 else (await netzbilder.dienst_holen(c, f"/album/{treffer[0]}/tracks", limit=300)).get("data", []))
                 neu += await asyncio.to_thread(vergleichen, album_id, None, spuren_dienst, True)
                 gefunden += 1
         except (httpx.HTTPError, ValueError) as f:

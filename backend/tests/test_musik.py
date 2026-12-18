@@ -1039,3 +1039,11 @@ def test_kuenstler_bearbeitung_vorschlaege(client):
             bestand.titel_fuer(conn, kid, sch, titel, 200)
     b = client.get(f"/api/musik/kuenstler/{kid}/bearbeitung").json()
     assert (b["name"], b["titelzahl"], b["aus_titeln"]) == ("1M1", 2, "Tom Holkenborg")
+
+
+def test_albumname_band_schreibweisen():
+    """RAD-182 (18.12.2026, Sampler im Musikarchiv): "Aderlass Vol.8" ist "Aderlass, Volume 8"."""
+    from app.services.musik.musikarchiv import gleicher_albumname
+    assert gleicher_albumname("Aderlass Vol.8", "Aderlass, Volume 8")
+    assert gleicher_albumname("Bodypop (Special Edition)", "Bodypop")
+    assert not gleicher_albumname("Aderlass Vol.8", "Aderlass, Volume 7")
