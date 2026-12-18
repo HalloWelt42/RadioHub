@@ -1068,3 +1068,29 @@ def test_album_bearbeiten(client):
     assert len(neu["titel_liste"]) == 2
     s = client.put(f"/api/musik/alben/{neu['id']}/angaben", json={"titel": "101", "jahr": 1989, "kuenstler": "Various Artists"}).json()
     assert s["kuenstler_id"] is None
+
+
+def test_sampler_aus_einzelalben_wird_eins(client):
+    """RAD-182 (18.12.2026, "Aderlass Vol.8" in 31 Einzelalben zerfallen): Wird ein Album zum Sampler und gibt es schon
+    einen gleichnamigen Sampler, zeigt die Folge ihn als Ziel und Speichern vereint beide; das Sammelalbum bleibt außen vor."""
+    from app.database import db_session
+    from app.services.musik import bestand
+    with db_session() as conn:
+        alben = []
+        for name, titel in (("Covenant", "Bullet"), ("VNV Nation", "Illusion"), ("Eisbrecher", "Amok")):
+            kid, sch = bestand.kuenstler_fuer(conn, name)
+            aid = bestand.album_fuer(conn, "Aderlass Vol.8", kid, sch, None)
+            bestand.platz_setzen(conn, aid, bestand.titel_fuer(conn, kid, sch, titel, 240)[0], 1, len(alben) + 1)
+            alben.append(aid)
+    erstes = client.put(f"/api/musik/alben/{alben[0]}/angaben", json={"titel": "Aderlass Vol.8", "kuenstler": ""}).json()
+    assert erstes["kuenstler_id"] is None
+    f = client.get(f"/api/musik/alben/{alben[1]}/folge", params={"titel": "Aderlass Vol.8", "kuenstler": ""}).json()
+    assert (f["ziel_id"], f["ziel_titel"]) == (erstes["id"], 1)
+    for aid in alben[1:]:
+        s = client.put(f"/api/musik/alben/{aid}/angaben", json={"titel": "Aderlass Vol.8", "kuenstler": "Various Artists"}).json()
+    assert s["kuenstler_id"] is None
+    assert sorted(t["kuenstler"] for t in s["titel_liste"]) == ["Covenant", "Eisbrecher", "VNV Nation"]
+    with db_session() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM musik_album WHERE schluessel = ?", (bestand.schluessel("Aderlass Vol.8"),)).fetchone()[0] == 1
+    unbekannt = client.get(f"/api/musik/alben/{alben[2]}/folge", params={"titel": "Aderlass Vol.8", "kuenstler": "Niemand Bekanntes"}).json()
+    assert unbekannt["ziel_id"] is None

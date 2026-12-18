@@ -458,11 +458,13 @@ def _albumkuenstler(conn: sqlite3.Connection, name: str, anlegen: bool = True) -
 
 
 def album_folge(album_id: str, titel: str, kuenstler: str) -> AlbumFolge:
+    """Ziel ist ein gleichnamiges Album desselben Albumkünstlers, beim Sampler ein gleichnamiger Sampler; ein Künstler,
+    den es noch nicht gibt (""), hat keine Alben."""
     with db_session() as conn:
         kid = _albumkuenstler(conn, kuenstler, anlegen=False)
         zahl = lambda aid: conn.execute("SELECT COUNT(*) FROM musik_albumplatz WHERE album_id = ?", (aid,)).fetchone()[0]  # noqa: E731
         ziel = conn.execute("""SELECT id FROM musik_album WHERE schluessel = ? AND kuenstler_id IS ? AND sammel = 0 AND id <> ?
-                               """, (schluessel(titel), kid, album_id)).fetchone() if kid else None
+                               """, (schluessel(titel), kid, album_id)).fetchone() if kid != "" else None
         return AlbumFolge(ziel_id=ziel[0] if ziel else None, ziel_titel=zahl(ziel[0]) if ziel else 0, titelzahl=zahl(album_id))
 
 

@@ -541,13 +541,15 @@ def aufraeumen(conn: sqlite3.Connection) -> None:
 
 
 def alben_vereinen(conn: sqlite3.Connection) -> int:
-    """Gleichnamige Alben desselben Künstlers werden eins (nach dem Zusammenführen von Künstlern): das mit Cover, sonst
-    das älteste bleibt, Titelplätze und ein fehlendes Cover wandern dorthin. Liefert, wie viele aufgingen."""
+    """Gleichnamige Alben desselben Künstlers werden eins (nach dem Zusammenführen von Künstlern oder dem Bearbeiten eines
+    Albums): das mit Cover, sonst das älteste bleibt, Titelplätze und ein fehlendes Cover wandern dorthin. Sampler (ohne
+    Albumkünstler) gelten untereinander als derselbe Künstler, wie bei der Übernahme (album_fuer); das Sammelalbum der
+    Einzeltitel bleibt außen vor. Liefert, wie viele aufgingen."""
     weg = 0
-    for gruppe in conn.execute("""SELECT kuenstler_id, schluessel FROM musik_album WHERE kuenstler_id IS NOT NULL
+    for gruppe in conn.execute("""SELECT kuenstler_id, schluessel FROM musik_album WHERE sammel = 0
                                   GROUP BY kuenstler_id, schluessel HAVING COUNT(*) > 1""").fetchall():
         ids = [z[0] for z in conn.execute(
-            """SELECT a.id FROM musik_album a WHERE a.kuenstler_id = ? AND a.schluessel = ?
+            """SELECT a.id FROM musik_album a WHERE a.kuenstler_id IS ? AND a.schluessel = ? AND a.sammel = 0
                ORDER BY EXISTS (SELECT 1 FROM musik_albumbild b WHERE b.album_id = a.id) DESC, a.angelegt, a.id""", tuple(gruppe))]
         ziel = ids[0]
         for von in ids[1:]:
