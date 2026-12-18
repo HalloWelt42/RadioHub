@@ -1,5 +1,7 @@
 # RadioHub - Digital Audio System
 
+![RadioHub PRO, Auftakt des Partymodus](.github/bilder/partymodus-logo.jpg)
+
 Internetradio, Podcasts und Aufnahmen in der Optik einer HiFi-Anlage, in zwei Ausgaben:
 
 - **RadioHub PRO**: die volle Version mit Frontend und Backend, gedacht für einen Raspberry Pi im Heimnetz. Dieses
