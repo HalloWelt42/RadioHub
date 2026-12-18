@@ -1,5 +1,6 @@
 <script lang="ts">
   // Linke Leiste der Sammlung (RAD-182, Entwurf 01): Künstler oder Alben von A bis Z (zuletzt gehört ist eine magische Liste)
+  import { Stueckweise } from "../../lib/musik/stueckweise.svelte";
   import { albumZiehen } from "../../lib/musik/ziehen";
   import { actions } from "../../lib/store.svelte.js";
   import { t } from "../../lib/i18n.svelte.js";
@@ -32,16 +33,24 @@
     if (o === "zufall") wurf++;
   }
 
+  // nur das Tippen wartet kurz auf die nächste Taste; Ordnung, Würfel und Wechsel laden sofort (Nutzer 18.12.2026: träge)
+  let letzteSuche: string | null = null;
+  let anfrage = 0;
   $effect(() => {
     void musik.fassung;
     void wurf;
     const s = suche, a = art, o = ordnung[art];
+    const warten = letzteSuche !== null && s !== letzteSuche ? 200 : 0;
+    letzteSuche = s;
+    const nr = ++anfrage;
     const uhr = setTimeout(() => {
-      if (a === "kuenstler") void musikquelle.kuenstler(s, 1000, o).then((k) => (kuenstler = k)).catch(() => {});
-      else void musikquelle.alben(s, 1000, o).then((x) => (alben = x)).catch(() => {});
-    }, 200);
+      if (a === "kuenstler") void musikquelle.kuenstler(s, 1000, o).then((k) => { if (nr === anfrage) kuenstler = k; }).catch(() => {});
+      else void musikquelle.alben(s, 1000, o).then((x) => { if (nr === anfrage) alben = x; }).catch(() => {});
+    }, warten);
     return () => clearTimeout(uhr);
   });
+  const kuenstlerZeilen = new Stueckweise(() => kuenstler, () => `${art}|${ordnung[art]}|${wurf}`);
+  const albenZeilen = new Stueckweise(() => alben, () => `${art}|${ordnung[art]}|${wurf}`);
 </script>
 
 <aside class="rh-filter rh-podcast-leiste" aria-label={t("musik.leiste")}>
@@ -63,14 +72,14 @@
       <span style="color:var(--text-3)">{(art === "kuenstler" ? kuenstler : alben).length}</span></div>
       <div class="rh-facetten rh-abos">
         {#if art === "kuenstler"}
-          {#each kuenstler as k (k.id)}
+          {#each kuenstlerZeilen.zeilen as k (k.id)}
             <div role="button" tabindex="0" class="rh-facette rh-abo" class:aktiv={k.id === gewaehlt} aria-pressed={k.id === gewaehlt}
                  onclick={() => actions.navigateTo(`/musik/kuenstler/${k.id}`)} onkeydown={(e) => e.key === "Enter" && actions.navigateTo(`/musik/kuenstler/${k.id}`)}>
               <span class="rh-logo-bild klein mit-bild"><KuenstlerBild kuenstler={k} /></span>
               <span class="rh-abo-name">{k.name}</span><span class="rh-abo-ende"><span class="rh-zahl">{k.titelzahl}</span></span></div>
           {/each}
         {:else}
-          {#each alben as a (a.id)}
+          {#each albenZeilen.zeilen as a (a.id)}
             <div role="button" tabindex="0" class="rh-facette rh-abo" class:aktiv={a.id === gewaehlt} aria-pressed={a.id === gewaehlt} use:albumZiehen={a}
                  onclick={() => actions.navigateTo(`/musik/album/${a.id}`)} onkeydown={(e) => e.key === "Enter" && actions.navigateTo(`/musik/album/${a.id}`)}>
               <span class="rh-logo-bild klein mit-bild"><Cover albumId={a.id} bild={a.bild} /></span>

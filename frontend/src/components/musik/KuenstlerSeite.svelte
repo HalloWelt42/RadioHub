@@ -13,6 +13,7 @@
   import Guete from "./Guete.svelte";
   import TitelTasten from "./TitelTasten.svelte";
   import AlbenRaster from "./AlbenRaster.svelte";
+  import { Stueckweise } from "../../lib/musik/stueckweise.svelte";
 
   let { kennung }: { kennung: string } = $props();
   let seite = $state<KuenstlerSeite | null>(null);
@@ -31,6 +32,7 @@
     folge = f;
     localStorage.setItem(FOLGE_SCHLUESSEL, f);
   }
+  const zeilen = new Stueckweise(() => seite?.top ?? [], () => `${kennung}|${folge}`);
 
   $effect(() => {
     void musik.fassung;
@@ -141,7 +143,7 @@
     <section>
       <div class="mu-abschnitt"><h3>{t(folge === "gehoert" ? "musik.topTitel" : "musik.titel")}</h3><span>{t(FOLGEN.find((f) => f.id === folge)!.text)}</span></div>
       <div class="mu-rollt">
-      {#each seite.top as x, i (x.id)}
+      {#each zeilen.zeilen as x, i (x.id)}
         <div class="mu-zeile" class:spielt={laeuft === x.id} class:wird-gezogen={musik.gezogen?.id === x.id} use:titelZiehen={x}
              class:davor={marke?.id === x.id && !marke.danach} class:danach={marke?.id === x.id && marke.danach} role="listitem"
              ondragover={(e) => ueber(e, x.id)} ondragleave={() => marke?.id === x.id && (marke = null)} ondrop={umsetzen}>

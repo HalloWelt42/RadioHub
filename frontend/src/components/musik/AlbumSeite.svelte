@@ -13,6 +13,7 @@
   import Guete from "./Guete.svelte";
   import TitelTasten from "./TitelTasten.svelte";
   import BildSuche from "../bausteine/BildSuche.svelte";
+  import { Stueckweise } from "../../lib/musik/stueckweise.svelte";
 
   let { kennung }: { kennung: string } = $props();
   let album = $state<AlbumMitTiteln | null>(null);
@@ -40,6 +41,7 @@
   });
 
   const titel = $derived(album?.titel_liste ?? []);
+  const zeilen = new Stueckweise(() => titel, () => kennung);
   const dauer = $derived(Math.round(titel.reduce((s, x) => s + x.dauer_s, 0) / 60));
   const verlustfrei = $derived(titel.filter((x) => guetenArt(x.beste) === "flac").length);
   const laeuft = $derived(laufenderTitel());
@@ -79,7 +81,7 @@
   <div class="mu-kopfzeile" style="grid-template-columns: 34px minmax(0,1fr) minmax(0,.9fr) 104px 52px 96px">
     <span>{t("musik.nr")}</span><span>{t("musik.titel")}</span><span>{t("musik.auchIn")}</span><span>{t("musik.guete")}</span><span>{t("musik.laenge")}</span><span></span></div>
   <div class="mu-rollt">
-  {#each titel as x (x.id)}
+  {#each zeilen.zeilen as x (x.id)}
     <div class="mu-titelzeile" class:spielt={laeuft === x.id} class:wird-gezogen={musik.gezogen?.id === x.id} use:titelZiehen={x}>
       <span class="nr">{x.nummer || ""}</span><span><b>{x.titel}</b>{#if x.kuenstler_id !== album.kuenstler_id || x.gaeste}<small style="display:block;color:var(--text-3)">{x.kuenstler_id !== album.kuenstler_id ? x.kuenstler : ""}{x.kuenstler_id !== album.kuenstler_id && x.gaeste ? " " : ""}{x.gaeste ? t("musik.mitGaesten", { namen: x.gaeste }) : ""}</small>{/if}</span>
       <span class="auch">{#if x.auch_in.length}<i class="fa-solid fa-link"></i>{x.auch_in.join(" · ")}{/if}</span>
