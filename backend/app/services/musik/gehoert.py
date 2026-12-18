@@ -11,6 +11,7 @@ Ein Auftrag je Titel (Fortschritt sichtbar, abbrechbar); höchstens einer zur Ze
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import re
 import tempfile
@@ -37,6 +38,10 @@ ZEILE_HOECHSTENS = 42
 ERFUNDEN = re.compile(r"^(vielen dank\W*|danke( schön| fürs zuschauen)?\W*|untertitel\b.*|.*\bamara\.org\b.*|copyright\b.*|"
                       r"thank you( for watching)?\W*|thanks for watching\W*)$", re.IGNORECASE)
 SATZENDE = re.compile(r"[.!?…]$")
+#: so lange Stille zwischen zwei Wörtern beginnt eine neue Zeile (Atempause zwischen Liedzeilen)
+PAUSE_S = 0.6
+#: Ausschnitt zum Bestimmen der Sprache: ab einem Drittel des Lieds, wo meist gesungen wird (das Intro ist oft nur Musik)
+PROBE_AB, PROBE_S = 1 / 3, 30.0
 
 leitstelle: Callable[[], Leitstelle | None] = lambda: None
 
@@ -66,36 +71,45 @@ def _marke(s: float) -> str:
     return f"[{h // 6000:02d}:{h % 6000 // 100:02d}.{h % 100:02d}]"
 
 
-def _teilen(start: float, woerter: list[tuple[float, str]], text: str) -> list[tuple[float, str]]:
-    """Zu lange Abschnitte an der größten Pause in ihrer Mitte teilen, bis jede Zeile kurz genug ist."""
-    if len(text) <= ZEILE_HOECHSTENS or len(woerter) < 4:
-        return [(start, text)]
+Wort = tuple[float, float, str]          # Beginn, Ende, Wort
+
+
+def _text(woerter: list[Wort]) -> str:
+    return " ".join(w for _, _, w in woerter)
+
+
+def _teilen(woerter: list[Wort]) -> list[list[Wort]]:
+    """Zu lange Zeilen an der größten Pause in ihrer Mitte teilen, bis jede kurz genug ist."""
+    if len(_text(woerter)) <= ZEILE_HOECHSTENS or len(woerter) < 4:
+        return [woerter]
     viertel = len(woerter) // 4
-    stelle = max(range(viertel, len(woerter) - viertel), key=lambda i: woerter[i][0] - woerter[i - 1][0])
-    links, rechts = woerter[:stelle], woerter[stelle:]
-    return (_teilen(links[0][0], links, " ".join(w for _, w in links))
-            + _teilen(rechts[0][0], rechts, " ".join(w for _, w in rechts)))
-
-
-def _saetze(woerter: list[tuple[float, str]]) -> list[list[tuple[float, str]]]:
-    """Ein Abschnitt endet oft mitten in der nächsten Zeile ("...verlässt mich nicht. Du"): nach jedem Satzende neu beginnen."""
-    teile: list[list[tuple[float, str]]] = [[]]
-    for w in woerter:
-        teile[-1].append(w)
-        if SATZENDE.search(w[1]):
-            teile.append([])
-    return [t for t in teile if t]
+    stelle = max(range(viertel, len(woerter) - viertel), key=lambda i: woerter[i][0] - woerter[i - 1][1])
+    return _teilen(woerter[:stelle]) + _teilen(woerter[stelle:])
 
 
 def zeilen_aus(segmente: list[GehoertesSegment]) -> list[tuple[float, str]]:
-    """Abschnitte des Hördiensts als Zeilen (Beginn, Text): an Satzenden getrennt, zu lange an der größten Pause."""
-    aus: list[tuple[float, str]] = []
+    """Gehörtes als Zeilen (Beginn, Text). Die Grenzen der Abschnitte treffen Liedzeilen schlecht ("...here with you Despite"),
+    die Wortzeiten gut: alle Wörter bilden einen Strom, eine neue Zeile beginnt nach einer Atempause oder einem Satzende,
+    zu lange teilen sich an ihrer größten Pause. Abschnitte ohne Wortzeiten bleiben je eine Zeile."""
+    roh: list[list[Wort] | tuple[float, str]] = []
+    zeile: list[Wort] = []
     for s in segmente:
         if not s.woerter:
-            aus.append((s.start, s.text))
+            if zeile:
+                roh.append(zeile)
+                zeile = []
+            roh.append((s.start, s.text))
             continue
-        for satz in _saetze([(w.start, w.wort) for w in s.woerter]):
-            aus += _teilen(satz[0][0], satz, " ".join(w for _, w in satz))
+        for w in s.woerter:
+            if zeile and (w.start - zeile[-1][1] >= PAUSE_S or SATZENDE.search(zeile[-1][2])):
+                roh.append(zeile)
+                zeile = []
+            zeile.append((w.start, w.ende, w.wort))
+    if zeile:
+        roh.append(zeile)
+    aus: list[tuple[float, str]] = []
+    for teil in roh:
+        aus += [teil] if isinstance(teil, tuple) else [(z[0][0], _text(z)) for z in _teilen(teil)]
     return [(round(a, 2), t.strip()) for a, t in aus if t.strip() and not ERFUNDEN.match(t.strip())]
 
 
@@ -137,6 +151,34 @@ def _titel(titel_id: str) -> tuple[str, str, str]:
 
 
 
+async def _dauer(datei: Path) -> float:
+    proc = await asyncio.create_subprocess_exec("ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                                str(datei), stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
+    aus, _ = await proc.communicate()
+    try:
+        return float(aus.decode().strip())
+    except ValueError:
+        return 0.0
+
+
+async def _sprache(ls: Leitstelle, dienst: str, datei: Path, probe: Path, name: str) -> str:
+    """Whisper bestimmt die Sprache aus den ersten 30 s; ist das nur Musik, rät es Englisch und übersetzt dann (gemessen:
+    der deutsche Remix von "Mein Weg" kam englisch heraus). Darum entscheidet ein Ausschnitt aus der Mitte; ist auch der
+    still, bleibt es bei "auto"."""
+    dauer = await _dauer(datei)
+    if dauer <= PROBE_S:
+        return "auto"
+    proc = await asyncio.create_subprocess_exec(
+        "ffmpeg", "-nostdin", "-v", "error", "-y", "-ss", f"{dauer * PROBE_AB:.1f}", "-i", str(datei), "-t", f"{PROBE_S:.0f}",
+        "-ac", "1", "-ar", "16000", str(probe), stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
+    if await proc.wait() != 0 or not probe.exists():
+        return "auto"
+    gehoert = await hoeren(ls, dienst, probe, "auto", titel=f"{name} (Sprache)")
+    sprache = gehoert.sprache if gehoert.segmente and gehoert.sprache else "auto"
+    logger.info("Sprache von %s: %s", name, sprache)
+    return sprache
+
+
 async def _hoeren(k: Kontext) -> dict:
     e: HoerenEingabe = k.eingabe
     ls = leitstelle()
@@ -153,10 +195,13 @@ async def _hoeren(k: Kontext) -> dict:
         except AblageFehler as f:
             raise AuftragFehler(f"Ton nicht lesbar: {f}") from f
         await k.pruefen()
-        name = f"Liedtext: {kuenstler} - {titel}"
-        await k.fortschritt(None, "Hört zu", phase="hoeren")
+        name, dienst = f"Liedtext: {kuenstler} - {titel}", einstellungen_stand().musik_hoerdienst.strip()
         try:
-            gehoert = await hoeren(ls, einstellungen_stand().musik_hoerdienst.strip(), datei, "auto", titel=name)
+            await k.fortschritt(None, "Sprache bestimmen", phase="hoeren")
+            sprache = await _sprache(ls, dienst, datei, Path(ordner) / "probe.wav", name)
+            await k.pruefen()
+            await k.fortschritt(None, f"Hört zu ({sprache})", phase="hoeren")
+            gehoert = await hoeren(ls, dienst, datei, sprache, titel=name)
         except LeitstellenFehler as f:
             raise AuftragFehler(f"Hördienst: {f}") from f
     zeilen = zeilen_aus(gehoert.segmente)
