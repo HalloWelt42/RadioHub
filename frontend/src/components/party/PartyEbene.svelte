@@ -158,8 +158,8 @@
       buehne!.zeichnen(ms / 1000, dt);
       const v = buehne!.hoeren.pulse;
       if (schlagLed && tempoAnzeige) {
-      schlagLed.style.background = `color-mix(in srgb, var(--led-bernstein, #ff9900) ${Math.round(14 + v * 86)}%, #0a0b0d)`;
-      schlagLed.style.boxShadow = v > .3 ? `0 0 ${Math.round(v * 12)}px var(--led-bernstein, #ff9900)` : "none";
+      schlagLed.style.background = `color-mix(in srgb, var(--led-bernstein) ${Math.round(14 + v * 86)}%, var(--rh-licht-aus))`;
+      schlagLed.style.boxShadow = v > .3 ? `0 0 ${Math.round(v * 12)}px var(--led-bernstein)` : "none";
       const bpm = buehne!.hoeren.bpm;
       tempoAnzeige.textContent = bpm && abgriff?.laeuft ? String(Math.round(bpm)) : "---";
       }
@@ -185,7 +185,7 @@
 <svelte:window onkeydowncapture={tasteGedrueckt} />
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="pa-ebene" class:still bind:this={ebene} role="dialog" tabindex="-1" aria-modal="true" aria-label={t("party.titel")}
+<div class="pa-ebene" data-theme="dunkel" class:still bind:this={ebene} role="dialog" tabindex="-1" aria-modal="true" aria-label={t("party.titel")}
      onpointermove={wach} onpointerdown={wach}>
   <canvas class="pa-leinwand" bind:this={leinwand} onpointerdown={wischAn} onpointerup={wischAus}></canvas>
 
@@ -265,28 +265,31 @@
 </div>
 
 <style>
-  .pa-ebene { position: fixed; inset: 0; z-index: 900; background: radial-gradient(ellipse at 50% 40%, rgba(6, 7, 10, .86), rgba(2, 2, 4, .95)); }
+  /* Die Bühne ist immer dunkel (data-theme="dunkel" an der Ebene), sonst gingen die Lichter unter; Farben und Schrift
+     kommen aus den Marken der App, die Leiste trägt das Gehäuse der Abspielleiste */
+  .pa-ebene { position: fixed; inset: 0; z-index: 900; --pa-schatten: color-mix(in srgb, var(--rh-licht-aus) 88%, transparent);
+              background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--rh-licht-aus) 86%, transparent), color-mix(in srgb, var(--rh-licht-aus) 96%, transparent)); }
   .pa-ebene.still { cursor: none; }
   .pa-leinwand { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
   .pa-karte { position: absolute; left: 24px; bottom: 150px; display: flex; gap: 14px; align-items: center; max-width: min(640px, 70vw);
-              text-shadow: 0 1px 12px rgba(0, 0, 0, .85); pointer-events: none; animation: pa-ein .6s ease; }
-  .pa-karte img, .pa-karte-bild { width: 64px; height: 64px; border-radius: 4px; object-fit: cover; flex: none; background: #1a1d24;
-                                   display: grid; place-items: center; color: #8d97a6; }
+              text-shadow: 0 1px 12px var(--pa-schatten); pointer-events: none; animation: pa-ein .6s ease; }
+  .pa-karte img, .pa-karte-bild { width: 64px; height: 64px; border-radius: 4px; object-fit: cover; flex: none; background: var(--flaeche);
+                                   display: grid; place-items: center; color: var(--text-3); }
   .pa-karte-text { display: flex; flex-direction: column; min-width: 0; }
-  .pa-karte-text b { font-size: 1.6rem; color: #eef0f3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pa-karte-text span { color: #a9afb8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pa-karte-text b { font-size: var(--titel); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pa-karte-text span { color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pa-unten { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 12px 14px;
               transition: opacity .6s ease; }
   .still .pa-unten { opacity: 0; pointer-events: none; }
-  .pa-name { margin: 0; color: #eef0f3; text-shadow: 0 1px 10px rgba(0, 0, 0, .9); text-align: center; max-width: 100%; }
-  .pa-hilfe, .pa-hinweis { color: #a9afb8; }
+  .pa-name { margin: 0; color: var(--text); text-shadow: 0 1px 10px var(--pa-schatten); text-align: center; max-width: 100%; }
+  .pa-hilfe, .pa-hinweis { color: var(--text-2); }
   .pa-leiste { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 18px; padding: 10px 14px; border-radius: 6px; max-width: 100%;
-               background: linear-gradient(#22252c, #16181d); border: 1px solid #2c3038; box-shadow: 0 12px 30px rgba(0, 0, 0, .6); }
+               color: var(--rh-geraet-tinte); background-color: var(--rh-geraet); background-image: var(--rh-geraet-bild); box-shadow: var(--rh-kanzel-schatten); }
   .pa-gruppe { display: flex; flex-direction: column; align-items: center; gap: 4px; }
   .pa-gruppe .ak-tastenreihe { flex-wrap: nowrap; align-items: center; gap: 8px; --ak-tastenreihe-h: var(--rh-taste); }
-  .pa-schlag { display: inline-flex; align-items: center; gap: 8px; padding: 0 10px; height: 100%; min-height: var(--rh-taste); border-radius: 4px; background: #0a0b0d; }
-  .pa-led { width: 10px; height: 10px; border-radius: 50%; background: #1a1206; }
-  .pa-bpm { display: inline-flex; align-items: baseline; gap: 4px; font-family: Barlow, sans-serif; font-variant-numeric: tabular-nums; color: #ff9900; font-size: 1.25rem; min-width: 5.5ch; }
-  .pa-bpm small { font-size: .65rem; color: #8d6a33; }
+  .pa-schlag { display: inline-flex; align-items: center; gap: 8px; padding: 0 10px; height: 100%; min-height: var(--rh-taste); border-radius: 4px; background: var(--rh-licht-aus); }
+  .pa-led { width: 10px; height: 10px; border-radius: 50%; background: color-mix(in srgb, var(--led-bernstein) 14%, var(--rh-licht-aus)); }
+  .pa-bpm { display: inline-flex; align-items: baseline; gap: 4px; font-family: var(--schrift-zahl); font-variant-numeric: tabular-nums; color: var(--led-bernstein); font-size: var(--gross); min-width: 5.5ch; }
+  .pa-bpm small { font-size: var(--klein); color: color-mix(in srgb, var(--led-bernstein) 55%, var(--rh-licht-aus)); }
   @keyframes pa-ein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 </style>
