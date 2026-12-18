@@ -1,6 +1,8 @@
 <script lang="ts">
   // Musik am Telefon (RAD-182, Entwurf 02, Nummer 9): hören und schnell aufräumen. Oben Suche, Zählwerk und Zufall,
-  // darunter die Wahl Künstler, Alben, Listen, beide auch über Künstlerseite, Album und Liste. Die Adresse ist dieselbe wie am Rechner (/musik/kuenstler/<id>,
+  // darunter die Wahl Künstler, Alben, Listen, beide auch über Künstlerseite, Album und Liste. Die Suche gilt der Wahl:
+  // unter Künstler und Alben filtert sie deren Liste, unter Listen sucht sie Titel (RAD-196). Künstler und Alben laden
+  // wie am Rechner seitenweise nach, statt nach den ersten 500 aufzuhören (RAD-196). Die Adresse ist dieselbe wie am Rechner (/musik/kuenstler/<id>,
   // /musik/album/<id>, /musik/listen/<id>); Zuordnung und Aufräumen gibt es nur am Rechner.
   import { appState, actions } from "../../../lib/store.svelte.js";
   import { t } from "../../../lib/i18n.svelte.js";
@@ -10,6 +12,7 @@
     type Titel, collageWahl } from "../../../lib/musik/quelle";
   import { laufenderTitel, spielen } from "../../../lib/musik/spielen.svelte";
   import { musik } from "../../../lib/musik/zustand.svelte";
+  import { amEnde, Nachladen } from "../../../lib/musik/nachladen.svelte";
   import Suchfeld from "../../radio/Suchfeld.svelte";
   import { eigene, listenName, listenSymbol } from "../../../lib/musik/listen";
   import Cover from "../../musik/Cover.svelte";
@@ -37,8 +40,6 @@
   let suche = $state("");
   let stand = $state<Stand | null>(null);
   let treffer = $state<Titel[] | null>(null);
-  let kuenstler = $state<Kuenstler[]>([]);
-  let alben = $state<Album[]>([]);
   let listen = $state<Liste[]>([]);
   let seite = $state<KuenstlerSeite | null>(null);
   let album = $state<AlbumMitTiteln | null>(null);
@@ -53,12 +54,26 @@
     void musikquelle.stand().then((s) => (stand = s)).catch(() => {});
   });
 
-  // Übersicht der gewählten Art
+  // Übersicht der gewählten Art: Künstler und Alben seitenweise und nach dem Suchwort gefiltert, Listen am Stück
+  let suchwort = "";
+  const kuenstler = new Nachladen<Kuenstler>((ab, n) => musikquelle.kuenstler(suchwort, n, "name", ab),
+                                             () => musikquelle.kuenstlerZahl(suchwort));
+  const alben = new Nachladen<Album>((ab, n) => musikquelle.alben(suchwort, n, "name", ab),
+                                     () => musikquelle.albenZahl(suchwort));
+  const uebersicht = $derived(wahl === "kuenstler" ? kuenstler : wahl === "alben" ? alben : null);
+  const gesucht = $derived(suche.trim());
+
+  // nur das Tippen wartet kurz auf die nächste Taste, ein Wechsel der Wahl lädt sofort
+  let letzteSuche: string | null = null;
   $effect(() => {
     void musik.fassung;
-    if (wahl === "kuenstler") void musikquelle.kuenstler().then((k) => (kuenstler = k)).catch(fehler);
-    else if (wahl === "alben") void musikquelle.alben().then((a) => (alben = a)).catch(fehler);
-    else void musikquelle.listen().then((l) => (listen = l)).catch(fehler);
+    const l = uebersicht;
+    if (!l) { void musikquelle.listen().then((x) => (listen = x)).catch(fehler); return; }
+    const s = gesucht;
+    const warten = letzteSuche !== null && s !== letzteSuche ? 200 : 0;
+    letzteSuche = s;
+    const uhr = setTimeout(() => { suchwort = s; l.neu(); }, warten);
+    return () => clearTimeout(uhr);
   });
 
   // Seite der Adresse
@@ -69,15 +84,18 @@
     if (listeId) void musikquelle.liste(listeId).then((l) => (liste = l)).catch(fehler);
   });
 
+  // Titel sucht nur die Wahl Listen; Künstler und Alben filtern ihre eigene Liste
   $effect(() => {
     void musik.fassung;
-    const s = suche.trim();
-    if (!s) { treffer = null; return; }
+    const s = gesucht;
+    if (!s || wahl !== "listen") { treffer = null; return; }
     const uhr = setTimeout(() => void musikquelle.titel(s, 200).then((x) => (treffer = x)).catch(fehler), 200);
     return () => clearTimeout(uhr);
   });
 
-  const zaehler = $derived(treffer ? treffer.length : stand?.titel ?? null);
+  // ohne Suche zählt das Zählwerk alle Titel, mit Suche die Treffer der Wahl
+  const zaehler = $derived(!gesucht ? stand?.titel ?? null : uebersicht ? uebersicht.gesamt : treffer?.length ?? null);
+  const zaehlwort = $derived(!gesucht || wahl === "listen" ? "musik.titel" : wahl === "kuenstler" ? "musik.kuenstler" : "musik.alben");
 
   async function zufall() {
     try {
@@ -117,15 +135,16 @@
                 beschriftung={t("musik.telefonSuchen")} hilfe={t("musik.suchen")} onsuche={(s) => (suche = s)} />
       <span class="t-treffer" title={t("musik.zaehlerHilfe")}>
         <ak-segmente art="7" stellen="5" farbe="gruen" text={zaehler === null ? "-----" : zahl(zaehler)}></ak-segmente>
-        <span class="tp-treffer-wort">{t("musik.titel")}</span></span>
+        <span class="tp-treffer-wort">{t(zaehlwort)}</span></span>
       <button class="rund" type="button" aria-label={t("musik.zufall")} title={t("musik.zufallHilfe")} onclick={() => zufall()} disabled={!stand?.titel}><i class="fa-solid fa-shuffle"></i></button>
     </div>
     <div class="tp-wahl"><div class="segment" role="group" aria-label={t("schale.musik")}>
         {#each WAHLEN as [w, text] (w)}<button type="button" class:aktiv={wahl === w} aria-pressed={wahl === w} onclick={() => waehlen(w)}>{t(text)}</button>{/each}
     </div></div>
   {#if treffer}
-    <div class="tf-liste">{@render titelreihe(treffer, true)}</div>
-  {:else if kuenstlerId && seite}
+    <div class="tf-liste">{@render titelreihe(treffer, true)}
+      {#if !treffer.length}<p class="rh-still mt-leer">{t("musik.keineTreffer")}</p>{/if}</div>
+  {:else if kuenstlerId && seite && !gesucht}
     <div class="tf-liste">
       <div class="mt-kopf">
         {#if seite.bild}<div class="mu-collage einzeln"><KuenstlerBild kuenstler={seite} /></div>
@@ -147,7 +166,7 @@
       <div class="mt-abschnitt"><span>{t("musik.topTitel")}</span><span>{seite.top.length}</span></div>
       {@render titelreihe(seite.top, false)}
     </div>
-  {:else if albumId && album}
+  {:else if albumId && album && !gesucht}
     <div class="tf-liste">
       <div class="mt-kopf">
         <span class="mu-cover mt-albumbild"><Cover albumId={album.id} bild={album.bild} gross /></span>
@@ -161,7 +180,7 @@
       </div>
       {@render titelreihe(album.titel_liste, !album.kuenstler)}
     </div>
-  {:else if listeId && liste}
+  {:else if listeId && liste && !gesucht}
     <div class="tf-liste">
       <div class="mt-kopf">
         <span class="mu-cover mt-albumbild"><span class="mu-ohne"><i class="fa-solid fa-list-ul"></i></span></span>
@@ -177,8 +196,9 @@
   {:else}
     <div class="tf-liste">
       {#if wahl === "kuenstler"}
-        {#if !kuenstler.length && stand?.titel === 0}<p class="rh-still mt-leer">{t("musik.leer")}</p>{/if}
-        {#each kuenstler as k (k.id)}
+        {#if !kuenstler.eintraege.length && stand?.titel === 0}<p class="rh-still mt-leer">{t("musik.leer")}</p>
+        {:else if gesucht && kuenstler.gesamt === 0}<p class="rh-still mt-leer">{t("musik.keineTreffer")}</p>{/if}
+        {#each kuenstler.eintraege as k (k.id)}
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
           <div class="tf-sender mt-zeile" onclick={() => actions.navigateTo(`/musik/kuenstler/${k.id}`)}>
             <span class="rh-logo-bild mit-bild mu-cover"><KuenstlerBild kuenstler={k} /></span>
@@ -187,7 +207,8 @@
           </div>
         {/each}
       {:else if wahl === "alben"}
-        {#each alben as a (a.id)}
+        {#if gesucht && alben.gesamt === 0}<p class="rh-still mt-leer">{t("musik.keineTreffer")}</p>{/if}
+        {#each alben.eintraege as a (a.id)}
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
           <div class="tf-sender mt-zeile" onclick={() => actions.navigateTo(`/musik/album/${a.id}`)}>
             <span class="rh-logo-bild mit-bild mu-cover"><Cover albumId={a.id} bild={a.bild} /></span>
@@ -206,6 +227,7 @@
           </div>
         {/each}
       {/if}
+      {#if uebersicht}{#key uebersicht.eintraege.length}<div aria-hidden="true" use:amEnde={() => uebersicht?.mehr()}></div>{/key}{/if}
     </div>
   {/if}
 </div>
