@@ -99,6 +99,8 @@ export default {
   bleibt: "rămâne",
   fassungHinweis: "Fișierul ajunge în coșul Kellerwolke, piesa rămâne cu versiunea mai bună:\n{pfad}",
   fassungWeg: "Versiunea e în coș",
+  schwaechereLoeschen: "Șterge toate versiunile mai slabe",
+  fassungenWeg: "{n} versiuni sunt în coș",
   sperrliste: "Listă de blocare",
   sperrlisteHilfe: "nu mai revine în colecție",
   zuruecknehmen: "Anulează",

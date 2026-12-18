@@ -99,6 +99,8 @@ export default {
   bleibt: "保留",
   fassungHinweis: "文件将移入 Kellerwolke 回收站，歌曲保留更好的版本：\n{pfad}",
   fassungWeg: "版本已移入回收站",
+  schwaechereLoeschen: "删除所有较差版本",
+  fassungenWeg: "{n} 个版本已移入回收站",
   sperrliste: "屏蔽列表",
   sperrlisteHilfe: "不会再回到收藏中",
   zuruecknehmen: "撤销",

@@ -99,6 +99,8 @@ export default {
   bleibt: "kalır",
   fassungHinweis: "Dosya Kellerwolke çöp kutusuna gider, şarkı daha iyi sürümle kalır:\n{pfad}",
   fassungWeg: "Sürüm çöp kutusunda",
+  schwaechereLoeschen: "Daha zayıf tüm sürümleri sil",
+  fassungenWeg: "{n} sürüm çöp kutusunda",
   sperrliste: "Engel listesi",
   sperrlisteHilfe: "koleksiyona geri gelmez",
   zuruecknehmen: "Geri al",

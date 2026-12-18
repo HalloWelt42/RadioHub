@@ -99,6 +99,8 @@ export default {
   bleibt: "stays",
   fassungHinweis: "The file goes to the Kellerwolke trash, the track stays with the better version:\n{pfad}",
   fassungWeg: "Version moved to trash",
+  schwaechereLoeschen: "Delete all weaker versions",
+  fassungenWeg: "{n} versions moved to the trash",
   sperrliste: "Block list",
   sperrlisteHilfe: "won't come back into the collection",
   zuruecknehmen: "Undo",

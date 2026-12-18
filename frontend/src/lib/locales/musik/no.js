@@ -99,6 +99,8 @@ export default {
   bleibt: "blir",
   fassungHinweis: "Filen havner i papirkurven i Kellerwolke, sporet blir med den bedre versjonen:\n{pfad}",
   fassungWeg: "Versjonen ligger i papirkurven",
+  schwaechereLoeschen: "Slett alle svakere versjoner",
+  fassungenWeg: "{n} versjoner ligger i papirkurven",
   sperrliste: "Blokkeringsliste",
   sperrlisteHilfe: "kommer ikke tilbake i samlingen",
   zuruecknehmen: "Angre",

@@ -99,6 +99,8 @@ export default {
   bleibt: "marad",
   fassungHinweis: "A fájl a Kellerwolke kukájába kerül, a szám a jobb változattal marad:\n{pfad}",
   fassungWeg: "A változat a kukában van",
+  schwaechereLoeschen: "Minden gyengébb változat törlése",
+  fassungenWeg: "{n} változat a lomtárban",
   sperrliste: "Tiltólista",
   sperrlisteHilfe: "nem kerül vissza a gyűjteménybe",
   zuruecknehmen: "Visszavonás",

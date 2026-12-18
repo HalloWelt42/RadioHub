@@ -99,6 +99,8 @@ export default {
   bleibt: "blir kvar",
   fassungHinweis: "Filen hamnar i papperskorgen i Kellerwolke, låten behåller den bättre versionen:\n{pfad}",
   fassungWeg: "Versionen ligger i papperskorgen",
+  schwaechereLoeschen: "Radera alla svagare versioner",
+  fassungenWeg: "{n} versioner ligger i papperskorgen",
   sperrliste: "Blockeringslista",
   sperrlisteHilfe: "kommer inte tillbaka till samlingen",
   zuruecknehmen: "Ångra",

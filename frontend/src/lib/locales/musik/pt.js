@@ -99,6 +99,8 @@ export default {
   bleibt: "fica",
   fassungHinweis: "O ficheiro vai para o lixo da Kellerwolke, a faixa fica com a melhor versão:\n{pfad}",
   fassungWeg: "Versão no lixo",
+  schwaechereLoeschen: "Eliminar todas as versões mais fracas",
+  fassungenWeg: "{n} versões estão no lixo",
   sperrliste: "Lista de bloqueio",
   sperrlisteHilfe: "não volta para a coleção",
   zuruecknehmen: "Anular",

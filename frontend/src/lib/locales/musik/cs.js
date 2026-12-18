@@ -99,6 +99,8 @@ export default {
   bleibt: "zůstává",
   fassungHinweis: "Soubor půjde do koše Kellerwolke, skladba zůstane s lepší verzí:\n{pfad}",
   fassungWeg: "Verze je v koši",
+  schwaechereLoeschen: "Smazat všechny slabší verze",
+  fassungenWeg: "{n} verzí je v koši",
   sperrliste: "Seznam blokovaných",
   sperrlisteHilfe: "nevrátí se do sbírky",
   zuruecknehmen: "Vrátit",

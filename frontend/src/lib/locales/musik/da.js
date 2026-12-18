@@ -99,6 +99,8 @@ export default {
   bleibt: "bliver",
   fassungHinweis: "Filen kommer i papirkurven i Kellerwolke, nummeret bliver med den bedre version:\n{pfad}",
   fassungWeg: "Versionen ligger i papirkurven",
+  schwaechereLoeschen: "Slet alle svagere versioner",
+  fassungenWeg: "{n} versioner ligger i papirkurven",
   sperrliste: "Blokeringsliste",
   sperrlisteHilfe: "kommer ikke tilbage i samlingen",
   zuruecknehmen: "Fortryd",

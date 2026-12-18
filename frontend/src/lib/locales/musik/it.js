@@ -99,6 +99,8 @@ export default {
   bleibt: "resta",
   fassungHinweis: "Il file finisce nel cestino di Kellerwolke, il brano resta con la versione migliore:\n{pfad}",
   fassungWeg: "Versione nel cestino",
+  schwaechereLoeschen: "Elimina tutte le versioni più deboli",
+  fassungenWeg: "{n} versioni sono nel cestino",
   sperrliste: "Lista di blocco",
   sperrlisteHilfe: "non torna nella raccolta",
   zuruecknehmen: "Annulla",

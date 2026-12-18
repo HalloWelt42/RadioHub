@@ -99,6 +99,8 @@ export default {
   bleibt: "bleibt",
   fassungHinweis: "Die Datei kommt in den Papierkorb der Kellerwolke, der Titel bleibt mit der besseren Fassung:\n{pfad}",
   fassungWeg: "Fassung liegt im Papierkorb",
+  schwaechereLoeschen: "Alle schwächeren Fassungen löschen",
+  fassungenWeg: "{n} Fassungen liegen im Papierkorb",
   sperrliste: "Sperrliste",
   sperrlisteHilfe: "kommt nicht wieder in die Sammlung",
   zuruecknehmen: "Zurücknehmen",

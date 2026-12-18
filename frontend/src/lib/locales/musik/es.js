@@ -99,6 +99,8 @@ export default {
   bleibt: "se queda",
   fassungHinweis: "El archivo va a la papelera de Kellerwolke, la canción se queda con la mejor versión:\n{pfad}",
   fassungWeg: "Versión en la papelera",
+  schwaechereLoeschen: "Eliminar todas las versiones más débiles",
+  fassungenWeg: "{n} versiones están en la papelera",
   sperrliste: "Lista de bloqueo",
   sperrlisteHilfe: "no vuelve a la colección",
   zuruecknehmen: "Deshacer",

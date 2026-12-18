@@ -99,6 +99,8 @@ export default {
   bleibt: "blijft",
   fassungHinweis: "Het bestand gaat naar de prullenbak van Kellerwolke, het nummer blijft met de betere versie:\n{pfad}",
   fassungWeg: "Versie ligt in de prullenbak",
+  schwaechereLoeschen: "Alle zwakkere versies verwijderen",
+  fassungenWeg: "{n} versies liggen in de prullenbak",
   sperrliste: "Blokkeerlijst",
   sperrlisteHilfe: "komt niet terug in de collectie",
   zuruecknehmen: "Ongedaan maken",

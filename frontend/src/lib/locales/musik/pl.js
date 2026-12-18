@@ -99,6 +99,8 @@ export default {
   bleibt: "zostaje",
   fassungHinweis: "Plik trafi do kosza Kellerwolke, utwór zostaje z lepszą wersją:\n{pfad}",
   fassungWeg: "Wersja jest w koszu",
+  schwaechereLoeschen: "Usuń wszystkie słabsze wersje",
+  fassungenWeg: "{n} wersji jest w koszu",
   sperrliste: "Lista blokad",
   sperrlisteHilfe: "nie wróci do kolekcji",
   zuruecknehmen: "Cofnij",

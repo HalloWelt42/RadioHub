@@ -99,6 +99,8 @@ export default {
   bleibt: "остаётся",
   fassungHinweis: "Файл попадёт в корзину Kellerwolke, трек останется с лучшей версией:\n{pfad}",
   fassungWeg: "Версия в корзине",
+  schwaechereLoeschen: "Удалить все более слабые версии",
+  fassungenWeg: "{n} версий в корзине",
   sperrliste: "Список блокировки",
   sperrlisteHilfe: "не вернётся в коллекцию",
   zuruecknehmen: "Отменить",

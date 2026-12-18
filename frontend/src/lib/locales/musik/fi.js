@@ -99,6 +99,8 @@ export default {
   bleibt: "jää",
   fassungHinweis: "Tiedosto siirtyy Kellerwolke-roskakoriin, kappale jää paremman version kanssa:\n{pfad}",
   fassungWeg: "Versio on roskakorissa",
+  schwaechereLoeschen: "Poista kaikki heikommat versiot",
+  fassungenWeg: "{n} versiota on roskakorissa",
   sperrliste: "Estolista",
   sperrlisteHilfe: "ei palaa kokoelmaan",
   zuruecknehmen: "Kumoa",

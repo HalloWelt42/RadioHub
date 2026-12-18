@@ -99,6 +99,8 @@ export default {
   bleibt: "残す",
   fassungHinweis: "ファイルは Kellerwolke のゴミ箱へ移り、曲はより良いバージョンで残ります:\n{pfad}",
   fassungWeg: "バージョンをゴミ箱に移しました",
+  schwaechereLoeschen: "劣るバージョンをすべて削除",
+  fassungenWeg: "{n} 件のバージョンをごみ箱へ移動しました",
   sperrliste: "ブロックリスト",
   sperrlisteHilfe: "コレクションに戻りません",
   zuruecknehmen: "元に戻す",

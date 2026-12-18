@@ -13,7 +13,6 @@
   import HaltenTaste from "../bausteine/HaltenTaste.svelte";
   import { bereinigung, type Lauf } from "../../lib/musik/bereinigung.svelte";
   import { fassungenProbehoeren, laufendeFassung } from "../../lib/musik/spielen.svelte";
-  import { loeschvorschau, titelLoeschen } from "../../lib/musik/titelaktionen";
 
   let doppel = $state<Doppel[] | null>(null);
   let sperren = $state<Sperre[]>([]);
@@ -75,6 +74,18 @@
       musik.geaendert();
     } catch (f) {
       actions.showToast((f as Error).message, "error");
+    }
+  }
+
+  async function schwaechereEntfernen(schwaechere: Fassung[]) {
+    let weg = 0;
+    try {
+      for (const f of schwaechere) { await musikquelle.fassungEntfernen(f.id); weg++; }
+      actions.showToast(t("musik.fassungenWeg", { n: weg }), "success");
+    } catch (f) {
+      actions.showToast((f as Error).message, "error");
+    } finally {
+      if (weg) musik.geaendert();
     }
   }
 
@@ -169,9 +180,11 @@
   {#each doppel ?? [] as d (d.titel.id)}
     <div class="mu-gruppe">
       <div class="mu-z"><b>{d.titel.kuenstler} - {d.titel.titel}</b><small>{t("musik.fassungenZahl", { n: d.fassungen.length })}</small>
-        <!-- ganzer Titel weg, wenn er nicht gefällt (Nutzer 18.12.2026): alle Fassungen in den Papierkorb, wie im Titelmenü -->
-        <span class="mu-akt"><HaltenTaste klasse="rund" titel={t("common.halten", { was: t("musik.allesLoeschen") })} vorschau={() => loeschvorschau(d.titel)}
-          onausgeloest={() => titelLoeschen(d.titel)}><i class="fa-solid fa-trash-can rh-loeschen"></i></HaltenTaste></span></div>
+        <!-- alle schwächeren Fassungen auf einmal, die beste bleibt (Nutzer 18.12.2026: "löscht das alles oder lässt das den
+             letzten übrig?", gewählt: "Alle schwächeren weg"); den ganzen Titel löscht das Titelmenü -->
+        <span class="mu-akt"><HaltenTaste klasse="rund" titel={t("common.halten", { was: t("musik.schwaechereLoeschen") })}
+          vorschau={async () => t("musik.fassungHinweis", { pfad: d.fassungen.slice(1).map((f) => f.pfad).join("\n") })}
+          onausgeloest={() => schwaechereEntfernen(d.fassungen.slice(1))}><i class="fa-solid fa-trash-can rh-loeschen"></i></HaltenTaste></span></div>
       {#each d.fassungen as f, i (f.id)}
         <div class="mu-fassung" class:gewinner={i === 0} style="grid-template-columns: 22px 112px minmax(0, 1fr) 90px auto 64px">
           <span class="zeichen"><i class="fa-solid fa-{i === 0 ? 'star' : 'clone'}"></i></span><Guete beste={guete(f)} />

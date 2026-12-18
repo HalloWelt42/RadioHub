@@ -99,6 +99,8 @@ export default {
   bleibt: "reste",
   fassungHinweis: "Le fichier va dans la corbeille de Kellerwolke, le titre reste avec la meilleure version :\n{pfad}",
   fassungWeg: "Version mise à la corbeille",
+  schwaechereLoeschen: "Supprimer toutes les versions plus faibles",
+  fassungenWeg: "{n} versions sont dans la corbeille",
   sperrliste: "Liste de blocage",
   sperrlisteHilfe: "ne revient pas dans la collection",
   zuruecknehmen: "Annuler",
