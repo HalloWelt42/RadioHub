@@ -26,7 +26,7 @@ def bestand_pruefen() -> int:
         for t in conn.execute("""SELECT t.id, t.titel, t.gaeste, k.name AS kuenstler FROM musik_titel t
                                  JOIN musik_kuenstler k ON k.id = t.kuenstler_id""").fetchall():
             name, gaeste, titel = html.unescape(t["kuenstler"]), [], html.unescape(t["titel"])
-            if name == UNBEKANNT:
+            if name == UNBEKANNT or dateiname.nummer_als_kuenstler(name, titel):
                 aus_name, titel, _ = dateiname.deuten(titel)
                 name = aus_name or name
             else:

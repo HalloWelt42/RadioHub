@@ -84,7 +84,8 @@
 .mu-lauf .mu-zahlen { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; color: var(--text-3); font-size: .88em; }
 .mu-lauf .mu-zahlen b { color: var(--text-2); font-weight: 600; }
 .mu-gruppe { padding: 8px 10px 4px; border-radius: 4px; background: var(--rh-zeile-auf-geraet, rgba(255,255,255,.03)); margin-bottom: 10px; }
-.mu-gruppe > .mu-z { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; } .mu-gruppe > .mu-z b { margin-right: auto; }
+.mu-gruppe > .mu-z { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-bottom: 6px; } .mu-gruppe > .mu-z > .mu-akt { margin-left: auto; }
+.mu-gruppe > .mu-z b i, .mu-gruppe > .mu-z small i { color: var(--text-3); margin-right: 4px; }
 .mu-gruppe > .mu-z b { color: var(--text); font-size: 1.05em; } .mu-gruppe > .mu-z small { color: var(--text-3); }
 .mu-fassung { display: grid; grid-template-columns: 22px 112px minmax(0, 1fr) 140px 118px; gap: 10px; align-items: center; padding: 5px 4px; border-top: 1px solid var(--rand); color: var(--text-2); }
 .mu-fassung .ort { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-3); }
@@ -406,6 +407,7 @@
 .mu-be-passt { color: var(--text-3); font-size: .86em; white-space: nowrap; }
 .mu-be-passt.an { color: var(--led-gruen); }
 .mu-be-leise { color: var(--text-3); font-size: .9em; }
+.mu-kb-form { display: flex; flex-direction: column; gap: 10px; }
 .mu-be-fuss { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 14px; border-top: 1px solid var(--rand); }
 .mu-be-fuss .mu-be-leise { margin-right: auto; flex: 1 1 18em; }
 @media (max-width: 760px) {

@@ -7,7 +7,9 @@ Vorschau zeigt, warum ein Name aufgeht:
 
 0. Ausschluss sicherer Namen: was ein Musikarchiv bestätigt hat (Abgleich fand ein Album genau dieses Künstlers) oder von Hand
    gesetzt ist, bleibt immer (Nutzer 18.12.2026: "100% sichere nicht einbeziehen, wo Archive bestätigen, dass es korrekt ist").
-1. Beiwerk: Kanalzusatz ("- Topic", "VEVO"), Werbung ("(get tune.net)") und Gäste in Klammern fallen immer weg.
+1. Schreibweise: gleicher Name ohne Leerraum und Satzzeichen ("16 Volt" und "16Volt") ist derselbe Künstler; es gilt der mit
+   den meisten Titeln.
+1b. Beiwerk: Kanalzusatz ("- Topic", "VEVO"), Werbung ("(get tune.net)") und Gäste in Klammern fallen immer weg.
 2. Ausschluss: ist der bereinigte Name selbst ein Anker (eigenes Album, genug Titel oder von Hand gesetzt), bleibt er.
 3. Gruppen: an starken Trennern (Komma, Semikolon, Schrägstrich, feat, x, vs, with, presents) zerlegt. Der Anker ist der
    Name, den die Albumangabe nennt, sonst der erste bekannte Künstler, auch in einer späteren Gruppe ("Fedez, Robert Miles").
@@ -30,7 +32,7 @@ from typing import Literal
 
 from .schluessel import kompakt, ohne_kanalzusatz, schluessel
 
-Grund = Literal["kanal", "werbung", "klammer", "album", "anker", "haeufig", "titel_hinten", "titel_vorn", "platzhalter", "fremd"]
+Grund = Literal["schreibweise", "kanal", "werbung", "klammer", "album", "anker", "haeufig", "titel_hinten", "titel_vorn", "platzhalter", "fremd"]
 
 #: Trenner zwischen Künstlern; "&" und " - " sind schwächer (echte Namen: "Simon & Garfunkel", "Rosenstein - Wagener") und
 #: zählen nur, wenn ein Anker darin steht
@@ -74,6 +76,7 @@ class Anker:
     def __init__(self, conn: sqlite3.Connection):
         self._genau: dict[str, tuple[str, str]] = {}
         self._kompakt: dict[str, tuple[str, str]] = {}
+        gewicht: dict[str, int] = {}
         self.hand: set[str] = set()
         #: Schreibweisen von Künstlern, deren Album ein Musikarchiv bestätigt hat
         self.bestaetigt: set[str] = set()
@@ -91,7 +94,14 @@ class Anker:
                 self.bestaetigt.add(sch)
             if sauber(name) and (archiv or album or titel >= ANKER_TITEL or herkunft == "hand"):
                 self._genau.setdefault(sch, (kid, name))
-                self._kompakt.setdefault(kompakt(sch), (kid, name))
+                # zusammengeschrieben zählt der gewichtigste ("16Volt" mit 13 Titeln vor "16 Volt" mit 2)
+                k = kompakt(sch)
+                if k and titel + (1000 if archiv else 0) > gewicht.get(k, -1):
+                    self._kompakt[k], gewicht[k] = (kid, name), titel + (1000 if archiv else 0)
+
+    def staerkster(self, text: str) -> tuple[str, str] | None:
+        """Der gewichtigste Anker mit derselben Schreibweise ohne Leerraum und Satzzeichen."""
+        return self._kompakt.get(kompakt(text)) if kompakt(text) else None
 
     def finden(self, text: str) -> tuple[str, str] | None:
         """(Künstler, Name) des Ankers oder None."""
@@ -137,6 +147,9 @@ def deuten(name: str, titel: list[str], albumkuenstler: list[str], anker: Anker,
     """Die Deutung eines Künstlernamens oder None, wenn er so bleibt."""
     if schluessel(name) in anker.hand or schluessel(name) in anker.bestaetigt:
         return None
+    # Schicht 1: nur anders geschrieben als ein gewichtigerer Künstler
+    if (st := anker.staerkster(name)) is not None and schluessel(st[1]) != schluessel(name):
+        return Deutung(st[1], grund="schreibweise")
     rein, grund = _beiwerk(name)
     # Schicht 2: der bereinigte Name ist selbst ein Anker
     if (selbst := anker.finden(rein)) is not None:

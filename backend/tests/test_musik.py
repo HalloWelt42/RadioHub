@@ -360,20 +360,25 @@ def test_bestand_pruefen_schlaegt_vor_und_aendert_erst_beim_annehmen(client, tmp
         bestand.titel_fuer(conn, uid, usch, "Alison Wonderland \u2013 Run (Official Video) (192 kbit_s)", 100)
         hid, hsch = bestand.kuenstler_fuer(conn, "Louie &amp; Marc")
         bestand.titel_fuer(conn, hid, hsch, "Ride", 100)
-    assert pruefung.bestand_pruefen() == 5          # Künstler, Titel; Künstler und Titel des Unbekannten; &amp; (kein Gast)
+        nid, nsch = bestand.kuenstler_fuer(conn, "04")                 # Spurnummer als Künstler, der Titel ist ein Dateiname
+        bestand.titel_fuer(conn, nid, nsch, "04 - Nirvana - The Man Who Sold The World", 100)
+        bid, bsch = bestand.kuenstler_fuer(conn, "883")                # eine Band aus Ziffern bleibt
+        bestand.titel_fuer(conn, bid, bsch, "Nord Sud Ovest Est", 100)
+    assert pruefung.bestand_pruefen() == 7          # Künstler, Titel; Künstler und Titel des Unbekannten; &amp;; Nirvana (kein Gast)
     assert pruefung.bestand_pruefen() == 0          # nichts doppelt
     with db_session() as conn:                     # noch nichts geändert
-        assert conn.execute("SELECT COUNT(*) FROM musik_titel").fetchone()[0] == 4
+        assert conn.execute("SELECT COUNT(*) FROM musik_titel").fetchone()[0] == 6
     gruppen = client.get("/api/musik/vorschlaege").json()
     ids = [x["id"] for g in gruppen for x in g["aenderungen"]]
-    assert {x["neu"] for g in gruppen for x in g["aenderungen"]} == {"Nena", "Leuchtturm", "Alison Wonderland", "Run", "Louie & Marc"}
+    assert {x["neu"] for g in gruppen for x in g["aenderungen"]} == {"Nena", "Leuchtturm", "Alison Wonderland", "Run", "Louie & Marc", "Nirvana", "The Man Who Sold The World"}
     assert client.post("/api/musik/vorschlaege/annehmen", json={"ids": ids}).status_code == 200
     with db_session() as conn:
         zeilen = conn.execute("SELECT t.id, t.titel, t.gaeste, t.gespielt, k.name FROM musik_titel t JOIN musik_kuenstler k ON k.id = t.kuenstler_id ORDER BY k.name").fetchall()
-        assert [(z["titel"], z["name"]) for z in zeilen] == [("Run", "Alison Wonderland"), ("Ride", "Louie & Marc"), ("Leuchtturm", "Nena")]
-        assert zeilen[2]["id"] == a["titel_id"] and zeilen[2]["gespielt"] == 3 and zeilen[2]["gaeste"] == ""
+        assert [(z["titel"], z["name"]) for z in zeilen] == [("Nord Sud Ovest Est", "883"), ("Run", "Alison Wonderland"), ("Ride", "Louie & Marc"),
+                                                            ("Leuchtturm", "Nena"), ("The Man Who Sold The World", "Nirvana")]
+        assert zeilen[3]["id"] == a["titel_id"] and zeilen[3]["gespielt"] == 3 and zeilen[3]["gaeste"] == ""
         assert conn.execute("SELECT zusatz FROM musik_fassung WHERE id = 'f2'").fetchone()[0] == "Remastered 2009"
-        assert sorted(z[0] for z in conn.execute("SELECT name FROM musik_kuenstler")) == ["Alison Wonderland", "Louie & Marc", "Nena"]
+        assert sorted(z[0] for z in conn.execute("SELECT name FROM musik_kuenstler")) == ["883", "Alison Wonderland", "Louie & Marc", "Nena", "Nirvana"]
     assert vorschlaege.offen() == 0
 
 
@@ -630,7 +635,8 @@ def test_kuenstlernamen_in_schichten_deuten(client, tmp_path):
         for name, titel, album in (("50 Cent", "In da Club", "Get Rich"), ("Robert Miles", "Children", "Dreamland"),
                                    ("Nik Kershaw", "Wouldn't It Be Good", "Human Racing"), ("Eminem", "Not Afraid", "Recovery"),
                                    ("Lady Gaga", "Just Dance", "The Fame"), ("Ich und Ich", "Stark", "Vom selben Stern"),
-                                   ("JoJo", "Leave (Get Out)", "Into the Now"), ("Chicane", "Saltwater", "Behind the Sun")):
+                                   ("JoJo", "Leave (Get Out)", "Into the Now"), ("Chicane", "Saltwater", "Behind the Sun"),
+                                   ("16Volt", "Motorskill", "Wisdom")):
             eintragen(conn, name, titel, album)
         # vom Archiv bestätigt: bleibt, obwohl Robert Miles darin steckt
         kid = eintragen(conn, "Robert Miles, Trilok Gurtu", "Golden Rust", "Miles Gurtu")
@@ -643,7 +649,7 @@ def test_kuenstlernamen_in_schichten_deuten(client, tmp_path):
                             ("Butch U - Topic", "Get Low"), ("LadyGagaVEVO", "Poker Face"),
                             ("Nik Kershaw (feat. Elton John)", "Old Friends"), ("Nik Kershaw The Riddle (get tune.net)", "Unknown"),
                             ("Du erinnerst mich an Liebe Ich und Ich", "Du erinnerst mich an Liebe"),
-                            ("K-Ci & JoJo", "All My Life"), ("Chicane with Máire Brennan", "Saltwater")):
+                            ("K-Ci & JoJo", "All My Life"), ("Chicane with Máire Brennan", "Saltwater"), ("16 Volt", "Breathe")):
             eintragen(conn, name, titel)
     vorschau = {z["name"]: (z["ziel"], z["grund"]) for z in client.get("/api/musik/zusammenfuehrungen").json()}
     assert vorschau == {
@@ -653,12 +659,12 @@ def test_kuenstlernamen_in_schichten_deuten(client, tmp_path):
         "LadyGagaVEVO": ("Lady Gaga", "kanal"), "Nik Kershaw (feat. Elton John)": ("Nik Kershaw", "klammer"),
         "Nik Kershaw The Riddle (get tune.net)": ("Nik Kershaw", "platzhalter"),
         "Du erinnerst mich an Liebe Ich und Ich": ("Ich und Ich", "titel_vorn"),
-        "Chicane with Máire Brennan": ("Chicane", "anker")}   # "K-Ci & JoJo" ist ein Duo, nicht JoJo
+        "Chicane with Máire Brennan": ("Chicane", "anker"), "16 Volt": ("16Volt", "schreibweise")}   # "K-Ci & JoJo" ist ein Duo, nicht JoJo
     ids = [z["kuenstler_id"] for z in client.get("/api/musik/zusammenfuehrungen").json()]
-    assert client.post("/api/musik/zusammenfuehrungen", json={"kuenstler_ids": ids}).json()["zahl"] == 12
+    assert client.post("/api/musik/zusammenfuehrungen", json={"kuenstler_ids": ids}).json()["zahl"] == 13
     assert client.get("/api/musik/zusammenfuehrungen").json() == []
     namen = sorted(k["name"] for k in client.get("/api/musik/kuenstler").json())
-    assert namen == ["50 Cent", "Argy", "Butch U", "Chicane", "Eminem", "Ich und Ich", "JoJo", "K-Ci & JoJo", "Lady Gaga",
+    assert namen == ["16Volt", "50 Cent", "Argy", "Butch U", "Chicane", "Eminem", "Ich und Ich", "JoJo", "K-Ci & JoJo", "Lady Gaga",
                      "Nik Kershaw", "Nik Kershaw Band",
                      "Robert Miles", "Robert Miles, Trilok Gurtu", "Rosenstein - Wagener", "Simon & Garfunkel"]
     titel = {t["titel"]: (t["kuenstler"], t["gaeste"]) for t in client.get("/api/musik/titel", params={"grenze": 100}).json()}
@@ -955,3 +961,20 @@ def test_leiste_seitenweise_mit_zahl_und_albumsuche(client, tmp_path):
     assert [k["name"] for k in client.get("/api/musik/kuenstler", params={"suche": "minor"}).json()] == ["Künstler 07"]
     assert client.get("/api/musik/kuenstler-zahl", params={"suche": "minor"}).json() == {"zahl": 1}
     assert client.get("/api/musik/alben-zahl", params={"suche": "minor"}).json() == {"zahl": 1}
+
+
+def test_kuenstler_umbenennen_und_zusammenfuehren(client, tmp_path):
+    """RAD-182 (18.12.2026: "baue bitte bearbeitung ein, es gibt künstler 04 nicht"): Vorschau zeigt die Folge, ein Name
+    eines anderen Künstlers führt beide zusammen, ein neuer Name gilt von Hand und wird nicht mehr umgedeutet."""
+    a = _hoch(client, _ton(tmp_path / "a.mp3", kuenstler="Nirvana", titel="Lithium"))
+    b = _hoch(client, _ton(tmp_path / "b.mp3", kuenstler="04", titel="Polly", frequenz=500))
+    ids = {k["name"]: k["id"] for k in client.get("/api/musik/kuenstler").json()}
+    v = client.get(f"/api/musik/kuenstler/{ids['04']}/umbenennen", params={"name": "nirvana"}).json()
+    assert (v["neu"], v["ziel_id"], v["titelzahl"], v["ziel_titel"]) == ("Nirvana", ids["Nirvana"], 1, 1)
+    assert client.put(f"/api/musik/kuenstler/{ids['04']}/name", json={"name": "nirvana"}).json()["ziel_id"] == ids["Nirvana"]
+    titel = {t["id"]: t["kuenstler"] for t in client.get("/api/musik/titel").json()}
+    assert titel[a["titel_id"]] == titel[b["titel_id"]] == "Nirvana"
+    v = client.put(f"/api/musik/kuenstler/{ids['Nirvana']}/name", json={"name": "Nirvana (Band)"}).json()
+    assert v["ziel_id"] is None
+    assert [k["name"] for k in client.get("/api/musik/kuenstler").json()] == ["Nirvana (Band)"]
+    assert client.get("/api/musik/zusammenfuehrungen").json() == []     # von Hand gesetzt: keine Umdeutung

@@ -20,7 +20,7 @@ from ..database import db_session
 from ..services.musik import abgleich, aehnlich, bearbeiten, bestand, export, gehoert, liedtext, netzbilder, pruefung, uebernahme, vorschlaege
 from ..services.musik.liedtext import Liedtext
 from ..services.musik.bestand import MusikFehler
-from ..services.musik.modell import (Album, AlbumMitTiteln, Doppel, Ergebnis, Fassung, Folge, Kuenstler, KuenstlerSeite, Liste, ListeMitTiteln,
+from ..services.musik.modell import (Umbenennung, Album, AlbumMitTiteln, Doppel, Ergebnis, Fassung, Folge, Kuenstler, KuenstlerSeite, Liste, ListeMitTiteln,
                                      OffeneZuordnung, Sperre, Stand, Titel, Zusammenfuehrung)
 from ..services.podcast import EIGENES_BILD_HOECHSTENS, PodcastService
 from ..services.musik.tags import KeinTon
@@ -54,6 +54,26 @@ def kuenstler(suche: str = Query("", max_length=200), grenze: int = Query(200, g
               ab: int = Query(0, ge=0), ordnung: bestand.Ordnung = "name",
               saat: int = Query(0, ge=0, le=2**31, description="Startwert der Zufallsordnung")) -> list[Kuenstler]:
     return bestand.kuenstler_liste(suche, grenze, ab, ordnung, saat)
+
+
+class NeuerName(BaseModel):
+    name: str = Field(min_length=1, max_length=300)
+
+
+@router.get("/kuenstler/{kuenstler_id}/umbenennen")
+def kuenstler_umbenennen_vorschau(kuenstler_id: str, name: str = Query(..., min_length=1, max_length=300)) -> Umbenennung:
+    try:
+        return bestand.umbenennen_vorschau(kuenstler_id, name)
+    except MusikFehler as f:
+        raise _fehler(f) from f
+
+
+@router.put("/kuenstler/{kuenstler_id}/name")
+def kuenstler_umbenennen(kuenstler_id: str, eingabe: NeuerName) -> Umbenennung:
+    try:
+        return bestand.umbenennen(kuenstler_id, eingabe.name)
+    except MusikFehler as f:
+        raise _fehler(f) from f
 
 
 @router.get("/kuenstler-zahl")

@@ -35,6 +35,14 @@ def ohne_anhaengsel(text: str) -> str:
     return _LEER.sub(" ", rest).strip(" -")
 
 
+def nummer_als_kuenstler(kuenstler: str, titel: str) -> bool:
+    """Steht im Künstlerfeld nur die Spurnummer, mit der auch der Titel beginnt ("04" und "04 - Nirvana - The Man Who Sold
+    the World"), ist der Titel ein ganzer Dateiname (Nutzer 18.12.2026: "es gibt künstler 04 nicht. allein schon am titel
+    erkennt man was echt ist"); "883" mit "Nord Sud Ovest Est" bleibt eine Band."""
+    k = (kuenstler or "").strip()
+    return k.isdigit() and len(k) <= 3 and bool(re.match(rf"^{k}\s*[.\-_)]\s*\S", (titel or "").strip()))
+
+
 def deuten(stamm: str) -> tuple[str, str, int]:
     """(Künstler, Titel, Spurnummer) aus dem Namen ohne Endung; Künstler leer, wenn der Name keinen nennt."""
     text = ohne_anhaengsel(stamm)

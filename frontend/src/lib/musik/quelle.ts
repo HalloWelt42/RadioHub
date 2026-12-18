@@ -47,6 +47,8 @@ export interface Liste { id: string; name: string; titelzahl: number; magisch?: 
 export interface ListeMitTiteln extends Liste { titel_liste: Titel[] }
 export interface OffeneZuordnung { text: string; kuenstler_id: string; titelzahl: number; beispiel: string; vorschlag_id: string | null; vorschlag: string | null }
 /** Künstler, der eigentlich ein anderer mit Gästen ist ("50 Cent, Akon"); ziel_id leer: der Hauptkünstler entsteht erst */
+/** Folge eines neuen Künstlernamens: nur umbenennen oder in einem vorhandenen Künstler aufgehen */
+export interface Umbenennung { alt: string; neu: string; ziel_id: string | null; ziel_titel: number; titelzahl: number }
 export interface Zusammenfuehrung { kuenstler_id: string; name: string; ziel: string; ziel_id: string | null; titelzahl: number; titel: string; grund: string }
 export interface Doppel { titel: Titel; fassungen: Fassung[] }
 /** Bild aus dem Netz zur Wahl; `passt`: Künstler (und Album) stimmen überein. `vorschau` geht über die eigene App */
@@ -92,6 +94,9 @@ export const musikquelle = {
   kuenstler: (suche = "", grenze = 500, ordnung: Ordnung = "name", ab = 0, saat = 0): Promise<Kuenstler[]> =>
     api.fetch(`${P}/kuenstler?${q({ suche, grenze, ordnung, ab, saat })}`),
   kuenstlerZahl: (suche = ""): Promise<number> => api.fetch(`${P}/kuenstler-zahl?${q({ suche })}`).then((a: { zahl: number }) => a.zahl),
+  umbenennenVorschau: (id: string, name: string): Promise<Umbenennung> =>
+    api.fetch(`${P}/kuenstler/${encodeURIComponent(id)}/umbenennen?${q({ name })}`),
+  umbenennen: (id: string, name: string): Promise<Umbenennung> => api.fetch(`${P}/kuenstler/${encodeURIComponent(id)}/name`, json("PUT", { name })),
   kuenstlerSeite: (id: string, folge: Folge = "gehoert"): Promise<KuenstlerSeite> => api.fetch(`${P}/kuenstler/${encodeURIComponent(id)}?${q({ folge })}`),
   aehnliches: (titelId: string | null, kuenstlerId: string | null, methode: AehnlichMethode): Promise<Aehnliches> =>
     api.fetch(`${P}/aehnliches?${q({ ...(titelId ? { titel_id: titelId } : { kuenstler_id: kuenstlerId ?? "" }), methode })}`),

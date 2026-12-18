@@ -11,7 +11,7 @@ from collections import Counter
 from typing import Literal, Optional
 
 from ...database import db_session
-from .modell import (Album, AlbumMitTiteln, AlbumVerweis, Doppel, Fassung, Kuenstler, KuenstlerSeite, Liste, ListeMitTiteln, OffeneZuordnung,
+from .modell import (Umbenennung, Album, AlbumMitTiteln, AlbumVerweis, Doppel, Fassung, Kuenstler, KuenstlerSeite, Liste, ListeMitTiteln, OffeneZuordnung,
                      Schreibweise, Sperre, Stand, Titel, Zusammenfuehrung)
 from .kodierung import reparieren
 from . import deutung
@@ -684,37 +684,77 @@ def zusammenfuehrungen() -> list[Zusammenfuehrung]:
     return liste
 
 
+def _verschmelzen(conn: sqlite3.Connection, von: str, ziel: str, titel_neu: str = "") -> None:
+    """Künstler `von` geht in `ziel` auf: Titel, Alben, Bild und Schreibweisen wandern, gleiche Titel werden eins (wie bei
+    der Übernahme). `titel_neu` ersetzt Platzhaltertitel ("Unknown"), deren Name im Künstlernamen stand."""
+    for t in conn.execute("SELECT id, titel, dauer_s FROM musik_titel WHERE kuenstler_id = ?", (von,)).fetchall():
+        conn.execute("UPDATE musik_titel SET kuenstler_id = ? WHERE id = ?", (ziel, t["id"]))
+        if titel_neu and deutung.platzhalter(t["titel"]):
+            conn.execute("UPDATE musik_titel SET titel = ?, schluessel = ? WHERE id = ?", (titel_neu, titelschluessel(titel_neu), t["id"]))
+            t = {**dict(t), "titel": titel_neu}
+        for (anderer, dauer) in conn.execute("SELECT id, dauer_s FROM musik_titel WHERE kuenstler_id = ? AND schluessel = ? AND id <> ?",
+                                             (ziel, titelschluessel(t["titel"]), t["id"])).fetchall():
+            if not dauer or not t["dauer_s"] or abs(dauer - t["dauer_s"]) <= DAUER_SPIEL_S:
+                titel_vereinen(conn, t["id"], anderer)
+                break
+    conn.execute("UPDATE musik_schreibweise SET kuenstler_id = ?, herkunft = 'hand' WHERE kuenstler_id = ?", (ziel, von))
+    for a in conn.execute("SELECT id, schluessel FROM musik_album WHERE kuenstler_id = ?", (von,)).fetchall():
+        da = conn.execute("SELECT id FROM musik_album WHERE kuenstler_id = ? AND schluessel = ?", (ziel, a["schluessel"])).fetchone()
+        if da:
+            conn.execute("UPDATE OR IGNORE musik_albumplatz SET album_id = ? WHERE album_id = ?", (da[0], a["id"]))
+            conn.execute("DELETE FROM musik_album WHERE id = ?", (a["id"],))
+        else:
+            conn.execute("UPDATE musik_album SET kuenstler_id = ? WHERE id = ?", (ziel, a["id"]))
+    conn.execute("UPDATE OR IGNORE musik_kuenstlerbild SET kuenstler_id = ? WHERE kuenstler_id = ?", (ziel, von))
+    conn.execute("DELETE FROM musik_kuenstlerfolge WHERE kuenstler_id = ?", (von,))
+    conn.execute("DELETE FROM musik_kuenstler WHERE id = ?", (von,))
+
+
 def zusammenfuehren(kuenstler_ids: list[str]) -> int:
     """Die gewählten Zusammenführungen ausführen: Titel und Alben gehen zum Hauptkünstler (der Rest des Namens fällt weg),
-    die Schreibweise zeigt künftig auf ihn. Gleiche Titel werden eins (wie bei der Übernahme). Liefert die Anzahl."""
+    die Schreibweise zeigt künftig auf ihn. Liefert die Anzahl."""
     gewaehlt = [z for z in zusammenfuehrungen() if z.kuenstler_id in set(kuenstler_ids)]
     with db_session() as conn:
         for z in gewaehlt:
-            ziel, _ = kuenstler_fuer(conn, z.ziel) if z.ziel_id is None else (z.ziel_id, "")
-            for t in conn.execute("SELECT id, titel, dauer_s FROM musik_titel WHERE kuenstler_id = ?", (z.kuenstler_id,)).fetchall():
-                conn.execute("UPDATE musik_titel SET kuenstler_id = ? WHERE id = ?", (ziel, t["id"]))
-                if z.titel and deutung.platzhalter(t["titel"]):   # der Titel stand im Künstlernamen
-                    conn.execute("UPDATE musik_titel SET titel = ?, schluessel = ? WHERE id = ?", (z.titel, titelschluessel(z.titel), t["id"]))
-                    t = {**dict(t), "titel": z.titel}
-                for (anderer, dauer) in conn.execute("SELECT id, dauer_s FROM musik_titel WHERE kuenstler_id = ? AND schluessel = ? AND id <> ?",
-                                                     (ziel, titelschluessel(t["titel"]), t["id"])).fetchall():
-                    if not dauer or not t["dauer_s"] or abs(dauer - t["dauer_s"]) <= DAUER_SPIEL_S:
-                        titel_vereinen(conn, t["id"], anderer)
-                        break
-            conn.execute("UPDATE musik_schreibweise SET kuenstler_id = ?, herkunft = 'hand' WHERE kuenstler_id = ?", (ziel, z.kuenstler_id))
-            for a in conn.execute("SELECT id, schluessel FROM musik_album WHERE kuenstler_id = ?", (z.kuenstler_id,)).fetchall():
-                da = conn.execute("SELECT id FROM musik_album WHERE kuenstler_id = ? AND schluessel = ?", (ziel, a["schluessel"])).fetchone()
-                if da:
-                    conn.execute("UPDATE OR IGNORE musik_albumplatz SET album_id = ? WHERE album_id = ?", (da[0], a["id"]))
-                    conn.execute("DELETE FROM musik_album WHERE id = ?", (a["id"],))
-                else:
-                    conn.execute("UPDATE musik_album SET kuenstler_id = ? WHERE id = ?", (ziel, a["id"]))
-            conn.execute("UPDATE OR IGNORE musik_kuenstlerbild SET kuenstler_id = ? WHERE kuenstler_id = ?", (ziel, z.kuenstler_id))
-            conn.execute("DELETE FROM musik_kuenstlerfolge WHERE kuenstler_id = ?", (z.kuenstler_id,))
-            conn.execute("DELETE FROM musik_kuenstler WHERE id = ?", (z.kuenstler_id,))
+            ziel = z.ziel_id or kuenstler_fuer(conn, z.ziel)[0]
+            _verschmelzen(conn, z.kuenstler_id, ziel, z.titel)
         if gewaehlt:
             aufraeumen(conn)
     return len(gewaehlt)
+
+
+def umbenennen_vorschau(kuenstler_id: str, name: str) -> Umbenennung:
+    """Was ein neuer Name bewirkt: nur umbenennen oder mit einem vorhandenen Künstler zusammenführen (Folgenvorschau)."""
+    name = name.strip()
+    with db_session() as conn:
+        k = conn.execute("SELECT name FROM musik_kuenstler WHERE id = ?", (kuenstler_id,)).fetchone()
+        if k is None:
+            raise MusikFehler("Künstler nicht gefunden", 404)
+        if not name:
+            raise MusikFehler("Name fehlt", 422)
+        ziel = conn.execute("""SELECT k.id, k.name, (SELECT COUNT(*) FROM musik_titel t WHERE t.kuenstler_id = k.id) FROM musik_schreibweise s
+                               JOIN musik_kuenstler k ON k.id = s.kuenstler_id WHERE s.schluessel = ? AND k.id <> ?""",
+                            (schluessel(name), kuenstler_id)).fetchone()
+        eigene = conn.execute("SELECT COUNT(*) FROM musik_titel WHERE kuenstler_id = ?", (kuenstler_id,)).fetchone()[0]
+    return Umbenennung(alt=k["name"], neu=ziel[1] if ziel else name, ziel_id=ziel[0] if ziel else None,
+                       ziel_titel=ziel[2] if ziel else 0, titelzahl=eigene)
+
+
+def umbenennen(kuenstler_id: str, name: str) -> Umbenennung:
+    """Künstler umbenennen (Nutzer 18.12.2026: "baue bitte bearbeitung ein, es gibt künstler 04 nicht"); trägt schon ein
+    anderer diesen Namen, gehen beide zusammen. Der neue Name gilt als von Hand und wird nie mehr umgedeutet."""
+    v = umbenennen_vorschau(kuenstler_id, name)
+    with db_session() as conn:
+        if v.ziel_id:
+            _verschmelzen(conn, kuenstler_id, v.ziel_id)
+        else:
+            conn.execute("UPDATE musik_kuenstler SET name = ?, sortname = ? WHERE id = ?", (v.neu, sortname(v.neu), kuenstler_id))
+            conn.execute("UPDATE musik_schreibweise SET herkunft = 'hand' WHERE kuenstler_id = ?", (kuenstler_id,))
+            conn.execute("""INSERT INTO musik_schreibweise (schluessel, text, kuenstler_id, herkunft) VALUES (?, ?, ?, 'hand')
+                            ON CONFLICT (schluessel) DO UPDATE SET kuenstler_id = excluded.kuenstler_id, herkunft = 'hand'""",
+                         (schluessel(v.neu), v.neu, kuenstler_id))
+        aufraeumen(conn)
+    return v
 
 
 def titel_entfernen(titel_id: str) -> list[str]:

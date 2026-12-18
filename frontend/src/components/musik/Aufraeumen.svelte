@@ -120,15 +120,20 @@
     {#each bereinigung.vorschlaege as a (a.art + a.gruppe)}
       <div class="mu-gruppe">
         <div class="mu-z"><button type="button" class="mu-chip link mu-kopf-zurueck" style="padding:0;background:none"
-          onclick={() => actions.navigateTo(a.art === "album" ? `/musik/album/${a.gruppe}` : `/musik/kuenstler/${a.gruppe}`)}><b>{a.art === "album" && a.kuenstler ? `${a.kuenstler} - ${a.name}` : a.name}</b></button>
+          onclick={() => actions.navigateTo(a.art === "album" ? `/musik/album/${a.gruppe}` : `/musik/kuenstler/${a.gruppe}`)}><b><i
+            class="fa-solid fa-{a.art === 'album' ? 'compact-disc' : 'user'}" title={t(a.art === "album" ? "musik.album" : "musik.kuenstler")}></i> {a.name}</b></button>
+          {#if a.art === "album" && a.kuenstler}<small><i class="fa-solid fa-user"></i> {a.kuenstler}</small>{/if}
+          <!-- Herkunft: Alben kommen aus dem Abgleich mit dem Musikarchiv, Künstler aus der Prüfung der Dateinamen -->
+          <small>{t(a.art === "album" ? "musik.vorschlagArchiv" : "musik.vorschlagPruefung")}</small>
           <span class="mu-akt">
             <RundTaste symbol="check" text={t("musik.annehmen")} onclick={() => entscheiden(true, a.aenderungen.map((x) => x.id))} />
             <RundTaste symbol="xmark" text={t("musik.verwerfen")} onclick={() => entscheiden(false, a.aenderungen.map((x) => x.id))} />
           </span></div>
         {#each a.aenderungen as x (x.id)}
           <div class="mu-vorschlag">
-            <span class="feld">{t(`musik.feld_${x.feld}`)}</span>
-            <span class="ort" title={x.titel}>{x.titel}</span>
+            <!-- was sich ändert und woran; der Titelname steht nur, wenn er nicht selbst der alte Wert ist -->
+            <span class="feld">{t(`musik.aenderung_${x.feld}`)}</span>
+            <span class="ort" title={x.titel}>{x.feld === "titel" || !x.titel ? "" : x.titel}</span>
             <span class="wechsel"><s>{wert(x.alt)}</s> <i class="fa-solid fa-arrow-right"></i> <b>{wert(x.neu)}</b></span>
             <span class="mu-akt">
               <RundTaste symbol="check" text={t("musik.annehmen")} onclick={() => entscheiden(true, [x.id])} />

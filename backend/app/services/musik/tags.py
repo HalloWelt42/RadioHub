@@ -62,6 +62,9 @@ def deuten(probe: dict, dateiname: str = "", ordner: tuple[str, ...] = ()) -> An
     if not titel:   # ohne Angaben gilt der Dateiname (Regeln in dateiname.py)
         aus_name, titel, nummer_datei = dateinamen.deuten(stamm)
         kuenstler = kuenstler or aus_name
+    elif dateinamen.nummer_als_kuenstler(kuenstler, titel):   # "04" mit Titel "04 - Nirvana - ...": der Titel ist ein Dateiname
+        aus_name, titel, nummer_datei = dateinamen.deuten(titel)
+        kuenstler = aus_name
     kuenstler_ordner = ordner[0] if ordner and not ordner[0].startswith("_") else ""
     # wie beim Künstler nennt ein Ordner mit Unterstrich vorn auch kein Album ("_Einzeltitel" war sonst ein Album, RAD-182)
     album_ordner = ordner[1] if len(ordner) == 2 and not ordner[1].startswith("_") else ""

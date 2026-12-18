@@ -159,6 +159,15 @@ class ListeMitTiteln(Liste):
     titel_liste: list[Titel]
 
 
+class Umbenennung(BaseModel):
+    """Folge eines neuen Künstlernamens: nur umbenennen oder mit einem vorhandenen Künstler zusammenführen."""
+    alt: str
+    neu: str
+    ziel_id: Optional[str] = Field(None, description="trägt schon ein anderer Künstler den Namen, gehen beide in ihm auf")
+    ziel_titel: int = 0
+    titelzahl: int
+
+
 class Zusammenfuehrung(BaseModel):
     """Ein Künstler, dessen Name fremden Inhalt trägt ("Fedez, Robert Miles", "Eminem Whoo Kid", "Indila - Topic")."""
     kuenstler_id: str
@@ -167,7 +176,7 @@ class Zusammenfuehrung(BaseModel):
     ziel_id: Optional[str] = Field(None, description="schon vorhanden; leer: entsteht beim Zusammenführen")
     titelzahl: int
     titel: str = Field("", description="stand der Titel im Künstlernamen (Titel nur \"Unknown\"), wird er dieser")
-    grund: str = Field("anker", description="Schicht der Deutung (deutung.Grund): kanal, werbung, klammer, album, anker, haeufig, "
+    grund: str = Field("anker", description="Schicht der Deutung (deutung.Grund): schreibweise, kanal, werbung, klammer, album, anker, haeufig, "
                                             "titel_hinten, titel_vorn, platzhalter, fremd")
 
 
