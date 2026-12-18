@@ -244,16 +244,18 @@ def test_falsch_gelesene_zeichen_werden_gerichtet(client, tmp_path):
 def test_magische_listen(client, tmp_path):
     a = _hoch(client, _ton(tmp_path / "a.mp3", kuenstler="ABBA", titel="Chiquitita"))
     b = _hoch(client, _ton(tmp_path / "b.mp3", kuenstler="ABBA", titel="Fernando", frequenz=500))
+    _hoch(client, _ton(tmp_path / "c.mp3", kuenstler="ABBA", titel="Waterloo", frequenz=600))
     client.post("/api/musik/listen", json={"name": "Abends"})
     for _ in range(2):
         client.post(f"/api/musik/titel/{b['titel_id']}/gespielt")
     client.post(f"/api/musik/titel/{a['titel_id']}/gespielt")
     client.put(f"/api/musik/titel/{a['titel_id']}/favorit", json={"an": True})
     listen = client.get("/api/musik/listen").json()
-    assert [(l["magisch"], l["titelzahl"]) for l in listen] == [("zuletzt", 2), ("meist", 2), ("favoriten", 1), ("zufall", 0), (None, 0)]
+    assert [(l["magisch"], l["titelzahl"]) for l in listen] == [("zuletzt", 2), ("meist", 2), ("favoriten", 1), ("zufall", 0), ("nie", 1), (None, 0)]
     titel = lambda art: [t["titel"] for t in client.get(f"/api/musik/listen/magisch-{art}").json()["titel_liste"]]  # noqa: E731
     assert titel("zuletzt") == ["Chiquitita", "Fernando"] or titel("zuletzt") == ["Fernando", "Chiquitita"]
     assert titel("meist") == ["Fernando", "Chiquitita"] and titel("favoriten") == ["Chiquitita"]
+    assert titel("nie") == ["Waterloo"]
     gewuerfelt = client.post("/api/musik/listen/magisch-zufall/wuerfeln").json()
     assert sorted(t["titel"] for t in gewuerfelt["titel_liste"]) == ["Chiquitita", "Fernando"]
     assert client.post("/api/musik/listen/magisch-meist/titel", json={"titel_ids": [a["titel_id"]]}).status_code == 409
