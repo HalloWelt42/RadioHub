@@ -9,6 +9,8 @@ class Musikzustand {
   fassung = $state(0);
   /** Bild (oder ohne Bild der Name für die Farbe) der offenen Künstler- oder Albumseite, hinter der ganzen Fläche */
   stimmung = $state<{ bild: string | null; name: string } | null>(null);
+  /** Titel, der gerade bearbeitet wird (mit dem Album, dessen Platz gemeint ist) */
+  bearbeiten = $state<{ titelId: string; albumId: string | null } | null>(null);
   /** Album, dessen Cover gerade groß über der Seite steht */
   grossbild = $state<string | null>(null);
   /** steigt, wenn ein Bild aus dem Netz übernommen ist (gleiche Adresse, neues Bild) */

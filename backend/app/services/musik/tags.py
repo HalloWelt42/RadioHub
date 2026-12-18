@@ -78,6 +78,7 @@ def deuten(probe: dict, dateiname: str = "", ordner: tuple[str, ...] = ()) -> An
     return Angaben(kuenstler=kuenstler, albumkuenstler=ohne_spurnummer(tags.get("album_artist") or tags.get("albumartist") or "")[0],
                    album=tags.get("album", "").strip(), titel=titel, gaeste=gaeste, zusatz=zusatz, nummer=nummer,
                    scheibe=_zahl(tags.get("disc")) or 1, jahr=jahr if jahr and 1000 < jahr < 3000 else None,
+                   genre=(tags.get("genre") or "").strip()[:100],
                    format=_NAME.get(codec, "WAV" if codec.startswith("pcm_") else codec.upper()), verlustfrei=verlustfrei,
                    bits=bits if verlustfrei else None, rate=rate, kbit=None if verlustfrei else kbit,
                    dauer_s=float(form.get("duration") or ton.get("duration") or 0))

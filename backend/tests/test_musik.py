@@ -530,3 +530,71 @@ def test_kuenstler_ohne_titel_tragen_keine_alben(client, tmp_path):
     assert alben["The Captain And The Kid"]["kuenstler"] == "Elton John" and alben["The Captain And The Kid"]["titelzahl"] == 2
     assert alben["Editopia"]["kuenstler_id"] is None                     # mehrere Künstler: Sampler
     assert bestand.alben_richten() == 0
+
+
+def test_titel_bearbeiten_deuten_datei_speichern_vereinen(client, tmp_path):
+    """RAD-182 (18.12.2026): Angaben je Titel bearbeiten, Vorschläge aus Datei und Deutung, Vereinigung mit gleichem Titel."""
+    a = _hoch(client, _ton(tmp_path / "a.mp3", kuenstler="1M1", titel="Junkie XL - I See Church (Japan Exclusive)"))
+    b = _hoch(client, _ton(tmp_path / "b.mp3", kuenstler="Junkie XL", titel="Alita", album="Alita: Battle Angel", nummer=1, frequenz=500))
+    bearb = client.get(f"/api/musik/titel/{a['titel_id']}/bearbeitung").json()
+    assert bearb["jetzt"]["kuenstler"] == "1M1" and bearb["album_id"] is None and bearb["pfad"] == a["pfad"]
+    assert (bearb["gedeutet"]["kuenstler"], bearb["gedeutet"]["titel"], bearb["gedeutet"]["zusatz"]) == ("Junkie XL", "I See Church", "Japan Exclusive")
+    datei = client.get(f"/api/musik/titel/{a['titel_id']}/angaben-der-datei").json()
+    assert datei["kuenstler"] == "1M1"
+
+    angaben = {"titel": "I See Church", "zusatz": "Japan Exclusive", "kuenstler": "Junkie XL", "album": "Alita: Battle Angel",
+               "nummer": 17, "jahr": 2019, "genre": "Filmmusik"}
+    r = client.put(f"/api/musik/titel/{a['titel_id']}", json={"angaben": angaben, "fassung_id": bearb["fassung_id"]})
+    assert r.status_code == 200, r.text
+    t = r.json()
+    assert (t["titel"], t["kuenstler"], t["nummer"]) == ("I See Church", "Junkie XL", None)
+    namen = [k["name"] for k in client.get("/api/musik/kuenstler").json()]
+    assert namen == ["Junkie XL"]                                     # 1M1 hat keine Titel mehr und verschwindet
+    album = client.get(f"/api/musik/alben/{t['album_id']}").json()
+    assert [x["titel"] for x in album["titel_liste"]] == ["Alita", "I See Church"] and album["jahr"] == 2019
+    fass = client.get(f"/api/musik/titel/{t['id']}/fassungen").json()
+    assert fass[0]["pfad"] == "Musik/Junkie XL/Alita Battle Angel/17 I See Church (Japan Exclusive).mp3" and fass[0]["zusatz"] == "Japan Exclusive"
+    assert client.get(f"/api/musik/titel/{t['id']}/bearbeitung").json()["jetzt"]["genre"] == "Filmmusik"
+
+    # heißt ein Titel danach wie ein anderer desselben Künstlers, werden beide eins
+    c = _hoch(client, _ton(tmp_path / "c.mp3", kuenstler="JXL", titel="I see church", frequenz=600))
+    client.post(f"/api/musik/titel/{c['titel_id']}/gespielt")
+    bc = client.get(f"/api/musik/titel/{c['titel_id']}/bearbeitung").json()
+    r = client.put(f"/api/musik/titel/{c['titel_id']}", json={"angaben": {**bc["jetzt"], "kuenstler": "Junkie XL"}})
+    assert r.status_code == 200 and r.json()["id"] == t["id"]
+    nach = client.get(f"/api/musik/titel/{t['id']}/fassungen").json()
+    assert len(nach) == 2 and client.get(f"/api/musik/titel/{c['titel_id']}/bearbeitung").status_code == 404
+    assert client.get("/api/musik/listen/magisch-zuletzt").json()["titel_liste"][0]["id"] == t["id"]
+
+
+def test_musikdienst_suche_passende_laenge_und_album(client, monkeypatch):
+    from app.services.musik import bearbeiten, netzbilder
+
+    async def holen(_c, weg, **_p):
+        if weg == "/search/track":
+            return {"data": [{"title": "Other", "duration": 100, "artist": {"name": "X"}, "album": {"id": 9, "title": "Y"}},
+                             {"title": "I See Church", "duration": 349, "artist": {"name": "Junkie XL"},
+                              "album": {"id": 7, "title": "Alita: Battle Angel (Original Motion Picture Soundtrack)"}}]}
+        if weg == "/search/album":
+            return {"data": [{"id": 7, "title": "Alita: Battle Angel (Original Motion Picture Soundtrack)", "artist": {"name": "Junkie XL"},
+                              "nb_tracks": 3}]}
+        if weg == "/album/7":
+            return {"title": "Alita: Battle Angel (Original Motion Picture Soundtrack)", "artist": {"name": "Junkie XL"},
+                    "release_date": "2019-02-15", "genres": {"data": [{"name": "Filme/Videospiele"}, {"name": "Filmmusik"}]},
+                    "tracks": {"data": [{"title": "A Discovery", "artist": {"name": "Junkie XL"}},
+                                        {"title": "I See Church", "artist": {"name": "Junkie XL"}}]}}
+        return {}
+
+    async def netz():
+        return None
+
+    monkeypatch.setattr(netzbilder, "dienst_holen", holen)
+    monkeypatch.setattr(netzbilder, "netz", netz)
+    treffer = client.get("/api/musik/musikdienst/suche", params={"q": "Junkie XL I See Church", "dauer_s": 349.0, "titel": "I See Church"}).json()
+    erster = treffer[0]
+    assert erster["art"] == "titel" and erster["passt"] and erster["angaben"]["nummer"] == 2
+    assert (erster["angaben"]["jahr"], erster["angaben"]["genre"], erster["angaben"]["albumkuenstler"]) == (2019, "Filmmusik", "Junkie XL")
+    album = next(t for t in treffer if t["art"] == "album")
+    assert album["passt"] and album["angaben"]["nummer"] == 2 and album["angaben"]["album"].startswith("Alita")
+    assert treffer[-1]["name"] == "Other"
+    assert bearbeiten.DIENST_SPIEL_S >= 1

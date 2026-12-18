@@ -243,6 +243,15 @@ def alben(suche: str = "", grenze: int = 200, ab: int = 0) -> list[Album]:
     return [_album(z) for z in zeilen]
 
 
+def titel(titel_id: str) -> Titel:
+    with db_session() as conn:
+        z = conn.execute(f"""SELECT {_TITEL_SPALTEN} FROM musik_titel t JOIN musik_kuenstler k ON k.id = t.kuenstler_id
+                             WHERE t.id = ?""", (titel_id,)).fetchone()
+    if z is None:
+        raise MusikFehler("Titel nicht gefunden", 404)
+    return _titel(z)
+
+
 def titel_suche(suche: str = "", grenze: int = 100, ab: int = 0, kuenstler_id: Optional[str] = None) -> list[Titel]:
     """Titel nach Name, Künstler oder Album, mit `kuenstler_id` nur die eines Künstlers; ohne Suche die zuletzt aufgenommenen."""
     such = f"%{schluessel(suche)}%"

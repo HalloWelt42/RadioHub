@@ -50,6 +50,9 @@
 
 <div class="mu-schleier" role="presentation" onclick={zu}></div>
 <div class="mu-menue" role="menu" bind:this={feld} style:left="{lage.links}px" style:top="{lage.oben}px">
+    <button type="button" role="menuitem" onclick={() => { musik.bearbeiten = { titelId: m.titel.id, albumId: m.titel.album_id ?? null }; zu(); }}>
+      <i class="fa-solid fa-pen"></i>{t("musik.bearbeiten")}</button>
+    <div class="trenner"></div>
     {#if listen?.length}
       <div class="unter">{t("musik.zurListe")}</div>
       {#each listen as l (l.id)}

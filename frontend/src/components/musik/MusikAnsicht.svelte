@@ -21,6 +21,7 @@
   import TitelListe from "./TitelListe.svelte";
   import TitelMenue from "./TitelMenue.svelte";
   import CoverGross from "./CoverGross.svelte";
+  import TitelBearbeiten from "./TitelBearbeiten.svelte";
   import Stimmung from "./Stimmung.svelte";
   import Zuordnung from "./Zuordnung.svelte";
 
@@ -192,3 +193,4 @@
 </div>
 {#if musik.menue}<TitelMenue />{/if}
 <CoverGross />
+{#if musik.bearbeiten}{#key musik.bearbeiten.titelId}<TitelBearbeiten titelId={musik.bearbeiten.titelId} albumId={musik.bearbeiten.albumId} />{/key}{/if}

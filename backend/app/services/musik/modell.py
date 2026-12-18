@@ -21,6 +21,7 @@ class Angaben(BaseModel):
     nummer: int = 0
     scheibe: int = 1
     jahr: Optional[int] = None
+    genre: str = ""
     format: str
     verlustfrei: bool
     bits: Optional[int] = None

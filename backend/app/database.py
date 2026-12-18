@@ -843,9 +843,14 @@ CREATE TABLE musik_abgleich (
 ) WITHOUT ROWID;
 """
 
+# Genre je Titel (RAD-182, 18.12.2026): aus den Tags der Datei, dem Musikdienst oder von Hand (Titel bearbeiten)
+STUFE_29 = """
+ALTER TABLE musik_titel ADD COLUMN genre TEXT NOT NULL DEFAULT '';
+"""
+
 STUFEN: list[str] = [STUFE_1, STUFE_2, STUFE_3, STUFE_4, STUFE_5, STUFE_6, STUFE_7, STUFE_8, STUFE_9, STUFE_10, STUFE_11, STUFE_12, STUFE_13,
                      STUFE_14, STUFE_15, STUFE_16, STUFE_17, STUFE_18, STUFE_19, STUFE_20, STUFE_21, STUFE_22, STUFE_23, STUFE_24,
-                     STUFE_25, STUFE_26, STUFE_27, STUFE_28]
+                     STUFE_25, STUFE_26, STUFE_27, STUFE_28, STUFE_29]
 
 # Spalten, die der frühere Start einem älteren Bestand per ALTER nachgetragen hat (Tabelle, Spalte, Festlegung).
 NACHTRAEGE: list[tuple[str, str, str]] = [

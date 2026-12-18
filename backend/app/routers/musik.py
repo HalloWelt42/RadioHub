@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 from ..ablage.wiedergabe import ausliefern
 from ..config import get_arbeit_dir
 from ..database import db_session
-from ..services.musik import abgleich, bestand, liedtext, netzbilder, pruefung, uebernahme, vorschlaege
+from ..services.musik import abgleich, bearbeiten, bestand, liedtext, netzbilder, pruefung, uebernahme, vorschlaege
 from ..services.musik.liedtext import Liedtext
 from ..services.musik.bestand import MusikFehler
 from ..services.musik.modell import (Album, AlbumMitTiteln, Doppel, Ergebnis, Fassung, Folge, Kuenstler, KuenstlerSeite, Liste, ListeMitTiteln,
@@ -158,6 +158,46 @@ async def datei_uebernehmen(request: Request, dateiname: str = Header("", alias=
 @router.get("/titel/{titel_id}/fassungen")
 def fassungen(titel_id: str) -> list[Fassung]:
     return bestand.fassungen(titel_id)
+
+
+@router.get("/titel/{titel_id}/bearbeitung")
+def titel_bearbeitung(titel_id: str, album_id: Optional[str] = Query(None, max_length=64)) -> bearbeiten.Bearbeitung:
+    """Angaben des Titels zum Bearbeiten, dazu, was sich aus seinem jetzigen Titel deuten lässt."""
+    try:
+        return bearbeiten.bearbeitung(titel_id, album_id)
+    except MusikFehler as f:
+        raise _fehler(f) from f
+
+
+@router.get("/titel/{titel_id}/angaben-der-datei")
+async def titel_angaben_der_datei(titel_id: str) -> bearbeiten.Vorschlag:
+    """Was in der besten Fassung selbst steht (Tags), gelesen wie bei der Übernahme."""
+    try:
+        return await bearbeiten.aus_datei(titel_id)
+    except MusikFehler as f:
+        raise _fehler(f) from f
+    except KeinTon as f:
+        raise HTTPException(422, str(f)) from f
+
+
+@router.put("/titel/{titel_id}")
+async def titel_speichern(titel_id: str, aenderung: bearbeiten.Aenderung) -> Titel:
+    """Bearbeitete Angaben übernehmen; heißt der Titel danach wie ein anderer des Künstlers, werden beide eins (dessen Titel kommt zurück)."""
+    try:
+        neu = await bearbeiten.speichern(titel_id, aenderung)
+        return bestand.titel(neu)
+    except MusikFehler as f:
+        raise _fehler(f) from f
+
+
+@router.get("/musikdienst/suche")
+async def musikdienst_suche(q: str = Query(min_length=1, max_length=200), dauer_s: float = Query(0, ge=0),
+                            titel: str = Query("", max_length=500)) -> list[bearbeiten.Treffer]:
+    """Titel und Alben im Musikdienst als Vorschläge zum Bearbeiten (passende Länge und Alben mit dem Titel zuerst)."""
+    try:
+        return await bearbeiten.suchen(q, dauer_s, titel)
+    except (MusikFehler, httpx.HTTPError) as f:
+        raise _netzfehler(f) from f
 
 
 @router.get("/titel/{titel_id}/ton")

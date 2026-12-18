@@ -66,6 +66,8 @@ def _eintragen(a: Angaben, kuenstler: str, pfad: str, summe: str, groesse: int) 
     with db_session() as conn:
         kid, sch = bestand.kuenstler_fuer(conn, kuenstler)
         tid, neu = bestand.titel_fuer(conn, kid, sch, a.titel, a.dauer_s, a.zusatz, a.gaeste)
+        if a.genre:
+            conn.execute("UPDATE musik_titel SET genre = ? WHERE id = ? AND genre = ''", (a.genre, tid))
         if a.album:
             albumname = a.albumkuenstler or kuenstler
             if schluessel(albumname) in SAMPLER:

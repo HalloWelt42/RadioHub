@@ -7,6 +7,7 @@
   import { eigene } from "../../../lib/musik/listen";
   import Cover from "../../musik/Cover.svelte";
   import HaltenTaste from "../../bausteine/HaltenTaste.svelte";
+  import { musik } from "../../../lib/musik/zustand.svelte";
 
   let { titel: x, onzu }: { titel: Titel; onzu: () => void } = $props();
   let listen = $state<Liste[] | null>(null);
@@ -41,6 +42,8 @@
       <div class="mt-wahl">
         <button type="button" onclick={() => { void favoritUmschalten(x); onzu(); }}>
           <i class="fa-{x.favorit ? 'solid' : 'regular'} fa-heart"></i>{t(x.favorit ? "musik.favoritAus" : "musik.favoritAn")}</button>
+        <button type="button" onclick={() => { musik.bearbeiten = { titelId: x.id, albumId: x.album_id ?? null }; onzu(); }}>
+          <i class="fa-solid fa-pen"></i>{t("musik.bearbeiten")}</button>
         {#if listen?.length}
           <button type="button" onclick={() => (listenOffen = true)}><i class="fa-solid fa-list-ul"></i>{t("musik.zurListe")}</button>
         {/if}

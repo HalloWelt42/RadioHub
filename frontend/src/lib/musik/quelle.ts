@@ -38,6 +38,22 @@ export interface Aenderung { id: string; feld: Vorschlagsfeld; titel_id: string 
 /** Vorschläge eines Albums oder, für Titel ohne Albumbezug, eines Künstlers (gruppe ist dann seine Kennung) */
 export interface Vorschlagsgruppe { gruppe: string; art: "album" | "kuenstler"; name: string; kuenstler: string; aenderungen: Aenderung[] }
 
+/** Titel bearbeiten (RAD-182): was sich ändern lässt, Vorschläge einer Quelle (null: kennt sie nicht), Treffer im Musikdienst */
+export interface TitelAngaben {
+  titel: string; zusatz: string; kuenstler: string; gaeste: string; album: string; albumkuenstler: string;
+  nummer: number; scheibe: number; jahr: number | null; genre: string;
+}
+export type Angabenfeld = keyof TitelAngaben;
+export type Vorschlag = { [F in Angabenfeld]?: TitelAngaben[F] | null };
+export interface Bearbeitung {
+  titel_id: string; album_id: string | null; fassung_id: string; pfad: string; guete: string; dauer_s: number;
+  jetzt: TitelAngaben; gedeutet: Vorschlag;
+}
+export interface Treffer {
+  art: "titel" | "album"; name: string; kuenstler: string; album: string; jahr: number | null; titelzahl: number | null; genre: string;
+  dauer_s: number | null; bild: string; passt: boolean; angaben: Vorschlag; vorschau: string;
+}
+
 const q = (werte: Record<string, string | number>) => new URLSearchParams(Object.entries(werte).map(([k, v]) => [k, String(v)])).toString();
 const json = (methode: string, daten?: unknown): RequestInit => ({ method: methode, body: daten === undefined ? undefined : JSON.stringify(daten) });
 const P = "/api/musik";
@@ -80,6 +96,14 @@ export const musikquelle = {
   vorschlaege: (): Promise<Vorschlagsgruppe[]> => api.fetch(`${P}/vorschlaege`),
   vorschlaegeAnnehmen: (ids: string[]) => api.fetch(`${P}/vorschlaege/annehmen`, json("POST", { ids })),
   vorschlaegeVerwerfen: (ids: string[]) => api.fetch(`${P}/vorschlaege/verwerfen`, json("POST", { ids })),
+  bearbeitung: (titelId: string, albumId?: string | null): Promise<Bearbeitung> =>
+    api.fetch(`${P}/titel/${encodeURIComponent(titelId)}/bearbeitung${albumId ? `?${q({ album_id: albumId })}` : ""}`),
+  angabenDerDatei: (titelId: string): Promise<Vorschlag> => api.fetch(`${P}/titel/${encodeURIComponent(titelId)}/angaben-der-datei`),
+  titelSpeichern: (titelId: string, angaben: TitelAngaben, albumId: string | null, fassungId: string): Promise<Titel> =>
+    api.fetch(`${P}/titel/${encodeURIComponent(titelId)}`, json("PUT", { angaben, album_id: albumId, fassung_id: fassungId })),
+  musikdienst: async (suche: string, dauer: number, titel: string): Promise<Treffer[]> =>
+    ((await api.fetch(`${P}/musikdienst/suche?${q({ q: suche, dauer_s: dauer, titel })}`)) as Omit<Treffer, "vorschau">[])
+      .map((v) => ({ ...v, vorschau: v.bild ? `${api.baseUrl}/api/podcasts/cover-vorschau?${q({ adresse: v.bild })}` : "" })),
   /** Adressen für Bild und Ton (Sitzung über den Keks wie bei den Podcasts) */
   albumBild: (albumId: string) => `${api.baseUrl}${P}/alben/${encodeURIComponent(albumId)}/bild`,
   kuenstlerBild: (kuenstlerId: string, stand = "") => `${api.baseUrl}${P}/kuenstler/${encodeURIComponent(kuenstlerId)}/bild${stand ? `?v=${stand}` : ""}`,

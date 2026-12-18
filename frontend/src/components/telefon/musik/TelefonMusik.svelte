@@ -17,6 +17,7 @@
   import TMusikTitel from "./TMusikTitel.svelte";
   import TMusikBlatt from "./TMusikBlatt.svelte";
   import CoverGross from "../../musik/CoverGross.svelte";
+  import TitelBearbeiten from "../../musik/TitelBearbeiten.svelte";
 
   type Wahl = "kuenstler" | "alben" | "listen";
   const verlauf = new Suchverlauf("radiohub_musik_suche");
@@ -211,3 +212,4 @@
 
 {#if blatt}<TMusikBlatt titel={blatt} onzu={() => (blatt = null)} />{/if}
 <CoverGross />
+{#if musik.bearbeiten}{#key musik.bearbeiten.titelId}<TitelBearbeiten titelId={musik.bearbeiten.titelId} albumId={musik.bearbeiten.albumId} />{/key}{/if}
