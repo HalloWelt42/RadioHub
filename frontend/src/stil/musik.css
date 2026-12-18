@@ -455,3 +455,8 @@
 .mu-liedtasten { order: 1; display: flex; gap: 6px; justify-content: flex-end; }
 /* Liedtext auf der Glasfläche der Titelzeilen, damit er auf jedem Hintergrund lesbar bleibt */
 .mu-liedzeilen { background: var(--mu-glas); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-radius: 4px; padding-inline: 10px; }
+
+/* Albumkacheln auf der Glasfläche der Titelzeilen (Nutzer 18.12.2026): Cover und Text bleiben auf jeder Stimmung lesbar */
+.rh-haupt:has(> .mu-stimmung) .mu-album { padding: 6px 6px 8px; border-radius: 4px;
+  background: var(--mu-glas); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.rh-haupt:has(> .mu-stimmung) .mu-album:hover { background: color-mix(in srgb, var(--mu-glas), var(--text) 8%); }
