@@ -1,6 +1,6 @@
 <script lang="ts">
   // Listen (RAD-182): feste Listen anlegen, öffnen, abspielen, löschen. Titel kommen über das Menü eines Titels dazu.
-  import { Rueckfrage } from "appkern-oberflaeche";
+  import HaltenTaste from "../bausteine/HaltenTaste.svelte";
   import { actions } from "../../lib/store.svelte.js";
   import { t } from "../../lib/i18n.svelte.js";
   import { musikquelle, type Liste, type ListeMitTiteln } from "../../lib/musik/quelle";
@@ -14,7 +14,6 @@
   let listen = $state<Liste[]>([]);
   let offen = $state<ListeMitTiteln | null>(null);
   let name = $state("");
-  let fragen = $state(false);
 
   $effect(() => {
     void musik.fassung;
@@ -53,7 +52,6 @@
     if (!offen) return;
     try {
       await musikquelle.listeLoeschen(offen.id);
-      fragen = false;
       musik.geaendert();
       actions.navigateTo("/musik/listen");
     } catch (f) {
@@ -84,13 +82,9 @@
           {#if offen.magisch === "zufall"}
             <button type="button" class="rund" title={t("musik.neuWuerfeln")} aria-label={t("musik.neuWuerfeln")} onclick={wuerfeln}><i class="fa-solid fa-dice"></i></button>
           {:else if !offen.magisch}
-            <button type="button" class="rund" title={t("musik.listeLoeschen")} aria-label={t("musik.listeLoeschen")} onclick={() => (fragen = true)}><i class="fa-solid fa-trash-can"></i></button>
+            <HaltenTaste klasse="rund" titel={`${t("musik.langeDruecken")}\n${t("musik.listeLoeschenHinweis")}`} onausgeloest={loeschen}><i class="fa-solid fa-trash-can"></i></HaltenTaste>
           {/if}
         </span></div>
-      {#if fragen}
-        <Rueckfrage frage={t("musik.listeLoeschenFrage", { name: offen.name })} hinweis={t("musik.listeLoeschenHinweis")} knopf={t("musik.listeLoeschen")}
-          beschaeftigt={false} onabbrechen={() => (fragen = false)} onja={loeschen} />
-      {/if}
       {#if offen.magisch}<div class="mu-hinweis"><i class="fa-solid fa-wand-magic-sparkles"></i>{t("musik.magischHilfe")}</div>
       {:else if !offen.titel_liste.length}<div class="mu-hinweis"><i class="fa-solid fa-circle-info"></i>{t("musik.listeLeer")}</div>{/if}
       <TitelListe titel={offen.titel_liste} onentfernen={offen.magisch ? undefined : (stelle) => void ausListe(offen!, stelle)} />

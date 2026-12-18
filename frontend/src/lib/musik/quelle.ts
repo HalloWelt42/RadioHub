@@ -84,6 +84,7 @@ export const musikquelle = {
   albumBild: (albumId: string) => `${api.baseUrl}${P}/alben/${encodeURIComponent(albumId)}/bild`,
   kuenstlerBild: (kuenstlerId: string, stand = "") => `${api.baseUrl}${P}/kuenstler/${encodeURIComponent(kuenstlerId)}/bild${stand ? `?v=${stand}` : ""}`,
   ton: (titelId: string) => `${api.baseUrl}${P}/titel/${encodeURIComponent(titelId)}/ton`,
+  fassungTon: (fassungId: string) => `${api.baseUrl}${P}/fassungen/${encodeURIComponent(fassungId)}/ton`,
 };
 
 /** Güte für die LED: grün verlustfrei, bernstein ab 256 kbit, grau darunter */

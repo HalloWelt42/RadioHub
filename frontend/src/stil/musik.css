@@ -130,11 +130,12 @@
 .mu-kopf-zurueck { cursor: pointer; border: 0; font: inherit; }
 .mu-menue { position: fixed; z-index: 60; min-width: 230px; max-width: min(420px, calc(100vw - 8px)); overflow-wrap: anywhere; padding: 6px; border-radius: 6px; background: var(--rh-geraet, #26262a);
   box-shadow: 0 12px 30px rgba(0,0,0,.5); display: grid; gap: 2px; }
-.mu-menue > button { display: grid; grid-template-columns: 22px minmax(0,1fr); gap: 8px; align-items: center; text-align: left; padding: 8px 10px;
+.mu-menue > button, .mu-menue > .halten { display: grid; grid-template-columns: 22px minmax(0,1fr); gap: 8px; align-items: center; text-align: left; padding: 8px 10px;
   border: 0; border-radius: 4px; background: none; color: var(--text); font: inherit; cursor: pointer; }
 .mu-menue > button:hover { background: var(--rh-zeile-auf-geraet, rgba(255,255,255,.06)); }
 .mu-menue > button i { color: var(--text-3); text-align: center; }
 .mu-menue > button.gefahr, .mu-menue > button.gefahr i { color: var(--led-rot); }
+.mu-menue-hinweis { display: block; margin-top: 2px; color: var(--text-2); white-space: pre-line; font-size: var(--klein); }
 .mu-menue .trenner { height: 1px; background: var(--rand); margin: 4px 2px; }
 .mu-menue .unter { padding: 4px 10px 2px; color: var(--text-3); font-size: .8em; letter-spacing: .1em; text-transform: uppercase; }
 .mu-schleier { position: fixed; inset: 0; z-index: 59; }
@@ -193,7 +194,6 @@
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
 .mt-loeschen i { color: var(--led-rot); font-size: 1.3em; }
 .mt-loeschen small { display: block; color: var(--text-2); margin-top: 2px; white-space: pre-line; overflow-wrap: anywhere; font-size: var(--klein); }
-.mt-loeschen .fuellung { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--led-rot); box-shadow: 0 0 8px var(--led-rot); }
 .mt-verweis { border: 0; padding: 0; background: none; font: inherit; color: var(--akzent); cursor: pointer; }
 
 /* ---- Zweiteilung der Sammlung: links Titel, rechts die Listen als Ablageziele (Nutzer 17.12.2026) ---- */
@@ -272,3 +272,9 @@
 .mu-vorschlag .wechsel s { color: var(--text-3); }
 .mu-vorschlag .wechsel i { color: var(--text-3); font-size: .8em; margin: 0 4px; }
 @container (max-width: 560px) { .mu-vorschlag { grid-template-columns: minmax(0, 1fr) auto; } .mu-vorschlag .feld, .mu-vorschlag .ort { grid-column: 1; } .mu-vorschlag .wechsel { grid-column: 1; } .mu-vorschlag .mu-akt { grid-column: 2; grid-row: 1 / span 3; } }
+
+/* Halten statt Rückfrage (HaltenTaste): die Fläche füllt sich, solange gehalten wird */
+.halten { position: relative; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
+.halten > * { position: relative; z-index: 1; }
+.halten > .halten-fuellung { position: absolute; z-index: 0; inset: 0 auto 0 0; background: color-mix(in srgb, var(--led-rot) 38%, transparent); pointer-events: none; }
+.mu-fassung .rund.an i { color: var(--akzent); }

@@ -1,9 +1,8 @@
 <script lang="ts">
   // Menü an einem Titel (RAD-182, Entwurf 01): zur Liste und löschen; Favorit steht als Taste an der Zeile, aus einer Liste
-  // nimmt dort das X. Löschen zeigt erst,
-  // welche Dateien in den Papierkorb der Kellerwolke gehen, und wartet auf die Bestätigung.
-  import { Rueckfrage } from "appkern-oberflaeche";
-  import { actions } from "../../lib/store.svelte.js";
+  // nimmt dort das X. Unter Löschen steht, welche Dateien in den Papierkorb der Kellerwolke gehen; es geschieht erst
+  // nach langem Drücken (HaltenTaste), ohne zweite Frage.
+  import HaltenTaste from "../bausteine/HaltenTaste.svelte";
   import { t } from "../../lib/i18n.svelte.js";
   import { musikquelle, type Liste } from "../../lib/musik/quelle";
   import { titelLoeschen, loeschvorschau, zurListe } from "../../lib/musik/titelaktionen";
@@ -13,10 +12,10 @@
   const m = $derived(musik.menue!);
   let listen = $state<Liste[] | null>(null);
   let hinweis = $state<string | null>(null);
-  let beschaeftigt = $state(false);
 
   $effect(() => {
     void musikquelle.listen().then((l) => (listen = eigene(l))).catch(() => (listen = []));
+    void loeschvorschau(m.titel).then((h) => (hinweis = h)).catch(() => {});
   });
 
   const zu = () => (musik.menue = null);
@@ -44,28 +43,13 @@
     return () => beobachter.disconnect();
   });
 
-  async function loeschenFragen() {
-    try {
-      hinweis = await loeschvorschau(m.titel);
-    } catch (f) {
-      actions.showToast((f as Error).message, "error");
-    }
-  }
-
-  async function loeschenJa() {
-    beschaeftigt = true;
-    await titelLoeschen(m.titel);
-    beschaeftigt = false;
-    zu();
+  async function loeschen() {
+    if (await titelLoeschen(m.titel)) zu();
   }
 </script>
 
 <div class="mu-schleier" role="presentation" onclick={zu}></div>
 <div class="mu-menue" role="menu" bind:this={feld} style:left="{lage.links}px" style:top="{lage.oben}px">
-  {#if hinweis}
-    <Rueckfrage frage={t("musik.loeschenFrage", { titel: m.titel.titel })} {hinweis}
-      knopf={t("musik.loeschenKnopf")} {beschaeftigt} onabbrechen={() => (hinweis = null)} onja={loeschenJa} />
-  {:else}
     {#if listen?.length}
       <div class="unter">{t("musik.zurListe")}</div>
       {#each listen as l (l.id)}
@@ -73,6 +57,7 @@
       {/each}
       <div class="trenner"></div>
     {/if}
-    <button type="button" role="menuitem" class="gefahr" onclick={loeschenFragen}><i class="fa-solid fa-trash-can"></i>{t("musik.titelLoeschen")}</button>
-  {/if}
+    <HaltenTaste klasse="gefahr" rolle="menuitem" titel={t("musik.langeDruecken")} gesperrt={hinweis === null} onausgeloest={loeschen}>
+      <i class="fa-solid fa-trash-can"></i><span>{t("musik.langeDruecken")}{#if hinweis}<small class="mu-menue-hinweis">{hinweis}</small>{/if}</span>
+    </HaltenTaste>
 </div>

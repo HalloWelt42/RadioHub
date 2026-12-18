@@ -1,20 +1,19 @@
 <script lang="ts">
-  // Aufräumen (RAD-182, Entwurf 01 Bild 4): Titel mit mehreren Fassungen; die beste bleibt, schwächere gehen nach
-  // Rückfrage in den Papierkorb der Kellerwolke (ohne Sperre). Darunter frühere Sperren zum Zurücknehmen.
+  // Aufräumen (RAD-182, Entwurf 01 Bild 4): Titel mit mehreren Fassungen; die beste bleibt, schwächere gehen durch
+  // langes Drücken (HaltenTaste, der Pfad steht in der Zeile) in den Papierkorb der Kellerwolke (ohne Sperre). Darunter frühere Sperren zum Zurücknehmen.
   // Oben die Bereinigung aus dem Netz (17.12.2026): fehlende Bilder suchen, Albumangaben abgleichen; der Abgleich ändert
   // nichts selbst, seine Unterschiede stehen als Vorschläge zum Annehmen oder Verwerfen darunter.
-  import { Rueckfrage } from "appkern-oberflaeche";
   import { actions } from "../../lib/store.svelte.js";
   import { t } from "../../lib/i18n.svelte.js";
   import { musikquelle, type Doppel, type Fassung, type Sperre } from "../../lib/musik/quelle";
   import { musik } from "../../lib/musik/zustand.svelte";
   import Guete from "./Guete.svelte";
+  import HaltenTaste from "../bausteine/HaltenTaste.svelte";
   import { bereinigung, type Lauf } from "../../lib/musik/bereinigung.svelte";
+  import { fassungenProbehoeren, laufendeFassung } from "../../lib/musik/spielen.svelte";
 
   let doppel = $state<Doppel[] | null>(null);
   let sperren = $state<Sperre[]>([]);
-  let frage = $state<Fassung | null>(null);
-  let beschaeftigt = $state(false);
 
   $effect(() => {
     void musik.fassung;
@@ -43,18 +42,14 @@
   const mb = (b: number) => (b / 1_000_000).toFixed(1).replace(".", ",") + " MB";
   const guete = (f: Fassung) => f.verlustfrei ? `${f.format} ${f.bits ?? 16}/${Math.round((f.rate ?? 44100) / 1000)}` : `${f.format} ${f.kbit ?? ""}`;
 
-  async function entfernen() {
-    if (!frage) return;
-    beschaeftigt = true;
+  async function entfernen(f: Fassung) {
     try {
-      await musikquelle.fassungEntfernen(frage.id);
+      await musikquelle.fassungEntfernen(f.id);
       actions.showToast(t("musik.fassungWeg"), "success");
       musik.geaendert();
     } catch (f) {
       actions.showToast((f as Error).message, "error");
     }
-    beschaeftigt = false;
-    frage = null;
   }
 
   async function zuruecknehmen(s: Sperre) {
@@ -122,16 +117,15 @@
     <div class="mu-gruppe">
       <div class="mu-z"><b>{d.titel.kuenstler} - {d.titel.titel}</b><small>{t("musik.fassungenZahl", { n: d.fassungen.length })}</small></div>
       {#each d.fassungen as f, i (f.id)}
-        <div class="mu-fassung" class:gewinner={i === 0} style="grid-template-columns: 22px 112px minmax(0, 1fr) 90px auto">
+        <div class="mu-fassung" class:gewinner={i === 0} style="grid-template-columns: 22px 112px minmax(0, 1fr) 90px auto 64px">
           <span class="zeichen"><i class="fa-solid fa-{i === 0 ? 'star' : 'clone'}"></i></span><Guete beste={guete(f)} />
           <span class="ort" title={f.pfad}>{#if f.zusatz}<b>{f.zusatz}</b> · {/if}{f.pfad}</span><span class="mess">{mb(f.groesse)}</span>
+          <span class="mu-akt"><button type="button" class="rund" class:an={laufendeFassung() === f.id}
+            title={t(laufendeFassung() === f.id ? "musik.probeAus" : "musik.probehoeren")} aria-label={t(laufendeFassung() === f.id ? "musik.probeAus" : "musik.probehoeren")}
+            onclick={() => fassungenProbehoeren(d.titel, d.fassungen, f, guete)}><i class="fa-solid fa-{laufendeFassung() === f.id ? 'stop' : 'play'}"></i></button></span>
           {#if i === 0}<span class="folge">{t("musik.bleibt")}</span>
-          {:else}<span class="mu-akt"><button type="button" class="rund" title={t("musik.inPapierkorb")} aria-label={t("musik.inPapierkorb")} onclick={() => (frage = f)}><i class="fa-solid fa-trash-can"></i></button></span>{/if}
+          {:else}<span class="mu-akt"><HaltenTaste klasse="rund" titel={`${t("musik.langeDruecken")}\n${f.pfad}`} onausgeloest={() => entfernen(f)}><i class="fa-solid fa-trash-can"></i></HaltenTaste></span>{/if}
         </div>
-        {#if frage?.id === f.id}
-          <Rueckfrage frage={t("musik.fassungFrage")} hinweis={t("musik.fassungHinweis", { pfad: f.pfad })} knopf={t("musik.inPapierkorb")}
-            {beschaeftigt} onabbrechen={() => (frage = null)} onja={entfernen} />
-        {/if}
       {/each}
     </div>
   {/each}
