@@ -78,7 +78,7 @@
       </div>
     </div>
   </div>
-  <div class="mu-kopfzeile" style="grid-template-columns: 34px minmax(0,1fr) minmax(0,.9fr) 104px 52px 96px">
+  <div class="mu-kopfzeile mu-albumspalten">
     <span>{t("musik.nr")}</span><span>{t("musik.titel")}</span><span>{t("musik.auchIn")}</span><span>{t("musik.guete")}</span><span>{t("musik.laenge")}</span><span></span></div>
   <div class="mu-rollt">
   {#each zeilen.zeilen as x (x.id)}

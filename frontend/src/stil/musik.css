@@ -32,7 +32,7 @@
 .mu-abschnitt span { color: var(--text-3); font-size: .9em; }
 .mu-zeile { display: grid; grid-template-columns: 22px 40px minmax(0, 1fr) 70px 100px 44px auto; gap: 10px; align-items: center;
   padding: 6px 8px; border-radius: 4px; background: var(--rh-zeile-auf-geraet, rgba(255,255,255,.03)); margin-bottom: 4px; }
-.mu-zeile .nr { color: var(--text-3); text-align: right; font-variant-numeric: tabular-nums; }
+.mu-zeile .nr { color: var(--text-3); text-align: center; font-variant-numeric: tabular-nums; }
 .mu-zeile .mu-cover { width: 40px; height: 40px; border-radius: 3px; overflow: hidden; background: var(--rh-mulde); }
 .mu-zeile .titel { min-width: 0; } .mu-zeile .titel b { display: block; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mu-zeile .titel small { color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
@@ -53,9 +53,11 @@
 .mu-albumkopf { display: grid; grid-template-columns: var(--mu-coverkante, 150px) minmax(0, 1fr); gap: 18px; padding: 10px 0 12px; align-items: start; }
 .mu-albumkopf .mu-cover { inline-size: var(--mu-coverkante, 150px); block-size: var(--mu-coverkante, 150px); border-radius: 4px; overflow: hidden; box-shadow: var(--rh-schatten); }
 .mu-albumkopf h2 { font-size: 2em; margin: 2px 0 4px; } .mu-albumkopf .art { color: var(--akzent); font-size: .85em; letter-spacing: .1em; text-transform: uppercase; }
-.mu-titelzeile { display: grid; grid-template-columns: 34px minmax(0, 1fr) minmax(0, .9fr) 104px 52px auto; gap: 10px; align-items: center;
+/* ein Raster für Kopf und Zeilen der Albumseite, damit die Spalten fluchten; die Tastenspalte fasst drei runde Tasten */
+.mu-titelzeile, .mu-albumspalten { grid-template-columns: 26px minmax(0, 1fr) minmax(0, .9fr) 104px 52px calc(3 * var(--knopf-hoehe) + 12px); }
+.mu-titelzeile { display: grid; gap: 10px; align-items: center;
   padding: 7px 8px; border-radius: 4px; background: var(--rh-zeile-auf-geraet, rgba(255,255,255,.03)); margin-bottom: 4px; }
-.mu-titelzeile .nr { color: var(--text-3); text-align: right; } .mu-titelzeile b { color: var(--text); }
+.mu-titelzeile .nr { color: var(--text-3); text-align: center; font-variant-numeric: tabular-nums; } .mu-titelzeile b { color: var(--text); }
 .mu-titelzeile .auch { color: var(--text-3); font-size: .88em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mu-titelzeile .auch i { margin-right: 5px; }
 .mu-titelzeile.luecke { background: var(--warn-flaeche, rgba(255,170,0,.08)); }
@@ -466,3 +468,8 @@
 /* die Leiste leiht sich die Abo-Zeilen der Podcasts; deren 26px links sind dort der Platz für den Ziehgriff, den es hier
    nicht gibt (Nutzer 18.12.2026: seitlicher Abstand) */
 .rh-musik .rh-abos > .rh-abo { padding-left: 8px; }
+
+/* linke Leiste: Kopf "Künstler/Alben" mit Zahl steht, nur die Liste darunter rollt */
+.rh-musik .rh-filter:has(> .mu-leistenkopf) { grid-template-rows: auto auto minmax(0, 1fr); }
+.mu-leistenkopf { padding: 20px 14px 0; margin: 0 0 8px; }
+.rh-musik .rh-filter-rollt > .mu-leistenliste { padding-top: 0; margin-top: 0; }

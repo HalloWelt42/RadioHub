@@ -67,9 +67,11 @@
         aria-label={t("musik.ordnungZufall")} onclick={() => ordnen("zufall")}><i class="fa-solid fa-dice"></i></button>
     </div>
   </div>
+  <!-- Kopf außerhalb des Rollbereichs: er bleibt stehen, nur die Liste rollt (Nutzer 18.12.2026) -->
+  <div class="rh-gruppe-kopf mu-leistenkopf"><h3>{t(art === "kuenstler" ? "musik.kuenstler" : "musik.alben")}</h3>
+    <span style="color:var(--text-3)">{(art === "kuenstler" ? kuenstler : alben).length}</span></div>
   <div class="rh-filter-rollt">
-    <section class="rh-gruppe"><div class="rh-gruppe-kopf"><h3>{t(art === "kuenstler" ? "musik.kuenstler" : "musik.alben")}</h3>
-      <span style="color:var(--text-3)">{(art === "kuenstler" ? kuenstler : alben).length}</span></div>
+    <section class="rh-gruppe mu-leistenliste">
       <div class="rh-facetten rh-abos">
         {#if art === "kuenstler"}
           {#each kuenstlerZeilen.zeilen as k (k.id)}
