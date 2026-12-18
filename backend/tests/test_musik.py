@@ -503,3 +503,28 @@ def test_begleitdateien_liedtext_und_cover(client, tmp_path):
     assert client.put(f"/api/musik/alben/{aid}/bild", params={"nur_wenn_leer": True}, content=gif).status_code == 200
     assert client.get(f"/api/musik/alben/{aid}/bild").content == png          # das erste bleibt
     assert client.get("/api/musik/titel/fremd/alben").status_code == 404
+
+
+def test_kuenstler_ohne_titel_tragen_keine_alben(client, tmp_path):
+    from app.database import db_session
+    from app.services.musik import bestand
+    for i in range(2):
+        _hoch(client, _ton(tmp_path / f"e{i}.mp3", kuenstler="Elton John", titel=f"Lied {i}", album="The Captain And The Kid", nummer=i + 1))
+    _hoch(client, _ton(tmp_path / "s1.mp3", kuenstler="Argy", titel="Eins", album="Editopia", albumkuenstler="Argy, TMB", nummer=1))
+    _hoch(client, _ton(tmp_path / "s2.mp3", kuenstler="Quell", titel="Zwei", album="Editopia", albumkuenstler="Argy, TMB", nummer=2))
+    with db_session() as conn:                       # Stand einer älteren Übernahme: je Ordner ein Albumkünstler mit Nummer
+        alt = conn.execute("SELECT album_id, titel_id FROM musik_albumplatz p JOIN musik_album a ON a.id = p.album_id "
+                           "WHERE a.titel = 'The Captain And The Kid' ORDER BY p.nummer").fetchall()
+        for nr, (album_id, titel_id) in zip(("005", "006"), alt):
+            kid, sch = bestand.kuenstler_fuer(conn, f"{nr} Elton John")
+            neu = bestand.album_fuer(conn, "The Captain And The Kid", kid, sch, None)
+            conn.execute("UPDATE musik_albumplatz SET album_id = ? WHERE titel_id = ?", (neu, titel_id))
+        conn.execute("DELETE FROM musik_album WHERE id NOT IN (SELECT album_id FROM musik_albumplatz)")
+    assert len(client.get("/api/musik/alben").json()) == 3
+    assert bestand.alben_richten() == 3
+    namen = {k["name"] for k in client.get("/api/musik/kuenstler").json()}
+    assert not {"005 Elton John", "006 Elton John", "Argy, TMB"} & namen
+    alben = {a["titel"]: a for a in client.get("/api/musik/alben").json()}
+    assert alben["The Captain And The Kid"]["kuenstler"] == "Elton John" and alben["The Captain And The Kid"]["titelzahl"] == 2
+    assert alben["Editopia"]["kuenstler_id"] is None                     # mehrere Künstler: Sampler
+    assert bestand.alben_richten() == 0

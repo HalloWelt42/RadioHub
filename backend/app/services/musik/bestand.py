@@ -383,8 +383,39 @@ def fassung(fassung_id: str) -> Fassung:
 
 # ----- Ändern ----------------------------------------------------------------------------------------------------------
 
+def albumkuenstler_richten(conn: sqlite3.Connection) -> int:
+    """Ein Künstler ohne eigenen Titel trägt kein Album (Nutzer 18.12.2026, "alle mit 0 titel kann an künstlern gelöscht
+    werden"): solche Albumkünstler stammen aus Ordnernamen ("005 Elton John") oder Albumangaben ("V.A.", "Argy, TMB").
+    Das Album geht an den Künstler seiner Titel; haben sie mehrere, ist es ein Sampler. Liefert, wie viele Alben wechselten.
+    Läuft über den fertigen Bestand (Start, Annehmen von Vorschlägen), nicht je übernommener Datei: dort hätte ein Album
+    beim ersten Titel erst einen Künstler und würde beim nächsten zerrissen."""
+    zahl = 0
+    for (album_id,) in conn.execute("""SELECT a.id FROM musik_album a WHERE a.kuenstler_id IS NOT NULL
+                                       AND NOT EXISTS (SELECT 1 FROM musik_titel t WHERE t.kuenstler_id = a.kuenstler_id)""").fetchall():
+        kuenstler = [z[0] for z in conn.execute("""SELECT DISTINCT t.kuenstler_id FROM musik_albumplatz p
+                                                   JOIN musik_titel t ON t.id = p.titel_id WHERE p.album_id = ?""", (album_id,))]
+        if not kuenstler:
+            continue
+        conn.execute("UPDATE musik_album SET kuenstler_id = ? WHERE id = ?", (kuenstler[0] if len(kuenstler) == 1 else None, album_id))
+        zahl += 1
+    return zahl
+
+
+def alben_richten() -> int:
+    """Beim Start: Alben von Künstlern ohne Titel richten (albumkuenstler_richten) und aufräumen."""
+    with db_session() as conn:
+        zahl = albumkuenstler_richten(conn)
+        if zahl:
+            alben_vereinen(conn)
+            aufraeumen(conn)
+    return zahl
+
+
 def aufraeumen(conn: sqlite3.Connection) -> None:
-    """Alben ohne Titel und Künstler ohne Titel, Alben und Schreibweisen von Hand verschwinden."""
+    """Alben richten (Künstler ohne Titel tragen keine, gleichnamige werden eins), dann verschwinden Alben ohne Titel und
+    Künstler ohne Titel, Alben und Schreibweisen von Hand."""
+    if albumkuenstler_richten(conn):
+        alben_vereinen(conn)
     conn.execute("DELETE FROM musik_album WHERE id NOT IN (SELECT album_id FROM musik_albumplatz)")
     conn.execute("""DELETE FROM musik_kuenstler WHERE id NOT IN (SELECT kuenstler_id FROM musik_titel)
                     AND id NOT IN (SELECT kuenstler_id FROM musik_album WHERE kuenstler_id IS NOT NULL)

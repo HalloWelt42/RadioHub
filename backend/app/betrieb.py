@@ -134,6 +134,8 @@ class Radiobetrieb(Begleiter):
         aufnahmen.aufraeumen()          # alte Arbeitskopien
         if repariert := await asyncio.to_thread(musikbestand.namen_reparieren):   # falsch gelesene Zeichen (RAD-182)
             await self._eintragen("radio.musik", f"{repariert} Namen der Musik mit falsch gelesenen Zeichen gerichtet")
+        if gerichtet := await asyncio.to_thread(musikbestand.alben_richten):   # Künstler ohne Titel tragen keine Alben
+            await self._eintragen("radio.musik", f"{gerichtet} Alben von Künstlern ohne eigene Titel umgehängt")
         if vorgeschlagen := await asyncio.to_thread(musikpruefung.bestand_pruefen):   # nur Vorschläge, ändert nichts (RAD-182)
             await self._eintragen("radio.musik", f"{vorgeschlagen} neue Vorschläge zur Bereinigung der Musik")
         messung.lage = rec_manager.messlage

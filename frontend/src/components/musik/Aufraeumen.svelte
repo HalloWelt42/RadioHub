@@ -33,8 +33,13 @@
   };
   const wert = (w: string) => (w === "" ? "-" : w);
 
-  async function starten(lauf: Lauf) {
-    try { await bereinigung.starten(lauf); } catch (f) { actions.showToast((f as Error).message, "error"); }
+  /** Taste eines Laufs: läuft er, stoppt sie ihn; gestoppt setzt sie fort; sonst startet sie ihn */
+  async function bedienen(lauf: Lauf) {
+    try {
+      if (bereinigung.offen(lauf)) await bereinigung.stoppen(lauf);
+      else if (bereinigung.gestoppt(lauf)) await bereinigung.fortsetzen(lauf);
+      else await bereinigung.starten(lauf);
+    } catch (f) { actions.showToast((f as Error).message, "error"); }
   }
 
   async function entscheiden(annehmen: boolean, ids: string[]) {
@@ -64,6 +69,14 @@
   }
 </script>
 
+{#snippet laufTaste(lauf: Lauf, start: string, symbol: string, nichtsZuTun: boolean)}
+  {@const offen = bereinigung.offen(lauf)}
+  {@const gestoppt = bereinigung.gestoppt(lauf)}
+  {@const text = offen ? t("musik.stoppen") : gestoppt ? t("musik.fortsetzen") : start}
+  <span class="mu-akt"><button type="button" class="rund" disabled={!offen && !gestoppt && nichtsZuTun} title={text} aria-label={text}
+    onclick={() => bedienen(lauf)}><i class="fa-solid {offen ? 'fa-stop' : gestoppt ? 'fa-play' : symbol}"></i></button></span>
+{/snippet}
+
 <div class="mu-spalte">
   <div class="mu-abschnitt"><h3>{t("musik.bereinigung")}</h3><span>{t("musik.bereinigungHilfe")}</span></div>
   {#if b}
@@ -71,18 +84,14 @@
       <div class="mu-bereinigung">
         <span class="zeichen"><i class="fa-solid fa-image"></i></span>
         <span><b>{t("musik.bilderFehlen", { alben: b.alben_ohne_bild, kuenstler: b.kuenstler_ohne_bild })}</b>
-          <small>{bereinigung.auftraege.bilder?.zustand === "laeuft" ? lauftext("bilder") : t("musik.bilderHilfe")}</small></span>
-        <span class="mu-akt"><button type="button" class="rund" disabled={bereinigung.offen("bilder") || !(b.alben_ohne_bild + b.kuenstler_ohne_bild)}
-          title={t("musik.bilderSuchen")} aria-label={t("musik.bilderSuchen")} onclick={() => starten("bilder")}>
-          <i class="fa-solid {bereinigung.offen('bilder') ? 'fa-spinner fa-spin' : 'fa-magnifying-glass'}"></i></button></span>
+          <small>{bereinigung.auftraege.bilder?.zustand === "laeuft" ? lauftext("bilder") : bereinigung.gestoppt("bilder") ? t("musik.gestoppt") : t("musik.bilderHilfe")}</small></span>
+        {@render laufTaste("bilder", t("musik.bilderSuchen"), "fa-magnifying-glass", !(b.alben_ohne_bild + b.kuenstler_ohne_bild))}
       </div>
       <div class="mu-bereinigung">
         <span class="zeichen"><i class="fa-solid fa-scale-balanced"></i></span>
         <span><b>{t("musik.abgleichStand", { n: b.abgeglichen, von: b.alben })}</b>
-          <small>{bereinigung.auftraege.abgleich?.zustand === "laeuft" ? lauftext("abgleich") : t("musik.abgleichHilfe")}</small></span>
-        <span class="mu-akt"><button type="button" class="rund" disabled={bereinigung.offen("abgleich") || b.abgeglichen >= b.alben}
-          title={t("musik.abgleichen")} aria-label={t("musik.abgleichen")} onclick={() => starten("abgleich")}>
-          <i class="fa-solid {bereinigung.offen('abgleich') ? 'fa-spinner fa-spin' : 'fa-scale-balanced'}"></i></button></span>
+          <small>{bereinigung.auftraege.abgleich?.zustand === "laeuft" ? lauftext("abgleich") : bereinigung.gestoppt("abgleich") ? t("musik.gestoppt") : t("musik.abgleichHilfe")}</small></span>
+        {@render laufTaste("abgleich", t("musik.abgleichen"), "fa-scale-balanced", b.abgeglichen >= b.alben)}
       </div>
     </div>
   {/if}

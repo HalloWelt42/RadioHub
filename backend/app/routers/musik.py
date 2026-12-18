@@ -345,14 +345,14 @@ class Bereinigung(BaseModel):
     alben: int
     abgeglichen: int
     vorschlaege: int
-    #: laufende oder wartende Aufträge (zum Verfolgen)
+    #: letzter Auftrag der Art, solange er läuft oder wartet (zum Verfolgen und Stoppen) oder abgebrochen ist (zum Fortsetzen)
     auftrag_bilder: Optional[str] = None
     auftrag_abgleich: Optional[str] = None
 
 
 async def _offen(request: Request, art: str) -> Optional[str]:
-    offen = (await request.app.state.geruest.auftraege.liste(zustand=("wartet", "laeuft"), art=art, grenze=1)).eintraege
-    return offen[0].id if offen else None
+    letzter = (await request.app.state.geruest.auftraege.liste(art=art, grenze=1)).eintraege
+    return letzter[0].id if letzter and letzter[0].zustand in ("wartet", "laeuft", "abgebrochen", "unterbrochen") else None
 
 
 @router.get("/bereinigung")

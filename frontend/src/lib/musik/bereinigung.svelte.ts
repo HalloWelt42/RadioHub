@@ -1,6 +1,7 @@
 // Bereinigung der Musik (RAD-182): Stand (fehlende Bilder, abgeglichene Alben, offene Vorschläge) und die zwei Aufträge,
-// die im Hintergrund laufen (Bilder suchen, Albumangaben abgleichen). Einem schon laufenden folgt die Ansicht beim Öffnen.
-import { hole, type Auftrag } from "appkern-oberflaeche";
+// die im Hintergrund laufen (Bilder suchen, Albumangaben abgleichen). Einem schon laufenden folgt die Ansicht beim Öffnen;
+// ein laufender lässt sich stoppen, ein gestoppter fortsetzen (mit seinem Zwischenstand, Nutzer 18.12.2026).
+import { hole, json, type Auftrag } from "appkern-oberflaeche";
 import { musikquelle, type Bereinigung, type Vorschlagsgruppe } from "./quelle";
 import { musik } from "./zustand.svelte";
 
@@ -16,6 +17,25 @@ class Bereinigungsstand {
 
   offen(lauf: Lauf): boolean {
     return laeuft(this.auftraege[lauf]);
+  }
+
+  /** gestoppt oder durch einen Neustart unterbrochen: lässt sich fortsetzen */
+  gestoppt(lauf: Lauf): boolean {
+    const z = this.auftraege[lauf]?.zustand;
+    return z === "abgebrochen" || z === "unterbrochen";
+  }
+
+  async stoppen(lauf: Lauf): Promise<void> {
+    const a = this.auftraege[lauf];
+    if (!a || !laeuft(a)) return;
+    this.auftraege = { ...this.auftraege, [lauf]: await hole<Auftrag>(`/auftraege/${encodeURIComponent(a.id)}/abbrechen`, { method: "POST" }) };
+  }
+
+  async fortsetzen(lauf: Lauf): Promise<void> {
+    const a = this.auftraege[lauf];
+    if (!a || !this.gestoppt(lauf)) return;
+    const neu = await hole<Auftrag>(`/auftraege/${encodeURIComponent(a.id)}/wiederholen`, { method: "POST", ...json({}) });
+    await this.verfolgen(lauf, neu.id);
   }
 
   async laden(): Promise<void> {
