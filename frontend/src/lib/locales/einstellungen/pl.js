@@ -16,6 +16,7 @@ export default {
     zeitversatz: 'Przesunięcie czasu', aufnahme: 'Nagrywanie', abruf: 'Pobieranie subskrypcji', zeitansage: 'Zapowiedź godziny', stimme: 'Głos',
     kellerwolke: 'Kellerwolke', verzeichnisse: 'Katalogi', folgen: 'Transkrypcja i lektor odcinków', helfer: 'Usługi w sieci domowej', zugang: 'Dostęp',
     abgleich: 'Nocna synchronizacja',
+    musikExport: "Pobieranie muzyki", musikDienste: "Muzyka",
   },
   hinweis: {
     einschlafen: "Przycisk ze stoperem na pasku odtwarzania i w widoku budzika kończy słuchanie po wybranym czasie, tak jakbyś nacisnął Stop. Jedno dotknięcie włącza wyłącznik z wybranym wstępnie czasem, drugie wydłuża, wybiera inny czas lub go wyłącza. Trwające nagranie biegnie dalej. Dotyczy tego urządzenia.",

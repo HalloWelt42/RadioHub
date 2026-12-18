@@ -16,6 +16,7 @@ export default {
     zeitversatz: 'タイムシフト', aufnahme: '録音', abruf: '登録番組の取得', zeitansage: '時報', stimme: '音声',
     kellerwolke: 'Kellerwolke', verzeichnisse: 'ディレクトリ', folgen: 'ポッドキャストの文字起こしと吹き替え', helfer: 'ホームネットワークのサービス', zugang: 'アクセス',
     abgleich: '夜間の同期',
+    musikExport: "音楽のダウンロード", musikDienste: "音楽",
   },
   hinweis: {
     einschlafen: "再生バーと目覚まし画面のストップウォッチのボタンは、選んだ時間が過ぎると停止を押したように再生を終えます。1回のタップで既定の時間でタイマーを開始し、もう1回タップすると延長、別の時間の選択、オフができます。進行中の録音は続きます。この端末に適用されます。",

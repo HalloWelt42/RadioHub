@@ -90,11 +90,13 @@
     ] },
     ...(S ? [
       { id: "ablage", symbol: "fa-hard-drive", reiter: [r("ablage", "", [{ teil: AblageTeil },
-        { karte: "kellerwolke", symbol: "fa-cloud", felder: ["kellerwolke_wurzel", "kellerwolke_geduld_s"] }], t("einstellungen.bereich.ablage"))] },
+        { karte: "kellerwolke", symbol: "fa-cloud", felder: ["kellerwolke_wurzel", "kellerwolke_geduld_s"] },
+        { karte: "musikExport", symbol: "fa-download", felder: ["musik_export_kbit", "musik_export_stunden"] }], t("einstellungen.bereich.ablage"))] },
       { id: "dienste", symbol: "fa-plug", reiter: [r("dienste", "", [
         { karte: "verzeichnisse", symbol: "fa-book-atlas", felder: ["service_radio_browser_servers", "service_itunes_search_url", "service_fyyd_search_url"] },
         { karte: "helfer", symbol: "fa-house-signal", felder: ["ortssuche_adresse", "vertonung_adresse", "mitlesen_hoerdienst", "mitlesen_modell", "uebersetzerstimme"] },
         { karte: "folgen", symbol: "fa-podcast", felder: ["transkription_app", "podcast_hoersprache", "podcast_sprecher", "podcast_hoerdienst", "podcast_sprache", "podcast_stimme", "podcast_klang"] },
+        { karte: "musikDienste", symbol: "fa-compact-disc", felder: ["liedtext_dienst", "musik_hoerdienst", "musik_textmodell", "musik_aehnlich_ki", "musik_aehnlich_modell"] },
         { karte: "zugang", symbol: "fa-shield-halved", felder: ["erlaubte_urspruenge"] }], t("einstellungen.bereich.dienste"))] },
     ] : []),
   ]);

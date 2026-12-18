@@ -17,6 +17,7 @@ export default {
     zeitversatz: "Differita", aufnahme: "Registrazione", abruf: "Controllo degli abbonamenti", zeitansage: "Annuncio dell'ora", stimme: "Voce",
     kellerwolke: "Kellerwolke", verzeichnisse: "Cataloghi", folgen: 'Trascrizione e doppiaggio degli episodi', helfer: "Servizi della rete domestica", zugang: "Accesso",
     abgleich: "Sincronizzazione notturna",
+    musikExport: "Download musica", musikDienste: "Musica",
   },
   hinweis: {
     einschlafen: "Il tasto con il cronometro nella barra di riproduzione e nella vista sveglia termina l'ascolto dopo il tempo scelto, come se avessi premuto Stop. Un tocco avvia il timer con il tempo preimpostato, un secondo tocco lo prolunga, sceglie un altro tempo o lo spegne. Una registrazione in corso continua. Vale per questo dispositivo.",

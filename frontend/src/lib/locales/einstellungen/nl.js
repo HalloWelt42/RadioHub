@@ -16,6 +16,7 @@ export default {
     zeitversatz: 'Tijdverschuiving', aufnahme: 'Opname', abruf: 'Ophalen van abonnementen', zeitansage: 'Tijdmelding', stimme: 'Stem',
     kellerwolke: 'Kellerwolke', verzeichnisse: 'Catalogi', folgen: 'Transcriptie en nasynchronisatie van afleveringen', helfer: 'Diensten in het thuisnetwerk', zugang: 'Toegang',
     abgleich: 'Nachtelijke synchronisatie',
+    musikExport: "Muziek downloaden", musikDienste: "Muziek",
   },
   hinweis: {
     einschlafen: "De knop met de stopwatch in de afspeelbalk en in de wekkerweergave stopt het luisteren na de gekozen tijd, alsof je op Stop hebt gedrukt. Eén tik start de timer met de vooraf gekozen tijd, een tweede tik verlengt, kiest een andere tijd of zet hem uit. Een lopende opname gaat door. Geldt voor dit apparaat.",

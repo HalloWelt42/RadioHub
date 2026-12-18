@@ -17,6 +17,7 @@ export default {
     zeitversatz: 'Zaman kaydırma', aufnahme: 'Kayıt', abruf: 'Aboneliklerin alınması', zeitansage: 'Saat anonsu', stimme: 'Ses',
     kellerwolke: 'Kellerwolke', verzeichnisse: 'Dizinler', folgen: 'Podcast bölümlerinin yazıya dökülmesi ve seslendirilmesi', helfer: 'Ev ağındaki hizmetler', zugang: 'Erişim',
     abgleich: 'Gece eşitlemesi',
+    musikExport: "Müzik indirme", musikDienste: "Müzik",
   },
   hinweis: {
     einschlafen: "Çalma çubuğundaki ve alarm görünümündeki kronometre düğmesi, seçilen sürenin ardından dinlemeyi Durdur'a basmışsın gibi bitirir. Bir dokunuş zamanlayıcıyı önceden seçili süreyle başlatır, ikinci dokunuş uzatır, başka süre seçer ya da kapatır. Süren bir kayıt devam eder. Bu cihaz için geçerlidir.",

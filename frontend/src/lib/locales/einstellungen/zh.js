@@ -16,6 +16,7 @@ export default {
     zeitversatz: '时移', aufnahme: '录音', abruf: '订阅获取', zeitansage: '报时', stimme: '语音',
     kellerwolke: 'Kellerwolke', verzeichnisse: '目录', folgen: '播客单集的转写与配音', helfer: '家庭网络中的服务', zugang: '访问',
     abgleich: '夜间同步',
+    musikExport: "音乐下载", musikDienste: "音乐",
   },
   hinweis: {
     einschlafen: "播放栏和闹钟视图中的秒表按钮会在所选时间后结束收听, 就像按了停止一样。点一下以预设时间开始定时器, 再点一下可延长, 选择其他时间或关闭。正在进行的录音会继续。仅适用于此设备。",

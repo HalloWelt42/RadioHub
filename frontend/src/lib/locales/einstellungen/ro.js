@@ -17,6 +17,7 @@ export default {
     zeitversatz: 'Decalaj', aufnahme: 'Înregistrare', abruf: 'Preluarea abonamentelor', zeitansage: 'Anunțarea orei', stimme: 'Voce',
     kellerwolke: 'Kellerwolke', verzeichnisse: 'Directoare', folgen: 'Transcrierea și dublajul episoadelor', helfer: 'Servicii în rețeaua de acasă', zugang: 'Acces',
     abgleich: 'Sincronizare nocturnă',
+    musikExport: "Descărcare muzică", musikDienste: "Muzică",
   },
   hinweis: {
     einschlafen: "Butonul cu cronometru din bara de redare și din vederea alarmei oprește ascultarea după timpul ales, ca și cum ai fi apăsat Stop. O atingere pornește temporizatorul cu timpul preselectat, a doua îl prelungește, alege alt timp sau îl oprește. O înregistrare în curs continuă. Se aplică acestui dispozitiv.",

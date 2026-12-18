@@ -17,6 +17,7 @@ export default {
     zeitversatz: "Différé", aufnahme: "Enregistrement", abruf: "Récupération des abonnements", zeitansage: "Annonce de l'heure", stimme: "Voix",
     kellerwolke: "Kellerwolke", verzeichnisse: "Annuaires", folgen: 'Transcription et doublage des épisodes', helfer: "Services du réseau local", zugang: "Accès",
     abgleich: "Synchronisation nocturne",
+    musikExport: "Téléchargement de musique", musikDienste: "Musique",
   },
   hinweis: {
     einschlafen: "Le bouton chronomètre de la barre de lecture et de l'écran réveil arrête l'écoute après la durée choisie, comme si tu avais appuyé sur Stop. Un appui lance la minuterie avec la durée présélectionnée, un second appui la prolonge, choisit une autre durée ou l'arrête. Un enregistrement en cours continue. S'applique à cet appareil.",

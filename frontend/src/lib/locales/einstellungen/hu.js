@@ -17,6 +17,7 @@ export default {
     zeitversatz: 'Időeltolás', aufnahme: 'Felvétel', abruf: 'Feliratkozások lekérése', zeitansage: 'Időbemondás', stimme: 'Hang',
     kellerwolke: 'Kellerwolke', verzeichnisse: 'Jegyzékek', folgen: 'Podcast-epizódok átírása és szinkronja', helfer: 'Szolgáltatások az otthoni hálózaton', zugang: 'Hozzáférés',
     abgleich: 'Éjszakai egyeztetés',
+    musikExport: "Zene letöltése", musikDienste: "Zene",
   },
   hinweis: {
     einschlafen: "A lejátszósáv és az ébresztőnézet stopperóra gombja a választott idő után befejezi a hallgatást, mintha a Stopot nyomtad volna meg. Egy érintés az előre választott idővel indítja az időzítőt, a második meghosszabbítja, más időt választ vagy kikapcsolja. A futó felvétel folytatódik. Erre az eszközre érvényes.",

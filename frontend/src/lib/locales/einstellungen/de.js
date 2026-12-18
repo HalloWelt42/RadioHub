@@ -17,6 +17,7 @@ export default {
     zeitversatz: 'Zeitversatz', aufnahme: 'Aufnahme', abruf: 'Abruf der Abos', zeitansage: 'Zeitansage', stimme: 'Stimme',
     kellerwolke: 'Kellerwolke', verzeichnisse: 'Verzeichnisse', folgen: 'Transkription und Vertonung der Podcast-Folgen', helfer: 'Dienste im Heimnetz', zugang: 'Zugang',
     abgleich: 'Nächtlicher Abgleich',
+    musikExport: "Musik herunterladen", musikDienste: "Musik",
   },
   hinweis: {
     einschlafen: "Die Taste mit der Stoppuhr in der Abspielleiste und in der Weckeransicht beendet das Hören nach der gewählten Zeit, als hättest du Stopp gedrückt. Ein Tipp startet den Timer mit der vorgewählten Zeit, ein zweiter Tipp verlängert, wählt eine andere Zeit oder schaltet ihn aus. Eine laufende Aufnahme läuft weiter. Gilt für dieses Gerät.",

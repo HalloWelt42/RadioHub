@@ -16,6 +16,7 @@ export default {
     zeitversatz: 'Časový posun', aufnahme: 'Nahrávanie', abruf: 'Sťahovanie odberov', zeitansage: 'Hlásenie času', stimme: 'Hlas',
     kellerwolke: 'Kellerwolke', verzeichnisse: 'Adresáre', folgen: 'Prepis a dabing epizód podcastov', helfer: 'Služby v domácej sieti', zugang: 'Prístup',
     abgleich: 'Nočná synchronizácia',
+    musikExport: "Sťahovanie hudby", musikDienste: "Hudba",
   },
   hinweis: {
     einschlafen: "Tlačidlo so stopkami v lište prehrávania a v zobrazení budíka ukončí počúvanie po zvolenom čase, ako keby si stlačil Stop. Jedno ťuknutie spustí časovač s predvoleným časom, druhé ho predĺži, zvolí iný čas alebo ho vypne. Bežiaca nahrávka pokračuje. Platí pre toto zariadenie.",

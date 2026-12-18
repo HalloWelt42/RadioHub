@@ -17,6 +17,7 @@ export default {
     zeitversatz: 'Aikasiirto', aufnahme: 'Tallennus', abruf: 'Tilausten haku', zeitansage: 'Aikailmoitus', stimme: 'Ääni',
     kellerwolke: 'Kellerwolke', verzeichnisse: 'Hakemistot', folgen: 'Podcast-jaksojen litterointi ja puhuttaminen', helfer: 'Kotiverkon palvelut', zugang: 'Pääsy',
     abgleich: 'Yöllinen vertailu',
+    musikExport: "Musiikin lataus", musikDienste: "Musiikki",
   },
   hinweis: {
     einschlafen: "Toistopalkin ja herätysnäkymän sekuntikellopainike lopettaa kuuntelun valitun ajan jälkeen, kuin olisit painanut Stop. Yksi napautus käynnistää ajastimen esivalitulla ajalla, toinen napautus pidentää, valitsee toisen ajan tai sammuttaa sen. Käynnissä oleva tallennus jatkuu. Koskee tätä laitetta.",

@@ -18,6 +18,7 @@ export default {
     zeitversatz: 'Tidsförskjutning', aufnahme: 'Inspelning', abruf: 'Hämtning av prenumerationer', zeitansage: 'Tidsutrop', stimme: 'Röst',
     kellerwolke: 'Kellerwolke', verzeichnisse: 'Kataloger', folgen: 'Transkribering och intalning av avsnitt', helfer: 'Tjänster i hemnätverket', zugang: 'Åtkomst',
     abgleich: 'Nattlig synkning',
+    musikExport: "Musiknedladdning", musikDienste: "Musik",
   },
   hinweis: {
     einschlafen: "Knappen med stoppuret i spelarlisten och i väckarvyn avslutar lyssnandet efter vald tid, som om du hade tryckt på Stopp. Ett tryck startar timern med den förvalda tiden, ett andra tryck förlänger, väljer en annan tid eller stänger av den. En pågående inspelning fortsätter. Gäller för den här enheten.",

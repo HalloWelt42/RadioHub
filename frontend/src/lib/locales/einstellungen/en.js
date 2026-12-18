@@ -17,6 +17,7 @@ export default {
     zeitversatz: 'Time shift', aufnahme: 'Recording', abruf: 'Fetching subscriptions', zeitansage: 'Time announcement', stimme: 'Voice',
     kellerwolke: 'Kellerwolke', verzeichnisse: 'Directories', folgen: 'Transcription and dubbing of podcast episodes', helfer: 'Services in the home network', zugang: 'Access',
     abgleich: 'Nightly sync',
+    musikExport: "Music downloads", musikDienste: "Music",
   },
   hinweis: {
     einschlafen: "The stopwatch button in the player bar and in the alarm view ends listening after the chosen time, as if you had pressed Stop. One tap starts the timer with the preset time, a second tap extends it, picks another time or turns it off. A running recording continues. Applies to this device.",

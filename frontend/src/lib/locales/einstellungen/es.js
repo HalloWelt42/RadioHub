@@ -17,6 +17,7 @@ export default {
     zeitversatz: "Diferido", aufnahme: "Grabación", abruf: "Consulta de suscripciones", zeitansage: "Anuncio de la hora", stimme: "Voz",
     kellerwolke: "Kellerwolke", verzeichnisse: "Directorios", folgen: 'Transcripción y doblaje de episodios', helfer: "Servicios de la red local", zugang: "Acceso",
     abgleich: "Sincronización nocturna",
+    musikExport: "Descarga de música", musikDienste: "Música",
   },
   hinweis: {
     einschlafen: "El botón del cronómetro en la barra de reproducción y en la vista de alarma termina la escucha tras el tiempo elegido, como si hubieras pulsado Stop. Un toque inicia el temporizador con el tiempo preseleccionado; un segundo toque lo alarga, elige otro tiempo o lo apaga. Una grabación en curso continúa. Se aplica a este dispositivo.",

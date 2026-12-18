@@ -16,6 +16,7 @@ export default {
     zeitversatz: 'Tidsforskydning', aufnahme: 'Optagelse', abruf: 'Hentning af abonnementer', zeitansage: 'Tidsmelding', stimme: 'Stemme',
     kellerwolke: 'Kellerwolke', verzeichnisse: 'Kataloger', folgen: 'Transskription og indtaling af podcastepisoder', helfer: 'Tjenester på hjemmenetværket', zugang: 'Adgang',
     abgleich: 'Natlig synkronisering',
+    musikExport: "Musikdownload", musikDienste: "Musik",
   },
   hinweis: {
     einschlafen: "Knappen med stopuret i afspilningslinjen og i vækkervisningen afslutter lytningen efter den valgte tid, som om du havde trykket på Stop. Et tryk starter timeren med den forvalgte tid, et andet tryk forlænger, vælger en anden tid eller slukker den. En igangværende optagelse fortsætter. Gælder for denne enhed.",

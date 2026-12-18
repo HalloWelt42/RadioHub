@@ -16,6 +16,7 @@ export default {
     zeitversatz: 'Tidsforskyvning', aufnahme: 'Opptak', abruf: 'Henting av abonnementer', zeitansage: 'Tidsopplesning', stimme: 'Stemme',
     kellerwolke: 'Kellerwolke', verzeichnisse: 'Kataloger', folgen: 'Transkripsjon og innlesing av episoder', helfer: 'Tjenester i hjemmenettet', zugang: 'Tilgang',
     abgleich: 'Nattlig synkronisering',
+    musikExport: "Musikknedlasting", musikDienste: "Musikk",
   },
   hinweis: {
     einschlafen: "Knappen med stoppeklokken i avspillingslinjen og i vekkervisningen avslutter lyttingen etter valgt tid, som om du hadde trykket på Stopp. Ett trykk starter timeren med forhåndsvalgt tid, et andre trykk forlenger, velger en annen tid eller slår den av. Et pågående opptak fortsetter. Gjelder for denne enheten.",
