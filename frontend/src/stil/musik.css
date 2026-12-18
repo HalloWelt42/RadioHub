@@ -151,7 +151,7 @@
 .mu-sperre { display: grid; grid-template-columns: minmax(0,1fr) 120px auto; gap: 10px; align-items: center; padding: 7px 8px;
   border-radius: 4px; background: var(--rh-zeile-auf-geraet, rgba(255,255,255,.03)); margin-bottom: 4px; color: var(--text-2); }
 .mu-sperre b { color: var(--text); }
-.mu-listen { grid-template-columns: 300px minmax(0, 1fr); }
+.mu-listen { grid-template-columns: minmax(0, 1fr) 300px; }
 .mu-listeintrag { display: grid; grid-template-columns: 24px minmax(0,1fr) auto; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 4px;
   background: var(--rh-zeile-auf-geraet, rgba(255,255,255,.03)); margin-bottom: 4px; cursor: pointer; border: 0; width: 100%; font: inherit; color: var(--text-2); text-align: left; }
 .mu-listeintrag.aktiv { background: color-mix(in srgb, var(--akzent) 14%, transparent); color: var(--text); }

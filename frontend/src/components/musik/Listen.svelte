@@ -1,6 +1,6 @@
 <script lang="ts">
-  // Listen (RAD-182): links die Listenleiste (dieselbe wie rechts neben der Sammlung), rechts die offene Liste mit
-  // demselben Kopf wie Album und Künstler und denselben Titelzeilen. Titel kommen per Ziehen oder Titelmenü dazu.
+  // Listen (RAD-182): links die offene Liste mit demselben Kopf wie Album und Künstler und denselben Titelzeilen, rechts
+  // die Listenleiste an derselben Stelle wie neben der Sammlung (Nutzer 18.12.2026). Titel kommen per Ziehen oder Titelmenü dazu.
   import RundTaste from "./RundTaste.svelte";
   import HaltenTaste from "../bausteine/HaltenTaste.svelte";
   import { actions } from "../../lib/store.svelte.js";
@@ -50,7 +50,6 @@
 </script>
 
 <div class="mu-gross mu-listen">
-  <section class="mu-spalte"><ListenLeiste aktiv={kennung} neueOeffnen /></section>
   <section class="mu-spalte">
     {#if offen}
       <SeitenKopf art={t("musik.listeArt")} titel={listenName(offen)}>
@@ -72,4 +71,5 @@
       <div class="mu-hinweis"><i class="fa-solid fa-circle-info"></i>{t("musik.listeWaehlen")}</div>
     {/if}
   </section>
+  <section class="mu-spalte"><ListenLeiste aktiv={kennung} neueOeffnen /></section>
 </div>
