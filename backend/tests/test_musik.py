@@ -689,12 +689,13 @@ def test_aehnliches_konventionell_und_ki(client, tmp_path, monkeypatch):
 
     monkeypatch.setattr(aehnlich, "leitstelle", lambda: Probe())
     monkeypatch.setattr(aehnlich, "modell", lambda: "probe-modell")
-    monkeypatch.setattr(aehnlich, "_anstossen", lambda name, fehlt, schleife: None)
+    monkeypatch.setattr(aehnlich.Raum, "anstossen", lambda self, name, fehlt, schleife: None)
+    aehnlich.MERKMALE.matrix.clear()
     r = client.get("/api/musik/aehnliches", params={"titel_id": a["titel_id"]}).json()
-    assert r["weg"] == "konventionell" and r["grund"] == "lernt" and r["gelernt"] == 0 and r["gesamt"] == 3
-    asyncio.run(aehnlich._nachholen("probe-modell"))
+    assert r["weg"] == "konventionell" and r["grund"] == "lernt" and r["merkmale"]["gelernt"] == 0 and r["merkmale"]["gesamt"] == 3
+    asyncio.run(aehnlich.MERKMALE.nachholen("probe-modell"))
     r = client.get("/api/musik/aehnliches", params={"titel_id": a["titel_id"]}).json()
-    assert r["weg"] == "ki" and r["gelernt"] == 3 and [t["titel"] for t in r["titel"]][0] == "Bullet"
+    assert r["weg"] == "ki" and r["merkmale"]["gelernt"] == 3 and [t["titel"] for t in r["titel"]][0] == "Bullet"
     monkeypatch.setattr(aehnlich, "ki_an", lambda: False)
     assert client.get("/api/musik/aehnliches", params={"kuenstler_id": r["titel"][0]["kuenstler_id"]}).json()["grund"] == "abgeschaltet"
     assert client.get("/api/musik/aehnliches").status_code == 422
@@ -757,3 +758,59 @@ def test_zu_lange_liedzeile_teilt_sich_am_komma():
     satz = "Einen Ort der Ruhe kenn ich nicht, bei Tag und Nacht stets unterwegs.".split()
     w = [(75.0 + i * 0.5, 75.4 + i * 0.5, x) for i, x in enumerate(satz)]
     assert gehoert.zeilen_nach(w, [" ".join(satz)]) == [(75.0, "Einen Ort der Ruhe kenn ich nicht,"), (78.5, "bei Tag und Nacht stets unterwegs.")]
+
+
+def test_aehnliches_nach_verlauf_und_liedtext(client, tmp_path, monkeypatch):
+    """RAD-182 (18.12.2026): Methode wählbar; Verlauf zählt Nähe beim Hören, Liedtext eigene Einbettungen; greift die
+    gewählte nicht, springen die Merkmale ein und die Antwort sagt warum."""
+    import asyncio
+    from app.database import db_session
+    from app.services.musik import aehnlich
+    a = _hoch(client, _ton(tmp_path / "a.mp3", kuenstler="Depeche Mode", titel="Enjoy", frequenz=500))
+    b = _hoch(client, _ton(tmp_path / "b.mp3", kuenstler="Covenant", titel="Bullet", frequenz=600))
+    c = _hoch(client, _ton(tmp_path / "c.mp3", kuenstler="Heino", titel="Blau", frequenz=700))
+    monkeypatch.setattr(aehnlich, "leitstelle", lambda: None)
+    r = client.get("/api/musik/aehnliches", params={"titel_id": a["titel_id"], "methode": "verlauf"}).json()
+    assert r["methode"] == "verlauf" and r["ausweich"] == "wenig_verlauf" and r["weg"] == "konventionell"
+    with db_session() as conn:
+        for i, (t, zeit) in enumerate([(a, "2026-12-18 10:00:00"), (c, "2026-12-18 10:04:00"), (b, "2026-12-18 10:30:00"),
+                                       (b, "2026-12-18 13:00:00")]):
+            conn.execute("INSERT INTO musik_abspiel (id, titel_id, zeit) VALUES (?, ?, ?)", (f"p{i}", t["titel_id"], zeit))
+    r = client.get("/api/musik/aehnliches", params={"titel_id": a["titel_id"], "methode": "verlauf"}).json()
+    assert r["weg"] == "verlauf" and r["ausweich"] == "" and [t["titel"] for t in r["titel"]] == ["Blau", "Bullet"]
+    client.post(f"/api/musik/titel/{c['titel_id']}/gespielt")
+    with db_session() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM musik_abspiel WHERE titel_id = ?", (c["titel_id"],)).fetchone()[0] == 2
+
+    r = client.get("/api/musik/aehnliches", params={"titel_id": a["titel_id"], "methode": "liedtext"}).json()
+    assert r["ausweich"] == "ohne_leitstelle" and r["grund"] == "ohne_leitstelle"
+    with db_session() as conn:
+        conn.executemany("INSERT INTO musik_liedtext (titel_id, herkunft, text) VALUES (?, 'hand', ?)",
+                         [(a["titel_id"], "[00:01.00]Nacht und Stadt\n[00:04.00]Licht"), (b["titel_id"], "Nacht und Stadt")])
+
+    class Einb:
+        def __init__(self, v): self.vektoren = v
+
+    class Probe:
+        async def einbetten(self, texte, modell=None, titel=""):
+            return Einb([[1.0, 0.0] if "Nacht" in x else [0.0, 1.0] for x in texte])
+
+    monkeypatch.setattr(aehnlich, "leitstelle", lambda: Probe())
+    monkeypatch.setattr(aehnlich, "modell", lambda: "probe-modell")
+    monkeypatch.setattr(aehnlich.Raum, "anstossen", lambda self, name, fehlt, schleife: None)
+    aehnlich.LIEDTEXT.matrix.clear()
+    r = client.get("/api/musik/aehnliches", params={"titel_id": a["titel_id"], "methode": "liedtext"}).json()
+    assert r["ausweich"] == "liedtext_lernt" and r["liedtext"] == {"gelernt": 0, "gesamt": 2, "meldung": ""}
+    asyncio.run(aehnlich.LIEDTEXT.nachholen("probe-modell"))
+    with db_session() as conn:
+        assert conn.execute("SELECT merkmal FROM musik_einbettung WHERE titel_id = ? AND modell = 'liedtext:probe-modell'",
+                            (a["titel_id"],)).fetchone()[0] == "Nacht und Stadt / Licht"
+    r = client.get("/api/musik/aehnliches", params={"titel_id": a["titel_id"], "methode": "liedtext"}).json()
+    assert r["weg"] == "liedtext" and [t["titel"] for t in r["titel"]] == ["Bullet"]
+    r = client.get("/api/musik/aehnliches", params={"titel_id": c["titel_id"], "methode": "liedtext"}).json()
+    assert r["ausweich"] == "ohne_liedtext"
+    with db_session() as conn:                       # Liedtext verworfen: der nächste Lauf räumt die Einbettung weg
+        conn.execute("UPDATE musik_liedtext SET herkunft = 'keiner', text = '' WHERE titel_id = ?", (b["titel_id"],))
+    asyncio.run(aehnlich.LIEDTEXT.nachholen("probe-modell"))
+    assert aehnlich.LIEDTEXT.zaehlen("probe-modell") == (1, 1)
+    assert client.get("/api/musik/aehnliches", params={"titel_id": a["titel_id"], "methode": "quatsch"}).status_code == 422

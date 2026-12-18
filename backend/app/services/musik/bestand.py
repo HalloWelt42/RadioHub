@@ -505,6 +505,7 @@ def titel_vereinen(conn: sqlite3.Connection, von: str, nach: str) -> None:
     conn.execute("""INSERT OR IGNORE INTO musik_albumplatz (album_id, titel_id, scheibe, nummer)
                     SELECT album_id, ?, scheibe, nummer FROM musik_albumplatz WHERE titel_id = ?""", (nach, von))
     conn.execute("UPDATE musik_listenplatz SET titel_id = ? WHERE titel_id = ?", (nach, von))
+    conn.execute("UPDATE musik_abspiel SET titel_id = ? WHERE titel_id = ?", (nach, von))
     conn.execute("UPDATE musik_zufall SET titel_id = ? WHERE titel_id = ?", (nach, von))
     conn.execute("""UPDATE musik_titel SET favorit = MAX(favorit, ?), gespielt = gespielt + ?,
                     zuletzt_gespielt = MAX(COALESCE(zuletzt_gespielt, ''), COALESCE(?, '')),
@@ -703,6 +704,7 @@ def gespielt(titel_id: str) -> None:
         if conn.execute("UPDATE musik_titel SET gespielt = gespielt + 1, zuletzt_gespielt = CURRENT_TIMESTAMP WHERE id = ?",
                         (titel_id,)).rowcount == 0:
             raise MusikFehler("Titel nicht gefunden", 404)
+        conn.execute("INSERT INTO musik_abspiel (id, titel_id) VALUES (?, ?)", (uuid.uuid4().hex, titel_id))
 
 
 def favorit(titel_id: str, an: bool) -> None:

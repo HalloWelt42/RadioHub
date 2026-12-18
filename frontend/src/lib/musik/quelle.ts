@@ -15,7 +15,20 @@ export interface Schreibweise { text: string; herkunft: "auto" | "hand" }
 export interface Liedzeile { ab: number | null; text: string }
 /** Treffer des Liedtextdiensts zur Wahl von Hand */
 /** Ähnliches: welcher Weg greift (KI über Einbettungen oder konventionell) und warum */
-export interface Aehnliches { weg: "ki" | "konventionell"; grund: "" | "abgeschaltet" | "ohne_leitstelle" | "lernt" | "fehler"; modell: string; gelernt: number; gesamt: number; meldung: string; titel: Titel[] }
+export type AehnlichMethode = "merkmale" | "verlauf" | "liedtext";
+export interface Lernstand { gelernt: number; gesamt: number; meldung: string }
+export interface Aehnliches {
+  methode: AehnlichMethode;
+  weg: "ki" | "verlauf" | "liedtext" | "konventionell";
+  /** warum die gewählte Methode nicht greift */
+  ausweich: "" | "wenig_verlauf" | "ohne_liedtext" | "liedtext_lernt" | "liedtext_fehler" | "abgeschaltet" | "ohne_leitstelle";
+  /** warum der konventionelle Weg greift */
+  grund: "" | "abgeschaltet" | "ohne_leitstelle" | "lernt" | "fehler";
+  modell: string;
+  merkmale: Lernstand;
+  liedtext: Lernstand | null;
+  titel: Titel[];
+}
 /** Ordnung der linken Leiste; Zufall würfelt bei jedem Abruf neu */
 export type Ordnung = "name" | "titel" | "neu" | "gehoert" | "zuletzt" | "jahr" | "zufall";
 /** aus dem Gesang gehörter Text: ein Vorschlag, gilt erst nach Prüfung im Abgleich (RAD-182) */
@@ -74,8 +87,8 @@ export const musikquelle = {
   kuenstler: (suche = "", grenze = 500, ordnung: Ordnung = "name"): Promise<Kuenstler[]> =>
     api.fetch(`${P}/kuenstler?${q({ suche, grenze, ordnung })}`),
   kuenstlerSeite: (id: string, folge: Folge = "gehoert"): Promise<KuenstlerSeite> => api.fetch(`${P}/kuenstler/${encodeURIComponent(id)}?${q({ folge })}`),
-  aehnliches: (titelId: string | null, kuenstlerId: string | null): Promise<Aehnliches> =>
-    api.fetch(`${P}/aehnliches?${q(titelId ? { titel_id: titelId } : { kuenstler_id: kuenstlerId ?? "" })}`),
+  aehnliches: (titelId: string | null, kuenstlerId: string | null, methode: AehnlichMethode): Promise<Aehnliches> =>
+    api.fetch(`${P}/aehnliches?${q({ ...(titelId ? { titel_id: titelId } : { kuenstler_id: kuenstlerId ?? "" }), methode })}`),
   liedkandidaten: (id: string, q?: string): Promise<Liedkandidat[]> =>
     api.fetch(`${P}/titel/${encodeURIComponent(id)}/liedtext/kandidaten${q ? `?q=${encodeURIComponent(q)}` : ""}`),
   liedtextVonHand: (id: string, text: string): Promise<Liedtext> =>

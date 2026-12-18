@@ -259,7 +259,10 @@
   content: "\f58e"; font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: 14px; color: var(--akzent); }
 
 /* Folge der Künstlertitel: Symbole neben Abspielen; beim eigenen Umsortieren tönt die Hälfte der Zielzeile, an der der Titel landet */
-.mu-folge button { padding: 6px 10px; }
+.mu-folge button { padding-inline: 10px; }
+/* Tasten im Kopf so klein wie die Folge daneben (Nutzer 18.12.2026: alle gleich kleiner): Schrift und Zeilenhöhe wie in der
+   Leiste, dazu deren Innenabstände (3 + 4 px je Seite); wächst mit der Schriftgröße mit */
+.mu-kopf .mu-akt > .rund { font-size: var(--klein); inline-size: calc(14px + 1lh); block-size: calc(14px + 1lh); }
 .mu-zeile.davor { background: linear-gradient(to bottom, color-mix(in srgb, var(--akzent) 30%, transparent) 50%, transparent 50%); }
 .mu-zeile.danach { background: linear-gradient(to top, color-mix(in srgb, var(--akzent) 30%, transparent) 50%, transparent 50%); }
 
@@ -418,7 +421,10 @@
 .rh-musik .rh-werkzeug-zeile > .knopf { block-size: var(--knopf-hoehe); min-block-size: 0; align-self: center; }
 
 /* Ähnliches (rechte Spalte): oben der Weg, der greift; darunter die Titel */
-.mu-aehnlich { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; padding: 0 14px 14px 6px; }
+.mu-aehnlich { display: grid; grid-template-rows: auto auto minmax(0, 1fr); min-height: 0; padding: 0 14px 14px 6px; }
+.mu-aehnlich-wahl { display: flex; margin-bottom: 8px; }
+.mu-aehnlich-wahl button { flex: 1; }
+.mu-aehnlich-wahl button i { margin-right: 6px; }
 .mu-aehnlich-weg { display: flex; align-items: center; gap: 10px; padding: 6px 10px; margin-bottom: 8px; border-radius: 4px; background: var(--mu-glas, transparent); }
 .mu-aehnlich-weg > i { color: var(--text-3); }
 .mu-aehnlich-weg.ki > i { color: var(--akzent); }
@@ -473,6 +479,7 @@
 .rh-musik .rh-filter:has(> .mu-leistenkopf) { grid-template-rows: auto auto minmax(0, 1fr); }
 .mu-leistenkopf { padding: 20px 14px 0; margin: 0 0 8px; }
 .rh-musik .rh-filter-rollt > .mu-leistenliste { padding-top: 0; margin-top: 0; }
+.mu-aehnlich-ausweich { display: block; color: var(--text-2); }
 .mu-aehnlich-meldung { color: var(--warn, var(--akzent)); display: block; overflow-wrap: anywhere; }
 /* ohne Liedtext: Hinweis und Wege mittig im Glasfeld, auf einer Achse (Nutzer 18.12.2026: Elementpositionen) */
 .mu-liedleer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;

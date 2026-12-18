@@ -307,12 +307,13 @@ async def titel_liedtext_kandidaten(titel_id: str, q: Optional[str] = Query(None
 
 
 @router.get("/aehnliches")
-async def aehnliches(titel_id: Optional[str] = Query(None, max_length=64), kuenstler_id: Optional[str] = Query(None, max_length=64)) -> aehnlich.Aehnliches:
-    """Ähnliche Titel zu einem Titel oder Künstler; die Antwort nennt, ob die KI oder der konventionelle Weg greift."""
+async def aehnliches(titel_id: Optional[str] = Query(None, max_length=64), kuenstler_id: Optional[str] = Query(None, max_length=64),
+                     methode: aehnlich.Methode = "merkmale") -> aehnlich.Aehnliches:
+    """Ähnliche Titel zu einem Titel oder Künstler nach der gewählten Methode; die Antwort nennt, was greift und warum."""
     try:
         # Datenbank und Rechnen im Arbeitsfaden, damit die Ereignisschleife frei bleibt (gemessen 18.12.2026: hinter den
         # Coverabrufen eines Seitenaufbaus wartete die Antwort bis 1,1 s, gerechnet sind es 0,04 s)
-        return await asyncio.to_thread(aehnlich.aehnliches, asyncio.get_running_loop(), titel_id, kuenstler_id)
+        return await asyncio.to_thread(aehnlich.aehnliches, asyncio.get_running_loop(), titel_id, kuenstler_id, methode)
     except MusikFehler as f:
         raise _fehler(f) from f
 

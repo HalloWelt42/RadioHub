@@ -898,9 +898,23 @@ CREATE TABLE musik_liedtext_gehoert (
 );
 """
 
+# Abspielprotokoll der Musik (RAD-182, 18.12.2026) für Ähnliches nach Hörverlauf: je Abspielen eine Zeile; den Anfang
+# machen die letzten Abspielzeiten, die es schon gab
+STUFE_34 = """
+CREATE TABLE musik_abspiel (
+    id TEXT PRIMARY KEY,
+    titel_id TEXT NOT NULL REFERENCES musik_titel(id) ON DELETE CASCADE,
+    zeit TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+) WITHOUT ROWID;
+CREATE INDEX idx_musik_abspiel_zeit ON musik_abspiel(zeit);
+CREATE INDEX idx_musik_abspiel_titel ON musik_abspiel(titel_id);
+INSERT INTO musik_abspiel (id, titel_id, zeit)
+    SELECT lower(hex(randomblob(16))), id, zuletzt_gespielt FROM musik_titel WHERE zuletzt_gespielt IS NOT NULL;
+"""
+
 STUFEN: list[str] = [STUFE_1, STUFE_2, STUFE_3, STUFE_4, STUFE_5, STUFE_6, STUFE_7, STUFE_8, STUFE_9, STUFE_10, STUFE_11, STUFE_12, STUFE_13,
                      STUFE_14, STUFE_15, STUFE_16, STUFE_17, STUFE_18, STUFE_19, STUFE_20, STUFE_21, STUFE_22, STUFE_23, STUFE_24,
-                     STUFE_25, STUFE_26, STUFE_27, STUFE_28, STUFE_29, STUFE_30, STUFE_31, STUFE_32, STUFE_33]
+                     STUFE_25, STUFE_26, STUFE_27, STUFE_28, STUFE_29, STUFE_30, STUFE_31, STUFE_32, STUFE_33, STUFE_34]
 
 # Spalten, die der frühere Start einem älteren Bestand per ALTER nachgetragen hat (Tabelle, Spalte, Festlegung).
 NACHTRAEGE: list[tuple[str, str, str]] = [
