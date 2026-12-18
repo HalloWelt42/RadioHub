@@ -1,6 +1,6 @@
 <script lang="ts">
   // Eine Einstellung als Zeile (Entwurf mockups/radio-filter/einstellungen.html, RAD-11): links Name, Geltung und ein
-  // Satz, rechts das Bedienteil aus der HiFi-Vorlage; Adressen und Listen nehmen die volle Breite. Geänderte Werte für
+  // Satz, rechts das Bedienteil aus der HiFi-Vorlage, jedes in derselben Spalte gleich breit und hoch (RAD-182). Geänderte Werte für
   // alle Geräte tragen einen Punkt, bis sie gespeichert sind. Fest gesetzte (vom Ausrollen) und auf diesem Gerät
   // gesperrte stehen ausgegraut mit Grund da. "Vorgabe" fragt vorher und nennt, was verloren geht.
   import { Auswahl, Rueckfrage } from "appkern-oberflaeche";
@@ -11,8 +11,9 @@
   let { zeile, onwert }: { zeile: Zeile; onwert: (wert: unknown) => void } = $props();
 
   const gesperrt = $derived(zeile.fest || !!zeile.sperrgrund);
-  const breit = $derived(zeile.art === "text" || zeile.art === "liste");
-  const vorgabeMoeglich = $derived(zeile.geltung === "alle" && breit && zeile.vorgabe !== undefined
+  // auf die Vorgabe zurück nur bei Adressen und Listen: dort geht beim Überschreiben am meisten verloren
+  const mitVorgabe = $derived(zeile.art === "text" || zeile.art === "liste");
+  const vorgabeMoeglich = $derived(zeile.geltung === "alle" && mitVorgabe && zeile.vorgabe !== undefined
     && JSON.stringify(zeile.vorgabe) !== JSON.stringify(zeile.wert) && !gesperrt);
 
   // ----- Schieber: der Wert kommt auch von außen (Verwerfen), dann ohne Meldung nachziehen -----
@@ -63,6 +64,12 @@
   const vorgabeText = $derived(Array.isArray(zeile.wert) ? (zeile.wert as string[]).join(", ") : String(zeile.wert ?? ""));
 </script>
 
+<!-- "Vorgabe" als Symbol im Feld, damit jedes Adressfeld gleich breit bleibt (RAD-182) -->
+{#snippet vorgabeTaste()}
+  <button class="knopf still rh-e-vorgabe" type="button" title={t("einstellungen.vorgabeHilfe")} aria-label={t("einstellungen.vorgabe")}
+          onclick={() => (fragtVorgabe = true)}><i class="fa-solid fa-rotate-left"></i></button>
+{/snippet}
+
 {#snippet uhrzeit(wert: string, beiWahl: (w: string) => void, wort: string)}
   {@const [h, m] = wert ? wert.split(":") : ["", ""]}
   <span class="rh-uhr">
@@ -74,7 +81,7 @@
   </span>
 {/snippet}
 
-<div class="rh-e-zeile" class:breit class:fest={gesperrt} data-zeile={zeile.schluessel}>
+<div class="rh-e-zeile" class:fest={gesperrt} data-zeile={zeile.schluessel}>
   <div class="rh-e-beschreibung">
     <div class="rh-e-name">
       {#if zeile.geaendert}<span class="rh-geaendert-punkt" title={t("einstellungen.geaendert")}></span>{/if}
@@ -138,8 +145,7 @@
         <label class="suche rh-e-eingabe"><i class="fa-solid fa-link"></i>
           <input type="text" value={String(zeile.wert ?? "")} spellcheck="false" aria-label={zeile.titel} disabled={gesperrt}
                  onchange={textUebernehmen} onkeydown={(e) => { if (e.key === "Enter") (e.currentTarget as HTMLInputElement).blur(); }} /></label>
-        {#if vorgabeMoeglich}<button class="knopf still" type="button" title={t("einstellungen.vorgabeHilfe")} onclick={() => (fragtVorgabe = true)}>
-          <i class="fa-solid fa-rotate-left"></i>{t("einstellungen.vorgabe")}</button>{/if}
+        {#if vorgabeMoeglich}{@render vorgabeTaste()}{/if}
       </span>
     {:else if zeile.art === "liste"}
       <div class="rh-e-liste">
@@ -155,8 +161,7 @@
             <label class="suche rh-e-eingabe"><i class="fa-solid fa-plus"></i>
               <input type="text" bind:value={neu} spellcheck="false" placeholder={t("einstellungen.adresseHinzu")} aria-label="{zeile.titel}: {t('einstellungen.adresseHinzu')}"
                      onkeydown={(e) => { if (e.key === "Enter") listeHinzu(); }} onblur={listeHinzu} /></label>
-            {#if vorgabeMoeglich}<button class="knopf still" type="button" title={t("einstellungen.vorgabeHilfe")} onclick={() => (fragtVorgabe = true)}>
-              <i class="fa-solid fa-rotate-left"></i>{t("einstellungen.vorgabe")}</button>{/if}
+            {#if vorgabeMoeglich}{@render vorgabeTaste()}{/if}
           </span>
         {/if}
       </div>

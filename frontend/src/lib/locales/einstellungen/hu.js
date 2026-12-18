@@ -125,6 +125,6 @@ export default {
     endablage: 'Végső tárhely', endHinweis: 'Felvételek, epizódok és átiratok a Kellerwolke tárhelyen vannak', tbFrei: 'TB szabad', tbGesamt: 'TB összesen',
     datenordner: 'Adatmappa', festHilfe: 'Telepítéskor rögzítve',
     hinweis: 'Hogy az adatbázis és a puffer hol van, azt a telepítés határozza meg. Itt csak a foglalt hely látszik; áthelyezni csak új telepítéssel lehet.',
-    gb: '{name} GB', dateien: 'Fájlok', frei: 'Szabad GB', belegt: 'Foglalt: {belegt} GB / {gesamt} GB',
+    gb: '{zahl} GB', dateien: 'Fájlok', frei: 'szabad', belegt: 'Foglalt: {belegt} GB / {gesamt} GB',
   },
 };

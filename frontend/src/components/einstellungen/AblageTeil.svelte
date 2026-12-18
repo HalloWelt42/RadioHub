@@ -2,6 +2,7 @@
   // Einstellungen > Ablage (RAD-135): zuerst die Endablage, die Kellerwolke mit ihrem Platz; dort landet alles Dauerhafte. Darunter der
   // Datenordner (RAD-11): wo Datenbank und Zwischenstände lokal liegen und was belegt ist, nur zur Anzeige
   // (Pfade setzt das Ausrollen; ein Pfad aus der Oberfläche verschob früher nichts und startete mit leerer Datenbank).
+  // Werte als Text in der Spalte der Bedienteile, keine Ziffernanzeigen (RAD-182: "solche anzeigen sind völlig unsinnig").
   import { api } from "../../lib/api.js";
   import { t } from "../../lib/i18n.svelte.js";
   import Karte from "./Karte.svelte";
@@ -30,12 +31,10 @@
     <div class="rh-ablage">
       <code class="rh-pfadwert">{wolke.wurzel}</code>
       {#if wolke.frei_bytes != null && wolke.gesamt_bytes}
-        <div class="ak-geraet rh-bestand" data-bauform="inspektor">
-          <span class="ak-schraube lo" style="--dreh:20deg"></span><span class="ak-schraube ro" style="--dreh:60deg"></span>
-          <span class="ak-schraube lu" style="--dreh:-40deg"></span><span class="ak-schraube ru" style="--dreh:35deg"></span>
-          <div class="rh-bestand-feld"><ak-segmente art="7" stellen="5" farbe="gruen" text={tb(wolke.frei_bytes)}></ak-segmente><span class="ak-etikett">{t("einstellungen.ablage.tbFrei")}</span></div>
-          <div class="rh-bestand-feld"><ak-segmente art="7" stellen="5" farbe="weiss" text={tb(wolke.gesamt_bytes)}></ak-segmente><span class="ak-etikett">{t("einstellungen.ablage.tbGesamt")}</span></div>
-        </div>
+        <span class="rh-bestand">
+          <span><b>{tb(wolke.frei_bytes)}</b> {t("einstellungen.ablage.tbFrei")}</span>
+          <span><b>{tb(wolke.gesamt_bytes)}</b> {t("einstellungen.ablage.tbGesamt")}</span>
+        </span>
         <div class="rh-belegung"><span style:width="{Math.max(2, Math.round((wolkeBelegt ?? 0) * 100))}%"></span></div>
       {:else if wolke.meldung}<p class="rh-still">{wolke.meldung}</p>{/if}
     </div>
@@ -49,14 +48,12 @@
   {#if db}
     <div class="rh-ablage">
       <code class="rh-pfadwert">{db.path}</code>
-      <div class="ak-geraet rh-bestand" data-bauform="inspektor">
-        <span class="ak-schraube lo" style="--dreh:10deg"></span><span class="ak-schraube ro" style="--dreh:70deg"></span>
-        <span class="ak-schraube lu" style="--dreh:-30deg"></span><span class="ak-schraube ru" style="--dreh:45deg"></span>
-        <div class="rh-bestand-feld"><ak-segmente art="7" stellen="5" farbe="weiss" text={gb(db.used_bytes)}></ak-segmente><span class="ak-etikett">{t("einstellungen.ablage.gb", { name: db.label })}</span></div>
-        <div class="rh-bestand-feld"><ak-segmente art="7" stellen="5" farbe="gruen" text={gb(puffer?.used_bytes ?? 0)}></ak-segmente><span class="ak-etikett">{t("einstellungen.ablage.gb", { name: puffer?.label ?? "" })}</span></div>
-        <div class="rh-bestand-feld"><ak-segmente art="7" stellen="5" farbe="bernstein" text={(db.file_count).toLocaleString("de-DE")}></ak-segmente><span class="ak-etikett">{t("einstellungen.ablage.dateien")}</span></div>
-        <div class="rh-bestand-feld"><ak-segmente art="7" stellen="5" farbe="weiss" text={gb(db.free_bytes)}></ak-segmente><span class="ak-etikett">{t("einstellungen.ablage.frei")}</span></div>
-      </div>
+      <span class="rh-bestand">
+        <span><b>{t("einstellungen.ablage.gb", { zahl: gb(db.used_bytes) })}</b> {db.label}</span>
+        <span><b>{t("einstellungen.ablage.gb", { zahl: gb(puffer?.used_bytes ?? 0) })}</b> {puffer?.label ?? ""}</span>
+        <span><b>{db.file_count.toLocaleString("de-DE")}</b> {t("einstellungen.ablage.dateien")}</span>
+        <span><b>{t("einstellungen.ablage.gb", { zahl: gb(db.free_bytes) })}</b> {t("einstellungen.ablage.frei")}</span>
+      </span>
       <div class="rh-belegung" title={t("einstellungen.ablage.belegt", { belegt: gb(belegt), gesamt: gb(db.total_bytes) })}>
         <span style:width="{db.total_bytes ? Math.max(2, Math.round((belegt / db.total_bytes) * 100)) : 0}%"></span></div>
     </div>

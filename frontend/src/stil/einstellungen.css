@@ -25,7 +25,6 @@
   .rh-einst-nav a { min-block-size: 40px; padding: 0 10px; }
 }
 .rh-reiter { display: grid; gap: 18px; padding-top: 18px; max-inline-size: 1280px; }
-.rh-bestand { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 18px; padding: 22px 26px 16px; }
 .rh-regeln, .rh-a-liste { display: grid; gap: 8px; }
 .rh-neu { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; align-items: start; }
 .rh-neu-eingabe { display: grid; gap: 14px; min-width: 0; }
@@ -40,7 +39,6 @@
   .rh-vorschau { position: relative; top: 0; }
 }
 @media (max-width: 760px) {
-  .rh-bestand { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 20px 14px 14px; }
   .rh-karte { padding: 4px 12px 14px; }
   .rh-vorschau-zahl { grid-template-columns: minmax(0, 1fr); }
 }
@@ -149,46 +147,79 @@
 
 
 /* ═══ RAD-11: Zeile einer Einstellung, Leiste Speichern, Sonderteile (aus dem Entwurf einstellungen.css) ═══ */
+/* Raster der Zeile (RAD-182, Entwurf 03, Nutzer 18.12.2026: "gute grafik aber chaotische anordnung", "ungleiche buttons",
+   "uneinheitliche button und feldhöhen"): auf jeder Seite drei feste Spalten, Name mit Beschreibung | Geltung | Bedienteil.
+   Das Bedienteil ist immer gleich breit und gleich hoch und füllt seine Spalte; der Name steht auf Höhe des Bedienteils, die
+   Beschreibung direkt darunter. Alle Teile (Zeile, Bausteine, Werbung ...) nutzen dieselbe Gliederung rh-e-beschreibung >
+   rh-e-name, darum ordnet sie hier eine Stelle: beide Hüllen geben ihre Kinder ans Raster ab (display: contents). */
+.rh-einst { --e-geltung: calc(var(--klein) * 11.2); --e-wert: calc(var(--klein) * 26.7); --e-hoehe: var(--knopf-hoehe, 42px); }
 .rh-e-zeilen { display: grid; }
-.rh-e-zeile { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto); gap: 10px 28px; align-items: center; padding: 16px 0;
-  box-shadow: 0 -1px 0 var(--rand); }
+.rh-e-zeile { display: grid; grid-template-columns: minmax(0, 1fr) var(--e-geltung) var(--e-wert); grid-template-rows: var(--e-hoehe) auto;
+  gap: 4px 20px; align-items: start; padding: 16px 0; box-shadow: 0 -1px 0 var(--rand); }
 .rh-e-zeile:first-child { box-shadow: none; padding-top: 4px; }
 .rh-e-zeilen + .rh-e-zeile { box-shadow: 0 -1px 0 var(--rand); padding-top: 16px; }
-.rh-e-zeile.breit { grid-template-columns: minmax(0, 1fr); }
 .rh-e-zeile.fest .rh-e-wert { opacity: .6; pointer-events: none; }
-.rh-e-beschreibung { min-width: 0; }
-.rh-e-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
-.rh-e-name b { font-weight: 600; }
-.rh-e-beschreibung p { margin: 4px 0 0; color: var(--text-2); font-size: var(--klein); max-inline-size: 70ch; }
+.rh-e-beschreibung, .rh-e-name { display: contents; }
+.rh-e-name > b { grid-area: 1 / 1; align-self: center; min-width: 0; font-weight: 600; }
+.rh-e-name > .rh-geaendert-punkt { grid-area: 1 / 1; align-self: center; justify-self: start; translate: -14px 0; }
+.rh-e-name > .rh-geltung { grid-area: 1 / 2; align-self: center; justify-self: start; }
+.rh-e-beschreibung > p { grid-area: 2 / 1 / 3 / 3; margin: 0; color: var(--text-2); font-size: var(--klein); max-inline-size: 70ch; }
 .rh-e-pruefung { color: var(--text-3); }
-.rh-e-wert { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; min-width: 0; }
-.rh-e-zeile.breit .rh-e-wert { justify-content: flex-start; }
-.rh-e-wert ak-schieber { inline-size: calc(var(--gross) * 17); max-inline-size: 100%; }
-/* der Name steht schon in der Zeile; im Schieber nur für Vorleser */
+.rh-e-wert { grid-area: 1 / 3 / 3 / 4; display: grid; grid-auto-rows: min-content; gap: 8px; min-width: 0; }
+.rh-e-wert > * { box-sizing: border-box; inline-size: 100%; min-inline-size: 0; block-size: var(--e-hoehe); margin: 0; }
+.rh-e-wert > :is(.rh-e-liste, .rueckfrage) { block-size: auto; }
+/* jedes Bedienteil füllt die Spalte: Segmente mit gleich breiten Teilen, Auswahl, Knöpfe, Adressfeld */
+.rh-e-wert > .segment { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: stretch; }
+.rh-e-wert > .segment button { justify-content: center; min-inline-size: 0; padding-inline: 4px; }
+.rh-e-wert > .auswahl > .auswahl-knopf { inline-size: 100%; block-size: 100%; justify-content: space-between; }
+.rh-e-wert > .knopf { justify-content: center; }
+/* Schieber: der Wert steht rechts neben dem Balken statt darüber, so bleibt er so hoch wie alle Bedienteile; den Namen
+   trägt schon die Zeile, im Schieber nur für Vorleser */
+.rh-e-wert ak-schieber { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--klein) * 5.6); align-items: center; gap: 12px; }
+.rh-e-wert ak-schieber .ak-schieber-kopf { order: 2; justify-content: flex-end; margin: 0; }
+.rh-e-wert ak-schieber .ak-schieber-feld { order: 1; }
 .rh-e-wert ak-schieber .ak-dreh-name { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.rh-e-wert ak-schieber .ak-schieber-kopf { justify-content: flex-end; }
-.rh-e-wert .rueckfrage { flex-basis: 100%; }
+/* Schalter: die Leuchte sitzt seitlich neben der Beschriftung statt oben darauf, der Knopf ist so hoch wie alle */
+.rh-e-wert ak-taster[art="flach"] { display: grid; }
+.rh-e-wert ak-taster[art="flach"] .ak-taster-knopf { display: flex; flex-direction: row; justify-content: center; gap: 12px; inline-size: 100%;
+  min-inline-size: 0; block-size: var(--e-hoehe); min-block-size: 0; }
+.rh-e-wert ak-taster[art="flach"] .ak-taster-streifen { inline-size: 4px; block-size: 18px; }
+/* schmale Karte: Name und Geltung in einer Zeile, Beschreibung, darunter das Bedienteil über die ganze Breite */
+@container karte (max-width: 46em) {
+  .rh-e-zeile { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto; }
+  .rh-e-name > b { align-self: center; }
+  .rh-e-beschreibung > p { grid-area: 2 / 1 / 3 / -1; }
+  .rh-e-wert { grid-area: 3 / 1 / 4 / -1; margin-top: 6px; }
+}
 .rh-geaendert-punkt { inline-size: 8px; block-size: 8px; border-radius: 50%; background-color: var(--akzent); flex: none;
   box-shadow: 0 0 calc(8px * var(--ak-leuchten)) var(--akzent-flaeche); }
 .rh-geltung { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 999px; font-size: var(--marke);
   letter-spacing: .04em; text-transform: uppercase; font-weight: 600; color: var(--text-3); background-color: var(--mulde); box-shadow: var(--rh-mulde); white-space: nowrap; }
 .rh-geltung.alle i { color: var(--led-blau); }
 .rh-geltung.geraet i { color: var(--gut); }
-.rh-e-text-wert { display: flex; gap: 8px; align-items: center; inline-size: min(100%, calc(var(--gross) * 40)); }
+.rh-e-text-wert { position: relative; display: block; }
+.rh-e-text-wert > .rh-e-eingabe, .rh-e-neu > .rh-e-eingabe { inline-size: 100%; block-size: var(--e-hoehe, 42px); box-sizing: border-box; }
 .rh-e-eingabe { flex: 1; min-width: 0; }
+.rh-e-eingabe input { text-overflow: ellipsis; }
+/* "Vorgabe" sitzt als Symbol im Feld, so bleibt jedes Adressfeld gleich breit */
+.rh-e-vorgabe { position: absolute; inset-block: 4px; right: 4px; padding: 0 10px; min-block-size: 0; block-size: auto; }
+:is(.rh-e-text-wert, .rh-e-neu):has(> .rh-e-vorgabe) input { padding-right: 44px; }
 .rh-e-eingabe input { font-family: var(--schrift-zahl); }
 .rh-e-liste { display: grid; gap: 6px; inline-size: 100%; }
-.rh-e-listeneintrag { display: flex; align-items: center; gap: 10px; padding: 4px 4px 4px 14px; border-radius: var(--r2); background-color: var(--mulde);
-  box-shadow: var(--rh-mulde); font-family: var(--schrift-zahl); font-size: var(--klein); }
-.rh-e-listeneintrag span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.rh-e-neu, .rh-e-neu-zeile { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.rh-e-listeneintrag { display: flex; align-items: center; gap: 10px; block-size: var(--e-hoehe, 42px); box-sizing: border-box; padding: 0 4px 0 14px;
+  border-radius: var(--r2); background-color: var(--mulde); box-shadow: var(--rh-mulde); font-family: var(--schrift-zahl); font-size: var(--klein); }
+.rh-e-listeneintrag span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rh-e-neu { position: relative; display: block; }
+.rh-e-neu-zeile { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
 .rh-e-neu-zeile { margin-top: 14px; }
 .rh-e-neu-zeile .rh-e-eingabe { flex: 1 1 260px; }
-.rh-uhr { display: inline-flex; align-items: center; gap: 4px; font-family: var(--schrift-zahl); }
-.rh-zeitraum { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--text-3); }
-/* Stufe in einer Zeile der Einstellungen: dieselbe Wahl wie in der Tafel Darstellung (bausteine.css: quadratische Knöpfe
-   gleich hoch), nur so breit wie nötig statt über die ganze Breite (RAD-37: inline-flex nahm den Knöpfen die Breite) */
-.rh-e-wert .rh-schrift-wahl { display: inline-grid; grid-template-columns: var(--rh-taste) minmax(7em, auto) var(--rh-taste); }
+.rh-uhr { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 4px; font-family: var(--schrift-zahl); }
+.rh-uhr > .auswahl, .rh-uhr > .auswahl > .auswahl-knopf { inline-size: 100%; block-size: var(--e-hoehe, 42px); justify-content: space-between; }
+.rh-zeitraum { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; color: var(--text-3); }
+/* Stufe in einer Zeile der Einstellungen: dieselbe Wahl wie in der Tafel Darstellung, kleiner und größer quadratisch und so
+   hoch wie der Wert dazwischen (RAD-182) */
+.rh-e-wert .rh-schrift-wahl { display: grid; grid-template-columns: var(--e-hoehe) minmax(0, 1fr) var(--e-hoehe); }
+.rh-e-wert .rh-schrift-wahl > :is(.knopf, output) { block-size: var(--e-hoehe); min-block-size: 0; box-sizing: border-box; padding-block: 0; display: grid; place-items: center; }
 .rh-e-zeilenknoepfe { display: inline-flex; gap: 6px; }
 .rh-speichern { position: absolute; left: var(--rh-rand); right: var(--rh-rand); bottom: 14px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center;
   gap: 10px 14px; padding: 10px 14px; border-radius: var(--r3, 14px); background-color: var(--leiste); background-image: var(--rh-erhaben); box-shadow: var(--rh-kante); }
@@ -201,9 +232,6 @@
 }
 @media (max-width: 760px) {
   .rh-regeln.rh-feste .rh-regel { grid-template-columns: 44px minmax(0, 1fr) auto; grid-template-areas: "art text text" ". zahl zahl" "schalter schalter weg"; }
-  .rh-e-zeile { grid-template-columns: minmax(0, 1fr); }
-  .rh-e-wert { justify-content: flex-start; }
-  .rh-e-wert ak-schieber { inline-size: 100%; }
 }
 .rh-regeln.rh-feste .rh-regel > .rh-regel-aktion { grid-area: schalter; justify-self: stretch; justify-content: center; }
 /* Löschen steht rechts außen (Klasse rh-regel-weg, nicht über die Farbe des Knopfs, RAD-70) */
@@ -221,7 +249,10 @@
 .rh-md.gekuerzt { max-block-size: calc(var(--gross) * 1.5 * 6); overflow: hidden; mask-image: linear-gradient(to bottom, var(--text) 60%, transparent); }
 .rh-md + .rh-mehr { margin: 6px 0 0 -10px; }
 .rh-pfadwert { justify-self: start; padding: 6px 12px; border-radius: var(--r2); font-family: var(--schrift-zahl); background-color: var(--mulde); box-shadow: var(--rh-mulde); overflow-wrap: anywhere; }
-.rh-bausteine { gap: 12px; }
+/* Sprachbausteine: Stand als Text und die Taste, zwei gleiche Hälften der Spalte */
+.rh-e-wert.rh-bausteine { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+.rh-bausteine-stand { display: flex; align-items: center; gap: 6px; color: var(--text-2); }
+.rh-bausteine-stand b { color: var(--text); font-family: var(--schrift-zahl); }
 .rh-ort { display: grid; gap: 14px; }
 .rh-ort-suche { display: flex; flex-wrap: wrap; gap: 10px; }
 .rh-ort-suche .suche { flex: 1 1 260px; }
@@ -233,7 +264,17 @@
 .rh-ort-felder { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 .rh-ort-felder label { display: grid; gap: 6px; }
 .rh-sonne { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; padding: 22px 26px 16px; max-inline-size: 640px; }
-.rh-ablage { display: grid; gap: 14px; }
+.rh-ablage { display: grid; grid-template-columns: minmax(0, 1fr) var(--e-geltung) var(--e-wert); gap: 8px 20px; align-items: center; }
+.rh-ablage > .rh-pfadwert { grid-column: 1; }
+.rh-ablage > :is(.rh-bestand, .rh-belegung) { grid-column: 3; }
+.rh-ablage > :not(.rh-pfadwert, .rh-bestand, .rh-belegung) { grid-column: 1 / -1; }
+.rh-bestand { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 20px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.rh-bestand > :nth-child(even) { text-align: right; }
+.rh-bestand b { color: var(--text); font-weight: 600; }
+@container karte (max-width: 46em) {
+  .rh-ablage { grid-template-columns: minmax(0, 1fr); }
+  .rh-ablage > *, .rh-ablage > :is(.rh-pfadwert, .rh-bestand, .rh-belegung) { grid-column: 1; }
+}
 .rh-belegung { block-size: 10px; border-radius: 5px; background-color: var(--mulde); box-shadow: var(--rh-mulde); overflow: hidden; }
 .rh-belegung span { display: block; block-size: 100%; background-color: var(--led-gruen); }
 @media (max-width: 760px) {

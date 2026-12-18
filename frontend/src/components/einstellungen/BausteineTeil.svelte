@@ -29,8 +29,7 @@
     <p>{t("einstellungen.stimme.bausteineHilfe")}{#if stand?.erzeugung?.meldung} <span class="rh-e-pruefung">{stand.erzeugung.meldung}</span>{/if}</p></div>
   <div class="rh-e-wert rh-bausteine">
     {#if stand}
-      <ak-segmente art="7" stellen="4" farbe={stand.fehlend.length ? "bernstein" : "gruen"} text={String(da)}></ak-segmente>
-      <span class="rh-still">{t("einstellungen.stimme.von", { n: stand.bausteine.length })}</span>
+      <span class="rh-bausteine-stand"><b>{da}</b>{t("einstellungen.stimme.von", { n: stand.bausteine.length })}</span>
       {#if zeitbausteine.faehig.erzeugen}
         <button class="knopf" type="button" disabled={!stand.fehlend.length || laeuft}
                 title={stand.fehlend.length ? t("einstellungen.stimme.erzeugenHilfe") : t("einstellungen.stimme.vollstaendig")} onclick={() => void erzeugen()}>
