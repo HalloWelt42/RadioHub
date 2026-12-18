@@ -474,3 +474,8 @@
 .mu-leistenkopf { padding: 20px 14px 0; margin: 0 0 8px; }
 .rh-musik .rh-filter-rollt > .mu-leistenliste { padding-top: 0; margin-top: 0; }
 .mu-aehnlich-meldung { color: var(--warn, var(--akzent)); display: block; overflow-wrap: anywhere; }
+/* ohne Liedtext: Hinweis und Wege mittig im Glasfeld, auf einer Achse (Nutzer 18.12.2026: Elementpositionen) */
+.mu-liedleer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; padding: 16px; text-align: center; }
+.mu-liedleer .mu-hinweis { margin: 0; }
+.mu-liedleer .mu-liedwege { justify-content: center; margin-top: 0; }
