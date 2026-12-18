@@ -292,9 +292,14 @@
   radial-gradient(55% 65% at 85% 80%, hsl(calc(var(--ton) + 50) 55% 40%), transparent 70%); filter: blur(40px); }
 :root[data-theme="hell"] .mu-stimmung, :root:not([data-theme]) .mu-stimmung { --mu-stimmung-staerke: .24; }
 /* Flächen über der Stimmung: Milchglas, im Hellen weiß, im Dunklen schwarz, beides durchscheinend (Nutzer 18.12.2026) */
-.rh-haupt:has(> .mu-stimmung) { --mu-glas: rgba(0, 0, 0, .34); }
-:root[data-theme="hell"] .rh-haupt:has(> .mu-stimmung), :root:not([data-theme]) .rh-haupt:has(> .mu-stimmung) { --mu-glas: rgba(255, 255, 255, .5); }
+.rh-musik { --mu-glas: rgba(0, 0, 0, .34); }
+:root[data-theme="hell"] .rh-musik, :root:not([data-theme]) .rh-musik { --mu-glas: rgba(255, 255, 255, .5); }
 /* nur die Fläche der Zeile, ihre Tasten und Texte bleiben, wie sie sind */
 .rh-haupt:has(> .mu-stimmung) .mu-zeile:not(.spielt) {
   background: var(--mu-glas); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 .rh-haupt:has(> .mu-stimmung) .mu-zeile:not(.spielt):hover { background: color-mix(in srgb, var(--mu-glas), var(--text) 8%); }
+/* Listeneinträge im selben Glas wie die Titelzeilen, auch die magischen; die bleiben an Symbol und Schrift erkennbar (Nutzer 18.12.2026) */
+.rh-musik .mu-listeintrag, .rh-musik .mu-listeintrag.magisch {
+  background: var(--mu-glas); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.rh-musik .mu-listeintrag:hover { background: color-mix(in srgb, var(--mu-glas), var(--text) 8%); }
+.rh-musik .mu-listeintrag.aktiv, .rh-musik .mu-listeintrag.magisch.aktiv { background: color-mix(in srgb, var(--akzent) 16%, var(--mu-glas)); }
