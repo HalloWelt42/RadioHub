@@ -257,7 +257,7 @@ def test_magische_listen(client, tmp_path):
     assert titel("meist") == ["Fernando", "Chiquitita"] and titel("favoriten") == ["Chiquitita"]
     assert titel("nie") == ["Waterloo"]
     gewuerfelt = client.post("/api/musik/listen/magisch-zufall/wuerfeln").json()
-    assert sorted(t["titel"] for t in gewuerfelt["titel_liste"]) == ["Chiquitita", "Fernando"]
+    assert sorted(t["titel"] for t in gewuerfelt["titel_liste"]) == ["Chiquitita", "Fernando", "Waterloo"]
     assert client.post("/api/musik/listen/magisch-meist/titel", json={"titel_ids": [a["titel_id"]]}).status_code == 409
     assert client.delete("/api/musik/listen/magisch-zufall").status_code == 409
     assert client.get("/api/musik/listen/magisch-gibtsnicht").status_code == 404
