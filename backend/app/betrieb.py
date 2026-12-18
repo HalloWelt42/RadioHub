@@ -103,6 +103,7 @@ class Radiobetrieb(Begleiter):
         self.geruest.einstellungen.anbieten("mitlesen_modell", self.geruest.leitstelle_angebot("uebersetzen"))
         self.geruest.einstellungen.anbieten("musik_aehnlich_modell", self.geruest.leitstelle_angebot("einbettung"))
         self.geruest.einstellungen.anbieten("musik_hoerdienst", self.geruest.leitstelle_angebot("hoeren"))
+        self.geruest.einstellungen.anbieten("musik_textmodell", self.geruest.leitstelle_angebot("text"))
         self.geruest.einstellungen.regel(einstellungen.regeln_pruefen)
         try:
             self.datenbank = await database.einrichten(DB_PATH)

@@ -737,3 +737,16 @@ def test_liedtext_gehoert_trennt_an_satzenden_und_laesst_erfundenes_weg():
                          woerter=[GehoertesWort(wort=w, start=a, ende=a + 0.3) for w, a in worte])
     dank = GehoertesSegment(start=244.0, ende=245.0, text="Vielen Dank.")
     assert gehoert.zeilen_aus([s, dank]) == [(53.0, "Doch das, was war, verlässt mich nicht."), (57.9, "Du")]
+
+
+def test_liedzeilen_des_modells_gelten_nur_mit_denselben_woertern():
+    """RAD-182: das Textmodell setzt nur Umbrüche; Zeiten und Text kommen aus dem Gehörten, ein geändertes Wort verwirft alles."""
+    from app.services.musik import gehoert
+    w = [(57.0, 57.4, "Mein"), (57.5, 57.9, "Weg"), (58.0, 58.3, "schlägt"), (58.4, 59.0, "Wurzeln"), (59.1, 60.0, "überall"),
+         (62.0, 62.5, "Mein"), (62.6, 63.0, "Handeln"), (63.1, 63.5, "reißt"), (63.6, 63.8, "der"), (64.0, 64.6, "Zukunft"),
+         (64.7, 65.3, "entgegen"), (65.4, 65.8, "Kann"), (65.9, 66.1, "ich"), (66.2, 66.5, "je"), (66.6, 67.3, "beenden,")]
+    gesetzt = ["Mein Weg schlägt Wurzeln überall", "Mein Handeln reißt der Zukunft entgegen.", "Kann ich je beenden"]
+    assert gehoert.zeilen_nach(w, gesetzt) == [(57.0, "Mein Weg schlägt Wurzeln überall"),
+                                               (62.0, "Mein Handeln reißt der Zukunft entgegen"), (65.4, "Kann ich je beenden,")]
+    assert gehoert.zeilen_nach(w, ["Mein Weg schlägt Wurzeln überall", "Mein Handeln reißt die Zukunft entgegen Kann ich je beenden"]) is None
+    assert gehoert.zeilen_nach(w, ["Mein Weg schlägt Wurzeln überall"]) is None

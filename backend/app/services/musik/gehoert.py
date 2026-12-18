@@ -21,7 +21,8 @@ from pathlib import Path
 from typing import Optional
 
 from appkern.auftraege import Art, AuftragFehler, Kontext, Phase
-from appkern.leitstelle import GehoertesSegment, Leitstelle, LeitstellenFehler, hoeren
+from appkern.leitstelle import GehoertesSegment, Leitstelle, LeitstellenFehler, Nachricht, hoeren
+from appkern.leitstelle.text import antwortform, json_lesen
 from pydantic import BaseModel, Field
 
 from ...ablage import AblageFehler, ablage
@@ -111,6 +112,59 @@ def zeilen_aus(segmente: list[GehoertesSegment]) -> list[tuple[float, str]]:
     for teil in roh:
         aus += [teil] if isinstance(teil, tuple) else [(z[0][0], _text(z)) for z in _teilen(teil)]
     return [(round(a, 2), t.strip()) for a, t in aus if t.strip() and not ERFUNDEN.match(t.strip())]
+
+
+# --- Zeilen setzen mit dem Textmodell -----------------------------------------------------------------------------------------
+# Gesungen werden Töne gehalten (Pausen mitten in der Zeile) und Zeilen gehen ohne Pause ineinander über; Großschreibung
+# hilft im Deutschen nicht. Ein Textmodell sieht, wo eine Liedzeile endet. Es setzt nur Umbrüche: die Wörter müssen danach
+# genau dieselben sein (verglichen ohne Satzzeichen und Groß/klein), sonst gilt der einfache Umbruch. Text und Zeiten kommen
+# immer aus dem Gehörten, nie vom Modell.
+
+ANWEISUNG = ("Du setzt gehörten Liedtext in Zeilen, so wie man ihn abdruckt: eine Liedzeile je Eintrag, meist 3 bis 9 Wörter, "
+             "Refrains und Wiederholungen bleiben stehen. Gib alle Wörter unverändert und in derselben Reihenfolge zurück. "
+             "Ändere, ergänze, streiche, übersetze oder berichtige kein Wort, auch kein falsch gehörtes.")
+_FORM = antwortform("liedzeilen", {"type": "object", "additionalProperties": False, "required": ["zeilen"],
+                                   "properties": {"zeilen": {"type": "array", "items": {"type": "string"}}}})
+
+
+def _kern(wort: str) -> list[str]:
+    return re.findall(r"[^\W_]+", wort.lower())
+
+
+def woerter_aus(segmente: list[GehoertesSegment]) -> list[Wort] | None:
+    """Alle Wörter mit Zeiten; None, wenn ein Abschnitt keine Wortzeiten hat."""
+    if any(not s.woerter for s in segmente):
+        return None
+    return [(w.start, w.ende, w.wort) for s in segmente for w in s.woerter]
+
+
+def zeilen_nach(woerter: list[Wort], gesetzt: list[str]) -> list[tuple[float, str]] | None:
+    """Die Zeilen des Modells auf die gehörten Wörter legen; None, wenn es Wörter verändert hat."""
+    kerne = [_kern(w) for _, _, w in woerter]
+    if [k for z in gesetzt for w in z.split() for k in _kern(w)] != [k for ks in kerne for k in ks]:
+        return None
+    aus, i = [], 0
+    for z in gesetzt:
+        brauch = sum(len(_kern(w)) for w in z.split())
+        if not brauch:
+            continue
+        anfang = i
+        while brauch > 0 or (i < len(woerter) and not kerne[i]):
+            brauch -= len(kerne[i])
+            i += 1
+        teil = woerter[anfang:i]
+        aus.append((round(teil[0][0], 2), _text(teil).strip()))
+    return [(a, t) for a, t in aus if t and not ERFUNDEN.match(t)]
+
+
+async def zeilen_setzen(ls: Leitstelle, modell: str, woerter: list[Wort], name: str) -> list[tuple[float, str]] | None:
+    antwort = await ls.chat([Nachricht.system(ANWEISUNG), Nachricht.nutzer(_text(woerter))], modell=modell,
+                            titel=f"{name} (Zeilen)", temperature=0, response_format=_FORM)
+    try:
+        gesetzt = [str(z) for z in json_lesen(antwort.text).get("zeilen", [])]
+    except (ValueError, AttributeError):
+        return None
+    return zeilen_nach(woerter, gesetzt)
 
 
 def als_lrc(zeilen: list[tuple[float, str]]) -> str:
@@ -204,8 +258,18 @@ async def _hoeren(k: Kontext) -> dict:
             gehoert = await hoeren(ls, dienst, datei, sprache, titel=name)
         except LeitstellenFehler as f:
             raise AuftragFehler(f"Hördienst: {f}") from f
-    zeilen = zeilen_aus(gehoert.segmente)
-    logger.info("Liedtext gehört %s: %d Abschnitte, %d Zeilen, Sprache %s", name, len(gehoert.segmente), len(zeilen), gehoert.sprache)
+    zeilen, weg = None, "Textmodell"
+    woerter = woerter_aus(gehoert.segmente)
+    if woerter:
+        await k.fortschritt(None, "Zeilen setzen", phase="zeilen")
+        try:
+            zeilen = await zeilen_setzen(ls, einstellungen_stand().musik_textmodell.strip(), woerter, name)
+        except LeitstellenFehler as f:
+            logger.info("Zeilen setzen für %s ging nicht: %s", name, f)
+    if not zeilen:
+        zeilen, weg = zeilen_aus(gehoert.segmente), "Pausen"
+    logger.info("Liedtext gehört %s: %d Abschnitte, %d Zeilen (%s), Sprache %s", name, len(gehoert.segmente), len(zeilen), weg,
+                gehoert.sprache)
     if not zeilen:
         raise AuftragFehler("Kein Gesang erkannt")
     _merken(e.titel_id, als_lrc(zeilen), gehoert.sprache or "", gehoert.modell or "")
@@ -216,4 +280,5 @@ def art() -> Art:
     return Art(name=ART, titel="Liedtext hören", arbeit=_hoeren, eingabe=HoerenEingabe, fortsetzbar=True,
                nach_neustart="fortsetzen", hoechstens=1, gegenstand=lambda e: f"lied:{e.get('titel_id')}",
                phasen=[Phase(schluessel="holen", titel="Ton holen", symbol="cloud-arrow-down"),
-                       Phase(schluessel="hoeren", titel="Hören", symbol="ear-listen")])
+                       Phase(schluessel="hoeren", titel="Hören", symbol="ear-listen"),
+                       Phase(schluessel="zeilen", titel="Zeilen setzen", symbol="align-left")])

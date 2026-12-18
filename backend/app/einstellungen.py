@@ -119,6 +119,8 @@ class AppEinstellungen(Grundeinstellungen):
                                        description="Einbettungsmodell der Leitstelle, das die Merkmale jedes Titels einordnet.")
     musik_hoerdienst: str = Field("klangwerk-hoeren", max_length=120, title="Hördienst für Liedtexte", json_schema_extra=DIENSTE,
                                   description="Hördienst der Leitstelle, der Liedtexte aus dem Gesang heraushört, wenn sich keiner findet.")
+    musik_textmodell: str = Field("qwen/qwen3-next-80b", max_length=200, title="Sprachmodell für Liedzeilen", json_schema_extra=DIENSTE,
+                                  description="Sprachmodell der Leitstelle, das gehörten Liedtext in Zeilen setzt (ohne ein Wort zu ändern).")
     liedtext_dienst: str = Field("https://lrclib.net", max_length=200, title="Liedtextdienst", json_schema_extra=DIENSTE,
                                  description="Freier Dienst ohne Schlüssel, bei dem die Musik Liedtexte mit Zeitmarken findet, wenn "
                                              "die Datei keinen mitbringt. Leer: nur Texte aus den Dateien.")
