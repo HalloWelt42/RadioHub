@@ -1,6 +1,7 @@
 """Musik (RAD-182): Sammlung lesen, Dateien übernehmen, abspielen, zuordnen, löschen, frühere Sperren, Listen."""
 from __future__ import annotations
 
+import asyncio
 import uuid
 from typing import Optional
 from urllib.parse import unquote
@@ -293,7 +294,9 @@ async def titel_liedtext_kandidaten(titel_id: str, q: Optional[str] = Query(None
 async def aehnliches(titel_id: Optional[str] = Query(None, max_length=64), kuenstler_id: Optional[str] = Query(None, max_length=64)) -> aehnlich.Aehnliches:
     """Ähnliche Titel zu einem Titel oder Künstler; die Antwort nennt, ob die KI oder der konventionelle Weg greift."""
     try:
-        return aehnlich.aehnliches(titel_id, kuenstler_id)
+        # Datenbank und Rechnen im Arbeitsfaden, damit die Ereignisschleife frei bleibt (gemessen 18.12.2026: hinter den
+        # Coverabrufen eines Seitenaufbaus wartete die Antwort bis 1,1 s, gerechnet sind es 0,04 s)
+        return await asyncio.to_thread(aehnlich.aehnliches, asyncio.get_running_loop(), titel_id, kuenstler_id)
     except MusikFehler as f:
         raise _fehler(f) from f
 

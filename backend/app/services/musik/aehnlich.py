@@ -94,30 +94,34 @@ _lauf: Optional[asyncio.Task] = None
 _zuletzt_geprueft = 0.0
 
 
+def _schreiben(name: str, offen: list[tuple[str, str]], vektoren: list[list[float]]) -> None:
+    with db_session() as conn:
+        for (titel_id, m), v in zip(offen, vektoren):
+            conn.execute("""INSERT INTO musik_einbettung (titel_id, modell, merkmal, vektor) VALUES (?, ?, ?, ?)
+                            ON CONFLICT(titel_id, modell) DO UPDATE SET merkmal = excluded.merkmal, vektor = excluded.vektor""",
+                         (titel_id, name, m, np.asarray(v, dtype=np.float32).tobytes()))
+
+
 async def _nachholen(name: str) -> None:
     ls = leitstelle()
     from appkern.leitstelle import als_masse
     global _fehler
-    gesamt = len(_offen(name))
+    gesamt = len(await asyncio.to_thread(_offen, name))
     log.info("Ähnliches: %d Titel ohne Einbettung, lerne mit %s", gesamt, name)
     fertig = 0
-    while offen := _offen(name)[:STAPEL]:
+    while offen := (await asyncio.to_thread(_offen, name))[:STAPEL]:
         with als_masse():
             antwort = await ls.einbetten([m for _, m in offen], modell=name, titel="RadioHub: Musik ähnlich")  # type: ignore[attr-defined]
         _fehler = ""
         fertig += len(offen)
         if fertig % (STAPEL * 20) < STAPEL:
             log.info("Ähnliches: %d von %d gelernt", fertig, gesamt)
-        with db_session() as conn:
-            for (titel_id, m), v in zip(offen, antwort.vektoren):
-                conn.execute("""INSERT INTO musik_einbettung (titel_id, modell, merkmal, vektor) VALUES (?, ?, ?, ?)
-                                ON CONFLICT(titel_id, modell) DO UPDATE SET merkmal = excluded.merkmal, vektor = excluded.vektor""",
-                             (titel_id, name, m, np.asarray(v, dtype=np.float32).tobytes()))
+        await asyncio.to_thread(_schreiben, name, offen, antwort.vektoren)
         _vektoren.clear()
     log.info("Ähnliches: fertig, %d Titel gelernt", fertig)
 
 
-def _anstossen(name: str, fehlt: bool) -> None:
+def _anstossen(name: str, fehlt: bool, schleife: asyncio.AbstractEventLoop) -> None:
     """Lauf starten, wenn Titel fehlen oder die letzte Prüfung auf geänderte Merkmale länger her ist."""
     global _lauf, _zuletzt_geprueft
     if _lauf is not None and not _lauf.done():
@@ -137,8 +141,9 @@ def _anstossen(name: str, fehlt: bool) -> None:
             _fehler = str(getattr(f, "meldung", "") or f) or type(f).__name__
             log.warning("Ähnliches: Einbettungen nicht geholt: %s", _fehler)
 
-    # der letzte Fehler bleibt sichtbar, bis ein Stapel gelingt
-    _lauf = asyncio.get_running_loop().create_task(lauf())
+    # der letzte Fehler bleibt sichtbar, bis ein Stapel gelingt; aehnliches() läuft in einem Arbeitsfaden, der Lauf in
+    # der Ereignisschleife des Servers
+    _lauf = asyncio.run_coroutine_threadsafe(lauf(), schleife)
 
 
 _fehler = ""
@@ -222,7 +227,9 @@ def _konventionell(bezug: list[str], ohne: set[str]) -> list[str]:
     return [x["id"] for x in kandidaten[:ANZAHL] if wert(x) >= 1.0]
 
 
-def aehnliches(titel_id: Optional[str] = None, kuenstler_id: Optional[str] = None) -> Aehnliches:
+def aehnliches(schleife: asyncio.AbstractEventLoop, titel_id: Optional[str] = None,
+               kuenstler_id: Optional[str] = None) -> Aehnliches:
+    """Blockiert (Datenbank, Rechnen): im Arbeitsfaden aufrufen; `schleife` ist die des Servers für den Lernlauf."""
     if not titel_id and not kuenstler_id:
         raise MusikFehler("Titel oder Künstler fehlt", 422)
     bezug, ohne = _bezug(titel_id, kuenstler_id)
@@ -235,7 +242,7 @@ def aehnliches(titel_id: Optional[str] = None, kuenstler_id: Optional[str] = Non
         grund = "ohne_leitstelle"
     else:
         gelernt, gesamt = _zaehlen(name)
-        _anstossen(name, gelernt < gesamt)
+        _anstossen(name, gelernt < gesamt, schleife)
         raum = _alle(name)
         zeilen = [raum.stelle[i] for i in bezug if i in raum.stelle]
         if _fehler and not zeilen:

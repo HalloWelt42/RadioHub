@@ -689,7 +689,7 @@ def test_aehnliches_konventionell_und_ki(client, tmp_path, monkeypatch):
 
     monkeypatch.setattr(aehnlich, "leitstelle", lambda: Probe())
     monkeypatch.setattr(aehnlich, "modell", lambda: "probe-modell")
-    monkeypatch.setattr(aehnlich, "_anstossen", lambda name, fehlt: None)
+    monkeypatch.setattr(aehnlich, "_anstossen", lambda name, fehlt, schleife: None)
     r = client.get("/api/musik/aehnliches", params={"titel_id": a["titel_id"]}).json()
     assert r["weg"] == "konventionell" and r["grund"] == "lernt" and r["gelernt"] == 0 and r["gesamt"] == 3
     asyncio.run(aehnlich._nachholen("probe-modell"))
