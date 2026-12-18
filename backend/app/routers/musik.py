@@ -60,6 +60,40 @@ class NeuerName(BaseModel):
     name: str = Field(min_length=1, max_length=300)
 
 
+@router.get("/alben/{album_id}/bearbeitung")
+def album_bearbeitung(album_id: str) -> bearbeiten.AlbumBearbeitung:
+    try:
+        return bearbeiten.album_bearbeitung(album_id)
+    except MusikFehler as f:
+        raise _fehler(f) from f
+
+
+@router.get("/alben/{album_id}/folge")
+def album_folge(album_id: str, titel: str = Query(..., min_length=1, max_length=300),
+                kuenstler: str = Query("", max_length=300)) -> bearbeiten.AlbumFolge:
+    """Was Speichern bewirkt: ein gleichnamiges Album desselben Künstlers wird mit diesem eins."""
+    return bearbeiten.album_folge(album_id, titel, kuenstler)
+
+
+@router.put("/alben/{album_id}/angaben")
+async def album_angaben(album_id: str, angaben: bearbeiten.AlbumAngaben) -> AlbumMitTiteln:
+    """Angaben des Albums übernehmen; wird es mit einem gleichnamigen eins, kommt jenes zurück."""
+    try:
+        return bestand.album(await bearbeiten.album_speichern(album_id, angaben))
+    except MusikFehler as f:
+        raise _fehler(f) from f
+
+
+@router.get("/musikdienst/alben")
+async def musikdienst_alben(q: str = Query(min_length=1, max_length=200), kuenstler: str = Query("", max_length=300),
+                            titel: str = Query("", max_length=300)) -> list[bearbeiten.AlbumTreffer]:
+    """Alben im Musikarchiv und im Musikdienst als Vorschläge zum Angleichen (passende zuerst)."""
+    try:
+        return await bearbeiten.alben_suchen(q, kuenstler, titel)
+    except (MusikFehler, httpx.HTTPError) as f:
+        raise _netzfehler(f) from f
+
+
 @router.get("/kuenstler/{kuenstler_id}/bearbeitung")
 def kuenstler_bearbeitung(kuenstler_id: str) -> bearbeiten.KuenstlerBearbeitung:
     try:

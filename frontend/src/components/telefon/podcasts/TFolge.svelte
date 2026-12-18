@@ -30,13 +30,14 @@
   <AboBild abo={abo ?? { titel: f.aboTitel ?? "", bild: f.bild }} bild={f.bild || undefined} />
   <div><b>{f.titel}</b>
     <div class="tf-meta">{#if mitAbo}<span>{abo?.titel ?? f.aboTitel ?? ""}</span>{/if}<span>{tag}</span>{#if f.dauer}<span>{t("podcastAnsicht.minuten", { n: minuten(f.dauer) })}</span>{/if}
-      {#if f.gespeichert}<span class="tp-gespeichert" title={t("podcastAnsicht.telefon.gespeichertHilfe")}><i class="fa-solid fa-cloud"></i></span>{/if}
       {#if f.werbung.anzahl}<span class="rh-werbemarke-text"><i class="fa-solid fa-forward"></i>{t("podcastAnsicht.werbung.marke", { n: f.werbung.anzahl, zeit: stelleText(f.werbung.dauer) })}</span>{/if}</div>
-    <div class="tp-stand-zeile">
-      {#if stand.art === "gehoert"}<span class="rh-stand fertig"><i class="fa-solid fa-check"></i>{t("podcastAnsicht.gehoert")}</span>
-      {:else if stand.art === "neu"}<span class="rh-stand neu">{t("podcastAnsicht.neu")}</span>
-      {:else}<span class="rh-stand tp-stand"><span class="balken"><span style:width="{Math.round(stand.anteil * 100)}%"></span></span>{t(restAngabe(f).schluessel, restAngabe(f).werte)}</span>{/if}
-    </div>
+    <!-- am Telefon ohne Wolke und ohne "neu" (Nutzer 18.12.2026: "am iphone brauch ich den hinweis der wolke nicht und ob neu") -->
+    {#if stand.art !== "neu"}
+      <div class="tp-stand-zeile">
+        {#if stand.art === "gehoert"}<span class="rh-stand fertig"><i class="fa-solid fa-check"></i>{t("podcastAnsicht.gehoert")}</span>
+        {:else}<span class="rh-stand tp-stand"><span class="balken"><span style:width="{Math.round(stand.anteil * 100)}%"></span></span>{t(restAngabe(f).schluessel, restAngabe(f).werte)}</span>{/if}
+      </div>
+    {/if}
   </div>
   <span class="tf-aktionen"><button class="rund" type="button" aria-label={knopfText} title={knopfText} onclick={(e) => { e.stopPropagation(); onhoeren(); }}>
     <i class="fa-solid {spielt ? 'fa-volume-high' : weiter ? 'fa-forward' : 'fa-play'}"></i></button></span>

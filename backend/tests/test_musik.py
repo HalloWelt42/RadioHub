@@ -1047,3 +1047,24 @@ def test_albumname_band_schreibweisen():
     assert gleicher_albumname("Aderlass Vol.8", "Aderlass, Volume 8")
     assert gleicher_albumname("Bodypop (Special Edition)", "Bodypop")
     assert not gleicher_albumname("Aderlass Vol.8", "Aderlass, Volume 7")
+
+
+def test_album_bearbeiten(client):
+    """RAD-182 (18.12.2026: "albumname muss auch wie bei künstler bearbeitbar"): Vorschlag ohne Klammerzusatz, Folge zeigt
+    das gleichnamige Album, Speichern vereint beide; Various Artists macht einen Sampler."""
+    from app.database import db_session
+    from app.services.musik import bestand
+    with db_session() as conn:
+        kid, sch = bestand.kuenstler_fuer(conn, "Depeche Mode")
+        live = bestand.album_fuer(conn, "101 [live]", kid, sch, 1989)
+        echt = bestand.album_fuer(conn, "101", kid, sch, 1989)
+        bestand.platz_setzen(conn, live, bestand.titel_fuer(conn, kid, sch, "Pimpf", 200)[0], 1, 1)
+        bestand.platz_setzen(conn, echt, bestand.titel_fuer(conn, kid, sch, "Behind the Wheel", 300)[0], 1, 2)
+    b = client.get(f"/api/musik/alben/{live}/bearbeitung").json()
+    assert (b["gedeutet"], b["kuenstler"], b["titelzahl"]) == ("101", "Depeche Mode", 1)
+    f = client.get(f"/api/musik/alben/{live}/folge", params={"titel": "101", "kuenstler": "Depeche Mode"}).json()
+    assert (f["ziel_id"], f["ziel_titel"], f["titelzahl"]) == (echt, 1, 1)
+    neu = client.put(f"/api/musik/alben/{live}/angaben", json={"titel": "101", "jahr": 1989, "kuenstler": "Depeche Mode"}).json()
+    assert len(neu["titel_liste"]) == 2
+    s = client.put(f"/api/musik/alben/{neu['id']}/angaben", json={"titel": "101", "jahr": 1989, "kuenstler": "Various Artists"}).json()
+    assert s["kuenstler_id"] is None

@@ -47,6 +47,13 @@ export interface Liste { id: string; name: string; titelzahl: number; magisch?: 
 export interface ListeMitTiteln extends Liste { titel_liste: Titel[] }
 export interface OffeneZuordnung { text: string; kuenstler_id: string; titelzahl: number; beispiel: string; vorschlag_id: string | null; vorschlag: string | null }
 /** Künstler, der eigentlich ein anderer mit Gästen ist ("50 Cent, Akon"); ziel_id leer: der Hauptkünstler entsteht erst */
+/** Album bearbeiten: Angaben mit dem Namen ohne Klammerzusatz als Vorschlag */
+export interface AlbumBearbeitung { album_id: string; titel: string; jahr: number | null; kuenstler: string; titelzahl: number; gedeutet: string | null }
+/** Album im Musikarchiv oder Musikdienst */
+export interface AlbumTreffer { quelle: "archiv" | "dienst"; name: string; kuenstler: string; jahr: number | null; titelzahl: number;
+  vorschau: string; bild: string; passt: boolean }
+/** Folge des Speicherns: ein gleichnamiges Album desselben Künstlers nimmt dieses auf */
+export interface AlbumFolge { ziel_id: string | null; ziel_titel: number; titelzahl: number }
 /** Künstler bearbeiten: Name mit Vorschlägen aus Deutung, Titeln und bekannten Schreibweisen */
 export interface KuenstlerBearbeitung { kuenstler_id: string; name: string; titelzahl: number; albenzahl: number;
   gedeutet: string | null; aus_titeln: string | null; schreibweisen: string[] }
@@ -99,6 +106,13 @@ export const musikquelle = {
   kuenstler: (suche = "", grenze = 500, ordnung: Ordnung = "name", ab = 0, saat = 0): Promise<Kuenstler[]> =>
     api.fetch(`${P}/kuenstler?${q({ suche, grenze, ordnung, ab, saat })}`),
   kuenstlerZahl: (suche = ""): Promise<number> => api.fetch(`${P}/kuenstler-zahl?${q({ suche })}`).then((a: { zahl: number }) => a.zahl),
+  albumBearbeitung: (id: string): Promise<AlbumBearbeitung> => api.fetch(`${P}/alben/${encodeURIComponent(id)}/bearbeitung`),
+  albumFolge: (id: string, titel: string, kuenstler: string): Promise<AlbumFolge> =>
+    api.fetch(`${P}/alben/${encodeURIComponent(id)}/folge?${q({ titel, kuenstler })}`),
+  albumSpeichern: (id: string, angaben: { titel: string; jahr: number | null; kuenstler: string; cover: string | null }): Promise<AlbumMitTiteln> =>
+    api.fetch(`${P}/alben/${encodeURIComponent(id)}/angaben`, json("PUT", angaben)),
+  musikdienstAlben: (suche: string, kuenstler: string, titel: string): Promise<AlbumTreffer[]> =>
+    api.fetch(`${P}/musikdienst/alben?${q({ q: suche, kuenstler, titel })}`),
   kuenstlerBearbeitung: (id: string): Promise<KuenstlerBearbeitung> => api.fetch(`${P}/kuenstler/${encodeURIComponent(id)}/bearbeitung`),
   musikdienstKuenstler: (suche: string, name: string): Promise<KuenstlerTreffer[]> => api.fetch(`${P}/musikdienst/kuenstler?${q({ q: suche, name })}`),
   umbenennenVorschau: (id: string, name: string): Promise<Umbenennung> =>

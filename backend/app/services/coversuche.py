@@ -21,7 +21,9 @@ log = logging.getLogger("radiohub.coversuche")
 ITUNES = "https://itunes.apple.com/search"
 WIKIPEDIA = "https://de.wikipedia.org/w/api.php"
 #: Bildserver, von denen ein gewählter Vorschlag geladen werden darf (der Rechner selbst oder einer darunter)
-ERLAUBTE_BILDSERVER = ("mzstatic.com", "upload.wikimedia.org", "dzcdn.net")
+ERLAUBTE_BILDSERVER = ("mzstatic.com", "upload.wikimedia.org", "dzcdn.net", "coverartarchive.org", "archive.org")
+#: so viele Weiterleitungen folgt laden() (die Cover des Musikarchivs liegen hinter einer), jede nur zu erlaubten Servern
+WEITERLEITUNGEN = 3
 FRIST = httpx.Timeout(15.0)
 KENNUNG = {"User-Agent": "RadioHub/1.0 (Coversuche)"}
 
@@ -86,7 +88,13 @@ async def laden(client: httpx.AsyncClient, adresse: str, hoechstens: int) -> byt
     """Das Bild eines Vorschlags; ValueError, wenn die Adresse nicht erlaubt oder das Bild zu groß ist."""
     if not erlaubt(adresse):
         raise ValueError("Bilder werden nur von den Bildservern der Coversuche übernommen")
-    antwort = await client.get(adresse, timeout=FRIST, headers=KENNUNG, follow_redirects=False)
+    for _ in range(WEITERLEITUNGEN + 1):
+        antwort = await client.get(adresse, timeout=FRIST, headers=KENNUNG, follow_redirects=False)
+        if not antwort.is_redirect:
+            break
+        adresse = str(antwort.next_request.url) if antwort.next_request else ""
+        if not erlaubt(adresse):
+            raise ValueError("Die Weiterleitung führt nicht zu einem Bildserver der Coversuche")
     antwort.raise_for_status()
     if len(antwort.content) > hoechstens:
         raise ValueError("Das Bild ist zu groß")

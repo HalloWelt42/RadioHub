@@ -69,7 +69,8 @@
       <div class="meta"><span>{aboTitel}</span><span>{datum}</span>
         {#if kapitel}<span>{t("podcastAnsicht.hoerspiel.kapitel", { n: kapitel.von })}</span>{/if}
         {#if folge.zusatzmaterial && podcastquelle.faehig.zusatzmaterial}<span class="rh-zusatz-zahl" title={t("podcastAnsicht.hoerspiel.zusatz")}><i class="fa-solid fa-paperclip"></i>{folge.zusatzmaterial}</span>{/if}
-        {#if folge.gespeichert}<span class="rh-gespeichert" title={t("podcastAnsicht.gespeichertHilfe")}><i class="fa-solid fa-cloud"></i>{t("podcastAnsicht.gespeichert")}</span>{/if}
+        <!-- gespeichert zeigt allein die leuchtende Wolkentaste (Nutzer 18.12.2026: "sinnlose redundanz") -->
+        {#if folge.gespeichert && !kannSpeichern}<span class="rh-gespeichert" title={t("podcastAnsicht.gespeichertHilfe")}><i class="fa-solid fa-cloud"></i></span>{/if}
         {#if folge.werbung.anzahl}<span class="rh-werbemarke-text" title={t(folge.werbung.anzahl === 1 ? "podcastAnsicht.werbung.markeHilfeEins" : "podcastAnsicht.werbung.markeHilfe", { n: folge.werbung.anzahl, zeit: stelleText(folge.werbung.dauer) })}>
           <i class="fa-solid fa-forward"></i>{t("podcastAnsicht.werbung.marke", { n: folge.werbung.anzahl, zeit: stelleText(folge.werbung.dauer) })}</span>{/if}</div></div>
     <div class="stand-zelle">

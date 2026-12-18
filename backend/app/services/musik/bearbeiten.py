@@ -27,7 +27,7 @@ from pydantic import BaseModel, Field
 
 from ...ablage import ablage, orte
 from ...database import db_session
-from . import bestand, dateiname, netzbilder, tags
+from . import bestand, dateiname, musikarchiv, netzbilder, tags
 from .bestand import DAUER_SPIEL_S, MusikFehler
 from .schluessel import kein_kuenstler, kompakt, kuenstler_zerlegen, schluessel, titel_zerlegen, titelschluessel
 from .uebernahme import SAMPLER
@@ -397,3 +397,127 @@ async def kuenstler_suchen(text: str, name: str = "") -> list[KuenstlerTreffer]:
                                 passt=bool(name) and kompakt(a.get("name") or "") == kompakt(name))
                for a in daten.get("data", []) if a.get("name")]
     return sorted(treffer, key=lambda x: (not x.passt, -x.fans))
+
+
+# ---- Album bearbeiten (RAD-182, 18.12.2026: "albumname muss auch wie bei künstler bearbeitbar, suchbar sein um anzugleichen"):
+# Name, Jahr und Albumkünstler mit Vorschlägen; Suche im Musikarchiv (Sampler und Nischen) und im Musikdienst, Cover dazu
+
+
+class AlbumBearbeitung(BaseModel):
+    album_id: str
+    titel: str
+    jahr: Optional[int]
+    kuenstler: str = Field("", description="Albumkünstler, leer beim Sampler")
+    titelzahl: int
+    gedeutet: Optional[str] = Field(None, description="Name ohne Zusätze in Klammern (\"101 [live]\" wird \"101\"), wenn anders")
+
+
+class AlbumTreffer(BaseModel):
+    quelle: Literal["archiv", "dienst"]
+    name: str
+    kuenstler: str
+    jahr: Optional[int] = None
+    titelzahl: int = 0
+    vorschau: str = ""
+    bild: str = ""
+    #: gleicher Name (ohne Klammerzusätze und Bandschreibweise) und gleicher Künstler oder Sampler
+    passt: bool = False
+
+
+class AlbumAngaben(BaseModel):
+    titel: str = Field(min_length=1, max_length=300)
+    jahr: Optional[int] = Field(None, ge=1000, le=2999)
+    kuenstler: str = Field("", max_length=300, description="Albumkünstler; leer oder Various Artists: Sampler")
+    cover: Optional[str] = Field(None, max_length=2000, description="Bild eines Treffers, das als Cover übernommen wird")
+
+
+class AlbumFolge(BaseModel):
+    """Was Speichern bewirkt: ein anderes Album desselben Künstlers trägt den Namen schon, dann werden beide eins."""
+    ziel_id: Optional[str] = None
+    ziel_titel: int = 0
+    titelzahl: int = 0
+
+
+def _sampler(name: str) -> bool:
+    return not name.strip() or schluessel(name) in SAMPLER or kein_kuenstler(name)
+
+
+def album_bearbeitung(album_id: str) -> AlbumBearbeitung:
+    a = bestand.album(album_id)
+    gedeutet = re.sub(r"\s*[\(\[][^\)\]]*[\)\]]\s*$", "", a.titel).strip()
+    return AlbumBearbeitung(album_id=album_id, titel=a.titel, jahr=a.jahr, kuenstler=a.kuenstler or "", titelzahl=len(a.titel_liste),
+                            gedeutet=gedeutet if gedeutet and gedeutet != a.titel else None)
+
+
+def _albumkuenstler(conn: sqlite3.Connection, name: str, anlegen: bool = True) -> Optional[str]:
+    """Kennung des Albumkünstlers (None beim Sampler); ein unbekannter wird angelegt, außer beim bloßen Nachsehen ("")."""
+    if _sampler(name):
+        return None
+    row = conn.execute("SELECT kuenstler_id FROM musik_schreibweise WHERE schluessel = ?", (schluessel(name),)).fetchone()
+    return row[0] if row else (bestand.kuenstler_fuer(conn, name)[0] if anlegen else "")
+
+
+def album_folge(album_id: str, titel: str, kuenstler: str) -> AlbumFolge:
+    with db_session() as conn:
+        kid = _albumkuenstler(conn, kuenstler, anlegen=False)
+        zahl = lambda aid: conn.execute("SELECT COUNT(*) FROM musik_albumplatz WHERE album_id = ?", (aid,)).fetchone()[0]  # noqa: E731
+        ziel = conn.execute("""SELECT id FROM musik_album WHERE schluessel = ? AND kuenstler_id IS ? AND sammel = 0 AND id <> ?
+                               """, (schluessel(titel), kid, album_id)).fetchone() if kid else None
+        return AlbumFolge(ziel_id=ziel[0] if ziel else None, ziel_titel=zahl(ziel[0]) if ziel else 0, titelzahl=zahl(album_id))
+
+
+async def album_speichern(album_id: str, angaben: AlbumAngaben) -> str:
+    """Name, Jahr und Albumkünstler setzen, gleichnamige Alben vereinen, Dateien umziehen; liefert die Kennung danach."""
+    def anwenden() -> tuple[str, list[_Gespeichert]]:
+        with db_session() as conn:
+            if conn.execute("SELECT 1 FROM musik_album WHERE id = ?", (album_id,)).fetchone() is None:
+                raise MusikFehler("Album nicht gefunden", 404)
+            kid = _albumkuenstler(conn, angaben.kuenstler)
+            conn.execute("UPDATE musik_album SET titel = ?, schluessel = ?, jahr = ?, kuenstler_id = ? WHERE id = ?",
+                         (angaben.titel.strip(), schluessel(angaben.titel), angaben.jahr, kid, album_id))
+            bestand.alben_vereinen(conn)
+            bleibt = album_id if conn.execute("SELECT 1 FROM musik_album WHERE id = ?", (album_id,)).fetchone() else conn.execute(
+                "SELECT id FROM musik_album WHERE schluessel = ? AND kuenstler_id IS ? AND sammel = 0", (schluessel(angaben.titel), kid)).fetchone()[0]
+            bestand.aufraeumen(conn)
+            umzug = []
+            for p in conn.execute("""SELECT p.titel_id, p.nummer, t.titel, COALESCE(ak.name, k.name) AS ordner FROM musik_albumplatz p
+                                     JOIN musik_titel t ON t.id = p.titel_id JOIN musik_kuenstler k ON k.id = t.kuenstler_id
+                                     JOIN musik_album a ON a.id = p.album_id LEFT JOIN musik_kuenstler ak ON ak.id = a.kuenstler_id
+                                     WHERE p.album_id = ?""", (bleibt,)).fetchall():
+                fassungen = [(z[0], z[1], z[2]) for z in conn.execute("SELECT id, pfad, zusatz FROM musik_fassung WHERE titel_id = ?", (p["titel_id"],))]
+                umzug.append(_Gespeichert(titel_id=p["titel_id"], album_id=bleibt, ordner=p["ordner"], album=angaben.titel.strip(),
+                                          titel=p["titel"], nummer=p["nummer"], fassungen=fassungen))
+        return bleibt, umzug
+
+    bleibt, umzug = await asyncio.to_thread(anwenden)
+    for g in umzug:
+        await _umziehen(g)
+    if angaben.cover:
+        try:
+            bestand.albumbild_setzen(bleibt, *await netzbilder.bild_laden(angaben.cover))
+        except (ValueError, httpx.HTTPError) as f:
+            raise MusikFehler(f"Angaben gespeichert, das Cover ließ sich nicht laden: {f}", 502) from f
+    return bleibt
+
+
+async def alben_suchen(text: str, kuenstler: str = "", titel: str = "") -> list[AlbumTreffer]:
+    """Alben im Musikarchiv und im Musikdienst; passende (gleicher Name, gleicher Künstler oder Sampler) zuerst."""
+    c = await netzbilder.client()
+    archiv, dienst = await asyncio.gather(musikarchiv.alben_suchen(c, text),
+                                          netzbilder.dienst_holen(c, "/search/album", q=text, limit=12), return_exceptions=True)
+    treffer: list[AlbumTreffer] = []
+    if not isinstance(archiv, BaseException):
+        treffer += [AlbumTreffer(quelle="archiv", name=r["name"], kuenstler=r["kuenstler"], jahr=r["jahr"], titelzahl=r["titelzahl"],
+                                 vorschau=musikarchiv.COVER.format(kennung=r["kennung"], groesse=250),
+                                 bild=musikarchiv.COVER.format(kennung=r["kennung"], groesse=500)) for r in archiv]
+    if not isinstance(dienst, BaseException):
+        treffer += [AlbumTreffer(quelle="dienst", name=a.get("title") or "", kuenstler=(a.get("artist") or {}).get("name") or "",
+                                 titelzahl=int(a.get("nb_tracks") or 0), vorschau=a.get("cover_medium") or "", bild=a.get("cover_xl") or "")
+                    for a in dienst.get("data", []) if a.get("title")]
+    # das Archiv führt jede Auflage einzeln: gleiche Angaben nur einmal
+    gesehen: set[tuple] = set()
+    treffer = [x for x in treffer if (k := (x.quelle, x.name, x.kuenstler, x.jahr, x.titelzahl)) not in gesehen and not gesehen.add(k)]
+    for x in treffer:
+        x.passt = bool(titel) and musikarchiv.gleicher_albumname(x.name, titel) and (
+            kompakt(x.kuenstler) == kompakt(kuenstler) or _sampler(x.kuenstler) or x.kuenstler == musikarchiv.VERSCHIEDENE)
+    return sorted(treffer, key=lambda x: not x.passt)

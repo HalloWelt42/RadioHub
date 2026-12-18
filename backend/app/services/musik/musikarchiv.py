@@ -90,3 +90,18 @@ async def album_finden(c: httpx.AsyncClient, kuenstler: str, album: str) -> tupl
                 datum = str(r.get("date") or "")
                 return r["id"], r.get("title") or "", int(datum[:4]) if datum[:4].isdigit() else None
     return None
+
+
+#: Cover einer Veröffentlichung im Archiv (Weiterleitung zum Bildserver; fehlt es, antwortet die Adresse mit 404)
+COVER = "https://coverartarchive.org/release/{kennung}/front-{groesse}"
+
+
+async def alben_suchen(c: httpx.AsyncClient, text: str) -> list[dict]:
+    """Veröffentlichungen zu einem Suchtext (Wörter, "Vol.8" findet "Volume 8"): Kennung, Name, Künstler, Jahr, Titelzahl."""
+    woerter = re.findall(r"\w+", _BAND.sub(" ", _KLAMMER.sub("", text)))
+    if not woerter:
+        return []
+    daten = await _holen(c, "/release/", query=" AND ".join(woerter), limit=15)
+    return [{"kennung": r["id"], "name": r.get("title") or "", "jahr": int(str(r.get("date") or "")[:4]) if str(r.get("date") or "")[:4].isdigit() else None,
+             "kuenstler": " ".join((a.get("name") or "") + (a.get("joinphrase") or "") for a in r.get("artist-credit", [])).strip(),
+             "titelzahl": int(r.get("track-count") or 0)} for r in daten.get("releases", []) if r.get("id")]

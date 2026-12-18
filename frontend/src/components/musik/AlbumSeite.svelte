@@ -15,6 +15,7 @@
   import TitelZeile, { type Spalten } from "./TitelZeile.svelte";
   import TitelKopfzeile from "./TitelKopfzeile.svelte";
   import BildSuche from "../bausteine/BildSuche.svelte";
+  import AlbumBearbeiten from "./AlbumBearbeiten.svelte";
   import { Stueckweise } from "../../lib/musik/stueckweise.svelte";
 
   let { kennung }: { kennung: string } = $props();
@@ -26,6 +27,7 @@
   let bildStand = $state(0);
   let wahl: HTMLInputElement | undefined = $state();
   let imNetz = $state(false);
+  let bearbeiten = $state(false);
 
   async function ausNetz(adresse: string) {
     if (!album) return;
@@ -75,6 +77,7 @@
       <HerunterladenTaste quelle="album" id={kennung} />
       <RundTaste symbol="image" text={t("musik.coverWaehlen")} onclick={() => wahl?.click()} />
       <RundTaste symbol="magnifying-glass" text={t("musik.bildSuchen")} onclick={() => (imNetz = true)} />
+      <RundTaste symbol="pen" text={t("musik.albumBearbeiten")} onclick={() => (bearbeiten = true)} />
       <input bind:this={wahl} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onchange={coverWaehlen} />{/snippet}
   </SeitenKopf>
   <TitelKopfzeile spalten={SPALTEN} zusatz={t("musik.auchIn")} />
@@ -91,6 +94,9 @@
  </div>
 {:else}
   <div class="rh-ohne-treffer"><i class="fa-solid fa-spinner fa-spin"></i></div>
+{/if}
+{#if bearbeiten}
+  <AlbumBearbeiten kennung={kennung} onzu={() => (bearbeiten = false)} />
 {/if}
 {#if imNetz && album}
   <BildSuche anfang={`${album.kuenstler ?? ""} ${album.titel}`.trim()} symbol="compact-disc" texte={{ kopf: t("musik.bildSuchen"), feld: t("musik.bildFeld"), laedt: t("musik.bildLaedt"), keine: t("musik.bildKeine"), passt: t("musik.bildPasst") }} onzu={() => (imNetz = false)}
