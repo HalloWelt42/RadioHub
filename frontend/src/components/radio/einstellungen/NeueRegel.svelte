@@ -111,7 +111,7 @@
   const einzel = $derived(art === "einzeln" ? wirksam[0] ?? null : null);
   const v = $derived(ablauf.vorschau);
   const bereit = $derived(art === "einzeln" ? !!einzel : ablauf.bereit);
-  const zahlText = $derived(art === "einzeln" ? (einzel ? "1" : "-----") : v ? zahl(v.neu_ausgeblendet) : "-----");
+  const zahlText = $derived(art === "einzeln" ? (einzel ? "1" : "-") : v ? zahl(v.neu_ausgeblendet) : "-");
   const favoriten = $derived(art === "einzeln" ? (einzel?.favoriten ?? 0) : (v?.favoriten ?? 0));
 </script>
 
@@ -159,12 +159,11 @@
     </div>
   </div>
 
-  <div class="ak-geraet rh-vorschau" data-bauform="inspektor" aria-live="polite">
-    <span class="ak-schraube lo" style="--dreh:30deg"></span><span class="ak-schraube ro" style="--dreh:-12deg"></span>
-    <div class="ak-geraet-kopf"><b>{t("radio.einst.vorschau")}</b>
+  <div class="rh-vorschau" aria-live="polite">
+    <div class="rh-vorschau-kopf"><b>{t("radio.einst.vorschau")}</b>
       <span class="rh-vorschau-stand">{v?.gleiche_regel ? t("radio.einst.gibtEs") : favoriten ? t("radio.einst.pruefen") : t("radio.einst.bereit")}</span>
     </div>
-    <div class="rh-vorschau-zahl"><ak-segmente art="7" stellen="6" farbe="bernstein" text={zahlText}></ak-segmente>
+    <div class="rh-vorschau-zahl"><b class="rh-vorschau-wert">{zahlText}</b>
       <span>
         {#if art === "einzeln" && einzel}{t("radio.einst.wuerdeAusgeblendet")} <b>{einzel.name}</b>
         {:else if v}{t("radio.einst.wuerdenAusgeblendet")} <b>{v.titel}</b>{#if v.betroffen !== v.neu_ausgeblendet}{t("radio.einst.schonAus", { n: zahl(v.betroffen - v.neu_ausgeblendet), gesamt: zahl(v.betroffen) })}{/if}

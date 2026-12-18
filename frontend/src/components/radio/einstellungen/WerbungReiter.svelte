@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Kennzahlen from "../../einstellungen/Kennzahlen.svelte";
   // Reiter Werbeerkennung (bisher Einstellungen > Radio > Sender): Stand als Gerät, Prüfung aller noch nicht geprüften
   // sichtbaren Sender mit Fortschritt und Stopp, Verdächtige einzeln oder alle entscheiden, Einstellungen der Erkennung.
   // "Ausblenden" ist eine eigene Werbeentscheidung (blendet aus, Entscheidung 32), "Keine Werbung" nimmt den Verdacht zurück.
@@ -138,13 +139,12 @@
       {/if}
     </div>
   {/if}
-  <div class="ak-geraet rh-bestand" data-bauform="inspektor">
-    <span class="ak-schraube lo" style="--dreh:14deg"></span><span class="ak-schraube ro" style="--dreh:58deg"></span><span class="ak-schraube lu" style="--dreh:-24deg"></span><span class="ak-schraube ru" style="--dreh:39deg"></span>
-    <div class="rh-bestand-feld"><ak-segmente art="7" stellen="6" farbe="weiss" text={stand ? zahl(stand.total_checked) : "------"}></ak-segmente><span class="ak-etikett">{t("radio.einst.geprueft")}</span></div>
-    <div class="rh-bestand-feld"><ak-segmente art="7" stellen="6" farbe="gruen" text={stand ? zahl(stand.clean) : "------"}></ak-segmente><span class="ak-etikett">{t("radio.einst.sauber")}</span></div>
-    <div class="rh-bestand-feld"><ak-segmente art="7" stellen="6" farbe="bernstein" text={stand ? zahl(stand.suspect + stand.confirmed_ad) : "------"}></ak-segmente><span class="ak-etikett">{t("radio.einst.verdaechtig")}</span></div>
-    <div class="rh-bestand-feld"><ak-segmente art="7" stellen="6" farbe="rot" text={stand ? zahl(stand.manual_blocked + stand.auto_blocked) : "------"}></ak-segmente><span class="ak-etikett">{t("radio.einst.werbungAus")}</span></div>
-  </div>
+  <Kennzahlen zahlen={[
+    { wert: stand ? zahl(stand.total_checked) : "-", etikett: t("radio.einst.geprueft") },
+    { wert: stand ? zahl(stand.clean) : "-", etikett: t("radio.einst.sauber"), farbe: "gruen" },
+    { wert: stand ? zahl(stand.suspect + stand.confirmed_ad) : "-", etikett: t("radio.einst.verdaechtig"), farbe: "bernstein" },
+    { wert: stand ? zahl(stand.manual_blocked + stand.auto_blocked) : "-", etikett: t("radio.einst.werbungAus"), farbe: "rot" },
+  ]} />
 
   <div class="karte rh-karte">
     <div class="rh-karte-kopf"><h2><i class="fa-solid fa-magnifying-glass-chart"></i>{t("radio.einst.pruefung")}</h2>

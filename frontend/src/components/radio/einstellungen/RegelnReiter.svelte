@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Kennzahlen from "../../einstellungen/Kennzahlen.svelte";
   // Reiter Ausschlussregeln (Entwurf regeln.html): Bestand als Gerät (gesamt, sichtbar, durch Regeln aus, verschwunden),
   // die neue Regel mit Vorschau und die lebenden Regeln (an und aus, entfernen mit Folgenvorschau). Die neue Regel steht
   // vor der Liste: die überführten Regeln sind fast 200, die Liste lädt beim Rollen nach und schöbe sie sonst immer weiter
@@ -85,13 +86,12 @@
 </script>
 
 <section class="rh-reiter">
-  <div class="ak-geraet rh-bestand" data-bauform="inspektor">
-    <span class="ak-schraube lo" style="--dreh:18deg"></span><span class="ak-schraube ro" style="--dreh:62deg"></span><span class="ak-schraube lu" style="--dreh:-20deg"></span><span class="ak-schraube ru" style="--dreh:35deg"></span>
-    <div class="rh-bestand-feld"><ak-segmente art="7" stellen="6" farbe="weiss" text={bestand ? zahl(bestand.gesamt) : "------"}></ak-segmente><span class="ak-etikett">{t("radio.einst.gesamt")}</span></div>
-    <div class="rh-bestand-feld"><ak-segmente art="7" stellen="6" farbe="gruen" text={bestand ? zahl(bestand.sichtbar) : "------"}></ak-segmente><span class="ak-etikett">{t("radio.einst.sichtbar")}</span></div>
-    <div class="rh-bestand-feld"><ak-segmente art="7" stellen="6" farbe="bernstein" text={bestand ? zahl(bestand.ausgeblendet) : "------"}></ak-segmente><span class="ak-etikett">{t("radio.einst.durchRegelnAus")}</span></div>
-    <div class="rh-bestand-feld"><ak-segmente art="7" stellen="6" farbe="rot" text={bestand ? zahl(bestand.verschwunden) : "------"}></ak-segmente><span class="ak-etikett">{t("radio.einst.verschwunden")}</span></div>
-  </div>
+  <Kennzahlen zahlen={[
+    { wert: bestand ? zahl(bestand.gesamt) : "-", etikett: t("radio.einst.gesamt") },
+    { wert: bestand ? zahl(bestand.sichtbar) : "-", etikett: t("radio.einst.sichtbar"), farbe: "gruen" },
+    { wert: bestand ? zahl(bestand.ausgeblendet) : "-", etikett: t("radio.einst.durchRegelnAus"), farbe: "bernstein" },
+    { wert: bestand ? zahl(bestand.verschwunden) : "-", etikett: t("radio.einst.verschwunden"), farbe: "rot" },
+  ]} />
 
   <div class="karte rh-karte">
     <div class="rh-karte-kopf"><h2><i class="fa-solid fa-plus"></i>{t("radio.einst.neueRegel")}</h2><span class="rh-still">{t("radio.einst.erstVorschau")}</span></div>

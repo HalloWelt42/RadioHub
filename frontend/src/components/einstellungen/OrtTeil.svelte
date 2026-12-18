@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Kennzahlen from "./Kennzahlen.svelte";
   // Einstellungen > Wecker und Zeitansage > Ort (RAD-11): Ort der Sonnenzeiten für die Nachtschaltung der Weckansicht.
   // Suchen (wo das Bauziel eine Ortssuche hat), Standort des Geräts oder Eingabe; jede Änderung wartet als Teil-Entwurf
   // in der Leiste Speichern und geht dann über die Weckerablage (volle App: Server, Basic: Browser). Darunter die
@@ -110,11 +111,10 @@
       <label><span class="ak-etikett">{t("einstellungen.ort.laenge")}</span><span class="suche"><input type="text" inputmode="decimal" bind:value={laenge} oninput={geaendert} aria-label={t("einstellungen.ort.laenge")} /></span></label>
     </div>
     {#if sonne && !sonne.polar}
-      <div class="ak-geraet rh-sonne" data-bauform="inspektor">
-        <span class="ak-schraube lo" style="--dreh:20deg"></span><span class="ak-schraube ro" style="--dreh:-40deg"></span>
-        <div class="rh-bestand-feld"><ak-segmente art="7" stellen="5" farbe="bernstein" text={uhr(sonne.aufgang)}></ak-segmente><span class="ak-etikett">{t("einstellungen.ort.aufgang")}</span></div>
-        <div class="rh-bestand-feld"><ak-segmente art="7" stellen="5" farbe="rot" text={uhr(sonne.untergang)}></ak-segmente><span class="ak-etikett">{t("einstellungen.ort.untergang")}</span></div>
-      </div>
+      <Kennzahlen zahlen={[
+        { wert: uhr(sonne.aufgang), etikett: t("einstellungen.ort.aufgang"), farbe: "bernstein" },
+        { wert: uhr(sonne.untergang), etikett: t("einstellungen.ort.untergang"), farbe: "rot" },
+      ]} />
     {/if}
   </div>
 </Karte>

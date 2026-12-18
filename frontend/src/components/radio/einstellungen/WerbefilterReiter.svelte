@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Kennzahlen from "../../einstellungen/Kennzahlen.svelte";
   // Reiter Werbefilter (HELF-256, RAD-128): oben der Stand als Gerät, darunter die gefundenen Spots zum Anhören und
   // Entscheiden (Listen mit eigener Höhe, die beim Rollen nachladen, nie Seiten), der Lernlauf mit Zeitfenster, laufenden Sendern und letzten Nächten, zuletzt die Sender mit ihrem Grund.
   import { onMount } from "svelte";
@@ -84,13 +85,12 @@
   {#if stand && !stand.erreichbar}
     <p class="hinweis-band"><i class="fa-solid fa-plug-circle-xmark"></i><span>{stand.eingerichtet ? t("radio.werbefilter.fort") : t("radio.werbefilter.nichtEingerichtet")}</span></p>
   {/if}
-  <div class="ak-geraet rh-bestand" data-bauform="inspektor">
-    <span class="ak-schraube lo" style="--dreh:14deg"></span><span class="ak-schraube ro" style="--dreh:58deg"></span><span class="ak-schraube lu" style="--dreh:-24deg"></span><span class="ak-schraube ru" style="--dreh:39deg"></span>
-    <div class="rh-bestand-feld"><ak-segmente art="7" stellen="5" farbe="weiss" text={lern ? zahl(Math.round(lern.stunden)) : "-----"}></ak-segmente><span class="ak-etikett">{t("radio.werbefilter.stundenGehoert")}</span></div>
-    <div class="rh-bestand-feld"><ak-segmente art="7" stellen="5" farbe="bernstein" text={faecher ? zahl(faecher.pruefen) : "-----"}></ak-segmente><span class="ak-etikett">{t("radio.werbefilter.fach_pruefen")}</span></div>
-    <div class="rh-bestand-feld"><ak-segmente art="7" stellen="5" farbe="gruen" text={faecher ? zahl(faecher.wirkt) : "-----"}></ak-segmente><span class="ak-etikett">{t("radio.werbefilter.fach_wirkt")}</span></div>
-    <div class="rh-bestand-feld"><ak-segmente art="7" stellen="5" farbe="weiss" text={lern ? zahl(lern.sender) : "-----"}></ak-segmente><span class="ak-etikett">{t("radio.werbefilter.sender")}</span></div>
-  </div>
+  <Kennzahlen zahlen={[
+    { wert: lern ? zahl(Math.round(lern.stunden)) : "-", etikett: t("radio.werbefilter.stundenGehoert") },
+    { wert: faecher ? zahl(faecher.pruefen) : "-", etikett: t("radio.werbefilter.fach_pruefen"), farbe: "bernstein" },
+    { wert: faecher ? zahl(faecher.wirkt) : "-", etikett: t("radio.werbefilter.fach_wirkt"), farbe: "gruen" },
+    { wert: lern ? zahl(lern.sender) : "-", etikett: t("radio.werbefilter.sender") },
+  ]} />
 
   {#if lern}
     <div class="karte rh-karte">
