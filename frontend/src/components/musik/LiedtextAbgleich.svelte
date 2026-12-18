@@ -13,7 +13,15 @@
   import { abgleichAlsLrc, REAKTION_S, SCHRITT_S, zeitText, type Arbeitszeile } from "../../lib/musik/abgleich";
   import { anhaengen, tonelement } from "../../spieler/tonelement";
 
-  let { text, onspeichern, onabbrechen }: { text: Liedtext; onspeichern: (lrc: string) => void; onabbrechen: () => void } = $props();
+  let { text, gehoert = false, onhoeren, onspeichern, onabbrechen }: {
+    text: Liedtext;
+    /** der Text ist aus dem Gesang gehört: ein Vorschlag, den man Zeile für Zeile prüft */
+    gehoert?: boolean;
+    /** noch einmal hören (nur zum gehörten Vorschlag) */
+    onhoeren?: () => void;
+    onspeichern: (lrc: string) => void;
+    onabbrechen: () => void;
+  } = $props();
 
   // Arbeitskopie (einmal beim Öffnen; die Ansicht baut die Einheit für jeden Titel neu)
   let zeilen = $state<Arbeitszeile[]>([]);
@@ -151,7 +159,11 @@
       onclick={startHier}><i class="fa-solid fa-crosshairs"></i></button>
     <button type="button" class="rund" class:aktiv={klopfen} title={t("musik.mitklopfen")} aria-label={t("musik.mitklopfen")} aria-pressed={klopfen}
       disabled={!zeilen.length} onclick={klopfenUmschalten}><i class="fa-solid fa-hand-pointer"></i></button>
+    {#if gehoert && onhoeren}
+      <button type="button" class="rund" title={t("musik.neuHoeren")} aria-label={t("musik.neuHoeren")} onclick={onhoeren}><i class="fa-solid fa-ear-listen"></i></button>
+    {/if}
   </div>
+  {#if gehoert}<div class="mu-hinweis"><i class="fa-solid fa-ear-listen"></i>{t("musik.gehoertHinweis")}</div>{/if}
 
   {#if klopfen}
     <button type="button" class="knopf primaer mu-klopfen" title={t("musik.klopfenHilfe")} onclick={klopf}>

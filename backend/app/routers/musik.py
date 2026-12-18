@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 from ..ablage.wiedergabe import ausliefern
 from ..config import get_arbeit_dir
 from ..database import db_session
-from ..services.musik import abgleich, aehnlich, bearbeiten, bestand, liedtext, netzbilder, pruefung, uebernahme, vorschlaege
+from ..services.musik import abgleich, aehnlich, bearbeiten, bestand, gehoert, liedtext, netzbilder, pruefung, uebernahme, vorschlaege
 from ..services.musik.liedtext import Liedtext
 from ..services.musik.bestand import MusikFehler
 from ..services.musik.modell import (Album, AlbumMitTiteln, Doppel, Ergebnis, Fassung, Folge, Kuenstler, KuenstlerSeite, Liste, ListeMitTiteln,
@@ -279,6 +279,22 @@ def titel_liedtext_verwerfen(titel_id: str) -> Liedtext:
         return liedtext.verwerfen(titel_id)
     except MusikFehler as f:
         raise _fehler(f) from f
+
+
+@router.post("/titel/{titel_id}/liedtext/hoeren", status_code=202)
+async def titel_liedtext_hoeren(titel_id: str, request: Request) -> Auftrag:
+    """Den Liedtext aus dem Gesang hören lassen (Leitstelle); das Ergebnis ist ein Vorschlag. Läuft schon einer für den
+    Titel, kommt dieser zurück."""
+    return await request.app.state.geruest.auftraege.einreihen(gehoert.ART, gehoert.HoerenEingabe(titel_id=titel_id),
+                                                              titel="Liedtext hören", von="RadioHub")
+
+
+@router.get("/titel/{titel_id}/liedtext/gehoert")
+async def titel_liedtext_gehoert(titel_id: str, request: Request) -> gehoert.Hoerstand:
+    """Der gehörte Vorschlag des Titels und ein laufender Auftrag dazu."""
+    offen = (await request.app.state.geruest.auftraege.liste(zustand=["wartet", "laeuft"], art=gehoert.ART, grenze=50)).eintraege
+    auftrag = next((a.id for a in offen if a.eingabe.get("titel_id") == titel_id), None)
+    return gehoert.Hoerstand(vorschlag=gehoert.vorschlag(titel_id), auftrag=auftrag)
 
 
 @router.get("/titel/{titel_id}/liedtext/kandidaten")

@@ -709,3 +709,20 @@ def test_liedtext_originalsprache_vor_uebersetzung():
     kandidaten = [(englisch, 200, True), (deutsch, 200, False)]
     kandidaten.sort(key=lambda k: rang(titel, k[0], k[1], k[2], 200))
     assert kandidaten[0][0] == deutsch
+
+
+def test_liedtext_gehoert_wird_zu_zeilen():
+    """RAD-182: Gehörte Abschnitte werden Zeilen mit Zeitmarken; zu lange teilen sich an der größten Pause."""
+    from appkern.leitstelle import GehoertesSegment, GehoertesWort
+    from app.services.musik import gehoert
+    w = lambda t, a: GehoertesWort(wort=t, start=a, ende=a + 0.3)  # noqa: E731
+    kurz = GehoertesSegment(start=1.0, ende=3.0, text="Mein Weg geht weiter", woerter=[w("Mein", 1.2), w("Weg", 1.6), w("geht", 2.0), w("weiter", 2.4)])
+    worte = "eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf".split()
+    lang = GehoertesSegment(start=10.0, ende=20.0, text=" ".join(worte) + " und noch viel mehr Text dahinter",
+                            woerter=[w(x, 10 + i * 0.5 + (2.0 if i >= 6 else 0)) for i, x in enumerate(worte)])
+    ohne = GehoertesSegment(start=30.0, ende=31.0, text="  la la  ")
+    zeilen = gehoert.zeilen_aus([kurz, lang, ohne])
+    assert zeilen[0] == (1.2, "Mein Weg geht weiter")
+    assert zeilen[1] == (10.0, "eins zwei drei vier fünf sechs") and zeilen[2] == (15.0, "sieben acht neun zehn elf zwölf")
+    assert zeilen[3] == (30.0, "la la")
+    assert gehoert.als_lrc(zeilen[:1]) == "[00:01.20]Mein Weg geht weiter"

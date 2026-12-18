@@ -40,6 +40,7 @@ from .services.aufnahmen import aufnahmen
 from .services.musik import bestand as musikbestand
 from .services.musik import liedtext as musikliedtext
 from .services.musik import aehnlich as musikaehnlich
+from .services.musik import gehoert as liedhoeren
 from .services.musik import abgleich as musikabgleich
 from .services.musik import pruefung as musikpruefung
 from .services.musik import netzbilder as musiknetzbilder
@@ -81,7 +82,8 @@ class Radiobetrieb(Begleiter):
         self.datenbank_fehler: str | None = None      # /health meldet ihn
         self._aufgaben: list[asyncio.Task] = []
         geruest.auftraege.anmelden(*abgleich.arten(abgleich.client_fabrik(transport)), folgentranskripte.art(),
-                                   folgenvertonung.art(), archivsicherung.art(), *musiknetzbilder.arten(), *musikabgleich.arten())
+                                   folgenvertonung.art(), archivsicherung.art(), *musiknetzbilder.arten(), *musikabgleich.arten(),
+                                   liedhoeren.art())
 
     async def _eintragen(self, ereignis: str, text: str, stufe: str = "info") -> None:
         (log.warning if stufe != "info" else log.info)("%s: %s", ereignis, text)
@@ -100,6 +102,7 @@ class Radiobetrieb(Begleiter):
         self.geruest.einstellungen.anbieten("mitlesen_hoerdienst", self.geruest.leitstelle_angebot("hoeren"))
         self.geruest.einstellungen.anbieten("mitlesen_modell", self.geruest.leitstelle_angebot("uebersetzen"))
         self.geruest.einstellungen.anbieten("musik_aehnlich_modell", self.geruest.leitstelle_angebot("einbettung"))
+        self.geruest.einstellungen.anbieten("musik_hoerdienst", self.geruest.leitstelle_angebot("hoeren"))
         self.geruest.einstellungen.regel(einstellungen.regeln_pruefen)
         try:
             self.datenbank = await database.einrichten(DB_PATH)
@@ -117,6 +120,7 @@ class Radiobetrieb(Begleiter):
         musikliedtext.dienst_von = lambda: (musikliedtext.Liedtextdienst(a) if (a := einstellungen.stand().liedtext_dienst.strip())
                                             else None)
         musikaehnlich.leitstelle = lambda: self.geruest.leitstelle
+        liedhoeren.leitstelle = lambda: self.geruest.leitstelle
         musikaehnlich.modell = lambda: einstellungen.stand().musik_aehnlich_modell
         musikaehnlich.ki_an = lambda: einstellungen.stand().musik_aehnlich_ki
         mitleser.leitstelle = lambda: self.geruest.leitstelle

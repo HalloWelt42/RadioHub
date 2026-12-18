@@ -18,6 +18,9 @@ export interface Liedzeile { ab: number | null; text: string }
 export interface Aehnliches { weg: "ki" | "konventionell"; grund: "" | "abgeschaltet" | "ohne_leitstelle" | "lernt" | "fehler"; modell: string; gelernt: number; gesamt: number; meldung: string; titel: Titel[] }
 /** Ordnung der linken Leiste; Zufall würfelt bei jedem Abruf neu */
 export type Ordnung = "name" | "titel" | "neu" | "gehoert" | "zuletzt" | "jahr" | "zufall";
+/** aus dem Gesang gehörter Text: ein Vorschlag, gilt erst nach Prüfung im Abgleich (RAD-182) */
+export interface Liedvorschlag { text: string; zeilen: Liedzeile[]; sprache: string; modell: string; gehoert_am: string }
+export interface Hoerstand { vorschlag: Liedvorschlag | null; auftrag: string | null }
 export interface Liedkandidat { kuenstler: string; titel: string; album: string; dauer_s: number | null; zeitlich: boolean; text: string }
 export interface Liedtext { herkunft: "datei" | "dienst" | "hand" | "keiner"; zeitlich: boolean; zeilen: Liedzeile[] }
 export type Folge = "gehoert" | "original" | "name" | "eigene";
@@ -78,6 +81,8 @@ export const musikquelle = {
   liedtextVonHand: (id: string, text: string): Promise<Liedtext> =>
     api.fetch(`${P}/titel/${encodeURIComponent(id)}/liedtext/hand`, json("PUT", { text })),
   liedtextVerwerfen: (id: string): Promise<Liedtext> => api.fetch(`${P}/titel/${encodeURIComponent(id)}/liedtext`, { method: "DELETE" }),
+  liedtextHoeren: (id: string): Promise<{ id: string }> => api.fetch(`${P}/titel/${encodeURIComponent(id)}/liedtext/hoeren`, json("POST", {})),
+  liedtextGehoert: (id: string): Promise<Hoerstand> => api.fetch(`${P}/titel/${encodeURIComponent(id)}/liedtext/gehoert`),
   liedtext: (id: string, neu = false): Promise<Liedtext> => api.fetch(`${P}/titel/${encodeURIComponent(id)}/liedtext${neu ? "?neu=true" : ""}`),
   folgeSetzen: (id: string, titelIds: string[]) => api.fetch(`${P}/kuenstler/${encodeURIComponent(id)}/folge`, json("PUT", { titel_ids: titelIds })),
   alben: (suche = "", grenze = 500, ordnung: Ordnung = "name"): Promise<Album[]> => api.fetch(`${P}/alben?${q({ suche, grenze, ordnung })}`),

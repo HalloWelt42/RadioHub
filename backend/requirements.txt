@@ -1,6 +1,6 @@
 # Appkern mit den Schnittstellen für FastAPI (Gerüst, Einstellungen, Anmeldung, Protokoll, Sicherung), gebunden an
 # einen Commit: eine Adresse, die sich nie ändert, nähme Docker sonst aus einer alten Schicht (tools/appkern.sh hebt ihn)
-appkern[web] @ https://github.com/HalloWelt42/appkern/archive/e390b67fc670411f8d0d8b7959d59ae862b69500.tar.gz
+appkern[web] @ https://github.com/HalloWelt42/appkern/archive/befda13e219930836787e46e9639dec4b253205e.tar.gz
 uvicorn[standard]>=0.30
 httpx==0.27.2
 # Zertifikate für den Stromleser (https zum Sender), dieselben wie bei httpx

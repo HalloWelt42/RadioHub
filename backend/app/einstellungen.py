@@ -117,6 +117,8 @@ class AppEinstellungen(Grundeinstellungen):
                                     description="Ähnliche Titel über Einbettungen der Leitstelle. Aus: nur nach Genre, Jahr und Gästen.")
     musik_aehnlich_modell: str = Field("text-embedding-bge-m3", max_length=200, title="Modell für Ähnliches", json_schema_extra=DIENSTE,
                                        description="Einbettungsmodell der Leitstelle, das die Merkmale jedes Titels einordnet.")
+    musik_hoerdienst: str = Field("klangwerk-hoeren", max_length=120, title="Hördienst für Liedtexte", json_schema_extra=DIENSTE,
+                                  description="Hördienst der Leitstelle, der Liedtexte aus dem Gesang heraushört, wenn sich keiner findet.")
     liedtext_dienst: str = Field("https://lrclib.net", max_length=200, title="Liedtextdienst", json_schema_extra=DIENSTE,
                                  description="Freier Dienst ohne Schlüssel, bei dem die Musik Liedtexte mit Zeitmarken findet, wenn "
                                              "die Datei keinen mitbringt. Leer: nur Texte aus den Dateien.")

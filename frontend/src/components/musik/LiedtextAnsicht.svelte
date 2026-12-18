@@ -9,6 +9,7 @@
   import { actions } from "../../lib/store.svelte.js";
   import HaltenTaste from "../bausteine/HaltenTaste.svelte";
   import LiedtextAbgleich from "./LiedtextAbgleich.svelte";
+  import { liedhoeren } from "../../lib/musik/liedhoeren.svelte";
   import { laufenderTitel } from "../../lib/musik/spielen.svelte";
   import { aktuelleZeile } from "../../lib/musik/liedtext";
   import { anhaengen, tonelement } from "../../spieler/tonelement";
@@ -84,8 +85,49 @@
   let entwurf = $state("");
 
   $effect(() => {
-    void titelId;
+    const id = titelId;
     modus = "lesen";
+    vorlage = null;
+    if (id && !schlicht) void liedhoeren.laden(id).catch(() => undefined);
+  });
+
+  // Aus dem Gesang hören (RAD-182): das Ergebnis ist ein Vorschlag und öffnet sich zum Prüfen im Abgleich
+  let vorlage = $state<Liedtext | null>(null);
+  const hoeren = $derived(titelId ? liedhoeren.von(titelId) : null);
+  const hoertGerade = $derived(!!titelId && liedhoeren.hoert(titelId));
+
+  function vorschlagOeffnen() {
+    const v = hoeren?.vorschlag;
+    if (!v) return;
+    vorlage = { herkunft: "hand", zeitlich: true, zeilen: v.zeilen };
+    modus = "abgleich";
+  }
+
+  async function hoerenStarten() {
+    if (!titelId) return;
+    try {
+      await liedhoeren.starten(titelId);
+    } catch (f) {
+      actions.showToast((f as Error).message, "error");
+    }
+  }
+
+  function ohrGedrueckt() {
+    if (!titelId) return;
+    if (hoertGerade) void liedhoeren.stoppen(titelId);
+    else if (hoeren?.vorschlag) vorschlagOeffnen();
+    else void hoerenStarten();
+  }
+
+  $effect(() => {
+    if (schlicht) return;
+    liedhoeren.fertig = (id, vorschlag, fehlerText) => {
+      if (fehlerText) { actions.showToast(t("musik.gehoertFehler", { fehler: fehlerText }), "error"); return; }
+      if (!vorschlag) return;
+      actions.showToast(t("musik.gehoertFertig", { n: vorschlag.zeilen.length }), "success");
+      if (id === untrack(() => titelId) && untrack(() => modus) === "lesen") vorschlagOeffnen();
+    };
+    return () => { liedhoeren.fertig = null; };
   });
 
   async function treffer(q?: string) {
@@ -122,6 +164,7 @@
     try {
       text = await musikquelle.liedtextVonHand(titelId, neu);
       modus = "lesen";
+      vorlage = null;
       actions.showToast(t("musik.liedtextGespeichert"), "success");
     } catch (f) {
       actions.showToast((f as Error).message, "error");
@@ -154,14 +197,21 @@
         onclick={() => { modus = "lesen"; if (titelId) void holen(titelId, true); }}><i class="fa-solid fa-rotate" class:fa-spin={laedt}></i></button>
       <button type="button" class="rund" class:aktiv={modus === "wahl"} title={t("musik.liedtextAndere")} aria-label={t("musik.liedtextAndere")}
         onclick={() => (modus === "wahl" ? (modus = "lesen") : wahlOeffnen())}><i class="fa-solid fa-list-check"></i></button>
+      <button type="button" class="rund" class:aktiv={hoertGerade}
+        title={hoertGerade ? t("musik.hoerenStoppen") : hoeren?.vorschlag ? t("musik.gehoertPruefen") : t("musik.liedtextHoeren")}
+        aria-label={hoertGerade ? t("musik.hoerenStoppen") : hoeren?.vorschlag ? t("musik.gehoertPruefen") : t("musik.liedtextHoeren")}
+        onclick={ohrGedrueckt}><i class="fa-solid {hoertGerade ? 'fa-spinner fa-spin' : 'fa-ear-listen'}"></i></button>
       <button type="button" class="rund" class:aktiv={modus === "abgleich"} title={t("musik.liedtextAbgleichen")} aria-label={t("musik.liedtextAbgleichen")}
-        disabled={!text} onclick={() => (modus = modus === "abgleich" ? "lesen" : "abgleich")}><i class="fa-solid fa-sliders"></i></button>
+        disabled={!text} onclick={() => { vorlage = null; modus = modus === "abgleich" ? "lesen" : "abgleich"; }}><i class="fa-solid fa-sliders"></i></button>
       <button type="button" class="rund" class:aktiv={modus === "bearbeiten"} title={t("musik.liedtextBearbeiten")} aria-label={t("musik.liedtextBearbeiten")}
         onclick={() => (modus === "bearbeiten" ? (modus = "lesen") : bearbeitenOeffnen())}><i class="fa-solid fa-pen"></i></button>
       <HaltenTaste klasse="rund" titel={`${t("musik.langeDruecken")}\n${t("musik.liedtextEntfernenHinweis")}`} gesperrt={!text?.zeilen.length}
         onausgeloest={entfernen}><i class="fa-solid fa-trash-can"></i></HaltenTaste>
       </span>
     </div>
+    {/if}
+    {#if hoertGerade && !schlicht}
+      <div class="mu-hinweis"><i class="fa-solid fa-ear-listen"></i>{t("musik.liedtextHoertZu")}{hoeren?.auftrag?.schritt ? `: ${hoeren.auftrag.schritt}` : ""}</div>
     {/if}
     {#if modus === "wahl"}
       <div class="mu-liedwahl">
@@ -186,8 +236,10 @@
             <button type="button" class="knopf primaer" onclick={() => uebernehmen(gewaehlt!.text)}>{t("musik.liedtextUebernehmen")}</button></div>
         {/if}
       </div>
-    {:else if modus === "abgleich" && text}
-      {#key titelId}<LiedtextAbgleich {text} onspeichern={uebernehmen} onabbrechen={() => (modus = "lesen")} />{/key}
+    {:else if modus === "abgleich" && (vorlage ?? text)}
+      {#key `${titelId}|${vorlage ? hoeren?.vorschlag?.gehoert_am : ""}`}<LiedtextAbgleich text={(vorlage ?? text)!} gehoert={!!vorlage}
+        onhoeren={hoertGerade ? undefined : () => { modus = "lesen"; void hoerenStarten(); }}
+        onspeichern={uebernehmen} onabbrechen={() => { vorlage = null; modus = "lesen"; }} />{/key}
     {:else if modus === "bearbeiten"}
       <div class="mu-liedwahl">
         <span class="eingabe mu-liedfeld"><textarea bind:value={entwurf} spellcheck="false" aria-label={t("musik.liedtextBearbeiten")}></textarea></span>
@@ -216,6 +268,11 @@
             <button type="button" class="knopf" onclick={wahlOeffnen}><i class="fa-solid fa-list-check"></i>{t("musik.liedtextAndere")}</button>
             <button type="button" class="knopf" onclick={bearbeitenOeffnen}><i class="fa-solid fa-pen"></i>{t("musik.liedtextSelbst")}</button>
             <button type="button" class="knopf" onclick={() => (modus = "abgleich")}><i class="fa-solid fa-sliders"></i>{t("musik.liedtextAbgleichen")}</button>
+            {#if hoeren?.vorschlag}
+              <button type="button" class="knopf" onclick={vorschlagOeffnen}><i class="fa-solid fa-ear-listen"></i>{t("musik.gehoertPruefen")}</button>
+            {:else}
+              <button type="button" class="knopf" disabled={hoertGerade} onclick={hoerenStarten}><i class="fa-solid fa-ear-listen"></i>{t("musik.liedtextHoeren")}</button>
+            {/if}
           </div>{/if}
         </div>
       {:else}

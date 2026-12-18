@@ -454,7 +454,7 @@
 /* Kopf des Liedtexts (Nutzer 18.12.2026): oben die Tasten in einer Zeile, darunter Titel und Künstler in voller Breite */
 .mu-liedkopf { flex-direction: column; align-items: stretch; gap: 8px; }
 .mu-liedkopf > span:first-child { order: 2; flex: none; }
-.mu-liedtasten { order: 1; display: flex; gap: 6px; justify-content: flex-end; }
+.mu-liedtasten { order: 1; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 /* Liedtext auf der Glasfläche der Titelzeilen, damit er auf jedem Hintergrund lesbar bleibt */
 .mu-liedzeilen { background: var(--mu-glas); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-radius: 4px; padding-inline: 10px; }
 

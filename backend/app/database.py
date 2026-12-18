@@ -887,9 +887,20 @@ DROP TABLE musik_kuenstlerbild;
 ALTER TABLE musik_kuenstlerbild_neu RENAME TO musik_kuenstlerbild;
 """
 
+# Liedtext aus dem Gesang gehört (RAD-182): nur ein Vorschlag je Titel, gilt erst nach Prüfung im Abgleich
+STUFE_33 = """
+CREATE TABLE musik_liedtext_gehoert (
+    titel_id TEXT PRIMARY KEY REFERENCES musik_titel(id) ON DELETE CASCADE,
+    text TEXT NOT NULL,
+    sprache TEXT NOT NULL DEFAULT '',
+    modell TEXT NOT NULL DEFAULT '',
+    gehoert_am TEXT NOT NULL
+);
+"""
+
 STUFEN: list[str] = [STUFE_1, STUFE_2, STUFE_3, STUFE_4, STUFE_5, STUFE_6, STUFE_7, STUFE_8, STUFE_9, STUFE_10, STUFE_11, STUFE_12, STUFE_13,
                      STUFE_14, STUFE_15, STUFE_16, STUFE_17, STUFE_18, STUFE_19, STUFE_20, STUFE_21, STUFE_22, STUFE_23, STUFE_24,
-                     STUFE_25, STUFE_26, STUFE_27, STUFE_28, STUFE_29, STUFE_30, STUFE_31, STUFE_32]
+                     STUFE_25, STUFE_26, STUFE_27, STUFE_28, STUFE_29, STUFE_30, STUFE_31, STUFE_32, STUFE_33]
 
 # Spalten, die der frühere Start einem älteren Bestand per ALTER nachgetragen hat (Tabelle, Spalte, Festlegung).
 NACHTRAEGE: list[tuple[str, str, str]] = [
