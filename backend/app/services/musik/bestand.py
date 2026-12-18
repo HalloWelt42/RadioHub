@@ -373,7 +373,13 @@ def offene_zuordnungen() -> list[OffeneZuordnung]:
     Künstler hat nur diese eine Schreibweise, und der Name eines anderen Künstlers steckt darin ("Depeche Mode - Topic",
     "DJ Antonio vs Depeche Mode"). Vorschlag ist der längste solche Name. Was von Hand zugeordnet ist, ist erledigt."""
     with db_session() as conn:
-        namen = [(z[0], z[1], schluessel(z[1])) for z in conn.execute("SELECT id, name FROM musik_kuenstler")]
+        # Schlüssel -> Künstler; geprüft werden nur die Teilstücke jedes Kandidaten (gemessen 18.12.2026: jeder Name
+        # gegen jeden Kandidaten brauchte bei 3500 Künstlern 4,6 s)
+        nach_schluessel: dict[str, list[tuple[str, str]]] = {}
+        for kid, name in conn.execute("SELECT id, name FROM musik_kuenstler"):
+            sch = schluessel(name)
+            if len(sch) >= 3:
+                nach_schluessel.setdefault(sch, []).append((kid, name))
         kandidaten = conn.execute("""SELECT s.schluessel, s.text, s.kuenstler_id,
                 (SELECT COUNT(*) FROM musik_titel t WHERE t.schreibweise = s.schluessel) AS titelzahl,
                 (SELECT t.titel FROM musik_titel t WHERE t.schreibweise = s.schluessel LIMIT 1) AS beispiel
@@ -381,8 +387,10 @@ def offene_zuordnungen() -> list[OffeneZuordnung]:
               AND (SELECT COUNT(*) FROM musik_schreibweise x WHERE x.kuenstler_id = s.kuenstler_id) = 1""").fetchall()
     offen = []
     for k in kandidaten:
-        passend = [(len(sch), kid, name) for kid, name, sch in namen
-                   if kid != k["kuenstler_id"] and len(sch) >= 3 and sch != k["schluessel"] and sch in k["schluessel"]]
+        eigen = k["schluessel"]
+        teile = {eigen[a:b] for a in range(len(eigen)) for b in range(a + 3, len(eigen) + 1)} - {eigen}
+        passend = [(len(sch), kid, name) for sch in teile for kid, name in nach_schluessel.get(sch, ())
+                   if kid != k["kuenstler_id"]]
         if passend:
             _, vid, vname = max(passend)
             offen.append(OffeneZuordnung(text=k["text"], kuenstler_id=k["kuenstler_id"], titelzahl=k["titelzahl"],
