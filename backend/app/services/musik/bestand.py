@@ -593,7 +593,7 @@ def zuordnen(text: str, kuenstler_id: Optional[str]) -> KuenstlerSeite:
 # aufwand?") -------------------------------------------------------------------------------------------------------------
 
 #: Trenner zwischen Hauptkünstler und Gästen; "&" nur, wenn der erste Name schon als Künstler bekannt ist ("Simon & Garfunkel")
-_GAST_TRENNER = re.compile(r"\s*,\s*|\s+(?:feat\.?|ft\.?|featuring|x|vs\.?)\s+", re.IGNORECASE)
+_GAST_TRENNER = re.compile(r"\s*[,;]\s*|\s+/\s+|\s+(?:feat\.?|ft\.?|featuring|x|vs\.?)\s+", re.IGNORECASE)
 _UND = re.compile(r"\s+&\s+")
 
 
@@ -612,6 +612,14 @@ _STRICH = re.compile(r"\s+-\s+")
 #: so lang (ohne Satzzeichen) muss ein Name mindestens sein, damit ein Rest dahinter als Titel gelten darf ("Pink Floyd" ist
 #: nicht "Pink" mit Titel)
 _KERN_MIN = 5
+#: Titel ohne eigenen Namen; dann ist der Rest hinter dem Künstler der Titel ("Ich und Ich Du erinnerst mich an Liebe", "Unknown")
+_PLATZHALTER = re.compile(r"^(?:unknown|unbekannt|untitled|ohne titel|(?:track|titel|spur)\s*\d*)?$", re.IGNORECASE)
+#: Werbung von Seiten im Namen: "(get tune.net)"
+_SEITE = re.compile(r"\s*[(\[][^)\]]*\.(?:net|com|de|org|ru|info|to)\b[^)\]]*[)\]]", re.IGNORECASE)
+
+
+def platzhalter(titel: str) -> bool:
+    return bool(_PLATZHALTER.match((titel or "").strip()))
 
 
 class _Schreibweisen:
@@ -635,24 +643,29 @@ def _vorn_vor_strich(name: str) -> str | None:
     return teile[0].strip() if len(teile) == 2 and teile[0].strip() and teile[1].strip() else None
 
 
-def _ohne_beiwerk(name: str, titel: list[str], bekannt: _Schreibweisen) -> tuple[str, str] | None:
-    """(Künstler, Gäste) ohne Beiwerk im Namen, oder None, wenn der Name so stimmt (Nutzer 18.12.2026: "der anfang gleich auch
+def _ohne_beiwerk(name: str, titel: list[str], bekannt: _Schreibweisen) -> tuple[str, str, str] | None:
+    """(Künstler, Gäste, Titel für Platzhalter) ohne Beiwerk im Namen, oder None, wenn der Name so stimmt (Nutzer 18.12.2026: "der anfang gleich auch
     wenn schreibweise sich leicht unterscheidet und dann kommt ein abweichender teil der immer vermutlich der titel ist"):
     Kanalzusatz ("Indila - Topic"), Gäste in Klammern ("Eminem (feat. Proof)"), Rest hinter Strich nach einem bekannten
-    Künstler ("Nik Kershaw - I Won't") und ein Titel hinter einem bekannten Künstler ("Ich und Ich Du erinnerst mich an Liebe")."""
+    Künstler ("Nik Kershaw - I Won't") und ein Titel hinter einem bekannten Künstler ("Ich und Ich Du erinnerst mich an Liebe");
+    heißt der Titel nur "Unknown", wird der Rest sein Titel."""
     if (ohne := ohne_kanalzusatz(name)) != name:
-        return ohne, ""
+        return ohne, "", ""
     if (zerlegt := kuenstler_zerlegen(name))[0] != name:
-        return zerlegt
+        return *zerlegt, ""
     if (vorn := _vorn_vor_strich(name)) is not None and bekannt.finden(vorn):
-        return vorn, ""
+        return vorn, "", ""
     woerter = name.split()
     titel_k = [k for t in titel if len(k := kompakt(t)) >= _KERN_MIN]
+    ohne_namen = bool(titel) and all(platzhalter(t) for t in titel)
     for n in range(len(woerter) - 1, 0, -1):
-        vorn, rest = " ".join(woerter[:n]), kompakt(" ".join(woerter[n:]))
-        if len(kompakt(vorn)) >= _KERN_MIN and len(rest) >= _KERN_MIN and bekannt.finden(vorn) \
-                and any(t in rest or rest in t for t in titel_k):
-            return vorn, ""
+        vorn, rest_text = " ".join(woerter[:n]), _SEITE.sub("", " ".join(woerter[n:])).strip(" -")
+        rest = kompakt(rest_text)
+        if len(kompakt(vorn)) >= _KERN_MIN and len(rest) >= _KERN_MIN and bekannt.finden(vorn):
+            if any(t in rest or rest in t for t in titel_k):
+                return vorn, "", ""
+            if ohne_namen:
+                return vorn, "", rest_text
     return None
 
 
@@ -690,21 +703,22 @@ def zusammenfuehrungen() -> list[Zusammenfuehrung]:
     vorn = Counter(schluessel(z[0]) for z in zerlegt.values() if not z[2])
     liste: list[Zusammenfuehrung] = []
 
-    def vorschlag(k: sqlite3.Row, haupt: str, gaeste: str) -> None:
+    def vorschlag(k: sqlite3.Row, haupt: str, gaeste: str, titel_neu: str = "") -> None:
         ziel = bekannt.finden(haupt)
         if ziel is None or ziel[0] != k["id"]:
             liste.append(Zusammenfuehrung(kuenstler_id=k["id"], name=k["name"], ziel=ziel[1] if ziel else haupt,
-                                          ziel_id=ziel[0] if ziel else None, gaeste=gaeste, titelzahl=k["zahl"]))
+                                          ziel_id=ziel[0] if ziel else None, gaeste=gaeste, titelzahl=k["zahl"], titel=titel_neu))
 
     for k in kuenstler:
         if not k["zahl"]:
             continue
-        if (z := zerlegt.get(k["id"])) is not None:
+        # Beiwerk zuerst ("Ambrosio Roja & Orchestra - Topic" ist kein Gast), dann Gäste hinter einem Hauptkünstler
+        if (b := _ohne_beiwerk(k["name"], titel.get(k["id"], []), bekannt)) is not None:
+            vorschlag(k, *b)
+        elif (z := zerlegt.get(k["id"])) is not None:
             haupt, gaeste, nur_und = z
             if bekannt.finden(haupt) is not None or not (nur_und or vorn[schluessel(haupt)] < 2):
                 vorschlag(k, haupt, gaeste)
-        elif (b := _ohne_beiwerk(k["name"], titel.get(k["id"], []), bekannt)) is not None:
-            vorschlag(k, *b)
     return liste
 
 
@@ -718,6 +732,9 @@ def zusammenfuehren(kuenstler_ids: list[str]) -> int:
             for t in conn.execute("SELECT id, titel, gaeste, dauer_s FROM musik_titel WHERE kuenstler_id = ?", (z.kuenstler_id,)).fetchall():
                 gaeste = ", ".join(g for g in (z.gaeste, t["gaeste"]) if g)
                 conn.execute("UPDATE musik_titel SET kuenstler_id = ?, gaeste = ? WHERE id = ?", (ziel, gaeste, t["id"]))
+                if z.titel and platzhalter(t["titel"]):   # der Titel stand im Künstlernamen
+                    conn.execute("UPDATE musik_titel SET titel = ?, schluessel = ? WHERE id = ?", (z.titel, titelschluessel(z.titel), t["id"]))
+                    t = {**dict(t), "titel": z.titel}
                 for (anderer, dauer) in conn.execute("SELECT id, dauer_s FROM musik_titel WHERE kuenstler_id = ? AND schluessel = ? AND id <> ?",
                                                      (ziel, titelschluessel(t["titel"]), t["id"])).fetchall():
                     if not dauer or not t["dauer_s"] or abs(dauer - t["dauer_s"]) <= DAUER_SPIEL_S:

@@ -47,7 +47,7 @@ export interface Liste { id: string; name: string; titelzahl: number; magisch?: 
 export interface ListeMitTiteln extends Liste { titel_liste: Titel[] }
 export interface OffeneZuordnung { text: string; kuenstler_id: string; titelzahl: number; beispiel: string; vorschlag_id: string | null; vorschlag: string | null }
 /** Künstler, der eigentlich ein anderer mit Gästen ist ("50 Cent, Akon"); ziel_id leer: der Hauptkünstler entsteht erst */
-export interface Zusammenfuehrung { kuenstler_id: string; name: string; ziel: string; ziel_id: string | null; gaeste: string; titelzahl: number }
+export interface Zusammenfuehrung { kuenstler_id: string; name: string; ziel: string; ziel_id: string | null; gaeste: string; titelzahl: number; titel: string }
 export interface Doppel { titel: Titel; fassungen: Fassung[] }
 /** Bild aus dem Netz zur Wahl; `passt`: Künstler (und Album) stimmen überein. `vorschau` geht über die eigene App */
 export interface Netzbild { quelle: string; titel: string; bild: string; passt: boolean; vorschau: string }

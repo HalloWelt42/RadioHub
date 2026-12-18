@@ -661,14 +661,18 @@ def test_titel_im_kuenstler_und_hauptkuenstler_vom_album(client, tmp_path):
     # der titel")
     with db_session() as conn:
         for name, titel in (("NikKershawVEVO", "The Riddle"), ("Nik Kershaw (feat. Elton John)", "Old Friends"),
-                            ("Nik Kershaw Wouldn't It Be Good (get tune.net)", "Wouldn't It Be Good"), ("Nik Kershaw Band", "Dancing Girls")):
+                            ("Nik Kershaw Wouldn't It Be Good (get tune.net)", "Wouldn't It Be Good"), ("Nik Kershaw Band", "Dancing Girls"),
+                            ("Nik Kershaw The Riddle (get tune.net)", "Unknown"), ("Nik Kershaw; Elton John", "Old Friends Live")):
             kid, sch = bestand.kuenstler_fuer(conn, name)
             bestand.titel_fuer(conn, kid, sch, titel, 200)
     vorschau = {z["name"]: (z["ziel"], z["gaeste"]) for z in client.get("/api/musik/zusammenfuehrungen").json()}
     assert vorschau == {"NikKershawVEVO": ("Nik Kershaw", ""), "Nik Kershaw (feat. Elton John)": ("Nik Kershaw", "Elton John"),
-                        "Nik Kershaw Wouldn't It Be Good (get tune.net)": ("Nik Kershaw", "")}
+                        "Nik Kershaw Wouldn't It Be Good (get tune.net)": ("Nik Kershaw", ""),
+                        "Nik Kershaw The Riddle (get tune.net)": ("Nik Kershaw", ""), "Nik Kershaw; Elton John": ("Nik Kershaw", "Elton John")}
     ids = [z["kuenstler_id"] for z in client.get("/api/musik/zusammenfuehrungen").json()]
-    assert client.post("/api/musik/zusammenfuehrungen", json={"kuenstler_ids": ids}).json()["zahl"] == 3
+    assert client.post("/api/musik/zusammenfuehrungen", json={"kuenstler_ids": ids}).json()["zahl"] == 5
+    titel = {t["titel"]: (t["kuenstler"], t["gaeste"]) for t in client.get("/api/musik/titel").json()}
+    assert titel["The Riddle"] == ("Nik Kershaw", "") and "Unknown" not in titel
     # ein bekannter Künstler mit Rest hinter dem Strich wird bei der Übernahme gleich er selbst
     neu = _hoch(client, _ton(tmp_path / "c.mp3", kuenstler="Nik Kershaw - The Riddle", titel="Wide Boy", frequenz=600))
     t = next(x for x in client.get("/api/musik/titel").json() if x["id"] == neu["titel_id"])

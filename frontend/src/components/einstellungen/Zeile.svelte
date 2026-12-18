@@ -60,6 +60,13 @@
   // ----- Stufe: geordnete Werte mit kleiner und größer -----
   const stufe = $derived(zeile.optionen.findIndex((o) => o.wert === zeile.wert));
 
+  // Wahl als Segment nur, solange alle Teile lesbar in die Spalte passen; sonst als Auswahlliste wie die Modelle
+  // (Nutzer 18.12.2026: lange Wahlen liefen ineinander). Maß: längster Text mal Zahl der Teile, die Spalte fasst etwa 44
+  // Zeichen und wächst mit der Schrift mit.
+  const SPALTE_ZEICHEN = 44;
+  const alsListe = $derived(zeile.art === "wahl"
+    && Math.max(...zeile.optionen.map((o) => o.titel.length)) * zeile.optionen.length > SPALTE_ZEICHEN);
+
   let fragtVorgabe = $state(false);
   const vorgabeText = $derived(Array.isArray(zeile.wert) ? (zeile.wert as string[]).join(", ") : String(zeile.wert ?? ""));
 </script>
@@ -103,6 +110,9 @@
       <ak-schieber bind:this={schieber} art="balken" leuchte="gruen" segmente="8" name={zeile.titel} min={zeile.kleinste} max={zeile.groesste}
                    schritt={zeile.schritt ?? 1} einheit={zeile.einheit} wert={zeile.wert as number} gesperrt={gesperrt || undefined}
                    oninput={() => { const w = schieber?.wert; if (typeof w === "number" && w !== zeile.wert) onwert(w); }}></ak-schieber>
+    {:else if alsListe}
+      <Auswahl wert={String(zeile.wert ?? "")} optionen={zeile.optionen.map((o) => ({ wert: o.wert, titel: o.titel, hinweis: o.hinweis }))}
+               titel={zeile.titel} onwahl={(w: string) => onwert(w)} />
     {:else if zeile.art === "wahl" || zeile.art === "mehrfach"}
       <div class="segment" role="group" aria-label={zeile.titel}>
         {#each zeile.optionen as o (o.wert)}

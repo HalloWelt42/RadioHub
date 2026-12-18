@@ -166,6 +166,7 @@ class Zusammenfuehrung(BaseModel):
     ziel_id: Optional[str] = Field(None, description="schon vorhanden; leer: entsteht beim Zusammenführen")
     gaeste: str
     titelzahl: int
+    titel: str = Field("", description="stand der Titel im Künstlernamen (Titel nur \"Unknown\"), wird er dieser")
 
 
 class OffeneZuordnung(BaseModel):

@@ -100,7 +100,8 @@
   </div>
 {:else if aktualisierung.neu && !aktualisierung.spaeter}
   <div class="rh-band" role="status" aria-live="polite">
-    <i class="fa-solid fa-rotate"></i><span>{t("schale.neueFassung")}</span>
+    <!-- ohne Symbol vorn: die Taste "Neu laden" zeigt es schon (Nutzer 18.12.2026) -->
+    <span>{t("schale.neueFassung")}</span>
     <button class="knopf primaer" type="button" onclick={neuLaden}><i class="fa-solid fa-rotate"></i>{t("schale.neuLaden")}</button>
     <button class="knopf still" type="button" onclick={spaeter}>{t("schale.spaeter")}</button>
     {@render zu(spaeter)}
