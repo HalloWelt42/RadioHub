@@ -461,7 +461,7 @@ async def get_all_episodes(
     sort_order: str = Query("desc"),
     podcast_ids: Optional[str] = Query(None, description="Komma-getrennte Podcast-IDs"),
     q: Optional[str] = Query(None, min_length=2, max_length=200, description="Suchtext in Titel, Beschreibung, Transkript"),
-    art: Optional[Literal["podcast", "hoerspiel"]] = Query(None, description="nur Abos dieser Art (RAD-181)"),
+    art: Optional[Literal["podcast", "hoerspiel"]] = Query(None, description="nur Abos dieser Art"),
 ):
     """Episoden über alle Abos; mit `q` nur die passenden, mit Abos, Filter und Sortierung wie ohne (RAD-44)"""
     pid_list = None

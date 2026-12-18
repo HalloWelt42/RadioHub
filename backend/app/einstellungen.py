@@ -106,11 +106,11 @@ class AppEinstellungen(Grundeinstellungen):
                                    description="Legt nach jedem Mitlesen den Ton des Senders ab, daneben die gesprochene Übersetzung "
                                                "und das Transkript (Ordner Mitlesen).")
     transkription_app: str = Field("Transkription", max_length=120, title="Transkription", json_schema_extra=DIENSTE,
-                                   description="App im Verbund, die Podcast-Folgen auf Knopfdruck transkribiert (RAD-22). Leer: nur "
+                                   description="App im Verbund, die Podcast-Folgen auf Knopfdruck transkribiert. Leer: nur "
                                                "Transkripte, die der Feed mitbringt.")
     podcast_sprache: Sprechsprache = Field("de", title="Sprache vertonter Folgen",
                                      json_schema_extra={**DIENSTE, "beschriftungen": {s: SPRACHEN[s] for s in SPRECHBAR}},
-                                     description="In diese Sprache vertont RadioHub Podcast-Folgen auf Knopfdruck (RAD-26).")
+                                     description="In diese Sprache vertont RadioHub Podcast-Folgen auf Knopfdruck.")
     podcast_stimme: str = Field("", max_length=200, title="Stimme vertonter Folgen", json_schema_extra=DIENSTE,
                                 description="Stimme der Vertonung für Podcast-Folgen: aus dem Katalog, eine private, die sie für "
                                             "RadioHub freigibt, oder Originalstimmen (je Sprecher seine Stimme aus der Folge). Leer: "
@@ -174,11 +174,11 @@ class AppEinstellungen(Grundeinstellungen):
     hls_puffer_minuten: int = Field(120, ge=15, le=480, title="Länge des Puffers",
                                     json_schema_extra={**WIEDERGABE, "einheit": "min", "schritt": 15},
                                     description="So weit lässt sich ein laufender Sender zurückspulen, in Schritten von "
-                                                "15 Minuten bis 8 Stunden (RAD-92).")
+                                                "15 Minuten bis 8 Stunden.")
     hls_puffer_ordner: str = Field("/tmp/radiohub-hls", min_length=1, max_length=300, title="Ordner der Puffer-Stücke",
                                    json_schema_extra=WIEDERGABE,
                                    description="Wo der Zeitversatz seine Stücke ablegt (jede Sekunde eins); am Pi ein "
-                                               "Bereich im Arbeitsspeicher (RADIOHUB_HLS_PUFFER_ORDNER, RAD-92).")
+                                               "Bereich im Arbeitsspeicher (RADIOHUB_HLS_PUFFER_ORDNER).")
     podcast_auto_refresh: bool = Field(True, title="Abos von selbst abrufen", json_schema_extra=PODCASTS,
                                        description="Ruft die Feeds aller Abos regelmäßig ab.")
     podcast_refresh_interval: int = Field(21600, ge=60, le=7 * 86400, title="Abstand des Abrufs",
@@ -194,7 +194,7 @@ class AppEinstellungen(Grundeinstellungen):
     archiv_pause_s: int = Field(15, ge=0, le=3600, title="Pause zwischen Archivfolgen",
                                 json_schema_extra={**PODCASTS, "einheit": "s", "schritt": 5},
                                 description="So lange wartet das Sichern nach jeder Folge mindestens, bevor es die "
-                                            "nächste holt; ein Abo kann eine längere Pause haben (RAD-194).")
+                                            "nächste holt; ein Abo kann eine längere Pause haben.")
     archiv_wartezeit_s: int = Field(120, ge=10, le=86400, title="Erste Wartezeit nach Fehler",
                                     json_schema_extra={**PODCASTS, "einheit": "s", "schritt": 30},
                                     description="Gelingt eine Folge nicht, weil das Archiv drosselt oder ausfällt, kommt sie "
@@ -210,7 +210,7 @@ class AppEinstellungen(Grundeinstellungen):
                                               description="Liefert die Quelle eine Datei, in der kein Ton steckt oder die "
                                                           "nicht passt, kommt die Folge trotzdem wieder dran (mit wachsender "
                                                           "Wartezeit). Erst nach so vielen gleichen Fehlschlägen gilt sie als "
-                                                          "verloren (RAD-194).")
+                                                          "verloren.")
     archiv_pruefabstand_s: int = Field(600, ge=60, le=86400, title="Erste Nachfrage bei Störung",
                                        json_schema_extra={**PODCASTS, "einheit": "s", "schritt": 60},
                                        description="Während einer Störung fragt das Sichern nach dieser Zeit mit einer "
@@ -252,7 +252,7 @@ class AppEinstellungen(Grundeinstellungen):
     werbung_ueberspringen: bool = Field(True, title="Angekündigte Werbung überspringen", json_schema_extra=RADIO,
                                         description="Gilt für alle Sender, je Sender abschaltbar: der Spot beim Verbinden "
                                                     "wird nicht gespielt, im Zeitversatz wird Werbung übersprungen, live "
-                                                    "stumm geschaltet, bis sie vorbei ist (RAD-33).")
+                                                    "stumm geschaltet, bis sie vorbei ist.")
     ort_name: str = Field("", max_length=120, title="Ort", json_schema_extra=WECKER,
                           description="Name des Orts der Sonnenzeiten (Nachtmodus der Weckeransicht).")
     ort_breite: float | None = Field(None, ge=-90, le=90, title="Breite", json_schema_extra=WECKER,
