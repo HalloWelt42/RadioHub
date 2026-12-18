@@ -15,8 +15,6 @@ export interface Abgriff {
   readonly daten: Uint8Array | null;
   /** spielt gerade etwas (das Element läuft) */
   readonly laeuft: boolean;
-  /** Lautstärke des Players (0 bis 1), für den Kinoklang des Vorspanns */
-  readonly lautstaerke: number;
   readonly weg: Abgriffsweg;
   lesen(): void;
   /** in einer Geste aufrufen: weckt den Tonkontext */
@@ -44,7 +42,7 @@ const eigeneQuelle = (el: HTMLMediaElement): boolean => {
 /** Mitschnitt nur dort, wo er das Element nicht stummschaltet (ein Browser schaltet beim Mitschnitt die Wiedergabe ab) */
 const mitschnittMoeglich = (el: MitschnittElement): boolean => typeof el.captureStream === "function" && !/firefox/i.test(navigator.userAgent);
 
-export function abgreifen(el: HTMLMediaElement, opt: { lautstaerke: () => number; umleitenErlaubt: boolean }): Abgriff {
+export function abgreifen(el: HTMLMediaElement, opt: { umleitenErlaubt: boolean }): Abgriff {
   const k = kontext();
   const analysator = k.createAnalyser();
   analysator.fftSize = 2048; analysator.smoothingTimeConstant = .55; analysator.minDecibels = -90; analysator.maxDecibels = -18;
@@ -80,7 +78,6 @@ export function abgreifen(el: HTMLMediaElement, opt: { lautstaerke: () => number
     get analysator() { return weg === "keiner" ? null : analysator; },
     daten,
     get laeuft() { return !el.paused && !el.ended; },
-    get lautstaerke() { return opt.lautstaerke(); },
     weg,
     lesen() { analysator.getByteFrequencyData(daten); },
     wecken() { if (k.state !== "running") void k.resume().catch(() => {}); },

@@ -1,9 +1,8 @@
 <script lang="ts">
   // Partymodus (RAD-182): eine Ebene über der ganzen App. Die Bühne (lib/party/buehne.js) zeichnet und hört über den
   // Abgriff (lib/party/klangabgriff.ts) auf das, was der Player spielt; hier sitzen Leiste, Titelkarte und Tastatur.
-  // Zwei Modi: Chill (ruhige Bilder) und Effekt (Bühnenlicht, vorher der Vorspann mit dem Logo). Wahlweise wählt das
+  // Zwei Modi: Chill (ruhige Bilder) und Effekt (Bühnenlicht). Wahlweise wählt das
   // Tempo den Modus, der dann bis zum nächsten Titel gilt; einzelne Effekte lassen sich jederzeit gezielt wählen.
-  import "@fontsource/chakra-petch/700.css";
   import { onMount } from "svelte";
   import { appState, actions } from "../../lib/store.svelte.js";
   import { t } from "../../lib/i18n.svelte.js";
@@ -56,11 +55,12 @@
     if (wahl) wahlSpeichern(wahl);
   }
 
-  /* Titelkarte: beim Öffnen (im Effekt-Modus nach dem Vorspann) und bei jedem neuen Titel einige Sekunden */
+  /* Titelkarte: beim Öffnen und bei jedem neuen Titel einige Sekunden */
   let karteUhr: ReturnType<typeof setTimeout> | undefined;
-  function karteZeigen(verzug = 0) {
+  function karteZeigen() {
     clearTimeout(karteUhr);
-    karteUhr = setTimeout(() => { karteDa = true; karteUhr = setTimeout(() => (karteDa = false), 6000); }, verzug);
+    karteDa = true;
+    karteUhr = setTimeout(() => (karteDa = false), 6000);
   }
 
   /* Cover: nur Bilder vom eigenen Server (fremde sperren das Auslesen der Farben); sonst ein ruhiges Muster */
@@ -135,15 +135,15 @@
 
   onMount(() => {
     const el = tonelement();
-    abgriff = abgreifen(el, { lautstaerke: () => (el.muted ? 0 : (appState.volume ?? 70) / 100), umleitenErlaubt: true });
+    abgriff = abgreifen(el, { umleitenErlaubt: true });
     abgriff.wecken();
     const w = wahlLaden();
     wahl = w;
-    buehne = buehneErzeugen(leinwand, abgriff, w, { beiAenderung: geaendert, vorspannZeile: () => t("party.titel") });
+    buehne = buehneErzeugen(leinwand, abgriff, w, { beiAenderung: geaendert });
     wahlPruefen(w, buehne.EFFEKTE.length, buehne.PALETTEN.length);
     letzterSchluessel = "";
     stand++;
-    if (w.gruppe === "effekt") { buehne.vorspann(); karteZeigen(5600); } else karteZeigen();
+    karteZeigen();
     wach();
 
     let vorher = performance.now(), lauf = 0;

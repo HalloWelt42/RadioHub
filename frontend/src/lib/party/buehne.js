@@ -1,11 +1,11 @@
-// Partymodus (RAD-182): die Bühne zeichnet Licht, Effekte und den Vorspann auf eine Leinwand und hört dabei auf die Musik.
+// Partymodus (RAD-182): die Bühne zeichnet Licht und Effekte auf eine Leinwand und hört dabei auf die Musik.
 // Übernommen aus Entwurf 02 (00_Private/Entwürfe/RadioHub/RAD-182 Partymodus/02). Die Bühne kennt weder Oberfläche noch
 // Player: den Ton liefert ein Abgriff (klangabgriff.ts), Texte und Tasten macht PartyEbene.svelte, die Wahl (zustand)
 // gehört dem Aufrufer und wird hier nur gelesen und geändert.
 
 /**
  * @typedef {{ ctx: AudioContext | null, analysator: AnalyserNode | null, daten: Uint8Array | null, laeuft: boolean,
- *   lesen(): void, lautstaerke: number }} Klangquelle
+ *   lesen(): void }} Klangquelle
  * @typedef {{ gruppe: "chill" | "effekt", zuletzt: { chill: number, effekt: number }, effekt: number, palette: number,
  *   staerke: number, blitz: boolean, automatik: boolean, taktwahl: boolean }} Wahl
  */
@@ -14,7 +14,7 @@
  * @param {HTMLCanvasElement} leinwand
  * @param {Klangquelle} quelle
  * @param {Wahl} wahl
- * @param {{ beiAenderung?: () => void, vorspannZeile?: () => string }} [rueckruf]
+ * @param {{ beiAenderung?: () => void }} [rueckruf]
  */
 export function buehneErzeugen(leinwand, quelle, wahl, rueckruf = {}) {
 const melden = () => rueckruf.beiAenderung?.();
@@ -32,88 +32,10 @@ const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [n >> 16 & 2
 const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
 const mische = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 
-/* ═══════════ Klang: Abgriff der Musik und der Kinoklang zum Vorspann (eigene Knoten, gehen direkt zum Ausgang) ═══════════ */
+/* ═══════════ Klang: der Abgriff der Musik ═══════════ */
 const klang = {
   get ctx() { return quelle.ctx; }, get analysator() { return quelle.analysator; }, get daten() { return quelle.daten; },
   get laeuft() { return quelle.laeuft; }, lesen() { quelle.lesen(); },
-  bus: null, rauschen: null, hallKnoten: null,
-  /* Busse und Rauschen einmal je Kontext */
-  vorbereiten() {
-    if (!this.ctx) return false;
-    if (this.bus && this.bus.context === this.ctx) return true;
-    this.bus = this.ctx.createGain(); this.bus.connect(this.ctx.destination);
-    const n = this.ctx.sampleRate; this.rauschen = this.ctx.createBuffer(1, n, n);
-    const d = this.rauschen.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-    return true;
-  },
-  vorspann(dauer) {
-    if (!this.vorbereiten() || this.ctx.state !== "running") return;
-    this.bus.gain.value = .55 * quelle.lautstaerke;
-    this.auftaktKlang(this.ctx.currentTime + .03, dauer);
-  },
-  hall() {
-    if (this.hallKnoten && this.hallKnoten.context === this.ctx) return this.hallKnoten;
-    const n = Math.floor(this.ctx.sampleRate * 3.4), b = this.ctx.createBuffer(2, n, this.ctx.sampleRate);
-    for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.8); }
-    const cv = this.ctx.createConvolver(), g = this.ctx.createGain(); cv.buffer = b; g.gain.value = .5; cv.connect(g); g.connect(this.bus);
-    return (this.hallKnoten = cv);
-  },
-  huelle(g, t0, punkte) {
-    g.gain.setValueAtTime(.0001, t0);
-    for (const [zeit, wert, art] of punkte) art === "exp" ? g.gain.exponentialRampToValueAtTime(Math.max(.0001, wert), t0 + zeit) : g.gain.linearRampToValueAtTime(wert, t0 + zeit);
-  },
-  rauschQuelle(t, dauer) { const q = this.ctx.createBufferSource(); q.buffer = this.rauschen; q.loop = true; q.start(t, Math.random() * .5); q.stop(t + dauer + .05); return q; },
-  tiefschlag(t, laut, dauer, ziel) {
-    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
-    o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(27, t + .7);
-    g.gain.setValueAtTime(laut, t); g.gain.exponentialRampToValueAtTime(.0001, t + dauer); o.connect(g); g.connect(ziel); o.start(t); o.stop(t + dauer + .05);
-    const q = this.rauschQuelle(t, .12), f = this.ctx.createBiquadFilter(), gk = this.ctx.createGain(); f.type = "lowpass"; f.frequency.value = 1400;
-    gk.gain.setValueAtTime(laut * .6, t); gk.gain.exponentialRampToValueAtTime(.0001, t + .1); q.connect(f); f.connect(gk); gk.connect(ziel);
-  },
-  blechakkord(t, dauer, ziel) {
-    const f = this.ctx.createBiquadFilter(), w = this.ctx.createWaveShaper(), g = this.ctx.createGain(), kurve = new Float32Array(1024);
-    for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; kurve[i] = Math.tanh(x * 3.2); }
-    w.curve = kurve; f.type = "lowpass"; f.Q.value = 2.5;
-    f.frequency.setValueAtTime(160, t); f.frequency.exponentialRampToValueAtTime(1500, t + .35); f.frequency.exponentialRampToValueAtTime(260, t + dauer);
-    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.2, t + .09); g.gain.setValueAtTime(.2, t + .9); g.gain.exponentialRampToValueAtTime(.0001, t + dauer);
-    f.connect(w); w.connect(g); g.connect(ziel);
-    for (const m of [33, 40, 45, 52]) for (const v of [-11, 0, 11]) { const o = this.ctx.createOscillator(); o.type = "sawtooth"; o.frequency.value = this.note(m); o.detune.value = v; o.connect(f); o.start(t); o.stop(t + dauer + .05); }
-  },
-  auftaktKlang(t0, D) {
-    const ctx = this.ctx, aus = ctx.createGain(); aus.gain.value = .9; aus.connect(this.bus); aus.connect(this.hall());
-    { /* Grollen: tiefes Rauschen schwillt an und hält bis zum Schluss */
-      const q = this.rauschQuelle(t0, D), f = ctx.createBiquadFilter(), g = ctx.createGain(); f.type = "lowpass";
-      f.frequency.setValueAtTime(70, t0); f.frequency.exponentialRampToValueAtTime(380, t0 + 2.2); f.frequency.exponentialRampToValueAtTime(110, t0 + D);
-      this.huelle(g, t0, [[1.8, .45], [3, .22], [D - 1, .32], [D, .0001, "exp"]]); q.connect(f); f.connect(g); g.connect(aus);
-    }
-    this.tiefschlag(t0 + .35, 1.1, 2.4, aus);
-    this.blechakkord(t0 + .4, 3.3, aus);
-    { /* Rauschen mit dem Glanz, wandert von links nach rechts */
-      const q = this.rauschQuelle(t0 + 1.8, 1.7), f = ctx.createBiquadFilter(), p = ctx.createStereoPanner(), g = ctx.createGain();
-      f.type = "bandpass"; f.Q.value = 1.4; f.frequency.setValueAtTime(500, t0 + 1.9); f.frequency.exponentialRampToValueAtTime(6500, t0 + 3.2);
-      p.pan.setValueAtTime(-1, t0 + 1.9); p.pan.linearRampToValueAtTime(1, t0 + 3.2);
-      this.huelle(g, t0, [[1.9, .0001], [2.7, .34], [3.4, .0001, "exp"]]); q.connect(f); f.connect(p); p.connect(g); g.connect(aus);
-    }
-    for (const [hz, v] of [[2093, 0], [3136, .07], [4186, .14], [2637, .22]]) {
-      /* Glitzern am PRO */
-      const o = ctx.createOscillator(), g = ctx.createGain(), t = t0 + 3.05 + v; o.frequency.value = hz;
-      g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.11, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + 1.7); o.connect(g); g.connect(aus); o.start(t); o.stop(t + 1.75);
-    }
-    { /* Anstieg vor dem Einsatz: Rauschen und ein steigender Ton */
-      const a = t0 + D - 2.7, e = t0 + D - .8, q = this.rauschQuelle(a, 2), f = ctx.createBiquadFilter(), g = ctx.createGain();
-      f.type = "highpass"; f.frequency.setValueAtTime(700, a); f.frequency.exponentialRampToValueAtTime(9000, e);
-      g.gain.setValueAtTime(.02, a); g.gain.linearRampToValueAtTime(.3, e); g.gain.linearRampToValueAtTime(.0001, e + .03); q.connect(f); f.connect(g); g.connect(aus);
-      const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), go = ctx.createGain(); o.type = "sawtooth"; lp.type = "lowpass"; lp.frequency.value = 2200;
-      o.frequency.setValueAtTime(110, a); o.frequency.exponentialRampToValueAtTime(880, e);
-      go.gain.setValueAtTime(.03, a); go.gain.linearRampToValueAtTime(.12, e); go.gain.linearRampToValueAtTime(.0001, e + .03); o.connect(lp); lp.connect(go); go.connect(aus); o.start(a); o.stop(e + .05);
-    }
-    { /* Schlusstreffer mit Becken */
-      const t = t0 + D - .8; this.tiefschlag(t, 1.25, 2.6, aus);
-      const q = this.rauschQuelle(t, 2.4), f = ctx.createBiquadFilter(), g = ctx.createGain(); f.type = "highpass"; f.frequency.value = 3200;
-      g.gain.setValueAtTime(.45, t); g.gain.exponentialRampToValueAtTime(.0001, t + 2.3); q.connect(f); f.connect(g); g.connect(aus);
-    }
-  },
-  note: (m) => 440 * Math.pow(2, (m - 69) / 12),
 };
 
 /* ═══════════ Auswertung: Bänder, Hüllkurven, Schlag und Tempo ═══════════ */
@@ -1025,159 +947,6 @@ const EFFEKTE = [
     } },
 ];
 
-/* ═══════════ Auftakt: großes Logo mit Tiefe, bevor der Effekt-Modus oder ein Video beginnt ═══════════
-   Die Schrift wird einmal je Breite in Lagen gemalt (Vorderseite, Flanke, Glanzlage). Die Flanke wird in vielen
-   Schichten versetzt gestapelt; dreht das Logo, wandert die Flanke mit: so wirkt es räumlich */
-const AUFTAKT_DAUER = 6.2;
-const auftakt = {
-  start: null, wunsch: false, lagen: null, breiteBei: 0, halten: false,
-  starten() { this.halten = false; this.wunsch = true; },
-  /* Abspann: dasselbe Logo kommt herein und bleibt stehen, darunter der Urheber */
-  abspann() { this.halten = true; this.wunsch = true; },
-  bauen() {
-    if (!document.fonts.check('700 40px "Chakra Petch"')) { document.fonts.load('700 40px "Chakra Petch"'); return false; }
-    /* Größe: so groß wie möglich, das ganze Logo höchstens 84 % der Breite */
-    const m = document.createElement("canvas").getContext("2d"), messen = (g) => { m.font = `700 ${g}px "Chakra Petch"`; const r = m.measureText("RadioHub").width; m.font = `700 ${Math.round(g * .5)}px "Chakra Petch"`; return [r, m.measureText("PRO").width]; };
-    let fs = Math.round(Math.min(W * .13, H * .27)), [bR, bP] = messen(fs);
-    const passt = W * .84 / (bR + bP + fs * .28); if (passt < 1) { fs = Math.floor(fs * passt); [bR, bP] = messen(fs); }
-    const pro = Math.round(fs * .5);
-    const luft = fs * .08, rand = fs * .1, breit = Math.ceil(bR + luft + bP + rand * 2), hoch = Math.ceil(fs * 1.2), linie = fs * .95;
-    const lage = () => { const k = document.createElement("canvas"); k.width = breit; k.height = hoch; return [k, k.getContext("2d")]; };
-    const schreiben = (g, fa, fb) => {
-      g.font = `700 ${fs}px "Chakra Petch"`; g.fillStyle = fa; g.fillText("RadioHub", rand, linie);
-      g.font = `700 ${pro}px "Chakra Petch"`; g.fillStyle = fb; g.fillText("PRO", rand + bR + luft, linie - fs * .34);
-    };
-    const [front, gf] = lage(), [flanke, gs] = lage(), [glanz] = lage();
-    const silber = gf.createLinearGradient(0, linie - fs * .72, 0, linie);
-    silber.addColorStop(0, "#ffffff"); silber.addColorStop(.42, "#cfd7e2"); silber.addColorStop(.5, "#8a96a8"); silber.addColorStop(.75, "#b9c3d1"); silber.addColorStop(1, "#eef2f7");
-    const gold = gf.createLinearGradient(0, linie - fs * .7, 0, linie - fs * .34);
-    gold.addColorStop(0, "#ffe6a8"); gold.addColorStop(.5, "#ff9900"); gold.addColorStop(1, "#c45f00");
-    schreiben(gf, silber, gold);
-    gf.globalCompositeOperation = "source-atop"; gf.strokeStyle = "rgba(255,255,255,.35)"; gf.lineWidth = Math.max(1, fs / 90);
-    gf.font = `700 ${fs}px "Chakra Petch"`; gf.strokeText("RadioHub", rand, linie - 1);
-    schreiben(gs, "#0b1018", "#2e1600");
-    const [kante, gk] = lage(); schreiben(gk, "#56637a", "#a85a00");
-    this.lagen = { front, flanke, kante, glanz, breit, hoch, fs }; this.breiteBei = W;
-  },
-  /* Ablauf wie ein Filmvorspann: Kinobalken, Logo kommt aus dem Dunkel ins Licht, Strahlen und Staub dahinter,
-     Glanz über die Schrift mit breitem Objektivstreifen, Unterzeile läuft auf, am Ende ein warmes Aufleuchten */
-  zeichnen(t) {
-    if (this.wunsch) {
-      this.start = t; this.wunsch = false;
-      /* Kinoklang dazu, wenn Musik läuft (die Aufnahme setzt ihn selbst in den vorab berechneten Klang) */
-      if (klang.laeuft) klang.vorspann(AUFTAKT_DAUER);
-    }
-    if (this.start === null || (!this.halten && t - this.start >= AUFTAKT_DAUER)) return;
-    if ((!this.lagen || this.breiteBei !== W) && this.bauen() === false) return;
-    const D = AUFTAKT_DAUER, z = this.halten ? Math.min(t - this.start, 4.3) : t - this.start;
-    const ein = sanft(klemme((z - .3) / 1.7)), aus = 1 - sanft(klemme((z - (D - 1)) / 1)), licht = sanft(klemme((z - .6) / 1.7)), nah = sanft(klemme((z - (D - 1.2)) / 1.2));
-    const { front, flanke, kante, glanz, breit, hoch, fs } = this.lagen, cx = W / 2, cy = H * (this.halten ? .36 : .45);
-    c.save(); c.setTransform(DPR, 0, 0, DPR, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = "source-over";
-    const dunkel = sanft(klemme(z / .9));   /* die App verschwindet weich hinter der Bühne */
-    c.fillStyle = `rgba(2,3,6,${(.98 * aus * dunkel).toFixed(3)})`; c.fillRect(0, 0, W, H);
-    c.globalCompositeOperation = "lighter";
-    /* Lichtstrahlen hinter dem Logo, am kräftigsten, wenn der Glanz läuft */
-    if (!this.strahlen) this.strahlen = Array.from({ length: 64 }, () => [Math.random() * Math.PI * 2, .35 + Math.random() * .65, .004 + Math.random() * .014, Math.random()]);
-    const kraft = (.3 + .7 * klemme(1 - Math.abs(z - 2.9) / 1.7)) * ein * aus;
-    for (const [a0, lang, br, k] of this.strahlen) {
-      const a = a0 + z * .035 * (k - .5), L = Math.max(W, H) * .8 * lang, f = k < .55 ? [255, 170, 70] : [120, 160, 255];
-      const g = c.createLinearGradient(cx, cy, cx + Math.cos(a) * L, cy + Math.sin(a) * L);
-      g.addColorStop(0, rgba(f, .2 * kraft)); g.addColorStop(1, rgba(f, 0));
-      c.fillStyle = g; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(a - br) * L, cy + Math.sin(a - br) * L); c.lineTo(cx + Math.cos(a + br) * L, cy + Math.sin(a + br) * L); c.closePath(); c.fill();
-    }
-    for (const [seite, f] of [[-1, [255, 153, 0]], [1, [0, 140, 255]]]) kegel(c, W / 2 + seite * W * .2, H * 1.04, -Math.PI / 2 + seite * (.42 - z * .05), .06, H * 1.35, f, .45 * ein * aus, 9);
-    const schein = c.createRadialGradient(cx, cy, 0, cx, cy, W * .5);
-    schein.addColorStop(0, `rgba(255,165,60,${(.3 * licht * aus).toFixed(3)})`); schein.addColorStop(.45, `rgba(60,110,255,${(.09 * licht * aus).toFixed(3)})`); schein.addColorStop(1, "rgba(0,0,0,0)");
-    c.fillStyle = schein; c.fillRect(0, 0, W, H);
-    /* Staub im Licht: schwebende Teilchen, die großen unscharf wie vor dem Objektiv */
-    if (!this.staub) this.staub = Array.from({ length: 80 }, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.pow(Math.random(), 3) * 16, v: .004 + Math.random() * .012, k: Math.random() * 100 }));
-    for (const p of this.staub) {
-      const x = (p.x + Math.sin(z * .2 + p.k) * .012) * W, y = (((p.y - z * p.v) % 1) + 1) % 1 * H, gross = p.r > 9;
-      const a = (.06 + .24 * rausch3(p.k, 0, z * .5)) * ein * aus * (gross ? .4 : 1);
-      const g = c.createRadialGradient(x, y, 0, x, y, p.r); g.addColorStop(0, `rgba(255,222,175,${a.toFixed(3)})`); g.addColorStop(gross ? .75 : .3, `rgba(255,200,140,${(a * .55).toFixed(3)})`); g.addColorStop(1, "rgba(255,200,140,0)");
-      c.fillStyle = g; c.beginPath(); c.arc(x, y, p.r, 0, Math.PI * 2); c.fill();
-    }
-    c.globalCompositeOperation = "source-over";
-    /* das Logo: aus der Tiefe herein, aus dem Dunkel ins Licht, am Ende ein Schritt auf den Zuschauer zu */
-    const winkel = (1 - ein) * -.8 + Math.sin(z * .7) * .05, mass = (1.35 - .35 * ein) * (1 + z * .01) * (1 + nah * .16), k = fs / 120;
-    const ex = (-Math.sin(winkel) * 1.5 + .3) * k, ey = 1.15 * k, hell = `brightness(${(.1 + .9 * licht).toFixed(3)})`;
-    const logo = (spiegel) => {
-      c.save(); c.translate(cx, spiegel ? cy + hoch * mass * 1.02 : cy);
-      c.transform(Math.cos(winkel) * mass, Math.sin(winkel) * .16 * mass, 0, (spiegel ? -1 : 1) * mass, 0, 0);
-      const a0 = c.globalAlpha;
-      for (let i = 30; i >= 1; i--) {
-        c.globalAlpha = a0; c.drawImage(flanke, -breit / 2 + ex * i, -hoch / 2 + ey * i);
-        if (i < 14) { c.globalAlpha = a0 * (1 - i / 14) * .9 * licht; c.drawImage(kante, -breit / 2 + ex * i, -hoch / 2 + ey * i); }
-      }
-      c.globalAlpha = a0; c.filter = hell; c.drawImage(front, -breit / 2, -hoch / 2); c.filter = "none";
-      const p = klemme((z - 2) / 1.2);
-      if (!spiegel && p > 0 && p < 1) {
-        const g = glanz.getContext("2d"), x = -breit * .2 + p * breit * 1.4;
-        g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, breit, hoch);
-        const gr = g.createLinearGradient(x - fs * .5, 0, x + fs * .5, hoch * .4);
-        gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(.5, "rgba(255,255,255,.9)"); gr.addColorStop(1, "rgba(255,255,255,0)");
-        g.fillStyle = gr; g.fillRect(0, 0, breit, hoch); g.globalCompositeOperation = "destination-in"; g.drawImage(front, 0, 0);
-        c.globalCompositeOperation = "lighter"; c.drawImage(glanz, -breit / 2, -hoch / 2); c.globalCompositeOperation = "source-over";
-      }
-      c.restore();
-    };
-    c.globalAlpha = (this.halten ? .06 : .13) * ein * aus; logo(true);
-    const boden = c.createLinearGradient(0, cy + hoch * mass * .5, 0, cy + hoch * mass * 1.3);
-    boden.addColorStop(0, "rgba(2,3,6,0)"); boden.addColorStop(1, `rgba(2,3,6,${(.98 * aus).toFixed(3)})`);
-    c.globalAlpha = 1; c.fillStyle = boden; c.fillRect(0, cy + hoch * mass * .5, W, hoch * mass);
-    c.globalAlpha = ein * aus; logo(false);
-    /* Objektivstreifen und Funkeln, wenn der Glanz am PRO ankommt */
-    const fl = klemme(1 - Math.abs(z - 3.1) / .55);
-    if (fl > 0) {
-      const sx = cx + (breit / 2 - fs * .22) * Math.cos(winkel) * mass, sy = cy - hoch * .3 * mass;
-      c.globalCompositeOperation = "lighter"; c.globalAlpha = aus;
-      c.save(); c.translate(sx, sy); c.scale(16, 1);
-      const st = c.createRadialGradient(0, 0, 0, 0, 0, fs * .2); st.addColorStop(0, `rgba(190,215,255,${(.5 * fl).toFixed(3)})`); st.addColorStop(1, "rgba(120,160,255,0)");
-      c.fillStyle = st; c.beginPath(); c.arc(0, 0, fs * .2, 0, Math.PI * 2); c.fill(); c.restore();
-      const linie = c.createLinearGradient(0, 0, W, 0); linie.addColorStop(0, "rgba(150,190,255,0)"); linie.addColorStop(klemme(sx / W), `rgba(220,235,255,${(.85 * fl).toFixed(3)})`); linie.addColorStop(1, "rgba(150,190,255,0)");
-      c.fillStyle = linie; c.fillRect(0, sy - 1, W, 2);
-      const kern = c.createRadialGradient(sx, sy, 0, sx, sy, fs * .4); kern.addColorStop(0, `rgba(255,244,220,${(.95 * fl).toFixed(3)})`); kern.addColorStop(1, "rgba(255,170,60,0)");
-      c.fillStyle = kern; c.beginPath(); c.arc(sx, sy, fs * .4, 0, Math.PI * 2); c.fill();
-      for (const [kk, r, f] of [[.6, .05, "120,200,255"], [1.2, .09, "255,170,80"], [1.7, .035, "180,120,255"]]) {
-        const gx = sx + (cx - sx) * kk * 2, gy = sy + (cy - sy) * kk * 2, g = c.createRadialGradient(gx, gy, 0, gx, gy, fs * r);
-        g.addColorStop(0, `rgba(${f},${(.12 * fl).toFixed(3)})`); g.addColorStop(.8, `rgba(${f},${(.08 * fl).toFixed(3)})`); g.addColorStop(1, `rgba(${f},0)`);
-        c.fillStyle = g; c.beginPath(); c.arc(gx, gy, fs * r, 0, Math.PI * 2); c.fill();
-      }
-      c.globalCompositeOperation = "source-over";
-    }
-    /* Unterzeile: läuft mit wachsendem Buchstabenabstand auf */
-    const u = sanft(klemme((z - 2.2) / 1.4));
-    c.globalAlpha = u * aus; c.fillStyle = "#c9d2de"; c.font = `600 ${Math.round(fs * .16)}px Barlow`; c.textAlign = "center";
-    c.letterSpacing = `${Math.round(fs * (.02 + .07 * u))}px`; c.fillText(this.halten ? "POWERED BY" : (rueckruf.vorspannZeile?.() ?? "Partymodus").toUpperCase(), W / 2, cy + hoch * mass * .62); c.letterSpacing = "0px";
-    if (this.halten) {
-      /* der Urheber groß unter dem Logo, mit warmem Schein */
-      const v = sanft(klemme((z - 2.8) / 1.2)), y = cy + hoch * mass * .62 + fs * .62;
-      c.font = `700 ${Math.round(fs * .52)}px "Chakra Petch"`; c.globalAlpha = v;
-      c.shadowColor = "rgba(255,153,0,.55)"; c.shadowBlur = fs * .25;
-      const gr = c.createLinearGradient(0, y - fs * .45, 0, y + fs * .05); gr.addColorStop(0, "#ffffff"); gr.addColorStop(.55, "#d9e0ea"); gr.addColorStop(1, "#8d97a6");
-      c.fillStyle = gr; c.fillText("HalloWelt42", W / 2, y); c.shadowBlur = 0;
-    }
-    c.textAlign = "start";
-    /* Abblende: warmes Aufleuchten, dann gibt die Bühne den Effekt frei */
-    const blitz = klemme(1 - Math.abs(z - (D - .8)) / .5);
-    if (blitz > 0) {
-      c.globalAlpha = 1; c.globalCompositeOperation = "lighter";
-      const b = c.createRadialGradient(cx, cy, 0, cx, cy, W * .65); b.addColorStop(0, `rgba(255,215,160,${(.5 * blitz).toFixed(3)})`); b.addColorStop(1, "rgba(255,150,60,0)");
-      c.fillStyle = b; c.fillRect(0, 0, W, H); c.globalCompositeOperation = "source-over";
-    }
-    /* Filmkorn, Vignette, Kinobalken */
-    if (!this.korn) { this.korn = document.createElement("canvas"); this.korn.width = this.korn.height = 256; const g = this.korn.getContext("2d"), d = g.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); }
-    const m = c.createPattern(this.korn, "repeat"); m.setTransform(new DOMMatrix().translateSelf(Math.random() * 256, Math.random() * 256));
-    c.globalAlpha = .05 * aus; c.globalCompositeOperation = "overlay"; c.fillStyle = m; c.fillRect(0, 0, W, H); c.globalCompositeOperation = "source-over";
-    const vg = c.createRadialGradient(cx, H / 2, Math.min(W, H) * .35, cx, H / 2, Math.hypot(W, H) * .6); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.65)");
-    c.globalAlpha = aus; c.fillStyle = vg; c.fillRect(0, 0, W, H);
-    const balken = H * .1 * sanft(klemme(z / .8));
-    c.globalAlpha = aus; c.fillStyle = "#000"; c.fillRect(0, 0, W, balken); c.fillRect(0, H - balken, W, balken);
-    c.restore();
-  },
-};
-
-
 /* ═══════════ Zeichnen ═══════════ */
 const UEBERBLEND = 1.2;
 const GRUPPEN = { chill: EFFEKTE.flatMap((e, i) => e.gruppe === "chill" ? [i] : []), effekt: EFFEKTE.flatMap((e, i) => e.gruppe === "effekt" ? [i] : []) };
@@ -1219,7 +988,6 @@ function zeichnen(t, dt) {
   /* Blitz: nur auf starke erkannte Schläge, höchstens drei je Sekunde, in Farbe statt grellem Weiß */
   if (zustand.blitz && !hoeren.frei && hoeren.zaehler !== blitzZaehler && hoeren.pulse > .8 && t - blitzZuletzt > .34) { blitzZuletzt = t; blitzZaehler = hoeren.zaehler; blitzWert = .42; }
   if (blitzWert > .01) { c.fillStyle = rgba(farbe(0), blitzWert * s); c.fillRect(0, 0, W, H); blitzWert *= Math.exp(-dt * 16); }
-  auftakt.zeichnen(t);
 }
 
 /* ═══════════ Wahl ═══════════ */
@@ -1227,7 +995,7 @@ function effektWaehlen(i) {
   if (i === zustand.effekt || !EFFEKTE[i]) return;
   zustand.vorEffekt = zustand.effekt; zustand.effekt = i; zustand.ueberblend = 0;
   const e = EFFEKTE[i]; zustand.zuletzt[e.gruppe] = i;
-  if (e.gruppe !== zustand.gruppe) { zustand.gruppe = e.gruppe; if (e.gruppe === "effekt") auftakt.starten(); }
+  zustand.gruppe = e.gruppe;
   melden();
 }
 function gruppeWechseln(vonHand) { if (vonHand) zustand.taktEntschieden = true; effektWaehlen(zustand.zuletzt[zustand.gruppe === "effekt" ? "chill" : "effekt"]); }
@@ -1257,7 +1025,6 @@ coverSetzen(null);
 return {
   EFFEKTE, GRUPPEN, PALETTEN, STAERKE, hoeren, zustand,
   zeichnen, groesse, effektWaehlen, gruppeWechseln, effektSchritt, neuerTitel, coverSetzen,
-  vorspann() { auftakt.start = null; auftakt.starten(); },
   eigeneFarben: () => !!EFFEKTE[zustand.effekt].eigeneFarben,
   farben,
 };
