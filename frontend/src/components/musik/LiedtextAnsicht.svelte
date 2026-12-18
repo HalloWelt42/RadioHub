@@ -129,6 +129,7 @@
   {:else}
     <div class="mu-liedkopf">
       <span><b>{titel?.name ?? ""}</b><small>{titel?.station_name ?? ""}</small></span>
+      <span class="mu-liedtasten">
       <button type="button" class="rund" title={t("musik.liedtextNeu")} aria-label={t("musik.liedtextNeu")} disabled={laedt}
         onclick={() => { modus = "lesen"; if (titelId) void holen(titelId, true); }}><i class="fa-solid fa-rotate" class:fa-spin={laedt}></i></button>
       <button type="button" class="rund" class:aktiv={modus === "wahl"} title={t("musik.liedtextAndere")} aria-label={t("musik.liedtextAndere")}
@@ -137,6 +138,7 @@
         onclick={() => (modus === "bearbeiten" ? (modus = "lesen") : bearbeitenOeffnen())}><i class="fa-solid fa-pen"></i></button>
       <HaltenTaste klasse="rund" titel={`${t("musik.langeDruecken")}\n${t("musik.liedtextEntfernenHinweis")}`} gesperrt={!text?.zeilen.length}
         onausgeloest={entfernen}><i class="fa-solid fa-trash-can"></i></HaltenTaste>
+      </span>
     </div>
     {#if modus === "wahl"}
       <div class="mu-liedwahl">

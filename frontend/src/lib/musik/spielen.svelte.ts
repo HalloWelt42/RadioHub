@@ -11,9 +11,18 @@ const PRAEFIX = "musik:";
 /** Probehören einer bestimmten Fassung (Aufräumen): zählt nicht als gespielter Titel */
 const PRAEFIX_FASSUNG = "musikfassung:";
 
-export function eintrag(x: Titel): Spieleintrag {
+/** Seiten, auf denen eine Reihe beginnen kann und zu denen der Fokus zurückführt (Nutzer 18.12.2026: kontextabhängig) */
+const HERKUNFT = /^\/musik\/(album|listen|kuenstler)\/[^/]+$/;
+
+/** Wo die Reihe gestartet wurde: das Album, die Liste oder der Künstler; sonst (Suche, Übersicht) der Künstler des Titels */
+function herkunft(x: Titel): string {
+  const hier = location.pathname;
+  return HERKUNFT.test(hier) ? hier : `/musik/kuenstler/${x.kuenstler_id}`;
+}
+
+export function eintrag(x: Titel, quelle?: string): Spieleintrag {
   return { path: PRAEFIX + x.id, name: x.titel, station_name: x.kuenstler, duration: x.dauer_s, playUrl: musikquelle.ton(x.id), source: "musik",
-    quellePfad: `/musik/kuenstler/${x.kuenstler_id}`, album_id: x.album_id ?? null,
+    quellePfad: quelle ?? herkunft(x), album_id: x.album_id ?? null,
     bild: x.album_id ? musikquelle.albumBild(x.album_id) : null };
 }
 
@@ -60,7 +69,8 @@ export function spielen(reihe: Titel[], start?: Titel, mischen = false): void {
   if (!reihe.length) return;
   if (appState.isRecording) { actions.showToast(t("musik.erstAufnahmeBeenden"), "error"); return; }
   if (start && laufenderTitel() === start.id) { actions.stop(); return; }
-  let liste = reihe.map(eintrag);
+  const quelle = HERKUNFT.test(location.pathname) ? location.pathname : undefined;
+  let liste = reihe.map((x) => eintrag(x, quelle));
   if (mischen) liste = liste.map((e) => [Math.random(), e] as const).sort((a, b) => a[0] - b[0]).map(([, e]) => e);
   appState.recordingPlaylist = liste;
   const erster = start ? liste.find((e) => e.path === PRAEFIX + start.id) ?? liste[0] : liste[0];

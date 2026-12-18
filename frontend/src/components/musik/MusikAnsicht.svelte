@@ -12,7 +12,9 @@
   import { api } from "../../lib/api.js";
   import { kopf } from "../../lib/sitzung";
   import { musikquelle, type Stand, type Titel } from "../../lib/musik/quelle";
-  import { spielen } from "../../lib/musik/spielen.svelte";
+  import { laufenderTitel, spielen } from "../../lib/musik/spielen.svelte";
+  import { fokus } from "../../spieler/fokus.svelte";
+  import { zurQuelle } from "../../spieler/aktionen";
   import { musik } from "../../lib/musik/zustand.svelte";
   import Aufraeumen from "./Aufraeumen.svelte";
   import AlbumSeite from "./AlbumSeite.svelte";
@@ -125,6 +127,30 @@
     musik.geaendert();
     actions.showToast(t("musik.uebernommen", zaehler), zaehler.fehler ? "error" : "success");
   }
+
+  // Fokus (Nutzer 18.12.2026: kontextabhängig): der Sprung führt auf die Seite, wo die Reihe begann; dort rollt die
+  // laufende Zeile in die Mitte, sobald sie gezeichnet ist. Ist der Fokus an, folgt die Ansicht jedem Titelwechsel.
+  const ZEILE_WARTEN_MS = 4000;
+  $effect(() => {
+    const sprung = appState.sourceJumpRequest as { type: string; ts: number } | null;
+    if (sprung?.type !== "musik") return;
+    const bis = sprung.ts + ZEILE_WARTEN_MS;
+    let uhr: ReturnType<typeof setTimeout> | undefined;
+    const suchen = () => {
+      const zeile = document.querySelector<HTMLElement>(".mu-flaeche .spielt");
+      if (zeile) zeile.scrollIntoView({ block: "center", behavior: "smooth" });
+      else if (Date.now() < bis) uhr = setTimeout(suchen, 150);
+    };
+    suchen();
+    return () => clearTimeout(uhr);
+  });
+  let gefolgt: string | null = null;
+  $effect(() => {
+    const id = laufenderTitel();
+    if (!id || id === gefolgt) return;
+    gefolgt = id;
+    if (fokus.an) zurQuelle();
+  });
 </script>
 
 <div class="rh-musik">

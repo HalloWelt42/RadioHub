@@ -143,7 +143,12 @@ export function zurQuelle(varianten = false): void {
     actions.navigateTo(uuid ? `/radio/${uuid}` : "/radio");
   } else if (modus === "recording") {
     const aufnahme = app.currentRecording;
-    if (aufnahme?.quellePfad) { actions.navigateTo(aufnahme.quellePfad); return; }
+    if (aufnahme?.quellePfad) {
+      // Musik (und andere Quellen mit eigener Seite): dorthin, wo gestartet wurde; die Seite rollt zur laufenden Zeile
+      app.sourceJumpRequest = { type: "musik", id: aufnahme.path, ts };
+      actions.navigateTo(aufnahme.quellePfad);
+      return;
+    }
     app.sourceJumpRequest = { type: "recording", id: aufnahme?.session_id, ts };
     actions.navigateTo(aufnahme?.session_id ? `/aufnahmen/${aufnahme.session_id}` : "/aufnahmen");
   }

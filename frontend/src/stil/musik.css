@@ -432,3 +432,21 @@
 
 .mu-liedwege { flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .mu-liedwege .knopf i { margin-right: 6px; }
+
+/* Auslauf (Nutzer 18.12.2026): jede Liste rollt so weit, dass ihre letzte Zeile über dem schwebenden Lautstärkefeld steht */
+.rh-musik { --mu-auslauf: 96px; }
+.mu-seite .mu-rollt, .mu-flaeche:not(:has(> .mu-seite)), .mu-listenleiste > .mu-rollt, .mu-aehnlich-liste, .mu-rechts-alben,
+.mu-liedzeilen, .rh-musik .rh-filter-rollt { padding-bottom: var(--mu-auslauf); }
+
+/* Rechte Spalte (Nutzer 18.12.2026, "unsauber"): nie breiter als ihr Platz; Inhalte schrumpfen statt überzustehen */
+.mu-rechts { grid-template-columns: minmax(0, 1fr); min-inline-size: 0; overflow: hidden; }
+.mu-rechts > *, .mu-liedtext > *, .mu-aehnlich > * { min-inline-size: 0; }
+.mu-liedtext, .mu-aehnlich { grid-template-columns: minmax(0, 1fr); }
+.mu-rechts-wahl { min-inline-size: 0; }
+.mu-rechts-wahl button { min-inline-size: 0; overflow: hidden; }
+/* Kopf des Liedtexts (Nutzer 18.12.2026): oben die Tasten in einer Zeile, darunter Titel und Künstler in voller Breite */
+.mu-liedkopf { flex-direction: column; align-items: stretch; gap: 8px; }
+.mu-liedkopf > span:first-child { order: 2; flex: none; }
+.mu-liedtasten { order: 1; display: flex; gap: 6px; justify-content: flex-end; }
+/* Liedtext auf der Glasfläche der Titelzeilen, damit er auf jedem Hintergrund lesbar bleibt */
+.mu-liedzeilen { background: var(--mu-glas); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-radius: 4px; padding-inline: 10px; }

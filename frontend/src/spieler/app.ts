@@ -41,7 +41,7 @@ export interface AppZustand {
   currentEpisodeIndex: number;
   recordingPlaylist: Aufnahme[];
   /** Sprung zur Quelle; varianten: beim Sender gleich seine Varianten aufklappen (andere Variante wählen) */
-  sourceJumpRequest: { type: "radio" | "podcast" | "recording"; id: string | number | undefined; ts: number; varianten?: boolean } | null;
+  sourceJumpRequest: { type: "radio" | "podcast" | "recording" | "musik"; id: string | number | undefined; ts: number; varianten?: boolean } | null;
 }
 
 export const app = appState as unknown as AppZustand;
