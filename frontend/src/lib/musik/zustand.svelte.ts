@@ -1,10 +1,12 @@
 // Gemeinsamer Zustand der Musikseite (RAD-182): das offene Titelmenü und ein Zähler, der nach jeder Änderung an der
 // Sammlung steigt (gelöscht, zugeordnet, übernommen), damit jede Ansicht ihre Daten neu holt.
-import type { Album, Titel } from "./quelle";
+import type { Album, ExportQuelle, Titel } from "./quelle";
 
 class Musikzustand {
   /** offenes Menü eines Titels und der Knopf, an dem es hängt (Lage im Fenster) */
   menue = $state<{ titel: Titel; anker: DOMRect } | null>(null);
+  /** offenes Menü zum Herunterladen (Titel, Album oder Liste) und seine Taste */
+  herunterladen = $state<{ quelle: ExportQuelle; id: string; anker: DOMRect } | null>(null);
   /** steigt nach jeder Änderung an der Sammlung */
   fassung = $state(0);
   /** Bild (oder ohne Bild der Name für die Farbe) der offenen Künstler- oder Albumseite, hinter der ganzen Fläche */

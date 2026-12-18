@@ -2,6 +2,7 @@
   // Listen (RAD-182): links die offene Liste mit demselben Kopf wie Album und Künstler und denselben Titelzeilen, rechts
   // die Listenleiste an derselben Stelle wie neben der Sammlung (Nutzer 18.12.2026). Titel kommen per Ziehen oder Titelmenü dazu.
   import RundTaste from "./RundTaste.svelte";
+  import HerunterladenTaste from "./HerunterladenTaste.svelte";
   import HaltenTaste from "../bausteine/HaltenTaste.svelte";
   import { actions } from "../../lib/store.svelte.js";
   import { t } from "../../lib/i18n.svelte.js";
@@ -59,6 +60,7 @@
         {#snippet tasten()}
           <RundTaste symbol="play" text={t("musik.allesSpielen")} gesperrt={!offen!.titel_liste.length} onclick={() => spielen(offen!.titel_liste)} />
           <RundTaste symbol="shuffle" text={t("musik.zufaellig")} gesperrt={!offen!.titel_liste.length} onclick={() => spielen(offen!.titel_liste, undefined, true)} />
+          <HerunterladenTaste quelle="liste" id={offen!.id} gesperrt={!offen!.titel_liste.length} />
           {#if offen!.magisch === "zufall"}
             <RundTaste symbol="dice" text={t("musik.neuWuerfeln")} onclick={wuerfeln} />
           {:else if !offen!.magisch}

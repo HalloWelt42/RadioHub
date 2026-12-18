@@ -2,6 +2,7 @@
   // Album (RAD-182, Entwurf 01 Bild 2): Cover, Angaben, Titel in Reihenfolge mit Güte und den anderen Alben, in denen
   // derselbe Titel steht (verknüpft, keine Kopie). Ein eigenes Cover lässt sich wählen.
   import RundTaste from "./RundTaste.svelte";
+  import HerunterladenTaste from "./HerunterladenTaste.svelte";
   import { actions } from "../../lib/store.svelte.js";
   import { t } from "../../lib/i18n.svelte.js";
   import { api } from "../../lib/api.js";
@@ -71,6 +72,7 @@
     {#snippet tasten()}
       <RundTaste symbol="play" text={t("musik.albumSpielen")} onclick={() => spielen(titel)} />
       <RundTaste symbol="shuffle" text={t("musik.zufaellig")} onclick={() => spielen(titel, undefined, true)} />
+      <HerunterladenTaste quelle="album" id={kennung} />
       <RundTaste symbol="image" text={t("musik.coverWaehlen")} onclick={() => wahl?.click()} />
       <RundTaste symbol="magnifying-glass" text={t("musik.bildSuchen")} onclick={() => (imNetz = true)} />
       <input bind:this={wahl} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onchange={coverWaehlen} />{/snippet}

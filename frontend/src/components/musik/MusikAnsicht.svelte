@@ -24,6 +24,7 @@
   import MusikLeiste from "./MusikLeiste.svelte";
   import TitelListe from "./TitelListe.svelte";
   import TitelMenue from "./TitelMenue.svelte";
+  import HerunterladenMenue from "./HerunterladenMenue.svelte";
   import CoverGross from "./CoverGross.svelte";
   import TitelBearbeiten from "./TitelBearbeiten.svelte";
   import Stimmung from "./Stimmung.svelte";
@@ -230,5 +231,6 @@
   </main>
 </div>
 {#if musik.menue}<TitelMenue />{/if}
+{#if musik.herunterladen}<HerunterladenMenue />{/if}
 <CoverGross />
 {#if musik.bearbeiten}{#key musik.bearbeiten.titelId}<TitelBearbeiten titelId={musik.bearbeiten.titelId} albumId={musik.bearbeiten.albumId} />{/key}{/if}

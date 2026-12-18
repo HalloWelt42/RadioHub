@@ -78,6 +78,11 @@ export interface Treffer {
   dauer_s: number | null; bild: string; cover: string; passt: boolean; angaben: Vorschlag; vorschau: string;
 }
 
+/** Was herunterladen: ein Titel, ein Album, eine Liste; im Original oder verlustfreie Titel als MP3 */
+export type ExportQuelle = "titel" | "album" | "liste";
+export type ExportFormat = "original" | "mp3";
+export interface ExportVorschau { name: string; titel: number; ohne_datei: number; verlustfrei: number; groesse: number; groesse_mp3: number; kbit: number }
+
 const q = (werte: Record<string, string | number>) => new URLSearchParams(Object.entries(werte).map(([k, v]) => [k, String(v)])).toString();
 const json = (methode: string, daten?: unknown): RequestInit => ({ method: methode, body: daten === undefined ? undefined : JSON.stringify(daten) });
 const P = "/api/musik";
@@ -144,6 +149,11 @@ export const musikquelle = {
   albumBild: (albumId: string) => `${api.baseUrl}${P}/alben/${encodeURIComponent(albumId)}/bild`,
   kuenstlerBild: (kuenstlerId: string, stand = "") => `${api.baseUrl}${P}/kuenstler/${encodeURIComponent(kuenstlerId)}/bild${stand ? `?v=${stand}` : ""}`,
   ton: (titelId: string) => `${api.baseUrl}${P}/titel/${encodeURIComponent(titelId)}/ton`,
+  titelDatei: (titelId: string) => `${api.baseUrl}${P}/titel/${encodeURIComponent(titelId)}/datei`,
+  exportVorschau: (quelle: ExportQuelle, id: string): Promise<ExportVorschau> => api.fetch(`${P}/export/vorschau?${q({ quelle, id })}`),
+  exportStarten: (quelle: ExportQuelle, id: string, format: ExportFormat): Promise<{ id: string }> =>
+    api.fetch(`${P}/export`, json("POST", { quelle, id, format })),
+  exportDatei: (auftragId: string) => `${api.baseUrl}${P}/export/${encodeURIComponent(auftragId)}/datei`,
   fassungTon: (fassungId: string) => `${api.baseUrl}${P}/fassungen/${encodeURIComponent(fassungId)}/ton`,
 };
 

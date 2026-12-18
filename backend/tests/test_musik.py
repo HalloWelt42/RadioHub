@@ -1,13 +1,17 @@
 """Musik (RAD-182): übernehmen, Fassungen, Alben, Abspielen, Zuordnen, Löschen und Sperren, Listen."""
 from __future__ import annotations
 
+import io
 import subprocess
+import time
+import zipfile
 from pathlib import Path
 from urllib.parse import quote
 
 import pytest
 
 from app.database import db_session
+from app.services.musik import export
 from app.services.musik.tags import deuten
 
 
@@ -814,3 +818,50 @@ def test_aehnliches_nach_verlauf_und_liedtext(client, tmp_path, monkeypatch):
     asyncio.run(aehnlich.LIEDTEXT.nachholen("probe-modell"))
     assert aehnlich.LIEDTEXT.zaehlen("probe-modell") == (1, 1)
     assert client.get("/api/musik/aehnliches", params={"titel_id": a["titel_id"], "methode": "quatsch"}).status_code == 422
+
+
+def _export(client, quelle: str, kennung: str, format: str) -> dict:
+    auftrag = client.post("/api/musik/export", json={"quelle": quelle, "id": kennung, "format": format})
+    assert auftrag.status_code == 202, auftrag.text
+    for _ in range(400):
+        stand = client.get(f"/api/v1/auftraege/{auftrag.json()['id']}").json()
+        if stand["zustand"] not in ("wartet", "laeuft"):
+            assert stand["zustand"] == "fertig", stand
+            return stand
+        time.sleep(0.05)
+    raise AssertionError("Export endet nicht")
+
+
+def test_export_album_als_mp3_mit_wiedergabeliste_und_titel_im_original(client, tmp_path):
+    flac = _hoch(client, _ton(tmp_path / "a.flac", kuenstler="Yazoo", titel="Only You", album="Upstairs", nummer=1, flac=True))
+    _hoch(client, _ton(tmp_path / "b.mp3", kuenstler="Yazoo", titel="Don't Go", album="Upstairs", nummer=2, frequenz=500))
+    album_id = client.get(f"/api/musik/titel/{flac['titel_id']}/alben").json()[0]["id"]
+
+    vorschau = client.get("/api/musik/export/vorschau", params={"quelle": "album", "id": album_id}).json()
+    assert (vorschau["titel"], vorschau["verlustfrei"], vorschau["ohne_datei"]) == (2, 1, 0)
+    mp3_datei = (tmp_path / "b.mp3").stat().st_size        # verlustbehaftet geht unverändert mit, FLAC: 3 s zu 256 kbit/s
+    assert vorschau["groesse_mp3"] == mp3_datei + 3 * 256 * 125
+
+    stand = _export(client, "album", album_id, "mp3")
+    assert stand["ergebnis"]["titel"] == 2 and stand["ergebnis"]["datei"] == "Yazoo - Upstairs (MP3).zip"
+    paket = client.get(f"/api/musik/export/{stand['id']}/datei")
+    assert paket.status_code == 200
+    with zipfile.ZipFile(io.BytesIO(paket.content)) as zf:
+        namen = zf.namelist()
+        assert namen[:2] == ["01 Yazoo - Only You.mp3", "02 Yazoo - Don't Go.mp3"]
+        assert zf.read("Yazoo - Upstairs.m3u8").decode().splitlines()[1:3] == ["#EXTINF:3,Yazoo - Only You", "01 Yazoo - Only You.mp3"]
+
+    einzeln = client.get(f"/api/musik/titel/{flac['titel_id']}/datei")
+    assert einzeln.status_code == 200 and einzeln.content[:4] == b"fLaC"
+    assert quote("Yazoo - Only You.flac") in einzeln.headers["content-disposition"]
+    assert client.get("/api/musik/export/..%2Fx/datei").status_code == 404
+
+    with db_session() as conn:                      # eine Datei fehlt in der Ablage: nur dieser Titel bleibt weg
+        conn.execute("UPDATE musik_fassung SET pfad = 'Musik/fehlt.flac' WHERE titel_id = ?", (flac["titel_id"],))
+    stand = _export(client, "album", album_id, "original")
+    assert stand["ergebnis"]["titel"] == 1 and stand["ergebnis"]["fehlend"] == ["Yazoo - Only You"]
+
+
+def test_export_dateiname_ohne_pfadzeichen():
+    assert export.dateiname('AC/DC: "Back" in Black?.') == "AC_DC_ _Back_ in Black_"
+    assert export.dateiname("...") == "Musik"

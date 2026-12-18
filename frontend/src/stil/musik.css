@@ -138,6 +138,9 @@
 .mu-menue > button:hover { background: var(--rh-zeile-auf-geraet, rgba(255,255,255,.06)); }
 .mu-menue > button i { color: var(--text-3); text-align: center; }
 .mu-menue > button.gefahr, .mu-menue > button.gefahr i { color: var(--led-rot); }
+.mu-menue > button:disabled { opacity: .5; cursor: default; }
+.mu-menue-stand { display: grid; grid-template-columns: 22px minmax(0,1fr); gap: 8px; align-items: center; padding: 8px 10px; color: var(--text-2); }
+.mu-menue-stand > i { color: var(--text-3); text-align: center; }
 .mu-menue-hinweis { display: block; margin-top: 2px; color: var(--text-2); white-space: pre-line; font-size: var(--klein); }
 .mu-menue .trenner { height: 1px; background: var(--rand); margin: 4px 2px; }
 .mu-menue .unter { padding: 4px 10px 2px; color: var(--text-3); font-size: .8em; letter-spacing: .1em; text-transform: uppercase; }

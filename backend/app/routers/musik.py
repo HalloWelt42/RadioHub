@@ -4,18 +4,20 @@ from __future__ import annotations
 import asyncio
 import uuid
 from typing import Optional
+from pathlib import Path as Path_
 from urllib.parse import unquote
 
 import httpx
 from appkern.auftraege import Auftrag
 
 from fastapi import APIRouter, Header, HTTPException, Path, Query, Request, Response
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from ..ablage.wiedergabe import ausliefern
 from ..config import get_arbeit_dir
 from ..database import db_session
-from ..services.musik import abgleich, aehnlich, bearbeiten, bestand, gehoert, liedtext, netzbilder, pruefung, uebernahme, vorschlaege
+from ..services.musik import abgleich, aehnlich, bearbeiten, bestand, export, gehoert, liedtext, netzbilder, pruefung, uebernahme, vorschlaege
 from ..services.musik.liedtext import Liedtext
 from ..services.musik.bestand import MusikFehler
 from ..services.musik.modell import (Album, AlbumMitTiteln, Doppel, Ergebnis, Fassung, Folge, Kuenstler, KuenstlerSeite, Liste, ListeMitTiteln,
@@ -232,6 +234,41 @@ async def titel_ton(titel_id: str, request: Request):
 
 class Gesetzt(BaseModel):
     gesetzt: bool
+
+
+@router.get("/titel/{titel_id}/datei")
+async def titel_datei(titel_id: str, request: Request):
+    """Die beste Fassung des Titels zum Herunterladen, im Original und unter Künstler - Titel."""
+    beste = bestand.fassungen(titel_id)
+    if not beste:
+        raise HTTPException(404, "Titel nicht gefunden")
+    t = bestand.titel(titel_id)
+    name = export.dateiname(f"{t.kuenstler} - {t.titel}") + Path_(beste[0].pfad).suffix.lower()
+    return await ausliefern(beste[0].pfad, request, herunterladen=True, dateiname=name)
+
+
+@router.get("/export/vorschau")
+def export_vorschau(quelle: export.Quelle, id: str = Query(min_length=1, max_length=64)) -> export.Vorschau:
+    """Was ein Export umfasst: Titel, davon verlustfrei, Größe im Original und als MP3 (geschätzt)."""
+    try:
+        return export.vorschau(quelle, id)
+    except MusikFehler as f:
+        raise _fehler(f) from f
+
+
+@router.post("/export", status_code=202)
+async def export_starten(wunsch: export.ExportEingabe, request: Request) -> Auftrag:
+    """Titel, Album oder Liste zum Herunterladen packen (Auftrag); die Datei holt GET /export/{auftrag}/datei."""
+    return await request.app.state.geruest.auftraege.einreihen(export.ART, wunsch, titel="Musik herunterladen", von="RadioHub")
+
+
+@router.get("/export/{auftrag_id}/datei")
+def export_datei(auftrag_id: str) -> FileResponse:
+    """Die fertige Datei eines Exports."""
+    datei = export.datei(auftrag_id)
+    if datei is None:
+        raise HTTPException(404, "Export nicht (mehr) vorhanden")
+    return FileResponse(datei, filename=datei.name, media_type="application/zip" if datei.suffix == ".zip" else None)
 
 
 @router.get("/titel/{titel_id}/alben")

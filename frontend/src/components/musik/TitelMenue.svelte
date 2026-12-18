@@ -1,8 +1,9 @@
 <script lang="ts">
-  // Menü an einem Titel (RAD-182, Entwurf 01): zur Liste und löschen; Favorit steht als Taste an der Zeile, aus einer Liste
+  // Menü an einem Titel (RAD-182, Entwurf 01): bearbeiten, herunterladen, zur Liste und löschen; Favorit steht als Taste an der Zeile, aus einer Liste
   // nimmt dort das X. Unter Löschen steht, welche Dateien in den Papierkorb der Kellerwolke gehen; es geschieht erst
   // nach langem Drücken (HaltenTaste), ohne zweite Frage.
   import HaltenTaste from "../bausteine/HaltenTaste.svelte";
+  import AufklappFeld from "./AufklappFeld.svelte";
   import { t } from "../../lib/i18n.svelte.js";
   import { musikquelle, type Liste } from "../../lib/musik/quelle";
   import { titelLoeschen, loeschvorschau, zurListe } from "../../lib/musik/titelaktionen";
@@ -20,38 +21,16 @@
 
   const zu = () => (musik.menue = null);
 
-  /** Abstand zum Knopf und zum Fensterrand */
-  const LUFT = 4;
-  let feld: HTMLElement | undefined = $state();
-  let lage = $state({ links: 0, oben: 0 });
-
-  // nach der echten Größe ausrichten: rechtsbündig unter dem Knopf, passt es unten nicht, darüber; nie aus dem Fenster.
-  // Neu gemessen bei jeder Größenänderung (Listen kommen nach, die Rückfrage ist breiter).
-  function ausrichten() {
-    if (!feld) return;
-    const a = m.anker, b = feld.offsetWidth, h = feld.offsetHeight;
-    const links = Math.max(LUFT, Math.min(a.right - b, innerWidth - b - LUFT));
-    const unten = a.bottom + LUFT;
-    const oben = unten + h <= innerHeight - LUFT ? unten : Math.max(LUFT, a.top - LUFT - h);
-    lage = { links, oben };
-  }
-
-  $effect(() => {
-    if (!feld) return;
-    const beobachter = new ResizeObserver(ausrichten);
-    beobachter.observe(feld);
-    return () => beobachter.disconnect();
-  });
-
   async function loeschen() {
     if (await titelLoeschen(m.titel)) zu();
   }
 </script>
 
-<div class="mu-schleier" role="presentation" onclick={zu}></div>
-<div class="mu-menue" role="menu" bind:this={feld} style:left="{lage.links}px" style:top="{lage.oben}px">
+<AufklappFeld anker={m.anker} onzu={zu}>
     <button type="button" role="menuitem" onclick={() => { musik.bearbeiten = { titelId: m.titel.id, albumId: m.titel.album_id ?? null }; zu(); }}>
       <i class="fa-solid fa-pen"></i>{t("musik.bearbeiten")}</button>
+    <button type="button" role="menuitem" onclick={() => { musik.herunterladen = { quelle: "titel", id: m.titel.id, anker: m.anker }; zu(); }}>
+      <i class="fa-solid fa-download"></i>{t("musik.herunterladen")}</button>
     <div class="trenner"></div>
     {#if listen?.length}
       <div class="unter">{t("musik.zurListe")}</div>
@@ -63,4 +42,4 @@
     <HaltenTaste klasse="gefahr" rolle="menuitem" titel={t("musik.langeDruecken")} gesperrt={hinweis === null} onausgeloest={loeschen}>
       <i class="fa-solid fa-trash-can"></i><span>{t("musik.langeDruecken")}{#if hinweis}<small class="mu-menue-hinweis">{hinweis}</small>{/if}</span>
     </HaltenTaste>
-</div>
+</AufklappFeld>

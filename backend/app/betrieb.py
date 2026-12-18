@@ -41,6 +41,7 @@ from .services.musik import bestand as musikbestand
 from .services.musik import liedtext as musikliedtext
 from .services.musik import aehnlich as musikaehnlich
 from .services.musik import gehoert as liedhoeren
+from .services.musik import export as musikexport
 from .services.musik import abgleich as musikabgleich
 from .services.musik import pruefung as musikpruefung
 from .services.musik import netzbilder as musiknetzbilder
@@ -83,7 +84,7 @@ class Radiobetrieb(Begleiter):
         self._aufgaben: list[asyncio.Task] = []
         geruest.auftraege.anmelden(*abgleich.arten(abgleich.client_fabrik(transport)), folgentranskripte.art(),
                                    folgenvertonung.art(), archivsicherung.art(), *musiknetzbilder.arten(), *musikabgleich.arten(),
-                                   liedhoeren.art())
+                                   liedhoeren.art(), musikexport.art())
 
     async def _eintragen(self, ereignis: str, text: str, stufe: str = "info") -> None:
         (log.warning if stufe != "info" else log.info)("%s: %s", ereignis, text)

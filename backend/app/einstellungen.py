@@ -49,6 +49,8 @@ Sprache = Literal["de", "en", "fr", "es", "it", "pt", "nl", "pl", "cs", "sk", "d
 SPRECHBAR = ("de", "en", "fr", "es", "it", "pt", "ru", "ja", "zh")   # spricht die Vertonung: Sprechmodell und Übersetzung
 Sprechsprache = Literal["de", "en", "fr", "es", "it", "pt", "ru", "ja", "zh"]
 Klang = Literal["auto", "icl", "abdruck"]
+Exportrate = Literal["320", "256", "192", "128"]
+EXPORTRATEN = {"320": "320 kbit/s", "256": "256 kbit/s", "192": "192 kbit/s", "128": "128 kbit/s"}
 KLAENGE = {"auto": "Automatisch", "icl": "Nah an der Probe", "abdruck": "Saubere Aussprache"}
 Sprecherweg = Literal["", "ohne", "stimmen", "trennung"]
 SPRECHERWEGE = {"": "Wie in der Transkription", "ohne": "Ohne Sprecher", "stimmen": "Stimmen gruppieren", "trennung": "Mit Sprechertrennung"}
@@ -70,6 +72,14 @@ class AppEinstellungen(Grundeinstellungen):
                                         description="So lange wartet das Ablegen einer Aufnahme oder Folge, wenn die "
                                                     "Kellerwolke gerade nicht erreichbar ist, damit ein Neustart dort "
                                                     "nichts kostet.")
+    musik_export_kbit: Exportrate = Field("256", title="Datenrate beim Herunterladen als MP3",
+                                          json_schema_extra={**ABLAGE, "beschriftungen": EXPORTRATEN},
+                                          description="Mit dieser Datenrate werden verlustfreie Titel (FLAC, WAV) beim "
+                                                      "Herunterladen als MP3 umgewandelt. Verlustbehaftete bleiben, wie sie sind.")
+    musik_export_stunden: int = Field(24, ge=1, le=720, title="Heruntergeladene Musik bereithalten",
+                                      json_schema_extra={**ABLAGE, "einheit": "h"},
+                                      description="So lange bleibt eine fertig gepackte Datei zum Herunterladen liegen. "
+                                                  "Danach räumt sie der nächste Export weg; die Musik selbst bleibt unberührt.")
     # --- Wecker und Zeitansage (früher RADIOHUB_ORTSSUCHE_ADRESSE, _VERTONUNG_ADRESSE, _ZEITSTIMME, _ZEITSTIMME_TEMPO) ---
     ortssuche_adresse: str = Field("", max_length=200, title="Ortssuche", json_schema_extra=WECKER,
                                    description="Kartensuche (OSM lokal) für den Ort der Sonnenzeiten. Leer: keine Suche, "
