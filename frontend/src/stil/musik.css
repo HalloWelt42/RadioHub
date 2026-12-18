@@ -482,3 +482,22 @@
 /* "Auch in": jedes Album ein eigener Link; der Klick gehört nur ihm, nicht der Zeile (Nutzer 18.12.2026) */
 .mu-auch-link { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; }
 .mu-auch-link:hover { color: var(--akzent); text-decoration: underline; }
+/* Liedtext abgleichen (RAD-182): oben Rückgängig, Versatz der Spur, Start hier, Mitklopfen; je Zeile Zeit mit
+   Tasten und darunter der Text. Laufende Zeile und beim Mitklopfen die nächste nur über die Fläche markiert */
+.mu-abgleich { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.mu-abgleich-werkzeug { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.mu-abgleich-versatz { display: inline-flex; gap: 4px; align-items: center; margin-inline: auto; }
+.mu-abgleich .knopf.mu-abgleich-wert { min-inline-size: 6.5em; justify-content: center; font-variant-numeric: tabular-nums; }
+.mu-klopfen { justify-content: center; }
+.mu-abgleich-zeilen { display: flex; flex-direction: column; gap: 4px; overflow: auto; min-height: 0; flex: 1; }
+.mu-abgleich-zeile { display: flex; flex-direction: column; gap: 4px; padding: 5px 6px; border-radius: 4px; background: var(--mu-glas, transparent); }
+.mu-abgleich-zeile.jetzt { background: color-mix(in srgb, var(--akzent) 18%, var(--flaeche)); }
+.mu-abgleich-zeile.dran { background: color-mix(in srgb, var(--akzent) 34%, var(--flaeche)); }
+.mu-abgleich-zeit { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.mu-abgleich-zeit .knopf.mu-abgleich-wert { min-inline-size: 5.5em; margin-inline-end: auto; }
+.mu-abgleich-text { display: flex; gap: 4px; align-items: center; }
+.mu-abgleich-text .eingabe { flex: 1; }
+.mu-abgleich-text .rund, .mu-abgleich-zeit .rund { inline-size: 30px; block-size: 30px; min-block-size: 0; flex: none; }
+.mu-abgleich-zeile .eingabe { min-inline-size: 0; }
+.mu-abgleich-zeile input { inline-size: 100%; min-inline-size: 0; }
+.mu-abgleich > .mu-akt { justify-content: flex-end; }

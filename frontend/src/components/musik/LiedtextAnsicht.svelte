@@ -8,6 +8,7 @@
   import { musikquelle, zeit as dauer, type Liedkandidat, type Liedtext } from "../../lib/musik/quelle";
   import { actions } from "../../lib/store.svelte.js";
   import HaltenTaste from "../bausteine/HaltenTaste.svelte";
+  import LiedtextAbgleich from "./LiedtextAbgleich.svelte";
   import { laufenderTitel } from "../../lib/musik/spielen.svelte";
   import { aktuelleZeile } from "../../lib/musik/liedtext";
   import { anhaengen, tonelement } from "../../spieler/tonelement";
@@ -71,7 +72,7 @@
 
   // Falscher Liedtext (Nutzer 18.12.2026): andere Treffer wählen (mit Vorschau), von Hand bearbeiten oder entfernen.
   // Gewähltes und Bearbeitetes gilt fest; "Neu suchen" fragt den Dienst wieder automatisch.
-  type Modus = "lesen" | "wahl" | "bearbeiten";
+  type Modus = "lesen" | "wahl" | "bearbeiten" | "abgleich";
   let modus = $state<Modus>("lesen");
   let suche = $state("");
   let kandidaten = $state<Liedkandidat[] | null>(null);
@@ -148,6 +149,8 @@
         onclick={() => { modus = "lesen"; if (titelId) void holen(titelId, true); }}><i class="fa-solid fa-rotate" class:fa-spin={laedt}></i></button>
       <button type="button" class="rund" class:aktiv={modus === "wahl"} title={t("musik.liedtextAndere")} aria-label={t("musik.liedtextAndere")}
         onclick={() => (modus === "wahl" ? (modus = "lesen") : wahlOeffnen())}><i class="fa-solid fa-list-check"></i></button>
+      <button type="button" class="rund" class:aktiv={modus === "abgleich"} title={t("musik.liedtextAbgleichen")} aria-label={t("musik.liedtextAbgleichen")}
+        disabled={!text} onclick={() => (modus = modus === "abgleich" ? "lesen" : "abgleich")}><i class="fa-solid fa-sliders"></i></button>
       <button type="button" class="rund" class:aktiv={modus === "bearbeiten"} title={t("musik.liedtextBearbeiten")} aria-label={t("musik.liedtextBearbeiten")}
         onclick={() => (modus === "bearbeiten" ? (modus = "lesen") : bearbeitenOeffnen())}><i class="fa-solid fa-pen"></i></button>
       <HaltenTaste klasse="rund" titel={`${t("musik.langeDruecken")}\n${t("musik.liedtextEntfernenHinweis")}`} gesperrt={!text?.zeilen.length}
@@ -177,6 +180,8 @@
             <button type="button" class="knopf primaer" onclick={() => uebernehmen(gewaehlt!.text)}>{t("musik.liedtextUebernehmen")}</button></div>
         {/if}
       </div>
+    {:else if modus === "abgleich" && text}
+      {#key titelId}<LiedtextAbgleich {text} onspeichern={uebernehmen} onabbrechen={() => (modus = "lesen")} />{/key}
     {:else if modus === "bearbeiten"}
       <div class="mu-liedwahl">
         <span class="eingabe mu-liedfeld"><textarea bind:value={entwurf} spellcheck="false" aria-label={t("musik.liedtextBearbeiten")}></textarea></span>
@@ -204,6 +209,7 @@
           <div class="mu-akt mu-liedwege">
             <button type="button" class="knopf" onclick={wahlOeffnen}><i class="fa-solid fa-list-check"></i>{t("musik.liedtextAndere")}</button>
             <button type="button" class="knopf" onclick={bearbeitenOeffnen}><i class="fa-solid fa-pen"></i>{t("musik.liedtextSelbst")}</button>
+            <button type="button" class="knopf" onclick={() => (modus = "abgleich")}><i class="fa-solid fa-sliders"></i>{t("musik.liedtextAbgleichen")}</button>
           </div>
         </div>
       {:else}
