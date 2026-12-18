@@ -52,15 +52,17 @@
     else { album.bild = true; bildStand++; }
     (e.currentTarget as HTMLInputElement).value = "";
   }
+  /** Höhe des Textblocks im Kopf: das Cover ist genau so hoch (und breit), oben bündig */
+  let kopfHoehe = $state(0);
 </script>
 
 {#if fehler}
   <div class="rh-ohne-treffer"><i class="fa-solid fa-triangle-exclamation"></i><b>{fehler}</b></div>
 {:else if album}
  <div class="mu-seite mu-seite-album">
-  <div class="mu-albumkopf">
+  <div class="mu-albumkopf" style:--mu-coverkante="{Math.max(150, kopfHoehe)}px">
     <div class="mu-cover">{#key bildStand}<Cover albumId={album.id} bild={album.bild} gross />{/key}</div>
-    <div><span class="art">{album.kuenstler_id ? t("musik.album") : t("musik.sampler")}{album.jahr ? ` · ${album.jahr}` : ""}</span><h2>{album.titel}</h2>
+    <div bind:clientHeight={kopfHoehe}><span class="art">{album.kuenstler_id ? t("musik.album") : t("musik.sampler")}{album.jahr ? ` · ${album.jahr}` : ""}</span><h2>{album.titel}</h2>
       <div class="mu-meta">
         {#if album.kuenstler_id}<button type="button" class="mu-chip link mu-kopf-zurueck" onclick={() => actions.navigateTo(`/musik/kuenstler/${album!.kuenstler_id}`)}>{album.kuenstler}</button>{/if}
         <span>{t("musik.titelUndMinuten", { n: titel.length, min: dauer })}</span></div>

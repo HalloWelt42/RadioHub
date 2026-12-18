@@ -5,3 +5,6 @@ uvicorn[standard]>=0.30
 httpx==0.27.2
 # Zertifikate für den Stromleser (https zum Sender), dieselben wie bei httpx
 certifi>=2024.2.2
+# Ähnliches in der Musik (RAD-182): Vergleich der Einbettungen aller Titel als eine Matrix (14.000 x 1024 in Millisekunden,
+# 57 MB statt 460 MB als Python-Listen; gemessen auf dem Pi am 18.12.2026)
+numpy>=1.26

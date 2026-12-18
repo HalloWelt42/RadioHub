@@ -12,9 +12,10 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import math
-from array import array
+import time
 from typing import Callable, Literal, Optional
+
+import numpy as np
 
 from pydantic import BaseModel, Field
 
@@ -27,6 +28,8 @@ log = logging.getLogger(__name__)
 Weg = Literal["ki", "konventionell"]
 STAPEL = 64
 ANZAHL = 30
+#: so oft prüft ein Lauf, ob sich Merkmale geändert haben (Bearbeiten, Zusammenführen), auch wenn keiner fehlt
+NACHSEHEN_S = 600
 
 #: von betrieb.py gesetzt
 leitstelle: Callable[[], object | None] = lambda: None
@@ -76,12 +79,16 @@ def _offen(name: str) -> list[tuple[str, str]]:
 
 
 def _zaehlen(name: str) -> tuple[int, int]:
+    """Titel mit Einbettung und alle Titel; billig (geänderte Merkmale findet der Lauf)."""
     with db_session() as conn:
         gesamt = conn.execute("SELECT COUNT(*) FROM musik_titel").fetchone()[0]
-    return gesamt - len(_offen(name)), gesamt
+        da = conn.execute("""SELECT COUNT(*) FROM musik_einbettung e JOIN musik_titel t ON t.id = e.titel_id
+                             WHERE e.modell = ?""", (name,)).fetchone()[0]
+    return da, gesamt
 
 
 _lauf: Optional[asyncio.Task] = None
+_zuletzt_geprueft = 0.0
 
 
 async def _nachholen(name: str) -> None:
@@ -94,14 +101,18 @@ async def _nachholen(name: str) -> None:
             for (titel_id, m), v in zip(offen, antwort.vektoren):
                 conn.execute("""INSERT INTO musik_einbettung (titel_id, modell, merkmal, vektor) VALUES (?, ?, ?, ?)
                                 ON CONFLICT(titel_id, modell) DO UPDATE SET merkmal = excluded.merkmal, vektor = excluded.vektor""",
-                             (titel_id, name, m, array("f", v).tobytes()))
+                             (titel_id, name, m, np.asarray(v, dtype=np.float32).tobytes()))
         _vektoren.clear()
 
 
-def _anstossen(name: str) -> None:
-    global _lauf
+def _anstossen(name: str, fehlt: bool) -> None:
+    """Lauf starten, wenn Titel fehlen oder die letzte Prüfung auf geänderte Merkmale länger her ist."""
+    global _lauf, _zuletzt_geprueft
     if _lauf is not None and not _lauf.done():
         return
+    if not fehlt and time.monotonic() - _zuletzt_geprueft < NACHSEHEN_S:
+        return
+    _zuletzt_geprueft = time.monotonic()
 
     async def lauf() -> None:
         try:
@@ -117,28 +128,33 @@ def _anstossen(name: str) -> None:
 
 
 _fehler = ""
-_vektoren: dict[str, dict[str, list[float]]] = {}
 
 
-def _alle(name: str) -> dict[str, list[float]]:
-    """Normierte Vektoren aller Titel dieses Modells (im Speicher, bis neue dazukommen)."""
+class _Raum:
+    """Alle Einbettungen eines Modells als normierte Matrix (eine Zeile je Titel) mit der Lage jeder Kennung."""
+
+    def __init__(self, ids: list[str], matrix: np.ndarray) -> None:
+        self.ids = ids
+        self.matrix = matrix
+        self.stelle = {i: n for n, i in enumerate(ids)}
+
+
+_vektoren: dict[str, _Raum] = {}
+
+
+def _alle(name: str) -> _Raum:
+    """Im Speicher, bis ein Lauf neue Einbettungen schreibt."""
     if name not in _vektoren:
         with db_session() as conn:
             roh = conn.execute("SELECT titel_id, vektor FROM musik_einbettung WHERE modell = ?", (name,)).fetchall()
-        aus: dict[str, list[float]] = {}
-        for z in roh:
-            v = array("f")
-            v.frombytes(z["vektor"])
-            laenge = math.sqrt(sum(x * x for x in v)) or 1.0
-            aus[z["titel_id"]] = [x / laenge for x in v]
-        _vektoren[name] = aus
+        ids = [z["titel_id"] for z in roh]
+        if roh:
+            m = np.stack([np.frombuffer(z["vektor"], dtype=np.float32) for z in roh])
+            m /= np.linalg.norm(m, axis=1, keepdims=True).clip(min=1e-9)
+        else:
+            m = np.zeros((0, 0), dtype=np.float32)
+        _vektoren[name] = _Raum(ids, m)
     return _vektoren[name]
-
-
-def _mitte(vs: list[list[float]]) -> list[float]:
-    m = [sum(s) / len(vs) for s in zip(*vs)]
-    laenge = math.sqrt(sum(x * x for x in m)) or 1.0
-    return [x / laenge for x in m]
 
 
 # --- Antwort -------------------------------------------------------------------------------------------------------
@@ -205,18 +221,17 @@ def aehnliches(titel_id: Optional[str] = None, kuenstler_id: Optional[str] = Non
         grund = "ohne_leitstelle"
     else:
         gelernt, gesamt = _zaehlen(name)
-        if gelernt < gesamt:
-            _anstossen(name)
-        vs = _alle(name)
-        quelle = [vs[i] for i in bezug if i in vs]
-        if _fehler and not quelle:
+        _anstossen(name, gelernt < gesamt)
+        raum = _alle(name)
+        zeilen = [raum.stelle[i] for i in bezug if i in raum.stelle]
+        if _fehler and not zeilen:
             grund = "fehler"
-        elif not quelle or gelernt < gesamt * 0.9:
+        elif not zeilen or gelernt < gesamt * 0.9:
             grund = "lernt"
         else:
-            mitte = _mitte(quelle)
-            nah = sorted(((sum(a * b for a, b in zip(mitte, v)), i) for i, v in vs.items() if i not in ohne), reverse=True)
-            return Aehnliches(weg="ki", modell=name, gelernt=gelernt, gesamt=gesamt,
-                              titel=_titel_liste([i for _, i in nah[:ANZAHL]]))
+            mitte = raum.matrix[zeilen].mean(axis=0)
+            naehe = raum.matrix @ (mitte / max(float(np.linalg.norm(mitte)), 1e-9))
+            reihe = [raum.ids[n] for n in np.argsort(-naehe) if raum.ids[n] not in ohne][:ANZAHL]
+            return Aehnliches(weg="ki", modell=name, gelernt=gelernt, gesamt=gesamt, titel=_titel_liste(reihe))
     return Aehnliches(weg="konventionell", grund=grund, modell=name, gelernt=gelernt, gesamt=gesamt,
                       titel=_titel_liste(_konventionell(bezug, ohne)))

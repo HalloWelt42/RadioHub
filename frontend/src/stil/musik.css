@@ -49,8 +49,9 @@
 .mu-hinweis { color: var(--text-3); font-size: .92em; margin: 4px 0 10px; }
 .mu-hinweis i { color: var(--akzent); margin-right: 6px; }
 /* Album */
-.mu-albumkopf { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 18px; padding: 10px 0 12px; align-items: end; }
-.mu-albumkopf .mu-cover { width: 150px; height: 150px; border-radius: 4px; overflow: hidden; box-shadow: var(--rh-schatten); }
+/* Cover so hoch wie der ganze Kopf, oben bündig (Nutzer 18.12.2026: die Fläche sinnvoller nutzen) */
+.mu-albumkopf { display: grid; grid-template-columns: var(--mu-coverkante, 150px) minmax(0, 1fr); gap: 18px; padding: 10px 0 12px; align-items: start; }
+.mu-albumkopf .mu-cover { inline-size: var(--mu-coverkante, 150px); block-size: var(--mu-coverkante, 150px); border-radius: 4px; overflow: hidden; box-shadow: var(--rh-schatten); }
 .mu-albumkopf h2 { font-size: 2em; margin: 2px 0 4px; } .mu-albumkopf .art { color: var(--akzent); font-size: .85em; letter-spacing: .1em; text-transform: uppercase; }
 .mu-titelzeile { display: grid; grid-template-columns: 34px minmax(0, 1fr) minmax(0, .9fr) 104px 52px auto; gap: 10px; align-items: center;
   padding: 7px 8px; border-radius: 4px; background: var(--rh-zeile-auf-geraet, rgba(255,255,255,.03)); margin-bottom: 4px; }
