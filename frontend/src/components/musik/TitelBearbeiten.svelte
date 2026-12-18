@@ -167,7 +167,7 @@
             <button type="button" class="mu-be-treffer" class:gewaehlt={gewaehlt === x} onclick={() => waehlen(x)}>
               <span class="mu-be-bild klein" style:background-image={x.vorschau ? `url("${x.vorschau}")` : undefined}>{#if !x.vorschau}<i class="fa-solid fa-compact-disc"></i>{/if}</span>
               <span><b>{x.name}</b>
-                <small>{x.art === "album" ? t("musik.feld_album") : x.kuenstler}{#if x.art === "album"} · {x.kuenstler}{:else if x.album} · {x.album}{/if}{#if x.jahr} · {x.jahr}{/if}{#if x.genre} · {x.genre}{/if}</small></span>
+                <small>{x.art === "album" ? t("musik.feld_album") : x.kuenstler}{#if x.art === "album"}{` · ${x.kuenstler}`}{:else if x.album}{` · ${x.album}`}{/if}{#if x.jahr}{` · ${x.jahr}`}{/if}{#if x.genre}{` · ${x.genre}`}{/if}</small></span>
               <span class="mu-be-passt" class:an={x.passt}>{#if x.art === "titel" && x.dauer_s}{zeit(x.dauer_s)}{/if}{#if x.passt} <i class="fa-solid fa-check"></i>{/if}</span>
             </button>
           {/each}
