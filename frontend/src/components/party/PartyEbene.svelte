@@ -84,9 +84,9 @@
     if (!erster) { buehne.neuerTitel(); karteZeigen(); }
   });
 
-  /* Ruhe: nach drei Sekunden ohne Bewegung verschwinden Leiste und Zeiger, auch wenn die Maus auf der Leiste ruht;
-     verlässt sie das Fenster, sofort. Jede Bewegung, jeder Klick und jede Taste holt die Leiste zurück */
-  const RUHE_MS = 3000;
+  /* Ruhe: nach acht Sekunden ohne Bewegung blenden Leiste und Zeiger langsam aus, auch wenn die Maus auf der Leiste ruht;
+     verlässt sie das Fenster, nach zwei Sekunden. Jede Bewegung, jeder Klick und jede Taste holt die Leiste zurück */
+  const RUHE_MS = 8000, RAUS_MS = 2000;
   let ruheUhr: ReturnType<typeof setTimeout> | undefined;
   function wach() {
     still = false;
@@ -96,6 +96,10 @@
   function ruhen() {
     clearTimeout(ruheUhr);
     still = true;
+  }
+  function raus() {
+    clearTimeout(ruheUhr);
+    ruheUhr = setTimeout(ruhen, RAUS_MS);
   }
 
   function beenden() {
@@ -170,13 +174,13 @@
     const vb = () => (vollbild = !!document.fullscreenElement);
     addEventListener("resize", groesse);
     document.addEventListener("fullscreenchange", vb);
-    document.documentElement.addEventListener("mouseleave", ruhen);
+    document.documentElement.addEventListener("mouseleave", raus);
     return () => {
       cancelAnimationFrame(lauf);
       clearTimeout(ruheUhr); clearTimeout(karteUhr);
       removeEventListener("resize", groesse);
       document.removeEventListener("fullscreenchange", vb);
-      document.documentElement.removeEventListener("mouseleave", ruhen);
+      document.documentElement.removeEventListener("mouseleave", raus);
       abgriff?.frei(); abgriff = null;
     };
   });
@@ -279,8 +283,8 @@
   .pa-karte-text b { font-size: var(--titel); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pa-karte-text span { color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pa-unten { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 12px 14px;
-              transition: opacity .6s ease; }
-  .still .pa-unten { opacity: 0; pointer-events: none; }
+              transition: opacity .25s ease; }
+  .still .pa-unten { opacity: 0; pointer-events: none; transition: opacity 1.6s ease; }
   .pa-name { margin: 0; color: var(--text); text-shadow: 0 1px 10px var(--pa-schatten); text-align: center; max-width: 100%; }
   .pa-hilfe, .pa-hinweis { color: var(--text-2); }
   .pa-leiste { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 18px; padding: 10px 14px; border-radius: 6px; max-width: 100%;
