@@ -49,7 +49,8 @@
     <div class="mu-aehnlich-weg" class:ki={antwort.weg === "ki"}>
       <i class="fa-solid fa-{antwort.weg === 'ki' ? 'circle-nodes' : 'tags'}"></i>
       <span><b>{t(antwort.weg === "ki" ? "musik.wegKi" : "musik.wegKonventionell")}</b>
-        <small>{antwort.weg === "ki" ? antwort.modell : t(`musik.grund_${antwort.grund}`, { n: antwort.gelernt, von: antwort.gesamt })}</small></span>
+        <small>{antwort.weg === "ki" ? antwort.modell : t(`musik.grund_${antwort.grund}`, { n: antwort.gelernt, von: antwort.gesamt })}</small>
+        {#if antwort.meldung}<small class="mu-aehnlich-meldung"><i class="fa-solid fa-triangle-exclamation"></i> {antwort.meldung}</small>{/if}</span>
     </div>
     <div class="mu-aehnlich-liste">
       {#each antwort.titel as x (x.id)}

@@ -23,13 +23,15 @@ from ...database import db_session
 from .bestand import _TITEL_SPALTEN, MusikFehler, _titel
 from .modell import Titel
 
-log = logging.getLogger(__name__)
+log = logging.getLogger("radiohub.musik.aehnlich")
 
 Weg = Literal["ki", "konventionell"]
 STAPEL = 64
 ANZAHL = 30
 #: so oft prüft ein Lauf, ob sich Merkmale geändert haben (Bearbeiten, Zusammenführen), auch wenn keiner fehlt
 NACHSEHEN_S = 600
+#: nach einem Fehlschlag (Leitstelle aus, Modell fehlt) erst so spät wieder versuchen, statt bei jedem Abruf
+NACH_FEHLER_S = 60
 
 #: von betrieb.py gesetzt
 leitstelle: Callable[[], object | None] = lambda: None
@@ -43,6 +45,7 @@ class Aehnliches(BaseModel):
     modell: str = ""
     gelernt: int = Field(0, description="Titel mit Einbettung")
     gesamt: int = 0
+    meldung: str = Field("", description="letzter Fehler des Lernlaufs, bis ein Stapel gelingt")
     titel: list[Titel] = Field(default_factory=list)
 
 
@@ -94,15 +97,24 @@ _zuletzt_geprueft = 0.0
 async def _nachholen(name: str) -> None:
     ls = leitstelle()
     from appkern.leitstelle import als_masse
+    global _fehler
+    gesamt = len(_offen(name))
+    log.info("Ähnliches: %d Titel ohne Einbettung, lerne mit %s", gesamt, name)
+    fertig = 0
     while offen := _offen(name)[:STAPEL]:
         with als_masse():
             antwort = await ls.einbetten([m for _, m in offen], modell=name, titel="RadioHub: Musik ähnlich")  # type: ignore[attr-defined]
+        _fehler = ""
+        fertig += len(offen)
+        if fertig % (STAPEL * 20) < STAPEL:
+            log.info("Ähnliches: %d von %d gelernt", fertig, gesamt)
         with db_session() as conn:
             for (titel_id, m), v in zip(offen, antwort.vektoren):
                 conn.execute("""INSERT INTO musik_einbettung (titel_id, modell, merkmal, vektor) VALUES (?, ?, ?, ?)
                                 ON CONFLICT(titel_id, modell) DO UPDATE SET merkmal = excluded.merkmal, vektor = excluded.vektor""",
                              (titel_id, name, m, np.asarray(v, dtype=np.float32).tobytes()))
         _vektoren.clear()
+    log.info("Ähnliches: fertig, %d Titel gelernt", fertig)
 
 
 def _anstossen(name: str, fehlt: bool) -> None:
@@ -110,20 +122,22 @@ def _anstossen(name: str, fehlt: bool) -> None:
     global _lauf, _zuletzt_geprueft
     if _lauf is not None and not _lauf.done():
         return
-    if not fehlt and time.monotonic() - _zuletzt_geprueft < NACHSEHEN_S:
+    seit = time.monotonic() - _zuletzt_geprueft
+    if _fehler and seit < NACH_FEHLER_S:
+        return
+    if not fehlt and not _fehler and seit < NACHSEHEN_S:
         return
     _zuletzt_geprueft = time.monotonic()
 
     async def lauf() -> None:
         try:
             await _nachholen(name)
-        except Exception as f:  # noqa: BLE001 - die Antwort sagt es; der nächste Abruf versucht es wieder
-            log.info("radio.musik: Einbettungen nicht geholt (%s)", f)
+        except Exception as f:  # noqa: BLE001 - die Antwort nennt den Grund, der nächste Versuch kommt nach NACH_FEHLER_S
             global _fehler
-            _fehler = str(getattr(f, "meldung", "") or f)
+            _fehler = str(getattr(f, "meldung", "") or f) or type(f).__name__
+            log.warning("Ähnliches: Einbettungen nicht geholt: %s", _fehler)
 
-    global _fehler
-    _fehler = ""
+    # der letzte Fehler bleibt sichtbar, bis ein Stapel gelingt
     _lauf = asyncio.get_running_loop().create_task(lauf())
 
 
@@ -233,5 +247,5 @@ def aehnliches(titel_id: Optional[str] = None, kuenstler_id: Optional[str] = Non
             naehe = raum.matrix @ (mitte / max(float(np.linalg.norm(mitte)), 1e-9))
             reihe = [raum.ids[n] for n in np.argsort(-naehe) if raum.ids[n] not in ohne][:ANZAHL]
             return Aehnliches(weg="ki", modell=name, gelernt=gelernt, gesamt=gesamt, titel=_titel_liste(reihe))
-    return Aehnliches(weg="konventionell", grund=grund, modell=name, gelernt=gelernt, gesamt=gesamt,
+    return Aehnliches(weg="konventionell", grund=grund, modell=name, gelernt=gelernt, gesamt=gesamt, meldung=_fehler,
                       titel=_titel_liste(_konventionell(bezug, ohne)))

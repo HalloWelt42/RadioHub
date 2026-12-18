@@ -15,7 +15,7 @@ export interface Schreibweise { text: string; herkunft: "auto" | "hand" }
 export interface Liedzeile { ab: number | null; text: string }
 /** Treffer des Liedtextdiensts zur Wahl von Hand */
 /** Ähnliches: welcher Weg greift (KI über Einbettungen oder konventionell) und warum */
-export interface Aehnliches { weg: "ki" | "konventionell"; grund: "" | "abgeschaltet" | "ohne_leitstelle" | "lernt" | "fehler"; modell: string; gelernt: number; gesamt: number; titel: Titel[] }
+export interface Aehnliches { weg: "ki" | "konventionell"; grund: "" | "abgeschaltet" | "ohne_leitstelle" | "lernt" | "fehler"; modell: string; gelernt: number; gesamt: number; meldung: string; titel: Titel[] }
 /** Ordnung der linken Leiste; Zufall würfelt bei jedem Abruf neu */
 export type Ordnung = "name" | "titel" | "neu" | "gehoert" | "zuletzt" | "jahr" | "zufall";
 export interface Liedkandidat { kuenstler: string; titel: string; album: string; dauer_s: number | null; zeitlich: boolean; text: string }
