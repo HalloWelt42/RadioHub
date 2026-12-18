@@ -41,6 +41,8 @@ ERFUNDEN = re.compile(r"^(vielen dank\W*|danke( schön| fürs zuschauen)?\W*|unt
 SATZENDE = re.compile(r"[.!?…]$")
 #: so lange Stille zwischen zwei Wörtern beginnt eine neue Zeile (Atempause zwischen Liedzeilen)
 PAUSE_S = 0.6
+#: beim Teilen zu langer Zeilen wiegt ein Komma so viel wie diese Pause
+KOMMA_S = 1.0
 #: Ausschnitt zum Bestimmen der Sprache: ab einem Drittel des Lieds, wo meist gesungen wird (das Intro ist oft nur Musik)
 PROBE_AB, PROBE_S = 1 / 3, 30.0
 
@@ -80,11 +82,12 @@ def _text(woerter: list[Wort]) -> str:
 
 
 def _teilen(woerter: list[Wort]) -> list[list[Wort]]:
-    """Zu lange Zeilen an der größten Pause in ihrer Mitte teilen, bis jede kurz genug ist."""
+    """Zu lange Zeilen an der größten Pause in ihrer Mitte teilen, bis jede kurz genug ist; ein Komma zählt wie eine Pause."""
     if len(_text(woerter)) <= ZEILE_HOECHSTENS or len(woerter) < 4:
         return [woerter]
     viertel = len(woerter) // 4
-    stelle = max(range(viertel, len(woerter) - viertel), key=lambda i: woerter[i][0] - woerter[i - 1][1])
+    stelle = max(range(viertel, len(woerter) - viertel),
+                 key=lambda i: woerter[i][0] - woerter[i - 1][1] + (KOMMA_S if woerter[i - 1][2].rstrip().endswith((",", ";", ":")) else 0))
     return _teilen(woerter[:stelle]) + _teilen(woerter[stelle:])
 
 
@@ -152,8 +155,7 @@ def zeilen_nach(woerter: list[Wort], gesetzt: list[str]) -> list[tuple[float, st
         while brauch > 0 or (i < len(woerter) and not kerne[i]):
             brauch -= len(kerne[i])
             i += 1
-        teil = woerter[anfang:i]
-        aus.append((round(teil[0][0], 2), _text(teil).strip()))
+        aus += [(round(z[0][0], 2), _text(z).strip()) for z in _teilen(woerter[anfang:i])]
     return [(a, t) for a, t in aus if t and not ERFUNDEN.match(t)]
 
 

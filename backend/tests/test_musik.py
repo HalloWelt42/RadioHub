@@ -750,3 +750,10 @@ def test_liedzeilen_des_modells_gelten_nur_mit_denselben_woertern():
                                                (62.0, "Mein Handeln reißt der Zukunft entgegen"), (65.4, "Kann ich je beenden,")]
     assert gehoert.zeilen_nach(w, ["Mein Weg schlägt Wurzeln überall", "Mein Handeln reißt die Zukunft entgegen Kann ich je beenden"]) is None
     assert gehoert.zeilen_nach(w, ["Mein Weg schlägt Wurzeln überall"]) is None
+
+
+def test_zu_lange_liedzeile_teilt_sich_am_komma():
+    from app.services.musik import gehoert
+    satz = "Einen Ort der Ruhe kenn ich nicht, bei Tag und Nacht stets unterwegs.".split()
+    w = [(75.0 + i * 0.5, 75.4 + i * 0.5, x) for i, x in enumerate(satz)]
+    assert gehoert.zeilen_nach(w, [" ".join(satz)]) == [(75.0, "Einen Ort der Ruhe kenn ich nicht,"), (78.5, "bei Tag und Nacht stets unterwegs.")]
