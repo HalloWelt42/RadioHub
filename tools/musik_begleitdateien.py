@@ -61,6 +61,35 @@ def coverbild(ordner: Path) -> Path | None:
     return max(uebrig, key=lambda p: p.stat().st_size) if uebrig else None
 
 
+def _name(text: str) -> str:
+    return re.sub(r"[\W_]+", "", re.sub(r"[\(\[].*?[\)\]]", "", text)).casefold()
+
+
+def album_des_ordners(c: httpx.Client, ordner: Path, dateien: list[tuple[Path, str]]) -> tuple[str | None, set[str]]:
+    """Das Album, auf dem alle (bis zu acht geprüften) Titel des Ordners stehen; stehen sie gemeinsam auf mehreren
+    (Best-of neben dem Studioalbum), das mit dem Namen des Ordners. Dazu die Alben ohne Cover."""
+    gemeinsam: set[str] | None = None
+    namen: dict[str, str] = {}
+    ohne_bild: set[str] = set()
+    for _, tid in dateien[:8]:
+        r = c.get(f"/api/musik/titel/{tid}/alben")
+        if r.status_code != 200:
+            continue
+        hier = set()
+        for al in r.json():
+            hier.add(al["id"])
+            namen[al["id"]] = al["titel"]
+            if not al["bild"]:
+                ohne_bild.add(al["id"])
+        gemeinsam = hier if gemeinsam is None else gemeinsam & hier
+    if not gemeinsam:
+        return None, ohne_bild
+    if len(gemeinsam) == 1:
+        return next(iter(gemeinsam)), ohne_bild
+    passend = [a for a in gemeinsam if _name(namen[a]) and _name(namen[a]) in _name(ordner.name)]
+    return (passend[0] if len(passend) == 1 else None), ohne_bild
+
+
 def main() -> int:
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("quelle", type=Path)
@@ -116,19 +145,10 @@ def main() -> int:
             bild = coverbild(ordner)
             if bild is None:
                 continue
-            alben: Counter[str] = Counter()
-            ohne_bild: set[str] = set()
-            for _, tid in dateien[:5]:
-                r = c.get(f"/api/musik/titel/{tid}/alben")
-                if r.status_code == 200:
-                    for al in r.json():
-                        alben[al["id"]] += 1
-                        if not al["bild"]:
-                            ohne_bild.add(al["id"])
-            if len(alben) != 1:
-                merken(schluessel, "cover_unklar", meldung=f"{len(alben)} Alben")
+            album_id, ohne_bild = album_des_ordners(c, ordner, dateien)
+            if album_id is None:
+                merken(schluessel, "cover_unklar")
                 continue
-            album_id = next(iter(alben))
             if album_id not in ohne_bild:
                 merken(schluessel, "cover_da")
                 continue
