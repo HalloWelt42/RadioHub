@@ -10,6 +10,7 @@ Ein Auftrag je Titel (Fortschritt sichtbar, abbrechbar); höchstens einer zur Ze
 
 from __future__ import annotations
 
+import logging
 import tempfile
 from collections.abc import Callable
 from datetime import datetime, timezone
@@ -27,6 +28,7 @@ from . import bestand
 from .liedtext import Zeile, zerlegen
 
 ART = "liedtext_hoeren"
+logger = logging.getLogger("radiohub.musik.gehoert")
 #: eine Zeile, die länger ist, wird an der größten Pause zwischen zwei Wörtern geteilt
 ZEILE_HOECHSTENS = 60
 
@@ -136,13 +138,22 @@ async def _hoeren(k: Kontext) -> dict:
         except AblageFehler as f:
             raise AuftragFehler(f"Ton nicht lesbar: {f}") from f
         await k.pruefen()
-        await k.fortschritt(None, "Hört zu", phase="hoeren")
-        try:
-            gehoert = await hoeren(ls, einstellungen_stand().musik_hoerdienst.strip(), datei, "auto",
-                                   titel=f"Liedtext: {kuenstler} - {titel}", hinweis=hinweis(titel, kuenstler))
-        except LeitstellenFehler as f:
-            raise AuftragFehler(f"Hördienst: {f}") from f
-    zeilen = zeilen_aus(gehoert.segmente)
+        # Mit Hinweis hört der Dienst in Fenstern an den Stellen, die seine Spracherkennung findet; die überhört Gesang über
+        # Musik oft ganz. Ohne Hinweis hört Whisper die ganze Datei selbst: der zweite Weg, wenn der erste nichts bringt.
+        dienst, name = einstellungen_stand().musik_hoerdienst.strip(), f"Liedtext: {kuenstler} - {titel}"
+        zeilen, gehoert = [], None
+        for weg, mit in (("mit Hinweis", hinweis(titel, kuenstler)), ("ganze Datei", "")):
+            await k.fortschritt(None, f"Hört zu ({weg})", phase="hoeren")
+            try:
+                gehoert = await hoeren(ls, dienst, datei, "auto", titel=name, hinweis=mit)
+            except LeitstellenFehler as f:
+                raise AuftragFehler(f"Hördienst: {f}") from f
+            zeilen = zeilen_aus(gehoert.segmente)
+            logger.info("Liedtext gehört (%s) %s: %d Abschnitte, %d Zeilen, Sprache %s", weg, name, len(gehoert.segmente),
+                        len(zeilen), gehoert.sprache)
+            if zeilen:
+                break
+            await k.pruefen()
     if not zeilen:
         raise AuftragFehler("Kein Gesang erkannt")
     _merken(e.titel_id, als_lrc(zeilen), gehoert.sprache or "", gehoert.modell or "")
