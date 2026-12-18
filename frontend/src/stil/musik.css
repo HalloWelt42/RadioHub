@@ -437,6 +437,11 @@
 .rh-musik { --mu-auslauf: 96px; }
 .mu-seite .mu-rollt, .mu-flaeche:not(:has(> .mu-seite)), .mu-listenleiste > .mu-rollt, .mu-aehnlich-liste, .mu-rechts-alben,
 .mu-liedzeilen, .rh-musik .rh-filter-rollt { padding-bottom: var(--mu-auslauf); }
+/* Großansichten (Listen, Zuordnung, Aufräumen) rollen in ihren Spalten: der Auslauf gehört dorthin, nicht als leeres Band
+   unter die Fläche (Nutzer 18.12.2026, "was soll das sein?") */
+.mu-flaeche:has(> .mu-gross) { overflow: hidden; padding-bottom: 0; }
+.mu-gross > .mu-spalte { padding-bottom: var(--mu-auslauf); }
+.mu-gross > .mu-spalte:has(> .mu-listenleiste) { display: grid; overflow: hidden; padding-bottom: 0; }
 
 /* Rechte Spalte (Nutzer 18.12.2026, "unsauber"): nie breiter als ihr Platz; Inhalte schrumpfen statt überzustehen */
 .mu-rechts { grid-template-columns: minmax(0, 1fr); min-inline-size: 0; overflow: hidden; }
