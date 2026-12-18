@@ -5,7 +5,6 @@ import * as engine from "../lib/playerEngine.js";
 import { hoerstand } from "../lib/hoerstand";
 import { appState } from "../lib/store.svelte.js";
 import { stummVerbinden } from "../lib/stumm";
-import { musikFortsetzen } from "../lib/musik/musikstand.svelte";
 import { app, type AppZustand } from "./app";
 
 let element: HTMLAudioElement | null = null;
@@ -29,11 +28,18 @@ export function tonelement(): HTMLAudioElement {
   return neu;
 }
 
+/** Wer beim Öffnen vor dem Sender fortsetzen darf (Musik, RAD-182); liefert true, wenn er übernommen hat. Die Bereiche
+ *  melden sich selbst an, die Kanzel kennt sie nicht. */
+const vorrangBeimOeffnen: (() => boolean)[] = [];
+export function beimOeffnenFortsetzen(f: () => boolean): void {
+  vorrangBeimOeffnen.push(f);
+}
+
 /** Einmal beim Öffnen: der zuletzt gehörte Sender steht bereit; lief er noch, spielt PRO dort weiter, wo man war (RAD-167) */
 function wiederherstellen(): void {
   const s = hoerstand();
   if (appState.isPlaying || appState.currentStation || appState.currentEpisode || appState.currentRecording) return;
-  if (musikFortsetzen()) return;   // lief zuletzt Musik, spielt sie dort weiter (RAD-182)
+  if (vorrangBeimOeffnen.some((f) => f())) return;
   if (!s) return;
   app.currentStation = s.sender as AppZustand["currentStation"];
   if (s.spielt && engine.faehigkeiten().zeitversatz) void engine.fortsetzen(s.sender, s.puffer);
