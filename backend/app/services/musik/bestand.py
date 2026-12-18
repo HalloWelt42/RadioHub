@@ -14,7 +14,7 @@ from ...database import db_session
 from .modell import (Album, AlbumMitTiteln, AlbumVerweis, Doppel, Fassung, Kuenstler, KuenstlerSeite, Liste, ListeMitTiteln, OffeneZuordnung,
                      Schreibweise, Sperre, Stand, Titel, Zusammenfuehrung)
 from .kodierung import reparieren
-from .schluessel import schluessel, sortname, sperrschluessel, titelschluessel
+from .schluessel import kompakt, kuenstler_zerlegen, ohne_kanalzusatz, schluessel, sortname, sperrschluessel, titelschluessel
 
 #: Ein Titel gleichen Namens beim selben Künstler gilt als derselbe, wenn die Längen höchstens so weit auseinander liegen
 DAUER_SPIEL_S = 4.0
@@ -607,37 +607,104 @@ def _zerlegt(name: str) -> tuple[str, str, bool] | None:
     return None
 
 
-def hauptkuenstler(conn: sqlite3.Connection, name: str) -> tuple[str, str]:
+#: "Künstler - Rest": hinter einem bekannten Künstler ist der Rest ein Stück Titel oder Werk ("Nik Kershaw - I Won't")
+_STRICH = re.compile(r"\s+-\s+")
+#: so lang (ohne Satzzeichen) muss ein Name mindestens sein, damit ein Rest dahinter als Titel gelten darf ("Pink Floyd" ist
+#: nicht "Pink" mit Titel)
+_KERN_MIN = 5
+
+
+class _Schreibweisen:
+    """Alle bekannten Schreibweisen, genau und zusammengeschrieben ("LadyGaga" findet "Lady Gaga")."""
+
+    def __init__(self, conn: sqlite3.Connection):
+        self.genau: dict[str, tuple[str, str]] = {}
+        self.kompakt: dict[str, tuple[str, str]] = {}
+        for sch, kid, name in conn.execute("""SELECT s.schluessel, s.kuenstler_id, k.name FROM musik_schreibweise s
+                                              JOIN musik_kuenstler k ON k.id = s.kuenstler_id"""):
+            self.genau[sch] = (kid, name)
+            self.kompakt.setdefault(kompakt(sch), (kid, name))
+
+    def finden(self, text: str) -> tuple[str, str] | None:
+        """(Künstler, Name) oder None."""
+        return self.genau.get(schluessel(text)) or (self.kompakt.get(k) if (k := kompakt(text)) else None)
+
+
+def _vorn_vor_strich(name: str) -> str | None:
+    teile = _STRICH.split(name, maxsplit=1)
+    return teile[0].strip() if len(teile) == 2 and teile[0].strip() and teile[1].strip() else None
+
+
+def _ohne_beiwerk(name: str, titel: list[str], bekannt: _Schreibweisen) -> tuple[str, str] | None:
+    """(Künstler, Gäste) ohne Beiwerk im Namen, oder None, wenn der Name so stimmt (Nutzer 18.12.2026: "der anfang gleich auch
+    wenn schreibweise sich leicht unterscheidet und dann kommt ein abweichender teil der immer vermutlich der titel ist"):
+    Kanalzusatz ("Indila - Topic"), Gäste in Klammern ("Eminem (feat. Proof)"), Rest hinter Strich nach einem bekannten
+    Künstler ("Nik Kershaw - I Won't") und ein Titel hinter einem bekannten Künstler ("Ich und Ich Du erinnerst mich an Liebe")."""
+    if (ohne := ohne_kanalzusatz(name)) != name:
+        return ohne, ""
+    if (zerlegt := kuenstler_zerlegen(name))[0] != name:
+        return zerlegt
+    if (vorn := _vorn_vor_strich(name)) is not None and bekannt.finden(vorn):
+        return vorn, ""
+    woerter = name.split()
+    titel_k = [k for t in titel if len(k := kompakt(t)) >= _KERN_MIN]
+    for n in range(len(woerter) - 1, 0, -1):
+        vorn, rest = " ".join(woerter[:n]), kompakt(" ".join(woerter[n:]))
+        if len(kompakt(vorn)) >= _KERN_MIN and len(rest) >= _KERN_MIN and bekannt.finden(vorn) \
+                and any(t in rest or rest in t for t in titel_k):
+            return vorn, ""
+    return None
+
+
+def hauptkuenstler(conn: sqlite3.Connection, name: str, albumkuenstler: str = "", titel: str = "") -> tuple[str, str]:
     """(Künstler, Gäste) für eine neue Übernahme: nennt der Name zuerst einen bekannten Künstler ("50 Cent, Akon"), gilt der,
-    der Rest sind Gäste. Ist die ganze Schreibweise von Hand einem anderen Künstler gegeben, bleibt sie."""
-    z = _zerlegt(name)
-    haupt = conn.execute("SELECT kuenstler_id FROM musik_schreibweise WHERE schluessel = ?", (schluessel(z[0]),)).fetchone() if z else None
-    if not z or haupt is None:
-        return name, ""
+    der Rest sind Gäste. Ist der erste Name noch keiner, genügt es, wenn die Albumangabe genau ihn nennt (Album von Secret
+    Garden, Titel von "Secret Garden, Cathrine Iversen"). Beiwerk im Namen fällt weg (_ohne_beiwerk). Ist die ganze
+    Schreibweise von Hand einem anderen Künstler gegeben, bleibt sie."""
+    bekannt = _Schreibweisen(conn)
     hand = conn.execute("SELECT kuenstler_id FROM musik_schreibweise WHERE schluessel = ? AND herkunft = 'hand'", (schluessel(name),)).fetchone()
-    return (name, "") if hand and hand[0] != haupt[0] else (z[0], z[1])
+    if (z := _zerlegt(name)) is not None:
+        haupt = bekannt.finden(z[0])
+        vom_album = bool(albumkuenstler) and schluessel(albumkuenstler) == schluessel(z[0])
+        if haupt is None and not vom_album:
+            return name, ""
+        return (name, "") if hand and (haupt is None or hand[0] != haupt[0]) else ((haupt[1] if haupt else z[0]), z[1])
+    if not hand and not bekannt.finden(name) and (b := _ohne_beiwerk(name, [titel], bekannt)) is not None:
+        da = bekannt.finden(b[0])
+        return (da[1] if da else b[0]), b[1]
+    return name, ""
 
 
 def zusammenfuehrungen() -> list[Zusammenfuehrung]:
     """Künstler, deren Name mit einem anderen beginnt und Gäste anhängt. Ziel ist der bekannte Künstler; ist er noch keiner,
-    reicht es, wenn derselbe erste Name mindestens zweimal so vorn steht ("Argy, Mama", "Argy, TMB")."""
+    reicht es, wenn derselbe erste Name mindestens zweimal so vorn steht ("Argy, Mama", "Argy, TMB"). Dazu Künstler mit
+    Beiwerk im Namen (_ohne_beiwerk): Kanalzusatz, Gäste in Klammern, Titel hinter dem Namen."""
     with db_session() as conn:
         kuenstler = conn.execute("""SELECT k.id, k.name, (SELECT COUNT(*) FROM musik_titel t WHERE t.kuenstler_id = k.id) AS zahl
                                     FROM musik_kuenstler k ORDER BY k.sortname""").fetchall()
-        bekannt = {z[0]: z[1] for z in conn.execute("SELECT schluessel, kuenstler_id FROM musik_schreibweise")}
-    namen = {k["id"]: k["name"] for k in kuenstler}
+        bekannt = _Schreibweisen(conn)
+        titel: dict[str, list[str]] = {}
+        for kid, t in conn.execute("SELECT kuenstler_id, titel FROM musik_titel"):
+            titel.setdefault(kid, []).append(t)
     zerlegt = {k["id"]: z for k in kuenstler if k["zahl"] and (z := _zerlegt(k["name"]))}
     vorn = Counter(schluessel(z[0]) for z in zerlegt.values() if not z[2])
     liste: list[Zusammenfuehrung] = []
+
+    def vorschlag(k: sqlite3.Row, haupt: str, gaeste: str) -> None:
+        ziel = bekannt.finden(haupt)
+        if ziel is None or ziel[0] != k["id"]:
+            liste.append(Zusammenfuehrung(kuenstler_id=k["id"], name=k["name"], ziel=ziel[1] if ziel else haupt,
+                                          ziel_id=ziel[0] if ziel else None, gaeste=gaeste, titelzahl=k["zahl"]))
+
     for k in kuenstler:
-        if (z := zerlegt.get(k["id"])) is None:
+        if not k["zahl"]:
             continue
-        haupt, gaeste, nur_und = z
-        ziel_id = bekannt.get(schluessel(haupt))
-        if ziel_id == k["id"] or (ziel_id is None and (nur_und or vorn[schluessel(haupt)] < 2)):
-            continue
-        liste.append(Zusammenfuehrung(kuenstler_id=k["id"], name=k["name"], ziel=namen.get(ziel_id, haupt) if ziel_id else haupt,
-                                      ziel_id=ziel_id, gaeste=gaeste, titelzahl=k["zahl"]))
+        if (z := zerlegt.get(k["id"])) is not None:
+            haupt, gaeste, nur_und = z
+            if bekannt.finden(haupt) is not None or not (nur_und or vorn[schluessel(haupt)] < 2):
+                vorschlag(k, haupt, gaeste)
+        elif (b := _ohne_beiwerk(k["name"], titel.get(k["id"], []), bekannt)) is not None:
+            vorschlag(k, *b)
     return liste
 
 

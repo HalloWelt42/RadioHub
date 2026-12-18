@@ -17,6 +17,11 @@ def schluessel(text: str) -> str:
 _ZEICHEN = re.compile(r"[\W_]+", re.UNICODE)
 
 
+def kompakt(text: str) -> str:
+    """Ohne Leerraum und Satzzeichen, für zusammengeschriebene Namen ("LadyGaga" = "Lady Gaga")."""
+    return _ZEICHEN.sub("", schluessel(text))
+
+
 def titelschluessel(text: str) -> str:
     """Für Titel: nur Buchstaben und Ziffern, damit Satzzeichen nicht trennen ("I'm" = "I m" = "Im")."""
     return _ZEICHEN.sub("", schluessel(text))
@@ -62,13 +67,27 @@ def titel_zerlegen(titel: str) -> tuple[str, str, str]:
 
 
 _GAST_IM_KUENSTLER = re.compile(r"\s+(?:feat\.?|ft\.?|featuring)\s+(.+)$", re.IGNORECASE)
+#: Gäste in Klammern, auch ohne schließende ("Eminem (feat. Proof)", "Eminem (with DJ Buttafingaz")
+_GAST_IN_KLAMMER = re.compile(r"\s*[(\[]\s*(?:feat\.?|ft\.?|featuring|with)\s+([^)\]]+)[)\]]?\s*$", re.IGNORECASE)
 
 
 def kuenstler_zerlegen(name: str) -> tuple[str, str]:
-    """(Künstler, Gäste): "Eminem feat. Rihanna" = ("Eminem", "Rihanna"); "Simon & Garfunkel" bleibt ganz."""
-    if m := _GAST_IM_KUENSTLER.search(name or ""):
-        return name[:m.start()].strip(), m.group(1).strip()
+    """(Künstler, Gäste): "Eminem feat. Rihanna" = ("Eminem", "Rihanna"), ebenso "Eminem (feat. Proof)";
+    "Simon & Garfunkel" bleibt ganz."""
+    for muster in (_GAST_IN_KLAMMER, _GAST_IM_KUENSTLER):
+        if (m := muster.search(name or "")) and name[:m.start()].strip():
+            return name[:m.start()].strip(), m.group(1).strip()
     return (name or "").strip(), ""
+
+
+#: Zusatz automatisch angelegter Kanäle aus Videoquellen ("Indila - Topic", "LadyGagaVEVO"): gehört nie zum Namen
+#: (Nutzer 18.12.2026: "titel und künstler vermischt")
+_KANALZUSATZ = re.compile(r"(?:\s+-\s+topic|(?<=\w)vevo)$", re.IGNORECASE)
+
+
+def ohne_kanalzusatz(name: str) -> str:
+    """"Indila - Topic" = "Indila", "LadyGagaVEVO" = "LadyGaga" (zusammengeschrieben findet ihn kompakt()); sonst bleibt er."""
+    return _KANALZUSATZ.sub("", name or "").strip()
 
 
 #: Spurnummer vor dem Künstler ("(01) And One", "004 Elton John"); echte Namen mit Zahl ("2 Unlimited", "50 Cent")

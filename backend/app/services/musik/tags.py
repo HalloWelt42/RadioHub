@@ -9,7 +9,7 @@ from pathlib import Path
 
 from . import dateiname as dateinamen
 from .kodierung import reparieren
-from .schluessel import kuenstler_zerlegen, ohne_spurnummer, titel_zerlegen
+from .schluessel import kuenstler_zerlegen, ohne_kanalzusatz, ohne_spurnummer, titel_zerlegen
 from .modell import Angaben
 
 #: Formate ohne Verlust; alles andere zählt nach Datenrate
@@ -63,11 +63,14 @@ def deuten(probe: dict, dateiname: str = "", ordner: tuple[str, ...] = ()) -> An
         aus_name, titel, nummer_datei = dateinamen.deuten(stamm)
         kuenstler = kuenstler or aus_name
     kuenstler_ordner = ordner[0] if ordner and not ordner[0].startswith("_") else ""
+    # wie beim Künstler nennt ein Ordner mit Unterstrich vorn auch kein Album ("_Einzeltitel" war sonst ein Album, RAD-182)
+    album_ordner = ordner[1] if len(ordner) == 2 and not ordner[1].startswith("_") else ""
     kuenstler = kuenstler or (tags.get("album_artist") or tags.get("albumartist") or "").strip() or kuenstler_ordner
-    if not tags.get("album", "").strip() and len(ordner) == 2:
-        tags["album"] = ordner[1]
+    if not tags.get("album", "").strip() and album_ordner:
+        tags["album"] = album_ordner
     # Spurnummer, die vor dem Künstler steht ("(01) And One"), gehört nicht zum Namen
     kuenstler, nummer_vorn = ohne_spurnummer(kuenstler)
+    kuenstler = ohne_kanalzusatz(kuenstler)
     nummer = _zahl(tags.get("track")) or nummer_vorn or nummer_datei
     titel = _ohne_nummer(titel, nummer)
     # Zusätze (RAD-182): Gäste aus Titel und Künstler, Art der Fassung aus dem Titel
@@ -75,7 +78,7 @@ def deuten(probe: dict, dateiname: str = "", ordner: tuple[str, ...] = ()) -> An
     kuenstler, gaeste_kuenstler = kuenstler_zerlegen(kuenstler)
     gaeste = ", ".join(g for g in (gaeste_kuenstler, gaeste_titel) if g)
     jahr = _zahl(tags.get("date") or tags.get("year")) or None
-    return Angaben(kuenstler=kuenstler, albumkuenstler=ohne_spurnummer(tags.get("album_artist") or tags.get("albumartist") or "")[0],
+    return Angaben(kuenstler=kuenstler, albumkuenstler=ohne_kanalzusatz(ohne_spurnummer(tags.get("album_artist") or tags.get("albumartist") or "")[0]),
                    album=tags.get("album", "").strip(), titel=titel, gaeste=gaeste, zusatz=zusatz, nummer=nummer,
                    scheibe=_zahl(tags.get("disc")) or 1, jahr=jahr if jahr and 1000 < jahr < 3000 else None,
                    genre=(tags.get("genre") or "").strip()[:100],

@@ -197,6 +197,12 @@ def test_ordner_ersetzen_fehlende_angaben():
     assert (a.kuenstler, a.album) == ("", "Bravo Hits 12")
     a = deuten(probe, "x.flac", ("_Ohne Künstler", "Cloud", "80s"))
     assert (a.kuenstler, a.album) == ("", "")
+    # Unterstrich vorn nennt auch kein Album ("_Einzeltitel" wurde sonst ein Album)
+    a = deuten(probe, "x.flac", ("Indila", "_Einzeltitel"))
+    assert (a.kuenstler, a.album) == ("Indila", "")
+    # Kanalzusatz aus Videoquellen gehört nicht zum Namen
+    a = deuten(probe | {"format": {"duration": "200", "tags": {"title": "Ego", "artist": "Indila - Topic"}}}, "x.flac")
+    assert a.kuenstler == "Indila"
     probe["format"]["tags"] |= {"artist": "Yazoo", "album": "Upstairs at Eric's"}
     a = deuten(probe, "x.flac", ("Depeche Mode", "Violator"))
     assert (a.kuenstler, a.album) == ("Yazoo", "Upstairs at Eric's")
@@ -627,6 +633,46 @@ def test_kuenstler_mit_gaesten_zusammenfuehren(client, tmp_path):
     neu = _hoch(client, _ton(tmp_path / "b.mp3", kuenstler="50 Cent, Snoop Dogg", titel="P.I.M.P.", frequenz=500))
     t = next(x for x in client.get("/api/musik/titel").json() if x["id"] == neu["titel_id"])
     assert (t["kuenstler"], t["gaeste"]) == ("50 Cent", "Snoop Dogg")
+
+
+def test_titel_im_kuenstler_und_hauptkuenstler_vom_album(client, tmp_path):
+    """RAD-182 (18.12.2026: "macht aus einem künstler duzende", "titel und künstler vermischt"): Kanalzusatz und Rest hinter
+    einem bekannten Künstler werden zusammengeführt; neue Übernahmen nehmen den Hauptkünstler auch aus der Albumangabe."""
+    from app.database import db_session
+    from app.services.musik import bestand
+    _hoch(client, _ton(tmp_path / "a.mp3", kuenstler="Nik Kershaw", titel="Wouldn't It Be Good"))
+    with db_session() as conn:
+        for name, titel in (("Nik Kershaw - I Won't", "Let The Sun Go Down On Me"), ("Butch U - Topic", "Get Low"),
+                            ("Rosenstein - Wagener", "Clouds")):
+            kid, sch = bestand.kuenstler_fuer(conn, name)
+            bestand.titel_fuer(conn, kid, sch, titel, 200)
+    vorschau = {z["name"]: (z["ziel"], z["ziel_id"] is not None, z["gaeste"]) for z in client.get("/api/musik/zusammenfuehrungen").json()}
+    assert vorschau == {"Nik Kershaw - I Won't": ("Nik Kershaw", True, ""), "Butch U - Topic": ("Butch U", False, "")}
+    ids = [z["kuenstler_id"] for z in client.get("/api/musik/zusammenfuehrungen").json()]
+    assert client.post("/api/musik/zusammenfuehrungen", json={"kuenstler_ids": ids}).json()["zahl"] == 2
+    namen = sorted(k["name"] for k in client.get("/api/musik/kuenstler").json())
+    assert namen == ["Butch U", "Nik Kershaw", "Rosenstein - Wagener"]
+    # Hauptkünstler noch unbekannt, aber die Albumangabe nennt ihn
+    neu = _hoch(client, _ton(tmp_path / "b.mp3", kuenstler="Secret Garden, Cathrine Iversen", titel="Sigma", album="Winter Poem",
+                             nummer=1, albumkuenstler="Secret Garden", frequenz=500))
+    t = next(x for x in client.get("/api/musik/titel").json() if x["id"] == neu["titel_id"])
+    assert (t["kuenstler"], t["gaeste"]) == ("Secret Garden", "Cathrine Iversen")
+    # Kanalzusatz zusammengeschrieben, Gäste in Klammern, Titel hinter dem Namen (Nutzer: "abweichender teil ... vermutlich
+    # der titel")
+    with db_session() as conn:
+        for name, titel in (("NikKershawVEVO", "The Riddle"), ("Nik Kershaw (feat. Elton John)", "Old Friends"),
+                            ("Nik Kershaw Wouldn't It Be Good (get tune.net)", "Wouldn't It Be Good"), ("Nik Kershaw Band", "Dancing Girls")):
+            kid, sch = bestand.kuenstler_fuer(conn, name)
+            bestand.titel_fuer(conn, kid, sch, titel, 200)
+    vorschau = {z["name"]: (z["ziel"], z["gaeste"]) for z in client.get("/api/musik/zusammenfuehrungen").json()}
+    assert vorschau == {"NikKershawVEVO": ("Nik Kershaw", ""), "Nik Kershaw (feat. Elton John)": ("Nik Kershaw", "Elton John"),
+                        "Nik Kershaw Wouldn't It Be Good (get tune.net)": ("Nik Kershaw", "")}
+    ids = [z["kuenstler_id"] for z in client.get("/api/musik/zusammenfuehrungen").json()]
+    assert client.post("/api/musik/zusammenfuehrungen", json={"kuenstler_ids": ids}).json()["zahl"] == 3
+    # ein bekannter Künstler mit Rest hinter dem Strich wird bei der Übernahme gleich er selbst
+    neu = _hoch(client, _ton(tmp_path / "c.mp3", kuenstler="Nik Kershaw - The Riddle", titel="Wide Boy", frequenz=600))
+    t = next(x for x in client.get("/api/musik/titel").json() if x["id"] == neu["titel_id"])
+    assert t["kuenstler"] == "Nik Kershaw"
 
 
 def test_falscher_liedtext_waehlen_bearbeiten_verwerfen(client, tmp_path, monkeypatch):

@@ -65,7 +65,7 @@ def _eintragen(a: Angaben, kuenstler: str, pfad: str, summe: str, groesse: int) 
     aid = None
     with db_session() as conn:
         # "50 Cent, Akon": der bekannte Künstler mit Gästen, kein eigener Künstler (bestand.hauptkuenstler)
-        kuenstler, gast = bestand.hauptkuenstler(conn, kuenstler)
+        kuenstler, gast = bestand.hauptkuenstler(conn, kuenstler, a.albumkuenstler, a.titel)
         gaeste = ", ".join(g for g in (gast, a.gaeste) if g)
         kid, sch = bestand.kuenstler_fuer(conn, kuenstler)
         tid, neu = bestand.titel_fuer(conn, kid, sch, a.titel, a.dauer_s, a.zusatz, gaeste)
