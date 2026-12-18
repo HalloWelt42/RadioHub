@@ -58,10 +58,10 @@
 <div class="rh-geteilt-schleier" role="presentation" use:obersteEbene onpointerdown={(e) => { if (e.target === e.currentTarget) onzu(); }}>
   <div class="rh-geteilt rh-coversuche" role="dialog" aria-modal="true" aria-label={texte.kopf}>
     <p class="rh-geteilt-kopf"><i class="fa-solid fa-{symbol}"></i>{texte.kopf}
-      <button class="knopf rh-geteilt-zu" type="button" aria-label={t("radio.schliessen")} title={t("radio.schliessen")} onclick={onzu}><i class="fa-solid fa-xmark"></i></button></p>
+      <button class="rund rh-geteilt-zu" type="button" aria-label={t("radio.schliessen")} title={t("radio.schliessen")} onclick={onzu}><i class="fa-solid fa-xmark"></i></button></p>
     <form class="rh-coversuche-feld" onsubmit={(e) => { e.preventDefault(); void los(); }}>
-      <input type="search" bind:value={suche} maxlength="200" placeholder={texte.feld} aria-label={texte.feld} />
-      <button class="knopf" type="submit" disabled={sucht} aria-label={texte.kopf} title={texte.kopf}><i class="fa-solid fa-magnifying-glass" class:fa-beat-fade={sucht}></i></button>
+      <span class="eingabe"><input type="search" bind:value={suche} maxlength="200" placeholder={texte.feld} aria-label={texte.feld} /></span>
+      <button class="rund" type="submit" disabled={sucht} aria-label={texte.kopf} title={texte.kopf}><i class="fa-solid fa-magnifying-glass" class:fa-beat-fade={sucht}></i></button>
     </form>
     {#if sucht}
       <p class="rh-still">{texte.laedt}</p>

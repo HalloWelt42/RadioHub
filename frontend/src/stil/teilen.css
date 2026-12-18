@@ -40,7 +40,10 @@
   background: var(--flaeche); border-radius: var(--r2); box-shadow: var(--schatten), 0 18px 50px color-mix(in srgb, var(--schattenfarbe) 35%, transparent); }
 .rh-geteilt-kopf { margin: 0; display: flex; align-items: center; gap: 8px; font-weight: 600; }
 .rh-geteilt-kopf > i { color: var(--akzent); }
-.rh-geteilt-zu { margin-inline-start: auto; padding-inline: 10px; }
+.rh-geteilt-zu { margin-inline-start: auto; }
+/* runde Symboltasten in Fenstern: gleich groß und quadratisch, Suchfelder daneben auf derselben Höhe (Nutzer 18.12.2026) */
+.rh-geteilt .rund { inline-size: var(--rh-taste-klein); block-size: var(--rh-taste-klein); min-inline-size: 0; padding: 0; flex: none; }
+.rh-geteilt form > .eingabe, .rh-geteilt form > .knopf { block-size: var(--rh-taste-klein); min-block-size: 0; }
 .rh-geteilt-quelle { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: start; }
 .rh-geteilt-quelle img, .rh-geteilt-platz { inline-size: 72px; block-size: 72px; object-fit: cover; border-radius: var(--r1); background: var(--mulde);
   display: grid; place-items: center; font-size: 1.75rem; color: var(--text-3); }

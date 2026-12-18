@@ -371,6 +371,7 @@
 /* Titel bearbeiten (RAD-182, Entwurf 03): Angaben links mit Vorschlägen, Musikdienst rechts; am Telefon untereinander */
 .rh-geteilt.mu-bearbeiten { inline-size: min(1080px, 100%); max-block-size: calc(100dvh - 32px); padding: 0; gap: 0; overflow: hidden;
   display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.rh-geteilt.mu-bearbeiten.ohne-quellen { grid-template-rows: auto minmax(0, 1fr) auto; }
 .mu-be-kopf { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--rand); }
 .mu-be-kopf b { display: block; font-size: 1.1em; }
 .mu-be-kopf small { display: block; color: var(--text-3); overflow-wrap: anywhere; margin-top: 2px; }
@@ -407,7 +408,7 @@
 .mu-be-passt { color: var(--text-3); font-size: .86em; white-space: nowrap; }
 .mu-be-passt.an { color: var(--led-gruen); }
 .mu-be-leise { color: var(--text-3); font-size: .9em; }
-.mu-kb-form { display: flex; flex-direction: column; gap: 10px; }
+.mu-kb-folge { margin: 6px 0 0; display: flex; gap: 8px; align-items: baseline; }
 .mu-be-fuss { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 14px; border-top: 1px solid var(--rand); }
 .mu-be-fuss .mu-be-leise { margin-right: auto; flex: 1 1 18em; }
 @media (max-width: 760px) {

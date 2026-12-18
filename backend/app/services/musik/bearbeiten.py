@@ -14,6 +14,7 @@ alte Pfad gültig (die Datenbank ist die Wahrheit, der Pfad nur ein lesbarer Ort
 from __future__ import annotations
 
 import asyncio
+from collections import Counter
 import logging
 import re
 import sqlite3
@@ -28,7 +29,7 @@ from ...ablage import ablage, orte
 from ...database import db_session
 from . import bestand, dateiname, netzbilder, tags
 from .bestand import DAUER_SPIEL_S, MusikFehler
-from .schluessel import kein_kuenstler, kuenstler_zerlegen, schluessel, titel_zerlegen, titelschluessel
+from .schluessel import kein_kuenstler, kompakt, kuenstler_zerlegen, schluessel, titel_zerlegen, titelschluessel
 from .uebernahme import SAMPLER
 
 log = logging.getLogger(__name__)
@@ -344,3 +345,55 @@ async def speichern(titel_id: str, aenderung: Aenderung) -> str:
             log.info("radio.musik: Cover %s nicht übernommen (%s)", aenderung.cover, f)
             raise MusikFehler(f"Angaben gespeichert, das Cover ließ sich nicht laden: {f}", 502) from f
     return g.titel_id
+
+
+# ---- Künstler bearbeiten (RAD-182, 18.12.2026: "außerdem fehlt die auswahl der bearbeitung, wie sie bei den titel selbst ist
+# inkl der gesamten suche mit vorschlägen"): Name mit Vorschlägen aus der Deutung, aus den Titeln und aus dem Musikdienst
+
+
+class KuenstlerBearbeitung(BaseModel):
+    kuenstler_id: str
+    name: str
+    titelzahl: int
+    albenzahl: int
+    gedeutet: Optional[str] = Field(None, description="Name nach den Schichten der Deutung (deutung.py), wenn er anders lautet")
+    aus_titeln: Optional[str] = Field(None, description="In den Titeln genannter Künstler (\"Tom Holkenborg - ...\"), wenn die Hälfte ihn nennt")
+    schreibweisen: list[str] = Field(default_factory=list, description="Andere bekannte Schreibweisen dieses Künstlers")
+
+
+class KuenstlerTreffer(BaseModel):
+    name: str
+    vorschau: str
+    bild: str
+    alben: int
+    fans: int
+    #: gleicher Name wie der gesuchte (ohne Leerraum und Satzzeichen)
+    passt: bool
+
+
+def kuenstler_bearbeitung(kuenstler_id: str) -> KuenstlerBearbeitung:
+    with db_session() as conn:
+        k = conn.execute("SELECT name FROM musik_kuenstler WHERE id = ?", (kuenstler_id,)).fetchone()
+        if k is None:
+            raise MusikFehler("Künstler nicht gefunden", 404)
+        titel = [z[0] for z in conn.execute("SELECT titel FROM musik_titel WHERE kuenstler_id = ?", (kuenstler_id,))]
+        alben = conn.execute("""SELECT COUNT(DISTINCT p.album_id) FROM musik_albumplatz p JOIN musik_titel t ON t.id = p.titel_id
+                                WHERE t.kuenstler_id = ?""", (kuenstler_id,)).fetchone()[0]
+        gedeutet = bestand.hauptkuenstler(conn, k["name"], titel=titel[0] if titel else "")
+        schreibweisen = [z[0] for z in conn.execute("SELECT text FROM musik_schreibweise WHERE kuenstler_id = ? ORDER BY text", (kuenstler_id,))]
+    genannt = Counter(n for n in (dateiname.deuten(t)[0] for t in titel) if n and schluessel(n) != schluessel(k["name"]))
+    aus_titeln = next((n for n, z in genannt.most_common(1) if z * 2 >= len(titel)), None)
+    return KuenstlerBearbeitung(kuenstler_id=kuenstler_id, name=k["name"], titelzahl=len(titel), albenzahl=alben,
+                                gedeutet=gedeutet if schluessel(gedeutet) != schluessel(k["name"]) else None, aus_titeln=aus_titeln,
+                                schreibweisen=[s for s in dict.fromkeys(schreibweisen) if s != k["name"]])
+
+
+async def kuenstler_suchen(text: str, name: str = "") -> list[KuenstlerTreffer]:
+    """Künstler im Musikdienst; gleichnamige zuerst, sonst nach Bekanntheit."""
+    daten = await netzbilder.dienst_holen(await netzbilder.client(), "/search/artist", q=text, limit=12)
+    treffer = [KuenstlerTreffer(name=a.get("name") or "", vorschau=a.get("picture_medium") or "",
+                                bild=a.get("picture_xl") if "/artist//" not in (a.get("picture_xl") or "/artist//") else "",
+                                alben=int(a.get("nb_album") or 0), fans=int(a.get("nb_fan") or 0),
+                                passt=bool(name) and kompakt(a.get("name") or "") == kompakt(name))
+               for a in daten.get("data", []) if a.get("name")]
+    return sorted(treffer, key=lambda x: (not x.passt, -x.fans))

@@ -104,7 +104,7 @@
   <div class="rh-geteilt-schleier" use:obersteEbene role="presentation" onpointerdown={(e) => { if (e.target === e.currentTarget) schliessen(); }}>
     <div class="rh-geteilt" role="dialog" aria-modal="true" aria-label={t("teilen.geteilt")}>
       <p class="rh-geteilt-kopf"><i class="fa-solid fa-share-nodes"></i>{t("teilen.geteilt")}
-        <button class="knopf rh-geteilt-zu" type="button" aria-label={t("teilen.schliessen")} title={t("teilen.schliessen")} onclick={schliessen}><i class="fa-solid fa-xmark"></i></button></p>
+        <button class="rund rh-geteilt-zu" type="button" aria-label={t("teilen.schliessen")} title={t("teilen.schliessen")} onclick={schliessen}><i class="fa-solid fa-xmark"></i></button></p>
 
       <div class="rh-geteilt-quelle">
         {#if bild}<img src={bild} alt="" />{:else}<span class="rh-geteilt-platz"><i class="fa-solid {ziel?.art === 'sender' ? 'fa-tower-broadcast' : 'fa-podcast'}"></i></span>{/if}

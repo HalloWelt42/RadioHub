@@ -60,6 +60,23 @@ class NeuerName(BaseModel):
     name: str = Field(min_length=1, max_length=300)
 
 
+@router.get("/kuenstler/{kuenstler_id}/bearbeitung")
+def kuenstler_bearbeitung(kuenstler_id: str) -> bearbeiten.KuenstlerBearbeitung:
+    try:
+        return bearbeiten.kuenstler_bearbeitung(kuenstler_id)
+    except MusikFehler as f:
+        raise _fehler(f) from f
+
+
+@router.get("/musikdienst/kuenstler")
+async def musikdienst_kuenstler(q: str = Query(min_length=1, max_length=200), name: str = Query("", max_length=300)) -> list[bearbeiten.KuenstlerTreffer]:
+    """Künstler im Musikdienst als Vorschläge zum Bearbeiten (gleichnamige zuerst)."""
+    try:
+        return await bearbeiten.kuenstler_suchen(q, name)
+    except (MusikFehler, httpx.HTTPError) as f:
+        raise _netzfehler(f) from f
+
+
 @router.get("/kuenstler/{kuenstler_id}/umbenennen")
 def kuenstler_umbenennen_vorschau(kuenstler_id: str, name: str = Query(..., min_length=1, max_length=300)) -> Umbenennung:
     try:
@@ -551,9 +568,11 @@ async def _offen(request: Request, art: str) -> Optional[str]:
 async def bereinigung(request: Request) -> Bereinigung:
     with db_session() as conn:
         z = lambda sql: conn.execute(sql).fetchone()[0]  # noqa: E731
-        zahlen = dict(alben=z("SELECT COUNT(*) FROM musik_album WHERE kuenstler_id IS NOT NULL"),
-                      abgeglichen=z("SELECT COUNT(*) FROM musik_abgleich"),
-                      vorschlaege=z("SELECT COUNT(*) FROM musik_vorschlag WHERE stand = 'offen'"))
+        vorschlaege = z("SELECT COUNT(*) FROM musik_vorschlag WHERE stand = 'offen'")
+    # gezählt wird, was der Abgleich sucht: Alben eines Künstlers und Alben mit Platzhalter statt Namen
+    alben = len(abgleich.zu_pruefen(True)) + len(abgleich.ohne_namen(True))
+    zahlen = dict(alben=alben, abgeglichen=alben - len(abgleich.zu_pruefen(False)) - len(abgleich.ohne_namen(False)),
+                  vorschlaege=vorschlaege)
     return Bereinigung(alben_ohne_bild=len(netzbilder.alben_ohne_bild()), kuenstler_ohne_bild=len(netzbilder.kuenstler_ohne_bild()),
                        auftrag_bilder=await _offen(request, netzbilder.ART_BILDER),
                        auftrag_abgleich=await _offen(request, abgleich.ART_ABGLEICH), **zahlen)

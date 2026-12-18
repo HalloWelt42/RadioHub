@@ -163,7 +163,7 @@
   <div class="rh-ohne-treffer"><i class="fa-solid fa-spinner fa-spin"></i></div>
 {/if}
 {#if bearbeiten && seite}
-  <KuenstlerBearbeiten kennung={kennung} name={seite.name} onzu={() => (bearbeiten = false)} />
+  <KuenstlerBearbeiten kennung={kennung} onzu={() => (bearbeiten = false)} />
 {/if}
 {#if imNetz && seite}
   <BildSuche anfang={seite.name} symbol="image-portrait" texte={{ kopf: t("musik.kuenstlerbildSuchen"), feld: t("musik.bildFeld"), laedt: t("musik.bildLaedt"), keine: t("musik.bildKeine"), passt: t("musik.bildPasst") }} onzu={() => (imNetz = false)}

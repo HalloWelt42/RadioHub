@@ -1002,3 +1002,40 @@ def test_platzhalter_als_kuenstler_sammel_cd(client, tmp_path):
     pruefung.bestand_pruefen()
     neu = {(x["feld"], x["neu"]) for g in client.get("/api/musik/vorschlaege").json() for x in g["aenderungen"]}
     assert {("kuenstler", "Alice Cooper"), ("titel", "Poison"), ("kuenstler", "Acylum"), ("titel", "Alone")} <= neu
+
+
+def test_albumname_ueber_titelliste(client):
+    """RAD-182 (18.12.2026: "sammel-CDs haben keine künstler ... was fehlt ist der albentitel"): Platzhalter erkannt, das
+    Album mit den meisten Titeln gewählt (nie ein einzelner Treffer), der Name als Vorschlag angenommen."""
+    from app.database import db_session
+    from app.services.musik import abgleich, bestand, vorschlaege
+    from app.services.musik.schluessel import kein_albumname
+    assert kein_albumname("<Unbekannt>") and kein_albumname("Unbekanntes Album (27.08.2018 00:52:14)")
+    assert not kein_albumname("Unknown Pleasures") and not kein_albumname("Bodypop")
+    disco, hits = ("1", "The Best of Discopop Vol. 2"), ("2", "Hits der 80er")
+    assert abgleich.album_waehlen([[disco, hits], [disco], [disco], [hits]]) == disco
+    assert abgleich.album_waehlen([[disco], [], [], []]) is None                  # ein Treffer reicht nie
+    assert abgleich.album_waehlen([[disco, hits], [hits], [], [], [], []]) is None  # weniger als die Hälfte
+    with db_session() as conn:
+        kid, sch = bestand.kuenstler_fuer(conn, "<Unbekannt>")
+        aid = bestand.album_fuer(conn, "<Unbekannt>", None, "", None)
+        for n, titel in enumerate(("Alice Cooper - Poison", "Falco - Rock Me Amadeus"), 1):
+            bestand.platz_setzen(conn, aid, bestand.titel_fuer(conn, kid, sch, titel, 200)[0], 1, n)
+    (album_id, platzhalter, spuren), = abgleich.ohne_namen(False)
+    assert (album_id, spuren) == (aid, [("Alice Cooper", "Poison"), ("Falco", "Rock Me Amadeus")])
+    assert abgleich._namen_vorschlagen(aid, platzhalter, disco[1]) == 1
+    v, = [x for g in client.get("/api/musik/vorschlaege").json() for x in g["aenderungen"] if x["feld"] == "album"]
+    assert vorschlaege.annehmen([v["id"]]) == 1
+    assert any(a["titel"] == disco[1] for a in client.get("/api/musik/alben").json())
+
+
+def test_kuenstler_bearbeitung_vorschlaege(client):
+    """RAD-182 (18.12.2026): das Fenster bietet den in den Titeln genannten Künstler an ("1M1" mit "Tom Holkenborg - ...")."""
+    from app.database import db_session
+    from app.services.musik import bestand
+    with db_session() as conn:
+        kid, sch = bestand.kuenstler_fuer(conn, "1M1")
+        for titel in ("Tom Holkenborg - Interlude", "Tom Holkenborg - Run"):
+            bestand.titel_fuer(conn, kid, sch, titel, 200)
+    b = client.get(f"/api/musik/kuenstler/{kid}/bearbeitung").json()
+    assert (b["name"], b["titelzahl"], b["aus_titeln"]) == ("1M1", 2, "Tom Holkenborg")

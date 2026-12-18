@@ -213,7 +213,8 @@ button.rh-abo-oeffnen:hover { color: var(--text); }
 .rh-abo-art { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 /* Coversuche (RAD-181): Vorschläge als Raster quadratischer Bilder */
 .rh-coversuche { inline-size: min(640px, 100%); max-block-size: min(86vh, 760px); }
-.rh-coversuche-feld { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.rh-coversuche-feld { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin: 0; }
+.rh-coversuche-feld .eingabe { min-inline-size: 0; }
 .rh-coversuche-funde { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; overflow-y: auto; min-block-size: 0; }
 .rh-coversuche-fund { position: relative; display: grid; gap: 4px; padding: 6px; border: 0; border-radius: var(--r1); background: var(--mulde); color: var(--text-2); cursor: pointer; text-align: start; }
 .rh-coversuche-fund:hover { background: var(--flaeche-2, var(--mulde)); color: var(--text); }

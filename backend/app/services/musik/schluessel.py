@@ -31,6 +31,15 @@ def kein_kuenstler(name: str) -> bool:
     return kompakt(name or "") in _KEIN_KUENSTLER
 
 
+#: Albumnamen, die keinen nennen: Platzhalter der Brennprogramme ("Unbekanntes Album (27.08.2018 00:52:14)", "<Unbekannt>")
+_KEIN_ALBUM = {"unbekannt", "unbekanntesalbum", "unknown", "unknownalbum", "untitled", "ohnetitel", "album"}
+_KLAMMERZUSATZ = re.compile(r"\s*[\(\[][^\)\]]*[\)\]]")
+
+
+def kein_albumname(titel: str) -> bool:
+    return kompakt(_KLAMMERZUSATZ.sub("", titel or "")) in _KEIN_ALBUM
+
+
 def titelschluessel(text: str) -> str:
     """Für Titel: nur Buchstaben und Ziffern, damit Satzzeichen nicht trennen ("I'm" = "I m" = "Im")."""
     return _ZEICHEN.sub("", schluessel(text))

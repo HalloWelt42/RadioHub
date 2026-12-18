@@ -3,7 +3,7 @@
 Kein Werkzeug ändert die Sammlung von selbst. Jeder Unterschied wird ein Vorschlag (alt und neu, je Album oder Titel),
 den man annimmt oder verwirft. Ein verworfener kommt nicht wieder, solange die Quelle dasselbe vorschlägt.
 
-Felder: am Album das Jahr; am Platz eines Titels auf einem Album Spur und Scheibe; am Titel Name, Künstler und Gäste.
+Felder: am Album Name und Jahr; am Platz eines Titels auf einem Album Spur und Scheibe; am Titel Name, Künstler und Gäste.
 Beim Annehmen eines Künstlers wandert der Titel zum genannten (gefunden über die Schreibweisen oder neu), Alben gehen mit,
 gleichnamige Alben und Titel desselben Künstlers werden eins (bestand.alben_vereinen, bestand.titel_vereinen).
 """
@@ -17,12 +17,12 @@ from pydantic import BaseModel, Field
 
 from ...database import db_session
 from . import bestand
-from .schluessel import ohne_spurnummer, titel_zerlegen, titelschluessel
+from .schluessel import ohne_spurnummer, schluessel, titel_zerlegen, titelschluessel
 
-Feld = Literal["jahr", "nummer", "scheibe", "titel", "kuenstler", "gaeste"]
+Feld = Literal["album", "jahr", "nummer", "scheibe", "titel", "kuenstler", "gaeste"]
 #: Reihenfolge beim Annehmen: Gäste zuerst (sie wandern beim Vereinen mit), dann der Künstler (der Titel wandert),
 #: dann sein Name, zuletzt die Angaben am Album
-_FOLGE = {"gaeste": 0, "kuenstler": 1, "titel": 2, "jahr": 3, "nummer": 3, "scheibe": 3}
+_FOLGE = {"album": 3, "gaeste": 0, "kuenstler": 1, "titel": 2, "jahr": 3, "nummer": 3, "scheibe": 3}
 
 
 class Aenderung(BaseModel):
@@ -138,7 +138,9 @@ def annehmen(ids: list[str]) -> int:
             if conn.execute("SELECT 1 FROM musik_vorschlag WHERE id = ?", (v["id"],)).fetchone() is None:
                 continue   # mit einem vereinten Titel schon verschwunden
             feld, neu = v["feld"], v["neu"]
-            if feld == "jahr":
+            if feld == "album":
+                conn.execute("UPDATE musik_album SET titel = ?, schluessel = ? WHERE id = ?", (neu, schluessel(neu), v["album_id"]))
+            elif feld == "jahr":
                 conn.execute("UPDATE musik_album SET jahr = ? WHERE id = ?", (int(neu), v["album_id"]))
             elif feld in ("nummer", "scheibe"):
                 conn.execute(f"UPDATE musik_albumplatz SET {feld} = ? WHERE album_id = ? AND titel_id = ?",

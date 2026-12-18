@@ -37,7 +37,7 @@
 <div class="rh-geteilt-schleier" use:obersteEbene role="presentation" onpointerdown={(e) => { if (e.target === e.currentTarget) onzu(); }}>
   <div class="rh-geteilt rh-abomaterial" role="dialog" aria-modal="true" aria-label={t("podcastAnsicht.hoerspiel.zusatz")}>
     <p class="rh-geteilt-kopf"><i class="fa-solid fa-paperclip"></i>{abo.titel} · {t("podcastAnsicht.hoerspiel.zusatz")}
-      <button class="knopf rh-geteilt-zu" type="button" aria-label={t("radio.schliessen")} title={t("radio.schliessen")} onclick={onzu}><i class="fa-solid fa-xmark"></i></button></p>
+      <button class="rund rh-geteilt-zu" type="button" aria-label={t("radio.schliessen")} title={t("radio.schliessen")} onclick={onzu}><i class="fa-solid fa-xmark"></i></button></p>
     <div class="rh-abomaterial-inhalt">
       {#if stuecke === null}<p class="rh-still">{t("podcastAnsicht.hoerspiel.zusatzLaedt")}</p>
       {:else if fehler}<p class="rh-fehler">{fehler}</p>{/if}

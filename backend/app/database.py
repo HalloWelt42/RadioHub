@@ -918,9 +918,28 @@ STUFE_35 = """
 ALTER TABLE musik_album ADD COLUMN sammel INTEGER NOT NULL DEFAULT 0;
 """
 
+# Albumtitel als Vorschlag (RAD-182, 18.12.2026: "sammel-CDs haben keine künstler ... was fehlt ist der albentitel"): der
+# Abgleich findet den Namen eines Albums mit Platzhalter ("<Unbekannt>") über seine Titelliste; SQLite ändert keine CHECK-Regel
+STUFE_36 = """
+CREATE TABLE musik_vorschlag_neu (
+    id TEXT PRIMARY KEY,
+    album_id TEXT REFERENCES musik_album(id) ON DELETE CASCADE,
+    titel_id TEXT REFERENCES musik_titel(id) ON DELETE CASCADE,
+    feld TEXT NOT NULL CHECK (feld IN ('album', 'jahr', 'nummer', 'scheibe', 'titel', 'kuenstler', 'gaeste')),
+    alt TEXT NOT NULL,
+    neu TEXT NOT NULL,
+    stand TEXT NOT NULL DEFAULT 'offen' CHECK (stand IN ('offen', 'verworfen')),
+    UNIQUE (album_id, titel_id, feld)
+);
+INSERT INTO musik_vorschlag_neu SELECT id, album_id, titel_id, feld, alt, neu, stand FROM musik_vorschlag;
+DROP TABLE musik_vorschlag;
+ALTER TABLE musik_vorschlag_neu RENAME TO musik_vorschlag;
+"""
+
 STUFEN: list[str] = [STUFE_1, STUFE_2, STUFE_3, STUFE_4, STUFE_5, STUFE_6, STUFE_7, STUFE_8, STUFE_9, STUFE_10, STUFE_11, STUFE_12, STUFE_13,
                      STUFE_14, STUFE_15, STUFE_16, STUFE_17, STUFE_18, STUFE_19, STUFE_20, STUFE_21, STUFE_22, STUFE_23, STUFE_24,
-                     STUFE_25, STUFE_26, STUFE_27, STUFE_28, STUFE_29, STUFE_30, STUFE_31, STUFE_32, STUFE_33, STUFE_34, STUFE_35]
+                     STUFE_25, STUFE_26, STUFE_27, STUFE_28, STUFE_29, STUFE_30, STUFE_31, STUFE_32, STUFE_33, STUFE_34, STUFE_35,
+                     STUFE_36]
 
 # Spalten, die der frühere Start einem älteren Bestand per ALTER nachgetragen hat (Tabelle, Spalte, Festlegung).
 NACHTRAEGE: list[tuple[str, str, str]] = [
