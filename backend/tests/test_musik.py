@@ -726,3 +726,14 @@ def test_liedtext_gehoert_wird_zu_zeilen():
     assert zeilen[1] == (10.0, "eins zwei drei vier fünf sechs") and zeilen[2] == (15.0, "sieben acht neun zehn elf zwölf")
     assert zeilen[3] == (30.0, "la la")
     assert gehoert.als_lrc(zeilen[:1]) == "[00:01.20]Mein Weg geht weiter"
+
+
+def test_liedtext_gehoert_trennt_an_satzenden_und_laesst_erfundenes_weg():
+    """RAD-182 (gemessen an "!Distain - Mein Weg"): "...verlässt mich nicht. Du" wird zwei Zeilen; "Vielen Dank." fällt weg."""
+    from appkern.leitstelle import GehoertesSegment, GehoertesWort
+    from app.services.musik import gehoert
+    worte = [("Doch", 53.0), ("das,", 53.4), ("was", 53.8), ("war,", 54.1), ("verlässt", 54.6), ("mich", 55.2), ("nicht.", 55.6), ("Du", 57.9)]
+    s = GehoertesSegment(start=53.0, ende=58.2, text=" ".join(w for w, _ in worte),
+                         woerter=[GehoertesWort(wort=w, start=a, ende=a + 0.3) for w, a in worte])
+    dank = GehoertesSegment(start=244.0, ende=245.0, text="Vielen Dank.")
+    assert gehoert.zeilen_aus([s, dank]) == [(53.0, "Doch das, was war, verlässt mich nicht."), (57.9, "Du")]

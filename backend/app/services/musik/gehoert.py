@@ -1,7 +1,8 @@
 """Liedtext aus dem Gesang hören (RAD-182, Nutzer 18.12.2026): für Titel, deren Text sich nirgends findet.
 
-Der Hördienst der Leitstelle hört die beste Fassung des Titels mit dem Hinweis, dass es gesungener Liedtext ist (Titel und
-Künstler dabei), und liefert Abschnitte mit Wortzeiten. Daraus werden Zeilen mit Zeitmarken (LRC). Das Ergebnis ist nur ein
+Der Hördienst der Leitstelle hört die beste Fassung des Titels als ganze Datei und liefert Abschnitte mit Wortzeiten. Einen
+Hinweis bekommt er nicht: mit Hinweis hört er nur dort, wo seine Spracherkennung Sprache findet, und die überhört Gesang über
+Musik ganz (gemessen 18.12.2026: "!Distain - Mein Weg" mit Hinweis 0 Abschnitte, als ganze Datei 12 mit 24 Zeilen). Daraus werden Zeilen mit Zeitmarken (LRC). Das Ergebnis ist nur ein
 Vorschlag: es liegt in einer eigenen Tabelle und gilt erst, wenn es im Abgleich geprüft und gespeichert ist; falsch
 Verstandenes wird dort Zeile für Zeile berichtigt. Ein neues Hören ersetzt den Vorschlag des Titels.
 
@@ -11,6 +12,7 @@ Ein Auftrag je Titel (Fortschritt sichtbar, abbrechbar); höchstens einer zur Ze
 from __future__ import annotations
 
 import logging
+import re
 import tempfile
 from collections.abc import Callable
 from datetime import datetime, timezone
@@ -29,8 +31,12 @@ from .liedtext import Zeile, zerlegen
 
 ART = "liedtext_hoeren"
 logger = logging.getLogger("radiohub.musik.gehoert")
-#: eine Zeile, die länger ist, wird an der größten Pause zwischen zwei Wörtern geteilt
-ZEILE_HOECHSTENS = 60
+#: eine Zeile, die länger ist, wird an der größten Pause zwischen zwei Wörtern geteilt (Liedzeilen sind meist kürzer)
+ZEILE_HOECHSTENS = 42
+#: was Whisper in Stille und Ausklang erfindet; solche Zeilen fallen weg (der Rest wird im Abgleich geprüft)
+ERFUNDEN = re.compile(r"^(vielen dank\W*|danke( schön| fürs zuschauen)?\W*|untertitel\b.*|.*\bamara\.org\b.*|copyright\b.*|"
+                      r"thank you( for watching)?\W*|thanks for watching\W*)$", re.IGNORECASE)
+SATZENDE = re.compile(r"[.!?…]$")
 
 leitstelle: Callable[[], Leitstelle | None] = lambda: None
 
@@ -71,13 +77,26 @@ def _teilen(start: float, woerter: list[tuple[float, str]], text: str) -> list[t
             + _teilen(rechts[0][0], rechts, " ".join(w for _, w in rechts)))
 
 
+def _saetze(woerter: list[tuple[float, str]]) -> list[list[tuple[float, str]]]:
+    """Ein Abschnitt endet oft mitten in der nächsten Zeile ("...verlässt mich nicht. Du"): nach jedem Satzende neu beginnen."""
+    teile: list[list[tuple[float, str]]] = [[]]
+    for w in woerter:
+        teile[-1].append(w)
+        if SATZENDE.search(w[1]):
+            teile.append([])
+    return [t for t in teile if t]
+
+
 def zeilen_aus(segmente: list[GehoertesSegment]) -> list[tuple[float, str]]:
-    """Abschnitte des Hördiensts als Zeilen (Beginn, Text); gesungene Abschnitte sind meist schon Zeilen."""
+    """Abschnitte des Hördiensts als Zeilen (Beginn, Text): an Satzenden getrennt, zu lange an der größten Pause."""
     aus: list[tuple[float, str]] = []
     for s in segmente:
-        woerter = [(w.start, w.wort) for w in s.woerter]
-        aus += _teilen(woerter[0][0] if woerter else s.start, woerter, s.text) if woerter else [(s.start, s.text)]
-    return [(round(a, 2), t.strip()) for a, t in aus if t.strip()]
+        if not s.woerter:
+            aus.append((s.start, s.text))
+            continue
+        for satz in _saetze([(w.start, w.wort) for w in s.woerter]):
+            aus += _teilen(satz[0][0], satz, " ".join(w for _, w in satz))
+    return [(round(a, 2), t.strip()) for a, t in aus if t.strip() and not ERFUNDEN.match(t.strip())]
 
 
 def als_lrc(zeilen: list[tuple[float, str]]) -> str:
@@ -117,10 +136,6 @@ def _titel(titel_id: str) -> tuple[str, str, str]:
     return beste[0].pfad, z[0], z[1]
 
 
-def hinweis(titel: str, kuenstler: str) -> str:
-    """Was der Hördienst hören soll: gesungener Text, nicht Gerede; Titel und Künstler helfen bei Namen und Schreibweise."""
-    return f"Liedtext, gesungen. {kuenstler}: {titel}."
-
 
 async def _hoeren(k: Kontext) -> dict:
     e: HoerenEingabe = k.eingabe
@@ -138,22 +153,14 @@ async def _hoeren(k: Kontext) -> dict:
         except AblageFehler as f:
             raise AuftragFehler(f"Ton nicht lesbar: {f}") from f
         await k.pruefen()
-        # Mit Hinweis hört der Dienst in Fenstern an den Stellen, die seine Spracherkennung findet; die überhört Gesang über
-        # Musik oft ganz. Ohne Hinweis hört Whisper die ganze Datei selbst: der zweite Weg, wenn der erste nichts bringt.
-        dienst, name = einstellungen_stand().musik_hoerdienst.strip(), f"Liedtext: {kuenstler} - {titel}"
-        zeilen, gehoert = [], None
-        for weg, mit in (("mit Hinweis", hinweis(titel, kuenstler)), ("ganze Datei", "")):
-            await k.fortschritt(None, f"Hört zu ({weg})", phase="hoeren")
-            try:
-                gehoert = await hoeren(ls, dienst, datei, "auto", titel=name, hinweis=mit)
-            except LeitstellenFehler as f:
-                raise AuftragFehler(f"Hördienst: {f}") from f
-            zeilen = zeilen_aus(gehoert.segmente)
-            logger.info("Liedtext gehört (%s) %s: %d Abschnitte, %d Zeilen, Sprache %s", weg, name, len(gehoert.segmente),
-                        len(zeilen), gehoert.sprache)
-            if zeilen:
-                break
-            await k.pruefen()
+        name = f"Liedtext: {kuenstler} - {titel}"
+        await k.fortschritt(None, "Hört zu", phase="hoeren")
+        try:
+            gehoert = await hoeren(ls, einstellungen_stand().musik_hoerdienst.strip(), datei, "auto", titel=name)
+        except LeitstellenFehler as f:
+            raise AuftragFehler(f"Hördienst: {f}") from f
+    zeilen = zeilen_aus(gehoert.segmente)
+    logger.info("Liedtext gehört %s: %d Abschnitte, %d Zeilen, Sprache %s", name, len(gehoert.segmente), len(zeilen), gehoert.sprache)
     if not zeilen:
         raise AuftragFehler("Kein Gesang erkannt")
     _merken(e.titel_id, als_lrc(zeilen), gehoert.sprache or "", gehoert.modell or "")
