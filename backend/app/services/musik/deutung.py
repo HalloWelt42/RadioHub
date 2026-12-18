@@ -9,8 +9,9 @@ Vorschau zeigt, warum ein Name aufgeht:
    gesetzt ist, bleibt immer (Nutzer 18.12.2026: "100% sichere nicht einbeziehen, wo Archive bestätigen, dass es korrekt ist").
 1. Beiwerk: Kanalzusatz ("- Topic", "VEVO"), Werbung ("(get tune.net)") und Gäste in Klammern fallen immer weg.
 2. Ausschluss: ist der bereinigte Name selbst ein Anker (eigenes Album, genug Titel oder von Hand gesetzt), bleibt er.
-3. Teile: an Trennern (Komma, Semikolon, Schrägstrich, feat, x, vs, &, " - ") zerlegt. Der Anker ist der Teil, den die
-   Albumangabe nennt, sonst der erste bekannte Künstler, egal an welcher Stelle ("Fedez, Robert Miles").
+3. Gruppen: an starken Trennern (Komma, Semikolon, Schrägstrich, feat, x, vs, with, presents) zerlegt. Der Anker ist der
+   Name, den die Albumangabe nennt, sonst der erste bekannte Künstler, auch in einer späteren Gruppe ("Fedez, Robert Miles").
+   "&" und " - " trennen schwach: nur die ganze Gruppe oder ihr erster Name kann Anker sein ("K-Ci & JoJo" bleibt).
 4. Wortfolge ohne Trenner: ein Anker vorn oder hinten, der Rest ist Titel (passt zu einem Titel), wird Titel (Titel heißt nur
    "Unknown") oder fremder Inhalt (zwei Wörter und mehr, kein Bandzusatz wie "Orchestra" oder "Part II").
 
@@ -33,7 +34,7 @@ Grund = Literal["kanal", "werbung", "klammer", "album", "anker", "haeufig", "tit
 
 #: Trenner zwischen Künstlern; "&" und " - " sind schwächer (echte Namen: "Simon & Garfunkel", "Rosenstein - Wagener") und
 #: zählen nur, wenn ein Anker darin steht
-_TRENNER = re.compile(r"\s*[,;]\s*|\s+/\s+|\s+(?:feat\.?|ft\.?|featuring|x|vs\.?)\s+", re.IGNORECASE)
+_TRENNER = re.compile(r"\s*[,;]\s*|\s+/\s+|\s+(?:feat\.?|ft\.?|featuring|x|vs\.?|with|presents|pres\.|meets)\s+", re.IGNORECASE)
 _UND = re.compile(r"\s+&\s+")
 _STRICH = re.compile(r"\s+-\s+")
 _KLAMMERGAST = re.compile(r"\s*[(\[]\s*(?:feat\.?|ft\.?|featuring|with)\s+([^)\]]+)[)\]]?\s*$", re.IGNORECASE)
@@ -55,9 +56,8 @@ def platzhalter(titel: str) -> bool:
 
 
 def sauber(name: str) -> bool:
-    """Ohne jeden Trenner und ohne Beiwerk: kann ein Anker sein."""
-    return not (_TRENNER.search(name) or _UND.search(name) or _STRICH.search(name) or _KLAMMERGAST.search(name)
-                or ohne_kanalzusatz(name) != name)
+    """Ohne starken Trenner, Strich und Beiwerk: kann ein Anker sein; "&" darf darin stehen (Duos: "Simon & Garfunkel")."""
+    return not (_TRENNER.search(name) or _STRICH.search(name) or _KLAMMERGAST.search(name) or ohne_kanalzusatz(name) != name)
 
 
 @dataclass(frozen=True)
@@ -118,16 +118,18 @@ def _beiwerk(name: str) -> tuple[str, Grund | None]:
     return name, grund
 
 
-def _teile(text: str, art: str = "") -> list[tuple[str, str]]:
-    """Schicht 3: (Trennart, Teil) in Reihenfolge; die Trennart sagt, wie ein Teil an den vorigen anschließt."""
-    for muster, neue_art in ((_TRENNER, ","), (_STRICH, "-"), (_UND, "&")):
-        teile = [t.strip() for t in muster.split(text)]
-        if len(teile) > 1 and all(teile):
-            erg: list[tuple[str, str]] = []
-            for i, t in enumerate(teile):
-                erg.extend(_teile(t, art if i == 0 else neue_art))
-            return erg
-    return [(art, text.strip())]
+def _gruppen(text: str) -> list[list[str]]:
+    """Schicht 3: Gruppen an starken Trennern (Komma, feat, with ...); je Gruppe die möglichen Anker in Reihenfolge: die ganze
+    Gruppe ("Dimitri Vegas & Like Mike"), dann ihr erster Name vor " - " oder "&" ("Nik Kershaw - I Won't", "Blutengel &
+    Meinhard"). Spätere Namen einer "&"-Gruppe gehören zu ihr und sind nie Anker ("K-Ci & JoJo" ist nicht JoJo), ebenso
+    das Werk hinter " - "."""
+    gruppen: list[list[str]] = []
+    for g in (t.strip() for t in _TRENNER.split(text)):
+        if not g:
+            continue
+        vorn = _UND.split(_STRICH.split(g, maxsplit=1)[0], maxsplit=1)[0].strip()
+        gruppen.append([g, vorn] if vorn and vorn != g else [g])
+    return gruppen
 
 
 def deuten(name: str, titel: list[str], albumkuenstler: list[str], anker: Anker,
@@ -140,36 +142,31 @@ def deuten(name: str, titel: list[str], albumkuenstler: list[str], anker: Anker,
     if (selbst := anker.finden(rein)) is not None:
         return Deutung(selbst[1], grund=grund) if grund else None
     # Schicht 3: Teile mit Trennern
-    teile = _teile(rein)
-    if len(teile) > 1:
-        return _nach_teilen(teile, albumkuenstler, anker, haeufig_vorn, grund)
+    gruppen = _gruppen(rein)
+    if len(gruppen) > 1 or len(gruppen[0]) > 1:
+        return _nach_teilen(gruppen, albumkuenstler, anker, haeufig_vorn)
     # Schicht 4: Wortfolge ohne Trenner
     if (d := _nach_woertern(rein, titel, anker)) is not None:
         return d
     return Deutung(rein, grund=grund) if grund else None
 
 
-def _nach_teilen(teile: list[tuple[str, str]], albumkuenstler: list[str], anker: Anker,
-                 haeufig_vorn: Counter[str] | None, grund: Grund | None) -> Deutung | None:
+def _nach_teilen(gruppen: list[list[str]], albumkuenstler: list[str], anker: Anker,
+                 haeufig_vorn: Counter[str] | None) -> Deutung | None:
     album = {schluessel(a) for a in albumkuenstler if a}
-    wahl: tuple[int, str, Grund] | None = None   # (Stelle, Name, Grund)
-    # der Teil, den die Albumangabe nennt ("Secret Garden, Elaine Paige" auf einem Album von Secret Garden)
-    for i, (_, t) in enumerate(teile):
-        if schluessel(t) in album:
-            wahl = (i, (anker.finden(t) or ("", t))[1], "album")
-            break
-    # sonst der erste bekannte Künstler, auch hinten ("Fedez, Robert Miles")
-    if wahl is None:
-        for i, (_, t) in enumerate(teile):
-            if (a := anker.finden(t)) is not None:
-                wahl = (i, a[1], "anker")
-                break
-    # sonst ein erster Name, der mehrfach so vorn steht ("Argy, Mama", "Argy, TMB"), nur bei starkem Trenner
-    if wahl is None and haeufig_vorn is not None and teile[1][0] == "," and haeufig_vorn[schluessel(teile[0][1])] >= 2:
-        wahl = (0, teile[0][1], "haeufig")
-    if wahl is None:
-        return None
-    return Deutung(wahl[1], grund=wahl[2])
+    kandidaten = [k for g in gruppen for k in g]
+    # der Name, den die Albumangabe nennt ("Secret Garden, Elaine Paige" auf einem Album von Secret Garden)
+    for k in kandidaten:
+        if schluessel(k) in album:
+            return Deutung((anker.finden(k) or ("", k))[1], grund="album")
+    # sonst der erste bekannte Künstler, auch in einer späteren Gruppe ("Fedez, Robert Miles")
+    for k in kandidaten:
+        if (a := anker.finden(k)) is not None:
+            return Deutung(a[1], grund="anker")
+    # sonst ein erster Name, der mehrfach so vorn steht ("Argy, Mama", "Argy, TMB")
+    if haeufig_vorn is not None and len(gruppen) > 1 and len(gruppen[0]) == 1 and haeufig_vorn[schluessel(gruppen[0][0])] >= 2:
+        return Deutung(gruppen[0][0], grund="haeufig")
+    return None
 
 
 def _nach_woertern(name: str, titel: list[str], anker: Anker) -> Deutung | None:

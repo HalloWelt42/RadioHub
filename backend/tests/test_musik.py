@@ -629,7 +629,8 @@ def test_kuenstlernamen_in_schichten_deuten(client, tmp_path):
         # Anker: bekannte Künstler mit eigenem Album
         for name, titel, album in (("50 Cent", "In da Club", "Get Rich"), ("Robert Miles", "Children", "Dreamland"),
                                    ("Nik Kershaw", "Wouldn't It Be Good", "Human Racing"), ("Eminem", "Not Afraid", "Recovery"),
-                                   ("Lady Gaga", "Just Dance", "The Fame"), ("Ich und Ich", "Stark", "Vom selben Stern")):
+                                   ("Lady Gaga", "Just Dance", "The Fame"), ("Ich und Ich", "Stark", "Vom selben Stern"),
+                                   ("JoJo", "Leave (Get Out)", "Into the Now"), ("Chicane", "Saltwater", "Behind the Sun")):
             eintragen(conn, name, titel, album)
         # vom Archiv bestätigt: bleibt, obwohl Robert Miles darin steckt
         kid = eintragen(conn, "Robert Miles, Trilok Gurtu", "Golden Rust", "Miles Gurtu")
@@ -641,7 +642,8 @@ def test_kuenstlernamen_in_schichten_deuten(client, tmp_path):
                             ("Nik Kershaw - I Won't", "Let The Sun Go Down On Me"), ("Rosenstein - Wagener", "Clouds"),
                             ("Butch U - Topic", "Get Low"), ("LadyGagaVEVO", "Poker Face"),
                             ("Nik Kershaw (feat. Elton John)", "Old Friends"), ("Nik Kershaw The Riddle (get tune.net)", "Unknown"),
-                            ("Du erinnerst mich an Liebe Ich und Ich", "Du erinnerst mich an Liebe")):
+                            ("Du erinnerst mich an Liebe Ich und Ich", "Du erinnerst mich an Liebe"),
+                            ("K-Ci & JoJo", "All My Life"), ("Chicane with Máire Brennan", "Saltwater")):
             eintragen(conn, name, titel)
     vorschau = {z["name"]: (z["ziel"], z["grund"]) for z in client.get("/api/musik/zusammenfuehrungen").json()}
     assert vorschau == {
@@ -650,12 +652,14 @@ def test_kuenstlernamen_in_schichten_deuten(client, tmp_path):
         "Nik Kershaw - I Won't": ("Nik Kershaw", "anker"), "Butch U - Topic": ("Butch U", "kanal"),
         "LadyGagaVEVO": ("Lady Gaga", "kanal"), "Nik Kershaw (feat. Elton John)": ("Nik Kershaw", "klammer"),
         "Nik Kershaw The Riddle (get tune.net)": ("Nik Kershaw", "platzhalter"),
-        "Du erinnerst mich an Liebe Ich und Ich": ("Ich und Ich", "titel_vorn")}
+        "Du erinnerst mich an Liebe Ich und Ich": ("Ich und Ich", "titel_vorn"),
+        "Chicane with Máire Brennan": ("Chicane", "anker")}   # "K-Ci & JoJo" ist ein Duo, nicht JoJo
     ids = [z["kuenstler_id"] for z in client.get("/api/musik/zusammenfuehrungen").json()]
-    assert client.post("/api/musik/zusammenfuehrungen", json={"kuenstler_ids": ids}).json()["zahl"] == 11
+    assert client.post("/api/musik/zusammenfuehrungen", json={"kuenstler_ids": ids}).json()["zahl"] == 12
     assert client.get("/api/musik/zusammenfuehrungen").json() == []
     namen = sorted(k["name"] for k in client.get("/api/musik/kuenstler").json())
-    assert namen == ["50 Cent", "Argy", "Butch U", "Eminem", "Ich und Ich", "Lady Gaga", "Nik Kershaw", "Nik Kershaw Band",
+    assert namen == ["50 Cent", "Argy", "Butch U", "Chicane", "Eminem", "Ich und Ich", "JoJo", "K-Ci & JoJo", "Lady Gaga",
+                     "Nik Kershaw", "Nik Kershaw Band",
                      "Robert Miles", "Robert Miles, Trilok Gurtu", "Rosenstein - Wagener", "Simon & Garfunkel"]
     titel = {t["titel"]: (t["kuenstler"], t["gaeste"]) for t in client.get("/api/musik/titel", params={"grenze": 100}).json()}
     assert titel["The Riddle"] == ("Nik Kershaw", "") and "Unknown" not in titel        # der Titel stand im Namen
