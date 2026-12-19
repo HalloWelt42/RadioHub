@@ -59,7 +59,7 @@ export default {
   e_wasserlicht_hilfe: "O rețea de lumină ca dintr-o piscină",
   e_sternenhimmel: "Cer înstelat",
   e_sternenhimmel_hilfe: "Un cer plin de stele care se rotește încet",
-  e_kaninchenbau: "Vizuina iepurelui",
+  e_kaninchenbau: "RabbitHole",
   e_kaninchenbau_hilfe: "O gaură din sunet: marginea tremură cu muzica, scări, fire, linii și spirale zboară spre tine",
   e_strudel: "Vârtej",
   e_strudel_hilfe: "O gaură de vierme din modele colorate care se rotește și te trage înăuntru, inele de lumină în ritm",

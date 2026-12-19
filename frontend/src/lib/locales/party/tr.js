@@ -59,7 +59,7 @@ export default {
   e_wasserlicht_hilfe: "Bir havuzdan gelir gibi bir ışık ağı",
   e_sternenhimmel: "Yıldızlı gök",
   e_sternenhimmel_hilfe: "Yavaşça dönen, yıldızlarla dolu bir gök",
-  e_kaninchenbau: "Tavşan deliği",
+  e_kaninchenbau: "RabbitHole",
   e_kaninchenbau_hilfe: "Sesten bir delik: kenarı müzikle titrer, merdivenler, iplikler, çizgiler ve spiraller sana doğru uçar",
   e_strudel: "Girdap",
   e_strudel_hilfe: "Dönen ve seni içine çeken renk desenlerinden bir solucan deliği, ritimle ışık halkaları",

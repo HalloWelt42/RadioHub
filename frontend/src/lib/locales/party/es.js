@@ -59,7 +59,7 @@ export default {
   e_wasserlicht_hilfe: "Una red de luz como desde una piscina",
   e_sternenhimmel: "Cielo estrellado",
   e_sternenhimmel_hilfe: "Un cielo lleno de estrellas que gira despacio",
-  e_kaninchenbau: "Madriguera",
+  e_kaninchenbau: "RabbitHole",
   e_kaninchenbau_hilfe: "Un agujero de sonido: el borde tiembla con la música, escaleras, hilos, trazos y espirales vuelan hacia ti",
   e_strudel: "Remolino",
   e_strudel_hilfe: "Un agujero de gusano de patrones de color que gira y te atrae, anillos de luz al ritmo",

@@ -449,7 +449,7 @@ const EFFEKTE = [
       this.teile = this.teile.filter((p) => p.leben > 0 && p.y < h + 20).slice(-1500);
     } },
 
-  /* ═══ Kaninchenbau nach dem Vorbild eines alten Musikspielers , eigene Umsetzung: das Bild des
+  /* ═══ RabbitHole nach dem Vorbild eines alten Musikspielers , eigene Umsetzung: das Bild des
        letzten Augenblicks wird leicht vergrößert und gedreht wieder über sich gelegt (Rückkopplung), in der Mitte zeichnet
        die Wellenform jedes Bild einen neuen Ring. So wachsen aus dem Lochrand Leitern, Fäden, Striche oder eine Spirale;
        die Spielart wechselt alle 16 Schläge, jeder Schlag gibt dem Sog einen Ruck ═══ */

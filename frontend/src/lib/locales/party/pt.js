@@ -59,7 +59,7 @@ export default {
   e_wasserlicht_hilfe: "Uma rede de luz como de uma piscina",
   e_sternenhimmel: "Céu estrelado",
   e_sternenhimmel_hilfe: "Um céu cheio de estrelas que gira devagar",
-  e_kaninchenbau: "Toca do coelho",
+  e_kaninchenbau: "RabbitHole",
   e_kaninchenbau_hilfe: "Um buraco feito de som: a borda treme com a música, escadas, fios, traços e espirais voam na tua direção",
   e_strudel: "Redemoinho",
   e_strudel_hilfe: "Um buraco de verme de padrões de cor que gira e te puxa, anéis de luz ao ritmo",

@@ -59,7 +59,7 @@ export default {
   e_wasserlicht_hilfe: "Valoverkko kuin uima-altaasta",
   e_sternenhimmel: "Tähtitaivas",
   e_sternenhimmel_hilfe: "Tähtiä täynnä oleva taivas, joka kääntyy hitaasti",
-  e_kaninchenbau: "Kaninkolo",
+  e_kaninchenbau: "RabbitHole",
   e_kaninchenbau_hilfe: "Äänestä tehty kolo: reuna värisee musiikin tahdissa, tikkaat, langat, viivat ja spiraalit lentävät sinua kohti",
   e_strudel: "Pyörre",
   e_strudel_hilfe: "Värikuvioiden madonreikä, joka pyörii ja imee sisään, valorenkaat tahdissa",

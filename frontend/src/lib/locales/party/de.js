@@ -59,7 +59,7 @@ export default {
   e_wasserlicht_hilfe: "Ein Lichtnetz wie aus einem Wasserbecken",
   e_sternenhimmel: "Sternenhimmel",
   e_sternenhimmel_hilfe: "Ein Himmel voller Sterne, der sich langsam dreht",
-  e_kaninchenbau: "Kaninchenbau",
+  e_kaninchenbau: "RabbitHole",
   e_kaninchenbau_hilfe: "Ein Loch aus Klang: der Rand zittert mit der Musik, Leitern, Fäden, Striche und Spiralen fliegen dir entgegen",
   e_strudel: "Strudel",
   e_strudel_hilfe: "Ein Wurmloch aus Farbmustern, das sich dreht und dich hineinzieht, Lichtringe im Takt",

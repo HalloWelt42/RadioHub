@@ -59,7 +59,7 @@ export default {
   e_wasserlicht_hilfe: "Световая сетка, как от бассейна",
   e_sternenhimmel: "Звёздное небо",
   e_sternenhimmel_hilfe: "Небо, полное звёзд, медленно вращается",
-  e_kaninchenbau: "Кроличья нора",
+  e_kaninchenbau: "RabbitHole",
   e_kaninchenbau_hilfe: "Дыра из звука: край дрожит с музыкой, лестницы, нити, штрихи и спирали летят к тебе",
   e_strudel: "Водоворот",
   e_strudel_hilfe: "Кротовая нора из цветных узоров, которая вращается и затягивает, кольца света в ритм",

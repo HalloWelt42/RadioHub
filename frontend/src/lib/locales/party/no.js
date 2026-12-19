@@ -59,7 +59,7 @@ export default {
   e_wasserlicht_hilfe: "Et lysnett som fra et svømmebasseng",
   e_sternenhimmel: "Stjernehimmel",
   e_sternenhimmel_hilfe: "En himmel full av stjerner som sakte dreier",
-  e_kaninchenbau: "Kaninhull",
+  e_kaninchenbau: "RabbitHole",
   e_kaninchenbau_hilfe: "Et hull av lyd: kanten dirrer med musikken, stiger, tråder, streker og spiraler flyr mot deg",
   e_strudel: "Virvel",
   e_strudel_hilfe: "Et ormehull av fargemønstre som snurrer og drar deg inn, lysringer i takt",
