@@ -20,7 +20,8 @@ from ..database import db_session
 from ..services.musik import abgleich, aehnlich, bearbeiten, bestand, export, gehoert, liedtext, netzbilder, pruefung, uebernahme, vorschlaege
 from ..services.musik.liedtext import Liedtext
 from ..services.musik.bestand import MusikFehler
-from ..services.musik.modell import (Umbenennung, Album, AlbumMitTiteln, Doppel, Ergebnis, Fassung, Folge, Kuenstler, KuenstlerSeite, Liste, ListeMitTiteln,
+from ..services.musik.modell import (Umbenennung, Album, AlbumMitTiteln, Doppel, Ergebnis, Fassung, Folge, Kuenstler, KuenstlerGeloescht, KuenstlerLoeschung,
+                                     KuenstlerSeite, Liste, ListeMitTiteln,
                                      OffeneZuordnung, Sperre, Stand, Titel, Zusammenfuehrung)
 from ..services.podcast import EIGENES_BILD_HOECHSTENS, PodcastService
 from ..services.musik.tags import KeinTon
@@ -140,6 +141,28 @@ class Titelauswahl(BaseModel):
 def kuenstler_seite(kuenstler_id: str, folge: Folge = "gehoert") -> KuenstlerSeite:
     try:
         return bestand.kuenstler_seite(kuenstler_id, folge)
+    except MusikFehler as f:
+        raise _fehler(f) from f
+
+
+@router.get("/kuenstler/{kuenstler_id}/loeschen")
+def kuenstler_loeschvorschau(kuenstler_id: str) -> KuenstlerLoeschung:
+    """Folgenvorschau für "Alles von diesem Künstler löschen" (RAD-197): Titel, Dateien mit Pfaden, Alben, Listen."""
+    try:
+        return bestand.kuenstler_loeschvorschau(kuenstler_id)
+    except MusikFehler as f:
+        raise _fehler(f) from f
+
+
+class Loeschbestaetigung(BaseModel):
+    titel_ids: list[str] = Field(description="die Titel der bestätigten Vorschau; weicht der Bestand ab, geschieht nichts (409)")
+
+
+@router.post("/kuenstler/{kuenstler_id}/loeschen")
+async def kuenstler_loeschen(kuenstler_id: str, bestaetigt: Loeschbestaetigung) -> KuenstlerGeloescht:
+    """Alles von diesem Künstler löschen: Titel aus der Sammlung, Dateien in den Papierkorb der Kellerwolke (ohne Sperre)."""
+    try:
+        return await uebernahme.kuenstler_loeschen(kuenstler_id, bestaetigt.titel_ids)
     except MusikFehler as f:
         raise _fehler(f) from f
 

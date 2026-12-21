@@ -294,7 +294,11 @@ Meistgehört (je 50), Favoriten und Zufall (50 Titel, die "Zufall" oder "Neu wü
 An jeder Titelzeile steht Favorit als Taste, Listen und Löschen im Menü; wird der laufende Titel gelöscht, spielt vorher der nächste derselben Reihe an; in einer eigenen Liste nimmt das X den Titel nur aus der Liste (`DELETE /api/musik/listen/<id>/titel/<stelle>`), Löschen im Menü nimmt den Titel ganz aus der Sammlung. Titel und ganze Alben zieht man am Rechner aus der Sammlung auf eine eigene Liste rechts; beim Ziehen leuchten alle Ziele auf, das unter
 dem Zeiger grün. Die Künstlerseite ordnet ihre Titel nach deinem Hören, wie auf den Alben, nach Namen oder in deiner
 eigenen Reihenfolge, die man dort per Ziehen setzt (`PUT /api/musik/kuenstler/<id>/folge`); die Wahl gilt für alle
-Künstler. Liedtext ("Karaokemodus"): Am Rechner zeigt die rechte Spalte wahlweise
+Künstler. Der Papierkorb im Kopf der Künstlerseite löscht alles von diesem Künstler (RAD-197): erst stehen die Folgen als
+Zahlen da (Titel, Dateien mit Größe, Alben, die verschwinden oder Titel verlieren, Listen, Favoriten), dann setzt man den
+Haken und hält die Taste eine Sekunde. Die Dateien gehen in den Papierkorb der Kellerwolke, gesperrt wird nichts, Titel, in
+denen der Künstler nur Gast ist, bleiben. Hat sich der Bestand seit der Vorschau geändert, geschieht nichts und die Folgen
+erscheinen neu (`GET` und `POST /api/musik/kuenstler/<id>/loeschen`). Liedtext ("Karaokemodus"): Am Rechner zeigt die rechte Spalte wahlweise
 die Listen oder den Liedtext des laufenden Titels, am Telefon öffnet ihn das Mikrofon im großen Spieler. Die aktuelle
 Zeile ist hervorgehoben und bleibt in der Mitte, ein Tipp auf eine Zeile springt dorthin. Der Text kommt aus der Datei
 (eingebetteter Text in den ersten Bytes der besten Fassung) oder vom Liedtextdienst der Einstellungen (Dienste,

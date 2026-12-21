@@ -415,6 +415,17 @@
 .mu-kb-folge { margin: 6px 0 0; display: flex; gap: 8px; align-items: baseline; }
 .mu-be-fuss { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 14px; border-top: 1px solid var(--rand); }
 .mu-be-fuss .mu-be-leise { margin-right: auto; flex: 1 1 18em; }
+/* Alles von einem Künstler löschen (RAD-197): die Folgen in Kürze, ohne Liste der einzelnen Titel */
+.rh-geteilt.mu-kl { inline-size: min(620px, 100%); }
+.mu-kl-rollt { overflow: auto; min-block-size: 0; }
+.mu-kl-folgen { padding: 12px 14px 16px; display: grid; gap: 8px; align-content: start; min-inline-size: 0; }
+.mu-kl-folgen ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.mu-kl-folgen li { display: grid; grid-template-columns: 1.4em minmax(0, 1fr); gap: 6px; align-items: baseline; overflow-wrap: anywhere; }
+.mu-kl-folgen li > i { color: var(--text-3); text-align: center; }
+.mu-kl .mu-be-fuss { justify-content: flex-end; }
+.mu-kl-haken { flex: 1 1 100%; display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.mu-kl-innen { padding: 16px 14px; margin: 0; }
+.mu-kl-abgewiesen { margin: 0; display: grid; grid-template-columns: 1.4em minmax(0, 1fr); gap: 6px; color: var(--led-rot); overflow-wrap: anywhere; }
 @media (max-width: 760px) {
   .mu-be-rollt { grid-template-columns: minmax(0, 1fr); }
   .mu-be-suche { border-left: 0; border-top: 1px solid var(--rand); }

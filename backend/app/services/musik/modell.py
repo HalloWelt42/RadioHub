@@ -168,6 +168,39 @@ class Umbenennung(BaseModel):
     titelzahl: int
 
 
+class LoeschDatei(BaseModel):
+    pfad: str
+    format: str
+    groesse: int
+
+
+class LoeschTitel(BaseModel):
+    id: str
+    titel: str
+    alben: list[str] = Field(default_factory=list, description="Alben, in denen der Titel steht")
+    dateien: list[LoeschDatei]
+
+
+class KuenstlerLoeschung(BaseModel):
+    """Folgen, bevor alles eines Künstlers gelöscht wird (RAD-197): jeder Titel mit seinen Dateien, die in den Papierkorb
+    der Kellerwolke gehen, Alben, die danach leer sind und verschwinden, und Listen, die Titel verlieren."""
+    kuenstler_id: str
+    name: str
+    titel: list[LoeschTitel]
+    dateizahl: int
+    groesse: int
+    alben_weg: list[str] = Field(description="Alben, die danach keinen Titel mehr haben und verschwinden")
+    alben_kuerzer: list[str] = Field(description="Alben mit Titeln anderer Künstler, die nur diese Titel verlieren")
+    listen: list[str] = Field(description="Wiedergabelisten, aus denen Titel verschwinden")
+    favoriten: int = 0
+
+
+class KuenstlerGeloescht(BaseModel):
+    titelzahl: int
+    pfade: list[str] = Field(description="Dateien, die im Papierkorb der Kellerwolke liegen")
+    fehlgeschlagen: list[str] = Field(default_factory=list, description="Dateien, die nicht in den Papierkorb gingen")
+
+
 class Zusammenfuehrung(BaseModel):
     """Ein Künstler, dessen Name fremden Inhalt trägt ("Fedez, Robert Miles", "Eminem Whoo Kid", "Indila - Topic")."""
     kuenstler_id: str

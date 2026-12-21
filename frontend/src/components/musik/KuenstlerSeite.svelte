@@ -11,6 +11,7 @@
   import KuenstlerBild from "./KuenstlerBild.svelte";
   import BildSuche from "../bausteine/BildSuche.svelte";
   import KuenstlerBearbeiten from "./KuenstlerBearbeiten.svelte";
+  import KuenstlerLoeschen from "./KuenstlerLoeschen.svelte";
   import SeitenKopf from "./SeitenKopf.svelte";
   import TitelZeile, { type Spalten } from "./TitelZeile.svelte";
   import TitelKopfzeile from "./TitelKopfzeile.svelte";
@@ -52,6 +53,7 @@
   $effect(() => () => { musik.stimmung = null; });
   let imNetz = $state(false);
   let bearbeiten = $state(false);
+  let loeschen = $state(false);
 
   async function ausNetz(adresse: string) {
     if (!seite) return;
@@ -131,6 +133,7 @@
       <RundTaste symbol="shuffle" text={t("musik.zufaellig")} onclick={() => alleSpielen(true)} />
       <RundTaste symbol="image-portrait" text={t("musik.kuenstlerbildSuchen")} onclick={() => (imNetz = true)} />
       <RundTaste symbol="user-pen" text={t("musik.kuenstlerBearbeiten")} onclick={() => (bearbeiten = true)} />
+      <RundTaste symbol="trash-can" text={t("musik.kuenstlerLoeschen")} onclick={() => (loeschen = true)} />
       <div class="segment mu-folge" role="group" aria-label={t("musik.folge")}>
         {#each FOLGEN as f (f.id)}
           <button type="button" class:aktiv={folge === f.id} aria-pressed={folge === f.id} title={t(f.text)} aria-label={t(f.text)} onclick={() => folgeWaehlen(f.id)}><i class="fa-solid fa-{f.symbol}"></i></button>
@@ -164,6 +167,9 @@
 {/if}
 {#if bearbeiten && seite}
   <KuenstlerBearbeiten kennung={kennung} onzu={() => (bearbeiten = false)} />
+{/if}
+{#if loeschen && seite}
+  <KuenstlerLoeschen kennung={kennung} onzu={() => (loeschen = false)} />
 {/if}
 {#if imNetz && seite}
   <BildSuche anfang={seite.name} symbol="image-portrait" texte={{ kopf: t("musik.kuenstlerbildSuchen"), feld: t("musik.bildFeld"), laedt: t("musik.bildLaedt"), keine: t("musik.bildKeine"), passt: t("musik.bildPasst") }} onzu={() => (imNetz = false)}

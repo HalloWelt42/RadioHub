@@ -12,12 +12,14 @@ import hashlib
 import logging
 import sqlite3
 from pathlib import Path, PurePosixPath
+from typing import Optional
 
 from ...ablage import ablage, orte
+from ...ablage.port import AblageFehler
 from ...database import db_session
 from ..podcast import EIGENES_BILD_HOECHSTENS as BILD_HOECHSTENS, PodcastService
 from . import bestand, tags
-from .modell import Angaben, Ergebnis
+from .modell import Angaben, Ergebnis, KuenstlerGeloescht
 from .schluessel import kein_kuenstler, schluessel
 
 log = logging.getLogger(__name__)
@@ -149,6 +151,30 @@ async def titel_loeschen(titel_id: str) -> list[str]:
     for pfad in pfade:
         await ablage().loeschen(pfad)
     return pfade
+
+
+#: so viele Dateien gehen zugleich in den Papierkorb der Ablage
+ZUGLEICH_IN_DEN_PAPIERKORB = 4
+
+
+async def kuenstler_loeschen(kuenstler_id: str, titel_ids: list[str]) -> KuenstlerGeloescht:
+    """Alles eines Künstlers aus der Sammlung (RAD-197) und alle Dateien in den Papierkorb der Ablage. Die Sammlung ändert
+    sich zuerst in einem Zug; geht eine Datei danach nicht in den Papierkorb, steht sie im Ergebnis und im Protokoll."""
+    pfade = await asyncio.to_thread(bestand.kuenstler_entfernen, kuenstler_id, titel_ids)
+    ablage_ = ablage()
+    tor = asyncio.Semaphore(ZUGLEICH_IN_DEN_PAPIERKORB)
+
+    async def weg(pfad: str) -> Optional[str]:
+        async with tor:
+            try:
+                await ablage_.loeschen(pfad)
+                return None
+            except AblageFehler as f:   # die Datei bleibt liegen und wird genannt
+                log.warning("Musik: %s ging nicht in den Papierkorb: %s", pfad, f)
+                return pfad
+
+    fehl = [p for p in await asyncio.gather(*(weg(p) for p in pfade)) if p]
+    return KuenstlerGeloescht(titelzahl=len(titel_ids), pfade=[p for p in pfade if p not in fehl], fehlgeschlagen=fehl)
 
 
 async def fassung_entfernen(fassung_id: str) -> str:

@@ -116,6 +116,47 @@ def test_loeschen_legt_in_den_papierkorb_ohne_sperre(client, speicher, tmp_path)
     assert _hoch(client, datei)["art"] == "neu"                                  # kommt wieder, wenn man ihn neu übernimmt
 
 
+def test_alles_eines_kuenstlers_loeschen_mit_vorschau(client, speicher, tmp_path):
+    """RAD-197: Vorschau nennt Titel, Pfade, Alben und Listen; erst die Bestätigung mit genau diesen Titeln löscht."""
+    a = _hoch(client, _ton(tmp_path / "a.mp3", kuenstler="Testband Eins", titel="Erstes", album="Probealbum", nummer=1))
+    b = _hoch(client, _ton(tmp_path / "b.flac", kuenstler="Testband Eins", titel="Zweites", album="Probealbum", nummer=2,
+                           flac=True, frequenz=441))
+    c = _hoch(client, _ton(tmp_path / "c.mp3", kuenstler="Testband Eins", titel="Drittes", album="Gemischt", nummer=1,
+                           albumkuenstler="Diverse", frequenz=442))
+    d = _hoch(client, _ton(tmp_path / "d.mp3", kuenstler="Andere Band", titel="Bleibt", album="Gemischt", nummer=2,
+                           albumkuenstler="Diverse", frequenz=443))
+    liste = client.post("/api/musik/listen", json={"name": "Abends"}).json()
+    client.post(f"/api/musik/listen/{liste['id']}/titel", json={"titel_ids": [a["titel_id"], d["titel_id"]]})
+    kid = client.get("/api/musik/kuenstler", params={"suche": "Testband"}).json()[0]["id"]
+
+    v = client.get(f"/api/musik/kuenstler/{kid}/loeschen").json()
+    assert v["name"] == "Testband Eins"
+    assert sorted(x["titel"] for x in v["titel"]) == ["Drittes", "Erstes", "Zweites"]
+    assert sorted(p["pfad"] for x in v["titel"] for p in x["dateien"]) == sorted([a["pfad"], b["pfad"], c["pfad"]])
+    assert v["dateizahl"] == 3 and v["groesse"] > 0
+    assert v["alben_weg"] == ["Probealbum"] and v["alben_kuerzer"] == ["Gemischt"] and v["listen"] == ["Abends"]
+
+    # die Vorschau ist veraltet, sobald ein Titel dazukommt: dann geschieht nichts
+    e = _hoch(client, _ton(tmp_path / "e.mp3", kuenstler="Testband Eins", titel="Spaeter", frequenz=444))
+    ids = [x["id"] for x in v["titel"]]
+    r = client.post(f"/api/musik/kuenstler/{kid}/loeschen", json={"titel_ids": ids})
+    assert r.status_code == 409
+    assert client.get("/api/musik/stand").json()["titel"] == 5 and speicher.papierkorb == []
+
+    r = client.post(f"/api/musik/kuenstler/{kid}/loeschen", json={"titel_ids": ids + [e["titel_id"]]})
+    assert r.status_code == 200, r.text
+    erg = r.json()
+    assert erg["titelzahl"] == 4 and erg["fehlgeschlagen"] == []
+    assert sorted(erg["pfade"]) == sorted([a["pfad"], b["pfad"], c["pfad"], e["pfad"]]) == sorted(speicher.papierkorb)
+    assert client.get(f"/api/musik/kuenstler/{kid}").status_code == 404
+    assert [k["name"] for k in client.get("/api/musik/kuenstler").json()] == ["Andere Band"]
+    assert client.get("/api/musik/stand").json()["titel"] == 1
+    assert client.get("/api/musik/sperren").json() == []
+    voll = client.get(f"/api/musik/listen/{liste['id']}").json()
+    assert [x["titel"] for x in voll["titel_liste"]] == ["Bleibt"]
+    assert client.get(f"/api/musik/kuenstler/{kid}/loeschen").status_code == 404
+
+
 def test_listen(client, tmp_path):
     t = _hoch(client, _ton(tmp_path / "a.mp3", kuenstler="VNV Nation", titel="Illusion"))
     liste = client.post("/api/musik/listen", json={"name": "Abends"}).json()

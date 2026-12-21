@@ -61,6 +61,13 @@ export interface KuenstlerBearbeitung { kuenstler_id: string; name: string; tite
 export interface KuenstlerTreffer { name: string; vorschau: string; bild: string; alben: number; fans: number; passt: boolean }
 /** Folge eines neuen Künstlernamens: nur umbenennen oder in einem vorhandenen Künstler aufgehen */
 export interface Umbenennung { alt: string; neu: string; ziel_id: string | null; ziel_titel: number; titelzahl: number }
+/** Folgen von "Alles von diesem Künstler löschen" (RAD-197): Titel mit Dateien, Alben, Listen */
+export interface LoeschDatei { pfad: string; format: string; groesse: number }
+export interface KuenstlerLoeschung {
+  kuenstler_id: string; name: string; titel: { id: string; titel: string; alben: string[]; dateien: LoeschDatei[] }[];
+  dateizahl: number; groesse: number; alben_weg: string[]; alben_kuerzer: string[]; listen: string[]; favoriten: number;
+}
+export interface KuenstlerGeloescht { titelzahl: number; pfade: string[]; fehlgeschlagen: string[] }
 export interface Zusammenfuehrung { kuenstler_id: string; name: string; ziel: string; ziel_id: string | null; titelzahl: number; titel: string; grund: string }
 export interface Doppel { titel: Titel; fassungen: Fassung[] }
 /** Bild aus dem Netz zur Wahl; `passt`: Künstler (und Album) stimmen überein. `vorschau` geht über die eigene App */
@@ -118,6 +125,10 @@ export const musikquelle = {
   umbenennenVorschau: (id: string, name: string): Promise<Umbenennung> =>
     api.fetch(`${P}/kuenstler/${encodeURIComponent(id)}/umbenennen?${q({ name })}`),
   umbenennen: (id: string, name: string): Promise<Umbenennung> => api.fetch(`${P}/kuenstler/${encodeURIComponent(id)}/name`, json("PUT", { name })),
+  kuenstlerLoeschvorschau: (id: string): Promise<KuenstlerLoeschung> => api.fetch(`${P}/kuenstler/${encodeURIComponent(id)}/loeschen`),
+  /** löscht genau die Titel der gezeigten Vorschau; hat sich der Bestand seither geändert, weist das Backend ab */
+  kuenstlerLoeschen: (id: string, titelIds: string[]): Promise<KuenstlerGeloescht> =>
+    api.fetch(`${P}/kuenstler/${encodeURIComponent(id)}/loeschen`, json("POST", { titel_ids: titelIds })),
   kuenstlerSeite: (id: string, folge: Folge = "gehoert"): Promise<KuenstlerSeite> => api.fetch(`${P}/kuenstler/${encodeURIComponent(id)}?${q({ folge })}`),
   aehnliches: (titelId: string | null, kuenstlerId: string | null, methode: AehnlichMethode): Promise<Aehnliches> =>
     api.fetch(`${P}/aehnliches?${q({ ...(titelId ? { titel_id: titelId } : { kuenstler_id: kuenstlerId ?? "" }), methode })}`),

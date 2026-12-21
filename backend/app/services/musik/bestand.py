@@ -11,8 +11,8 @@ from collections import Counter
 from typing import Literal, Optional
 
 from ...database import db_session
-from .modell import (Umbenennung, Album, AlbumMitTiteln, AlbumVerweis, Doppel, Fassung, Kuenstler, KuenstlerSeite, Liste, ListeMitTiteln, OffeneZuordnung,
-                     Schreibweise, Sperre, Stand, Titel, Zusammenfuehrung)
+from .modell import (Umbenennung, Album, AlbumMitTiteln, AlbumVerweis, Doppel, Fassung, Kuenstler, KuenstlerLoeschung, KuenstlerSeite, Liste,
+                     ListeMitTiteln, LoeschDatei, LoeschTitel, OffeneZuordnung, Schreibweise, Sperre, Stand, Titel, Zusammenfuehrung)
 from .kodierung import reparieren
 from . import deutung
 from .schluessel import kein_kuenstler, schluessel, sortname, sperrschluessel, titelschluessel
@@ -778,6 +778,64 @@ def titel_entfernen(titel_id: str) -> list[str]:
         conn.execute("DELETE FROM musik_titel WHERE id = ?", (titel_id,))
         aufraeumen(conn)
     return [f["pfad"] for f in fass]
+
+
+def kuenstler_loeschvorschau(kuenstler_id: str) -> KuenstlerLoeschung:
+    """Was "Alles von diesem Künstler löschen" träfe (RAD-197, Nutzer 21.12.2026: "alles von einem künstler zu löschen"):
+    seine eigenen Titel mit allen Fassungen und Pfaden, Alben, die dabei leer werden oder Titel verlieren, und Listen.
+    Titel, in denen er nur Gast ist (feat.), gehören dem anderen Künstler und bleiben."""
+    with db_session() as conn:
+        k = conn.execute("SELECT name FROM musik_kuenstler WHERE id = ?", (kuenstler_id,)).fetchone()
+        if k is None:
+            raise MusikFehler("Künstler nicht gefunden", 404)
+        titel = conn.execute("""SELECT id, titel, favorit FROM musik_titel WHERE kuenstler_id = ?
+                                ORDER BY titel COLLATE NOCASE, id""", (kuenstler_id,)).fetchall()
+        dateien: dict[str, list[LoeschDatei]] = {}
+        for z in conn.execute("""SELECT f.titel_id, f.pfad, f.format, f.groesse FROM musik_fassung f
+                                 JOIN musik_titel t ON t.id = f.titel_id WHERE t.kuenstler_id = ? ORDER BY f.pfad""", (kuenstler_id,)):
+            dateien.setdefault(z["titel_id"], []).append(LoeschDatei(pfad=z["pfad"], format=z["format"], groesse=z["groesse"]))
+        alben: dict[str, list[str]] = {}
+        for z in conn.execute("""SELECT p.titel_id, a.titel FROM musik_albumplatz p JOIN musik_album a ON a.id = p.album_id
+                                 JOIN musik_titel t ON t.id = p.titel_id WHERE t.kuenstler_id = ? ORDER BY a.titel COLLATE NOCASE""",
+                              (kuenstler_id,)):
+            alben.setdefault(z["titel_id"], []).append(z["titel"])
+        betroffen = """SELECT a.titel, EXISTS (SELECT 1 FROM musik_albumplatz q JOIN musik_titel u ON u.id = q.titel_id
+                                                 WHERE q.album_id = a.id AND u.kuenstler_id <> ?) AS andere
+                       FROM musik_album a WHERE EXISTS (SELECT 1 FROM musik_albumplatz p JOIN musik_titel t ON t.id = p.titel_id
+                                                        WHERE p.album_id = a.id AND t.kuenstler_id = ?)
+                       ORDER BY a.titel COLLATE NOCASE"""
+        album_folgen = conn.execute(betroffen, (kuenstler_id, kuenstler_id)).fetchall()
+        listen = [z[0] for z in conn.execute("""SELECT DISTINCT l.name FROM musik_liste l JOIN musik_listenplatz p ON p.liste_id = l.id
+                                               JOIN musik_titel t ON t.id = p.titel_id WHERE t.kuenstler_id = ?
+                                               ORDER BY l.name COLLATE NOCASE""", (kuenstler_id,))]
+    eintraege = [LoeschTitel(id=t["id"], titel=t["titel"], alben=alben.get(t["id"], []), dateien=dateien.get(t["id"], [])) for t in titel]
+    alle = [d for e in eintraege for d in e.dateien]
+    return KuenstlerLoeschung(kuenstler_id=kuenstler_id, name=k["name"], titel=eintraege, dateizahl=len(alle),
+                              groesse=sum(d.groesse for d in alle),
+                              alben_weg=[a["titel"] for a in album_folgen if not a["andere"]],
+                              alben_kuerzer=[a["titel"] for a in album_folgen if a["andere"]],
+                              listen=listen, favoriten=sum(1 for t in titel if t["favorit"]))
+
+
+def kuenstler_entfernen(kuenstler_id: str, titel_ids: list[str]) -> list[str]:
+    """Nimmt alle Titel des Künstlers aus der Sammlung und dann ihn selbst (mit seinen Schreibweisen, auch von Hand);
+    liefert die Pfade aller Fassungen, die danach in den Papierkorb der Ablage gehen. `titel_ids` sind die Titel, die die
+    bestätigte Vorschau zeigte: hat sich der Bestand seither geändert, geschieht nichts, damit nie mehr verschwindet,
+    als der Nutzer gesehen hat. Gesperrt wird nicht (wie beim einzelnen Titel, Nutzer 17.12.2026)."""
+    with db_session() as conn:
+        if conn.execute("SELECT 1 FROM musik_kuenstler WHERE id = ?", (kuenstler_id,)).fetchone() is None:
+            raise MusikFehler("Künstler nicht gefunden", 404)
+        jetzt = {z[0] for z in conn.execute("SELECT id FROM musik_titel WHERE kuenstler_id = ?", (kuenstler_id,))}
+        if jetzt != set(titel_ids):
+            raise MusikFehler("Seit der Vorschau haben sich die Titel des Künstlers geändert; bitte die Vorschau neu ansehen", 409)
+        pfade = [z[0] for z in conn.execute("""SELECT f.pfad FROM musik_fassung f JOIN musik_titel t ON t.id = f.titel_id
+                                               WHERE t.kuenstler_id = ? ORDER BY f.pfad""", (kuenstler_id,))]
+        conn.execute("DELETE FROM musik_titel WHERE kuenstler_id = ?", (kuenstler_id,))
+        conn.execute("DELETE FROM musik_schreibweise WHERE kuenstler_id = ?", (kuenstler_id,))
+        aufraeumen(conn)
+        conn.execute("UPDATE musik_album SET kuenstler_id = NULL WHERE kuenstler_id = ?", (kuenstler_id,))
+        conn.execute("DELETE FROM musik_kuenstler WHERE id = ?", (kuenstler_id,))
+    return pfade
 
 
 def sperrliste() -> list[Sperre]:
