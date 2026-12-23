@@ -69,7 +69,7 @@ export default {
     wachHalten: "Mantener la pantalla encendida", wachHaltenHilfe: "El dispositivo no apaga la pantalla mientras RadioHub esté abierto.",
     wachHaltenFehlt: "Este navegador no puede mantener la pantalla encendida.",
     silvestershow: "Fuegos artificiales", silvestershowHilfe: "Gran espectáculo con sonido para la cuenta atrás.",
-    countdownOeffnen: "Cuenta atrás en grande", countdownOeffnenHilfe: "Se abre sola en el último minuto.",
+    countdownOeffnen: "Cuenta atrás en grande", countdownOeffnenHilfe: "Se abre sola cinco minutos antes.",
     partyBuehne: "Efectos", partyBuehneHilfe: "Nuevo usa la tarjeta gráfica, Clásico son los efectos anteriores.",
     party_neu: "Nuevo", party_klassisch: "Clásico", partyBuehneFehlt: "Este navegador solo muestra los efectos clásicos.",
     entwickleransicht: "Vista de desarrollador", entwickleransichtHilfe: "Muestra la calidad y los cortes de las grabaciones.",

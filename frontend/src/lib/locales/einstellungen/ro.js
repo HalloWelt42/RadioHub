@@ -69,7 +69,7 @@ export default {
     wachHalten: 'Ține ecranul aprins', wachHaltenHilfe: 'Dispozitivul nu stinge ecranul cât timp RadioHub este deschis.',
     wachHaltenFehlt: 'Acest browser nu poate ține ecranul aprins.',
     silvestershow: "Artificii", silvestershowHilfe: "Spectacol mare cu sunet pentru numărătoare.",
-    countdownOeffnen: "Numărătoare mare", countdownOeffnenHilfe: "Se deschide singură în ultimul minut.",
+    countdownOeffnen: "Numărătoare mare", countdownOeffnenHilfe: "Se deschide singură cu cinci minute înainte.",
     partyBuehne: "Efecte", partyBuehneHilfe: "Nou rulează pe placa grafică, Clasic sunt efectele anterioare.",
     party_neu: "Nou", party_klassisch: "Clasic", partyBuehneFehlt: "Acest browser arată doar efectele clasice.",
     entwickleransicht: 'Vizualizare pentru dezvoltatori', entwickleransichtHilfe: 'Arată calitatea și întreruperile înregistrărilor.',

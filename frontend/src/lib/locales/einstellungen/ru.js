@@ -68,7 +68,7 @@ export default {
     wachHalten: 'Не гасить экран', wachHaltenHilfe: 'Устройство не выключает экран, пока открыт RadioHub.',
     wachHaltenFehlt: 'Этот браузер не умеет держать экран включённым.',
     silvestershow: "Фейерверк", silvestershowHilfe: "Большое шоу с залпами к отсчёту.",
-    countdownOeffnen: "Крупный отсчёт", countdownOeffnenHilfe: "В последнюю минуту открывается сам.",
+    countdownOeffnen: "Крупный отсчёт", countdownOeffnenHilfe: "Открывается сам за пять минут.",
     partyBuehne: "Эффекты", partyBuehneHilfe: "Новые работают на видеокарте, Классические - это прежние эффекты.",
     party_neu: "Новые", party_klassisch: "Классические", partyBuehneFehlt: "Этот браузер показывает только классические эффекты.",
     entwickleransicht: 'Режим разработчика', entwickleransichtHilfe: 'Показывает у записей качество и пропуски.',

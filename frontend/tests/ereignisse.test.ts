@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BrowserEreignisablage, SILVESTER_VORGABE } from "../src/lib/ereignisse/ablage";
-import { aktueller, FEIER_MS, naechster, stellen, uhr, type Ereignis } from "../src/lib/ereignisse/rechnen";
+import { aktueller, FEIER_MS, naechster, stellen, stufe, uhr, type Ereignis } from "../src/lib/ereignisse/rechnen";
 import { fluechtigerSpeicher } from "../src/lib/radio/statisch/speicher";
 
 const um = (...a: [number, number, number, number?, number?, number?]) => new Date(...(a as [number, number])).getTime();
@@ -25,12 +25,15 @@ describe("Ereignisse", () => {
     expect(aktueller([{ ...SILVESTER_VORGABE, aktiv: false }, eigenes], jetzt)).toBeNull();
     expect(aktueller([{ ...SILVESTER_VORGABE, vorlauf_tage: 7 }], jetzt)).toBeNull();
   });
-  it("ein langes Feiern macht erst Platz, wenn das folgende Ereignis in der letzten Minute ist", () => {
+  it("ein langes Feiern macht erst Platz, wenn sich das folgende einblendet", () => {
     const zehn = 10 * 60_000, neujahr = um(2027, 0, 1), danach = { ...eigenes, datum: "2027-01-01", zeit: "00:08" };
-    expect(aktueller([SILVESTER_VORGABE, danach], neujahr + 5 * 60_000, zehn)?.ereignis.id).toBe("silvester");
-    expect(aktueller([danach, SILVESTER_VORGABE], neujahr + 7.5 * 60_000, zehn)?.ereignis.id).toBe("a");
+    expect(aktueller([SILVESTER_VORGABE, danach], neujahr + 2.5 * 60_000, zehn)?.ereignis.id).toBe("silvester");
+    expect(aktueller([danach, SILVESTER_VORGABE], neujahr + 3 * 60_000, zehn)?.ereignis.id).toBe("a");
     expect(aktueller([SILVESTER_VORGABE], neujahr + zehn - 1, zehn)?.ziel).toBe(neujahr);
     expect(aktueller([SILVESTER_VORGABE], neujahr + zehn, zehn)).toBeNull();                  // bis zum nächsten Vorlauf
+  });
+  it("blendet sich fünf Minuten vorher ein und in der letzten Minute noch einmal", () => {
+    expect([300_001, 300_000, 60_001, 60_000, 0, -5000].map(stufe)).toEqual([0, 1, 1, 2, 2, 2]);
   });
   it("die Null erscheint genau im Zeitpunkt", () => {
     expect(stellen(1)).toEqual({ tage: 0, stunden: 0, minuten: 0, sekunden: 1 });

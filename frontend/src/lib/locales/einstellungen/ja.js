@@ -68,7 +68,7 @@ export default {
     wachHalten: '画面をオンのままにする', wachHaltenHilfe: 'RadioHub を開いている間、画面をオフにしません。',
     wachHaltenFehlt: 'このブラウザでは画面をオンのままにできません。',
     silvestershow: "花火", silvestershowHilfe: "カウントダウンに合わせた音付きの大きなショー。",
-    countdownOeffnen: "カウントダウンを大きく表示", countdownOeffnenHilfe: "最後の1分で自動的に開きます。",
+    countdownOeffnen: "カウントダウンを大きく表示", countdownOeffnenHilfe: "5分前に自動的に開きます。",
     partyBuehne: "エフェクト", partyBuehneHilfe: "「新しい」はグラフィックカードで動作し、「クラシック」は従来のエフェクトです。",
     party_neu: "新しい", party_klassisch: "クラシック", partyBuehneFehlt: "このブラウザではクラシックのエフェクトのみ表示できます。",
     entwickleransicht: '開発者表示', entwickleransichtHilfe: '録音の品質と途切れを表示します。',

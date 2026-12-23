@@ -68,7 +68,7 @@ export default {
     wachHalten: '保持屏幕常亮', wachHaltenHilfe: 'RadioHub 打开期间设备不会关闭屏幕。',
     wachHaltenFehlt: '此浏览器无法保持屏幕常亮。',
     silvestershow: "烟花", silvestershowHilfe: "倒计时配声效的大型烟花秀。",
-    countdownOeffnen: "大屏倒计时", countdownOeffnenHilfe: "最后一分钟自动打开。",
+    countdownOeffnen: "大屏倒计时", countdownOeffnenHilfe: "提前五分钟自动打开。",
     partyBuehne: "效果", partyBuehneHilfe: "新版由显卡运算，经典是之前的效果。",
     party_neu: "新版", party_klassisch: "经典", partyBuehneFehlt: "此浏览器只能显示经典效果。",
     entwickleransicht: '开发者视图', entwickleransichtHilfe: '显示录音的质量和中断。',

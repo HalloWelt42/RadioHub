@@ -68,7 +68,7 @@ export default {
     wachHalten: 'Scherm aan houden', wachHaltenHilfe: 'Het apparaat zet het scherm niet uit zolang RadioHub open is.',
     wachHaltenFehlt: 'Deze browser kan het scherm niet aan houden.',
     silvestershow: "Vuurwerk", silvestershowHilfe: "Grote show met knallen bij het aftellen.",
-    countdownOeffnen: "Aftellen groot tonen", countdownOeffnenHilfe: "Opent vanzelf in de laatste minuut.",
+    countdownOeffnen: "Aftellen groot tonen", countdownOeffnenHilfe: "Opent vanzelf vijf minuten van tevoren.",
     partyBuehne: "Effecten", partyBuehneHilfe: "Nieuw draait op de grafische kaart, Klassiek zijn de vorige effecten.",
     party_neu: "Nieuw", party_klassisch: "Klassiek", partyBuehneFehlt: "Deze browser toont alleen de klassieke effecten.",
     entwickleransicht: 'Ontwikkelaarsweergave', entwickleransichtHilfe: 'Toont bij opnamen de kwaliteit en haperingen.',

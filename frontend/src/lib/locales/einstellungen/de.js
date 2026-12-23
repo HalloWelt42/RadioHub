@@ -69,7 +69,7 @@ export default {
     wachHalten: 'Bildschirm wach halten', wachHaltenHilfe: 'Das Gerät schaltet den Bildschirm nicht ab, solange RadioHub offen ist.',
     wachHaltenFehlt: 'Dieser Browser kann den Bildschirm nicht wach halten.',
     silvestershow: "Feuerwerk", silvestershowHilfe: "Große Show mit Knall zum Countdown.",
-    countdownOeffnen: "Countdown groß zeigen", countdownOeffnenHilfe: "Öffnet sich in der letzten Minute von selbst.",
+    countdownOeffnen: "Countdown groß zeigen", countdownOeffnenHilfe: "Öffnet sich fünf Minuten vorher von selbst.",
     partyBuehne: "Effekte", partyBuehneHilfe: "Neu rechnet auf der Grafikkarte, Klassisch sind die bisherigen Effekte.",
     party_neu: "Neu", party_klassisch: "Klassisch", partyBuehneFehlt: "Dieser Browser zeigt nur die klassischen Effekte.",
     entwickleransicht: 'Entwickleransicht', entwickleransichtHilfe: 'Zeigt bei Aufnahmen Qualität und Aussetzer.',

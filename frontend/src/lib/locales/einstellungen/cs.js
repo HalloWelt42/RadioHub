@@ -68,7 +68,7 @@ export default {
     wachHalten: 'Nevypínat obrazovku', wachHaltenHilfe: 'Zařízení nevypne obrazovku, dokud je RadioHub otevřený.',
     wachHaltenFehlt: 'Tento prohlížeč neumí udržet obrazovku zapnutou.',
     silvestershow: "Ohňostroj", silvestershowHilfe: "Velká show s ranami k odpočtu.",
-    countdownOeffnen: "Velký odpočet", countdownOeffnenHilfe: "V poslední minutě se otevře sám.",
+    countdownOeffnen: "Velký odpočet", countdownOeffnenHilfe: "Otevře se sám pět minut předem.",
     partyBuehne: "Efekty", partyBuehneHilfe: "Nové běží na grafické kartě, Klasické jsou dosavadní efekty.",
     party_neu: "Nové", party_klassisch: "Klasické", partyBuehneFehlt: "Tento prohlížeč ukazuje jen klasické efekty.",
     entwickleransicht: 'Pohled pro vývojáře', entwickleransichtHilfe: 'U nahrávek zobrazí kvalitu a výpadky.',

@@ -69,7 +69,7 @@ export default {
     wachHalten: 'Ekranı açık tut', wachHaltenHilfe: 'RadioHub açık olduğu sürece cihaz ekranı kapatmaz.',
     wachHaltenFehlt: 'Bu tarayıcı ekranı açık tutamıyor.',
     silvestershow: "Havai fişek", silvestershowHilfe: "Geri sayım için patlamalı büyük gösteri.",
-    countdownOeffnen: "Geri sayımı büyük göster", countdownOeffnenHilfe: "Son dakikada kendiliğinden açılır.",
+    countdownOeffnen: "Geri sayımı büyük göster", countdownOeffnenHilfe: "Beş dakika önce kendiliğinden açılır.",
     partyBuehne: "Efektler", partyBuehneHilfe: "Yeni, ekran kartında çalışır; Klasik önceki efektlerdir.",
     party_neu: "Yeni", party_klassisch: "Klasik", partyBuehneFehlt: "Bu tarayıcı yalnızca klasik efektleri gösterir.",
     entwickleransicht: 'Geliştirici görünümü', entwickleransichtHilfe: 'Kayıtlarda kaliteyi ve kesintileri gösterir.',

@@ -1,30 +1,31 @@
 <script lang="ts">
   // Große Ansicht des Countdowns (RAD-198): das Bild (Countdownbild) über der ganzen App, mit Ton, Vollbild und Schließen. Von Hand
-  // geöffnet über den Kopf; in der letzten Minute öffnet sie sich von selbst, außer in der Weckeransicht (`vonSelbst`
-  // aus), damit niemand davon wach wird. Escape, X oder ein Klick schließt.
+  // geöffnet über den Kopf; fünf Minuten vorher öffnet sie sich von selbst, egal was gerade offen ist. In der Weckeransicht
+  // (`nurSilvester`) tut sie das nur an Silvester, damit niemand von einem eigenen Ereignis wach wird. Escape, X oder ein
+  // Klick schließt; in der letzten Minute kommt sie dann noch einmal.
   import { untrack } from "svelte";
   import { t } from "../../lib/i18n.svelte.js";
   import { obersteEbene } from "../../lib/oberste-ebene";
   import { ereignisname, ereignisse } from "../../lib/ereignisse/stand.svelte";
   import { appState } from "../../lib/store.svelte.js";
-  import { ENDSPURT_MS } from "../../lib/ereignisse/rechnen";
+  import { EINBLENDEN_MS, SILVESTER } from "../../lib/ereignisse/rechnen";
   import { countdownOffen } from "../../lib/telefon/wachHalten.svelte.js";
   import { vollbild } from "../../lib/vollbild.svelte";
   import Countdownbild from "./Countdownbild.svelte";
   import TonTaste from "./TonTaste.svelte";
   import VollbildTaste from "./VollbildTaste.svelte";
 
-  let { vonSelbst = true }: { vonSelbst?: boolean } = $props();
+  let { nurSilvester = false }: { nurSilvester?: boolean } = $props();
 
   const c = $derived(ereignisse.countdown);
-  const zeigen = $derived(!!c && (ereignisse.offen || (vonSelbst && ereignisse.draengt)));
+  const zeigen = $derived(!!c && (ereignisse.offen || (ereignisse.draengt && (!nurSilvester || c.ereignis.id === SILVESTER))));
   // von selbst geöffnet knallt es nur, wenn ohnehin gerade etwas zu hören ist
   const tonAn = $derived(ereignisse.ton && (ereignisse.offen || ereignisse.inVorschau || appState.isPlaying));
   let mitShow = $state(false);
 
   $effect(() => ereignisse.starten());
   // Endspurt und Show laufen ohne Berührung weiter: der Bildschirm bleibt an
-  const wach = $derived(zeigen && !!c && c.rest <= ENDSPURT_MS);
+  const wach = $derived(zeigen && !!c && c.rest <= EINBLENDEN_MS);
   $effect(() => countdownOffen(wach));
   // im Vollbild geöffnet (Partymodus) bleibt es beim Schließen dabei, hier eingeschaltet endet es mit der Ansicht
   $effect(() => {
@@ -32,6 +33,8 @@
     const vorher = untrack(() => vollbild.an);
     return () => { if (!vorher) void vollbild.setzen(false); };
   });
+  // ein offenes Hinweisfenster läge sonst darüber (Fenster des Browsers stehen immer zuoberst)
+  $effect(() => { if (zeigen) document.querySelectorAll<HTMLDialogElement>("dialog:modal").forEach((d) => d.close()); });
   // ist nichts mehr zu zählen, bleibt die Ansicht nicht offen vorgemerkt
   $effect(() => { if (!c) ereignisse.offen = false; });
 

@@ -69,7 +69,7 @@ export default {
     wachHalten: "Garder l'écran allumé", wachHaltenHilfe: "L'appareil n'éteint pas l'écran tant que RadioHub est ouvert.",
     wachHaltenFehlt: "Ce navigateur ne peut pas garder l'écran allumé.",
     silvestershow: "Feu d'artifice", silvestershowHilfe: "Grand spectacle sonore pour le compte à rebours.",
-    countdownOeffnen: "Compte à rebours en grand", countdownOeffnenHilfe: "S'ouvre tout seul pendant la dernière minute.",
+    countdownOeffnen: "Compte à rebours en grand", countdownOeffnenHilfe: "S'ouvre tout seul cinq minutes avant.",
     partyBuehne: "Effets", partyBuehneHilfe: "Nouveau utilise la carte graphique, Classique garde les effets précédents.",
     party_neu: "Nouveau", party_klassisch: "Classique", partyBuehneFehlt: "Ce navigateur n'affiche que les effets classiques.",
     entwickleransicht: "Vue développeur", entwickleransichtHilfe: "Affiche la qualité et les coupures des enregistrements.",

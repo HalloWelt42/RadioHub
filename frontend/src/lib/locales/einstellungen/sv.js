@@ -70,7 +70,7 @@ export default {
     wachHalten: 'Håll skärmen vaken', wachHaltenHilfe: 'Enheten stänger inte av skärmen så länge RadioHub är öppet.',
     wachHaltenFehlt: 'Den här webbläsaren kan inte hålla skärmen vaken.',
     silvestershow: "Fyrverkeri", silvestershowHilfe: "Stor show med smällar till nedräkningen.",
-    countdownOeffnen: "Visa nedräkning stort", countdownOeffnenHilfe: "Öppnas av sig själv sista minuten.",
+    countdownOeffnen: "Visa nedräkning stort", countdownOeffnenHilfe: "Öppnas av sig själv fem minuter innan.",
     partyBuehne: "Effekter", partyBuehneHilfe: "Ny körs på grafikkortet, Klassisk är de tidigare effekterna.",
     party_neu: "Ny", party_klassisch: "Klassisk", partyBuehneFehlt: "Den här webbläsaren visar bara de klassiska effekterna.",
     entwickleransicht: 'Utvecklarvy', entwickleransichtHilfe: 'Visar kvalitet och avbrott för inspelningar.',

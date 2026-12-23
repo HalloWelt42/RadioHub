@@ -1,8 +1,8 @@
 // Stand der Ereignisse (RAD-198): die Liste, einmal geladen und von Kopf, großer Ansicht und Einstellungen geteilt, dazu
-// eine gemeinsame Sekundenuhr. Ob sich die große Ansicht in der letzten Minute von selbst öffnet, gilt je Gerät.
+// eine gemeinsame Sekundenuhr. Ob sich die große Ansicht fünf Minuten vorher von selbst öffnet, gilt je Gerät.
 import { ereignisablage } from "$ziel/ereignisse";
 import { t } from "../i18n.svelte.js";
-import { aktueller, ENDSPURT_MS, FEIER_MS, SILVESTER, type Countdown, type Ereignis, type EreignisEntwurf } from "./rechnen";
+import { aktueller, ENDSPURT_MS, FEIER_MS, SILVESTER, stufe, type Countdown, type Ereignis, type EreignisEntwurf } from "./rechnen";
 
 const SCHLUESSEL_OEFFNEN = "radiohub_countdown_oeffnen";
 const SCHLUESSEL_SHOW = "radiohub_countdown_show";
@@ -43,15 +43,16 @@ class Ereignisstand {
   /** so lange wird gefeiert */
   readonly feierMs = $derived(this.lang ? this.minuten * 60_000 : FEIER_MS);
   private vorschau = $state<{ ereignis: Ereignis; ziel: number } | null>(null);
-  /** Zeitpunkt, dessen große Ansicht geschlossen wurde: sie öffnet sich dafür nicht noch einmal */
-  private geschlossen = $state(0);
+  /** Zeitpunkt, dessen große Ansicht geschlossen wurde, und bis zu welcher Stufe: in der letzten Minute kommt sie noch einmal,
+   *  damit niemand den Moment verpasst */
+  private geschlossen = $state({ ziel: 0, stufe: 0 });
 
   readonly countdown = $derived<Countdown | null>(this.vorschau
     ? { ...this.vorschau, rest: this.vorschau.ziel - this.jetzt } : aktueller(this.liste, this.jetzt, this.feierMs));
   readonly inVorschau = $derived(!!this.vorschau);
-  /** die letzte Minute oder das Feiern danach läuft und wurde nicht weggeklickt */
+  /** die letzten Minuten oder das Feiern danach laufen und wurden nicht weggeklickt */
   readonly draengt = $derived(!!this.countdown && (!!this.vorschau
-    || (this.vonSelbst && this.countdown.rest <= ENDSPURT_MS && this.countdown.ziel !== this.geschlossen)));
+    || (this.vonSelbst && stufe(this.countdown.rest) > (this.countdown.ziel === this.geschlossen.ziel ? this.geschlossen.stufe : 0))));
 
   async laden(): Promise<void> {
     try { this.liste = await ereignisablage.liste(); } catch { /* nicht erreichbar: die bekannte Liste gilt weiter */ }
@@ -74,7 +75,7 @@ class Ereignisstand {
 
   schliessen(): void {
     if (this.vorschau) this.vorschau = null;
-    else if (this.countdown && this.countdown.rest <= ENDSPURT_MS) this.geschlossen = this.countdown.ziel;
+    else if (this.countdown) this.geschlossen = { ziel: this.countdown.ziel, stufe: stufe(this.countdown.rest) };
     this.offen = false;
   }
 
@@ -109,7 +110,11 @@ class Ereignisstand {
     let uhr = 0;
     const tick = () => {
       this.jetzt = Date.now();
-      if (this.vorschau && this.jetzt > this.vorschau.ziel + this.feierMs) this.vorschau = null;
+      if (this.vorschau) {
+        // die Vorschau macht Platz, sobald ein echtes Ereignis in seine letzte Minute geht
+        const echt = aktueller(this.liste, this.jetzt, this.feierMs);
+        if (this.jetzt > this.vorschau.ziel + this.feierMs || (echt && echt.rest > 0 && echt.rest <= ENDSPURT_MS)) this.vorschau = null;
+      }
       uhr = window.setTimeout(tick, 1000 - (Date.now() % 1000) + 5);        // auf den Wechsel der Sekunde
     };
     tick();

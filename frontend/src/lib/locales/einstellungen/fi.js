@@ -69,7 +69,7 @@ export default {
     wachHalten: 'Pidä näyttö päällä', wachHaltenHilfe: 'Laite ei sammuta näyttöä, kun RadioHub on auki.',
     wachHaltenFehlt: 'Tämä selain ei voi pitää näyttöä päällä.',
     silvestershow: "Ilotulitus", silvestershowHilfe: "Näyttävä show paukkeineen lähtölaskentaan.",
-    countdownOeffnen: "Näytä lähtölaskenta suurena", countdownOeffnenHilfe: "Avautuu itsestään viimeisellä minuutilla.",
+    countdownOeffnen: "Näytä lähtölaskenta suurena", countdownOeffnenHilfe: "Avautuu itsestään viisi minuuttia ennen.",
     partyBuehne: "Tehosteet", partyBuehneHilfe: "Uusi käyttää näytönohjainta, Klassinen on aiemmat tehosteet.",
     party_neu: "Uusi", party_klassisch: "Klassinen", partyBuehneFehlt: "Tämä selain näyttää vain klassiset tehosteet.",
     entwickleransicht: 'Kehittäjänäkymä', entwickleransichtHilfe: 'Näyttää tallenteiden laadun ja katkokset.',

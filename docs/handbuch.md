@@ -517,7 +517,9 @@ abgeleitet aus der wirksamen Belegung.
 
 Ereignisse (RAD-198): Silvester ist eingetragen, eigene Ereignisse (Name, Datum, Uhrzeit, Symbol, jedes Jahr, Vorlauf in
 Tagen) kommen unter Allgemein > Ereignisse dazu. Im Vorlauf zeigt der Kopf eine Taste mit den verbleibenden Tagen, ein
-Klick öffnet den Countdown groß; in der letzten Minute öffnet er sich von selbst, nie in der Weckeransicht. Dahinter
+Klick öffnet den Countdown groß; fünf Minuten vorher öffnet er sich von selbst, egal welcher
+Modus läuft (Partymodus, Vollbild), in der Weckeransicht nur an Silvester. Wer ihn vorher schließt, sieht ihn in der letzten Minute
+noch einmal. Dahinter
 läuft die Silvestershow: bis dahin einzelne Raketen, in der letzten Minute immer mehr (zuerst einfache, viele heulen), die letzten zehn Sekunden als
 Zahlen aus Funken, dann das Jahr (bei eigenen Ereignissen der Name bis 24 Zeichen) und Feuerwerk. Ab Werk ist die lange
 Show an und dauert 10 Minuten; unter Darstellung > Silvester & Ereignisse stellt man neben der Vorschau 5 bis 90 Minuten

@@ -4,8 +4,9 @@
 export const SILVESTER = "silvester";
 export const SYMBOLE = ["fa-star", "fa-cake-candles", "fa-heart", "fa-champagne-glasses", "fa-plane", "fa-tree", "fa-music", "fa-futbol"] as const;
 export const VORLAUF_TAGE = [1, 7, 14, 30, 90, 366] as const;
-export const ENDSPURT_MS = 60_000;     // ab hier öffnet sich die große Ansicht von selbst
-export const FEIER_MS = 60_000;        // so lange wird danach mindestens gefeiert
+export const EINBLENDEN_MS = 5 * 60_000;   // ab hier öffnet sich die große Ansicht von selbst
+export const ENDSPURT_MS = 60_000;         // die letzte Minute: wurde sie vorher geschlossen, öffnet sie sich hier noch einmal
+export const FEIER_MS = 60_000;            // so lange wird danach mindestens gefeiert
 const TAG_MS = 86_400_000;
 
 export interface EreignisEntwurf {
@@ -54,7 +55,7 @@ export function naechster(e: Pick<EreignisEntwurf, "datum" | "zeit" | "jaehrlich
 }
 
 /** das nächste eingeschaltete Ereignis, dessen Vorlauf schon begonnen hat; ein langes Feiern macht Platz, sobald das
- *  folgende Ereignis in seiner letzten Minute ist */
+ *  folgende Ereignis sich einblendet */
 export function aktueller(liste: readonly Ereignis[], jetzt: number, feierMs = FEIER_MS): Countdown | null {
   const faellig: Countdown[] = [];
   for (const ereignis of liste) {
@@ -63,9 +64,12 @@ export function aktueller(liste: readonly Ereignis[], jetzt: number, feierMs = F
   }
   faellig.sort((a, b) => a.ziel - b.ziel);
   let i = 0;
-  while (faellig[i]?.rest <= 0 && faellig[i + 1]?.rest <= ENDSPURT_MS && faellig[i + 1].ziel > faellig[i].ziel) i++;
+  while (faellig[i]?.rest <= 0 && faellig[i + 1]?.rest <= EINBLENDEN_MS && faellig[i + 1].ziel > faellig[i].ziel) i++;
   return faellig[i] ?? null;
 }
+
+/** wie dringend: 0 noch nicht, 1 ab dem Einblenden, 2 ab der letzten Minute. Schließen gilt nur bis zur nächsten Stufe */
+export const stufe = (rest: number): 0 | 1 | 2 => (rest <= ENDSPURT_MS ? 2 : rest <= EINBLENDEN_MS ? 1 : 0);
 
 export interface Stellen { tage: number; stunden: number; minuten: number; sekunden: number }
 

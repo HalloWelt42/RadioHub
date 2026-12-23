@@ -69,7 +69,7 @@ export default {
     wachHalten: 'Képernyő ébren tartása', wachHaltenHilfe: 'Az eszköz nem kapcsolja ki a képernyőt, amíg a RadioHub nyitva van.',
     wachHaltenFehlt: 'Ez a böngésző nem tudja ébren tartani a képernyőt.',
     silvestershow: "Tűzijáték", silvestershowHilfe: "Nagy show durranásokkal a visszaszámláláshoz.",
-    countdownOeffnen: "Nagy visszaszámlálás", countdownOeffnenHilfe: "Az utolsó percben magától megnyílik.",
+    countdownOeffnen: "Nagy visszaszámlálás", countdownOeffnenHilfe: "Öt perccel előtte magától megnyílik.",
     partyBuehne: "Effektek", partyBuehneHilfe: "Az Új a grafikus kártyán fut, a Klasszikus a korábbi effektek.",
     party_neu: "Új", party_klassisch: "Klasszikus", partyBuehneFehlt: "Ez a böngésző csak a klasszikus effekteket mutatja.",
     entwickleransicht: 'Fejlesztői nézet', entwickleransichtHilfe: 'Felvételeknél mutatja a minőséget és a kimaradásokat.',

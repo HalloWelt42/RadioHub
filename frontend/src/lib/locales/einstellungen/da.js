@@ -68,7 +68,7 @@ export default {
     wachHalten: 'Hold skærmen tændt', wachHaltenHilfe: 'Enheden slukker ikke skærmen, så længe RadioHub er åben.',
     wachHaltenFehlt: 'Denne browser kan ikke holde skærmen tændt.',
     silvestershow: "Fyrværkeri", silvestershowHilfe: "Stort show med brag til nedtællingen.",
-    countdownOeffnen: "Vis nedtælling stort", countdownOeffnenHilfe: "Åbner af sig selv i det sidste minut.",
+    countdownOeffnen: "Vis nedtælling stort", countdownOeffnenHilfe: "Åbner af sig selv fem minutter før.",
     partyBuehne: "Effekter", partyBuehneHilfe: "Ny kører på grafikkortet, Klassisk er de tidligere effekter.",
     party_neu: "Ny", party_klassisch: "Klassisk", partyBuehneFehlt: "Denne browser viser kun de klassiske effekter.",
     entwickleransicht: 'Udviklervisning', entwickleransichtHilfe: 'Viser kvalitet og udfald ved optagelser.',

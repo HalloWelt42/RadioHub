@@ -69,7 +69,7 @@ export default {
     wachHalten: "Tieni lo schermo acceso", wachHaltenHilfe: "Il dispositivo non spegne lo schermo finché RadioHub è aperto.",
     wachHaltenFehlt: "Questo browser non può tenere lo schermo acceso.",
     silvestershow: "Fuochi d'artificio", silvestershowHilfe: "Grande spettacolo con botti per il conto alla rovescia.",
-    countdownOeffnen: "Conto alla rovescia in grande", countdownOeffnenHilfe: "Si apre da solo nell'ultimo minuto.",
+    countdownOeffnen: "Conto alla rovescia in grande", countdownOeffnenHilfe: "Si apre da solo cinque minuti prima.",
     partyBuehne: "Effetti", partyBuehneHilfe: "Nuovo usa la scheda grafica, Classico sono gli effetti precedenti.",
     party_neu: "Nuovo", party_klassisch: "Classico", partyBuehneFehlt: "Questo browser mostra solo gli effetti classici.",
     entwickleransicht: "Vista sviluppatore", entwickleransichtHilfe: "Mostra qualità e interruzioni delle registrazioni.",

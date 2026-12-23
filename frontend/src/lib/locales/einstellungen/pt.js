@@ -69,7 +69,7 @@ export default {
     wachHalten: 'Manter o ecrã ligado', wachHaltenHilfe: 'O dispositivo não desliga o ecrã enquanto o RadioHub estiver aberto.',
     wachHaltenFehlt: 'Este navegador não consegue manter o ecrã ligado.',
     silvestershow: "Fogo de artifício", silvestershowHilfe: "Grande espetáculo com som para a contagem.",
-    countdownOeffnen: "Contagem em grande", countdownOeffnenHilfe: "Abre sozinha no último minuto.",
+    countdownOeffnen: "Contagem em grande", countdownOeffnenHilfe: "Abre sozinha cinco minutos antes.",
     partyBuehne: "Efeitos", partyBuehneHilfe: "Novo usa a placa gráfica, Clássico são os efeitos anteriores.",
     party_neu: "Novo", party_klassisch: "Clássico", partyBuehneFehlt: "Este navegador só mostra os efeitos clássicos.",
     entwickleransicht: 'Vista de programador', entwickleransichtHilfe: 'Mostra a qualidade e as falhas das gravações.',

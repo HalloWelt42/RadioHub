@@ -11,7 +11,8 @@
 .er-taste i { color: var(--akzent); }
 .er-taste.uhr span { font-family: var(--schrift-zahl); font-variant-numeric: tabular-nums; }
 
-.er-ebene { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; overflow: hidden; color: #fff; background: rgba(4, 6, 14, .82); backdrop-filter: blur(6px); }
+/* über allem, auch über dem Partymodus (900) */
+.er-ebene { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; overflow: hidden; color: #fff; background: rgba(4, 6, 14, .82); backdrop-filter: blur(6px); }
 .er-ebene.feiern { background: rgba(3, 4, 12, .9); }
 .er-grund { position: absolute; inset: 0; border: 0; padding: 0; background: none; cursor: default; }
 .er-feuerwerk { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; }

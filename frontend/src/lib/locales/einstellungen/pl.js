@@ -68,7 +68,7 @@ export default {
     wachHalten: 'Nie wygaszaj ekranu', wachHaltenHilfe: 'Urządzenie nie wyłącza ekranu, dopóki RadioHub jest otwarty.',
     wachHaltenFehlt: 'Ta przeglądarka nie potrafi utrzymać włączonego ekranu.',
     silvestershow: "Fajerwerki", silvestershowHilfe: "Wielki pokaz z hukiem do odliczania.",
-    countdownOeffnen: "Duże odliczanie", countdownOeffnenHilfe: "Otwiera się samo w ostatniej minucie.",
+    countdownOeffnen: "Duże odliczanie", countdownOeffnenHilfe: "Otwiera się samo pięć minut wcześniej.",
     partyBuehne: "Efekty", partyBuehneHilfe: "Nowe działają na karcie graficznej, Klasyczne to dotychczasowe efekty.",
     party_neu: "Nowe", party_klassisch: "Klasyczne", partyBuehneFehlt: "Ta przeglądarka pokazuje tylko klasyczne efekty.",
     entwickleransicht: 'Widok dewelopera', entwickleransichtHilfe: 'Pokazuje przy nagraniach jakość i przerwy.',

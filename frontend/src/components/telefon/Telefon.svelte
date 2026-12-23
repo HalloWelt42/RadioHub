@@ -168,7 +168,7 @@
   );
 </script>
 
-<CountdownEbene vonSelbst={!(geraet.quer && angebot.wecker)} />
+<CountdownEbene nurSilvester={geraet.quer && angebot.wecker} />
 <NeuesEbene ruhig={(geraet.quer && angebot.wecker) || ereignisse.offen || ereignisse.draengt} />
 <div class="rh-telefon" class:mobil={!geraet.quer || !angebot.wecker} data-rahmen={geraet.quer && angebot.wecker ? undefined : 'app'}>
   {#if geraet.quer && angebot.wecker}
