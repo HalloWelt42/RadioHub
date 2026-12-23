@@ -12,6 +12,7 @@ export default {
   },
   karte: {
     einschlafen: "Časovač vypnutí",
+    party: "Párty režim",
     sprache: 'Jazyk', spracheGeraet: 'Jazyk', fehlersuche: 'Hledání chyb', aussehen: 'Vzhled', bildschirm: 'Obrazovka',
     zeitversatz: 'Časový posun', aufnahme: 'Nahrávání', abruf: 'Stahování odběrů', zeitansage: 'Hlášení času', stimme: 'Hlas',
     kellerwolke: 'Kellerwolke', verzeichnisse: 'Adresáře', folgen: 'Přepis a dabing epizod podcastů', helfer: 'Služby v domácí síti', zugang: 'Přístup',
@@ -64,6 +65,8 @@ export default {
     schrift: 'Písmo', schriftHilfe: 'Velikost všech textů; ovládací prvky se zvětší s nimi.',
     wachHalten: 'Nevypínat obrazovku', wachHaltenHilfe: 'Zařízení nevypne obrazovku, dokud je RadioHub otevřený.',
     wachHaltenFehlt: 'Tento prohlížeč neumí udržet obrazovku zapnutou.',
+    partyBuehne: "Efekty", partyBuehneHilfe: "Nové běží na grafické kartě, Klasické jsou dosavadní efekty.",
+    party_neu: "Nové", party_klassisch: "Klasické", partyBuehneFehlt: "Tento prohlížeč ukazuje jen klasické efekty.",
     entwickleransicht: 'Pohled pro vývojáře', entwickleransichtHilfe: 'U nahrávek zobrazí kvalitu a výpadky.',
     zeitansage: 'Hlášení času', zeitansageHilfe: 'Hlásí čas v zobrazení budíku.',
     zeitansageAbstand: 'Interval', zeitansageAbstandHilfe: 'Každých tolik minut.',

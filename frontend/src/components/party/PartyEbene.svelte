@@ -1,35 +1,42 @@
 <script lang="ts">
-  // Partymodus (RAD-182): eine Ebene über der ganzen App. Die Bühne (lib/party/buehne.js) zeichnet und hört über den
-  // Abgriff (lib/party/klangabgriff.ts) auf das, was der Player spielt; hier sitzen Leiste, Titelkarte und Tastatur.
+  // Partymodus (RAD-182): eine Ebene über der ganzen App. Die Regie (lib/party/regie.ts) hört über den Abgriff
+  // (lib/party/klangabgriff.ts) auf das, was der Player spielt, die Bühne (lib/party/buehne.ts) malt, was sie sagt;
+  // hier sitzen Leiste, Titelkarte und Tastatur.
   // Zwei Modi: Chill (ruhige Bilder) und Effekt (Bühnenlicht). Wahlweise wählt das
   // Tempo den Modus, der dann bis zum nächsten Titel gilt; einzelne Effekte lassen sich jederzeit gezielt wählen.
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import { appState, actions } from "../../lib/store.svelte.js";
   import { t } from "../../lib/i18n.svelte.js";
   import { musik } from "../../lib/musik/zustand.svelte";
   import { taste } from "../../spieler/taste";
   import { tonelement } from "../../spieler/tonelement";
-  import { buehneErzeugen } from "../../lib/party/buehne.js";
+  import { zeichnerLaden, type Zeichner } from "../../lib/party/buehne";
+  import { buehnenwahl } from "../../lib/party/buehnenwahl.svelte";
+  import { Regie } from "../../lib/party/regie";
+  import { EFFEKTE, GRUPPEN, PALETTEN, STAERKE } from "../../lib/party/verzeichnis";
   import { abgreifen, type Abgriff } from "../../lib/party/klangabgriff";
   import { wahlLaden, wahlPruefen, wahlSpeichern, type PartyWahl } from "../../lib/party/wahl";
 
-  let leinwand: HTMLCanvasElement;
+  let leinwand = $state<HTMLCanvasElement>();
   let ebene: HTMLDivElement;
   let schlagLed = $state<HTMLSpanElement>();
   let tempoAnzeige = $state<HTMLSpanElement>();
 
-  type Buehne = ReturnType<typeof buehneErzeugen>;
-  /* Bühne und Wahl sind bewusst nicht reaktiv: die Bühne ändert ihren Zustand in jedem Bild. Die Leiste liest eine
-     Momentaufnahme, die bei jeder Änderung der Wahl (stand) neu entsteht */
-  let buehne = $state.raw<Buehne | null>(null);
+  /* Regie und Wahl sind bewusst nicht reaktiv: sie ändern sich in jedem Bild. Die Leiste liest eine Momentaufnahme,
+     die bei jeder Änderung der Wahl (stand) neu entsteht */
+  let regie = $state.raw<Regie | null>(null);
+  let zeichner: Zeichner | null = null;
+  let art = $state<Zeichner["art"]>(buehnenwahl.wert === "klassisch" ? "flach" : "licht");
+  /** zählt hoch, wenn die Grafikkarte weg war: neue Leinwand, neue Bühne */
+  let aufbau = $state(0);
   let wahl: PartyWahl | null = null;
   let stand = $state(0);
   const sicht = $derived.by(() => {
     void stand;
-    if (!buehne || !wahl) return null;
+    if (!regie || !wahl) return null;
     return { gruppe: wahl.gruppe, effekt: wahl.effekt, palette: wahl.palette, staerke: wahl.staerke, blitz: wahl.blitz, automatik: wahl.automatik,
-             taktwahl: wahl.taktwahl, effekte: buehne.GRUPPEN[wahl.gruppe] as number[], aktuell: buehne.EFFEKTE[wahl.effekt] as { id: string; eigeneFarben?: boolean },
-             paletteId: buehne.PALETTEN[wahl.palette].id as string, staerkeId: buehne.STAERKE[wahl.staerke].id as string };
+             taktwahl: wahl.taktwahl, effekte: GRUPPEN[wahl.gruppe], aktuell: EFFEKTE[wahl.effekt],
+             paletteId: PALETTEN[wahl.palette].id, staerkeId: STAERKE[wahl.staerke].id };
   });
   let still = $state(false);
   let vollbild = $state(false);
@@ -48,6 +55,12 @@
     return { schluessel: "", titel: t("party.nichts"), zeile: "", bild: null };
   });
 
+  /** Kurzbeschreibung eines Effekts; sieht er auf der klassischen Bühne anders aus, hat er dort eine eigene */
+  function hilfe(id: string): string {
+    const klassisch = `party.e_${id}_klassisch`, eigene = art === "flach" ? t(klassisch) : klassisch;
+    return eigene === klassisch ? t(`party.e_${id}_hilfe`) : eigene;
+  }
+
   const effektModus = $derived(sicht?.gruppe === "effekt");
 
   function geaendert() {
@@ -65,11 +78,11 @@
 
   /* Cover: nur Bilder vom eigenen Server (fremde sperren das Auslesen der Farben); sonst ein ruhiges Muster */
   function coverLaden(adresse: string | null) {
-    if (!buehne) return;
-    if (!adresse) { buehne.coverSetzen(null); return; }
+    if (!regie) return;
+    if (!adresse) { regie.coverSetzen(null); return; }
     const b = new Image();
-    b.onload = () => buehne?.coverSetzen(b);
-    b.onerror = () => buehne?.coverSetzen(null);
+    b.onload = () => regie?.coverSetzen(b);
+    b.onerror = () => regie?.coverSetzen(null);
     b.src = adresse;
   }
 
@@ -77,11 +90,11 @@
   $effect(() => {
     const j = jetzt;
     void stand;
-    if (!buehne || j.schluessel === letzterSchluessel) return;
+    if (!regie || j.schluessel === letzterSchluessel) return;
     const erster = letzterSchluessel === "";
     letzterSchluessel = j.schluessel;
     coverLaden(j.bild);
-    if (!erster) { buehne.neuerTitel(); karteZeigen(); }
+    if (!erster) { regie.neuerTitel(); karteZeigen(); }
   });
 
   /* Ruhe: nach acht Sekunden ohne Bewegung blenden Leiste und Zeiger langsam aus, auch wenn die Maus auf der Leiste ruht;
@@ -109,23 +122,23 @@
   function vollbildSchalten() {
     if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen?.();
   }
-  function farbenWeiter() { if (wahl && buehne) { wahl.palette = (wahl.palette + 1) % buehne.PALETTEN.length; geaendert(); } }
-  function staerkeWeiter() { if (wahl) { wahl.staerke = (wahl.staerke + 1) % 3; geaendert(); } }
+  function farbenWeiter() { if (wahl) { wahl.palette = (wahl.palette + 1) % PALETTEN.length; geaendert(); } }
+  function staerkeWeiter() { if (wahl) { wahl.staerke = (wahl.staerke + 1) % STAERKE.length; geaendert(); } }
   function blitzSchalten() { if (wahl) { wahl.blitz = !wahl.blitz; geaendert(); } }
   function automatikSchalten() { if (wahl) { wahl.automatik = !wahl.automatik; geaendert(); } }
-  function taktwahlSchalten() { if (wahl && buehne) { wahl.taktwahl = !wahl.taktwahl; buehne.zustand.taktEntschieden = false; geaendert(); } }
+  function taktwahlSchalten() { if (wahl) { wahl.taktwahl = !wahl.taktwahl; regie?.taktNeuEntscheiden(); geaendert(); } }
 
   /* Tastatur: solange die Ebene offen ist, gehören ihr diese Tasten (vor der Tastatur der App) */
   function tasteGedrueckt(e: KeyboardEvent) {
-    if (!buehne || !wahl || e.metaKey || e.ctrlKey || e.altKey) return;
-    const g = buehne.GRUPPEN[wahl.gruppe] as number[];
+    if (!regie || !wahl || e.metaKey || e.ctrlKey || e.altKey) return;
+    const g = GRUPPEN[wahl.gruppe];
     let erledigt = true;
     if (e.key === "Escape") beenden();
     else if (e.key === " ") actions.togglePause();
-    else if (/^[1-9]$/.test(e.key) && g[+e.key - 1] !== undefined) buehne.effektWaehlen(g[+e.key - 1]);
-    else if (e.key === "ArrowRight") buehne.effektSchritt(1);
-    else if (e.key === "ArrowLeft") buehne.effektSchritt(-1);
-    else if (e.key === "g") buehne.gruppeWechseln(true);
+    else if (/^[1-9]$/.test(e.key) && g[+e.key - 1] !== undefined) regie.effektWaehlen(g[+e.key - 1]);
+    else if (e.key === "ArrowRight") regie.effektSchritt(1);
+    else if (e.key === "ArrowLeft") regie.effektSchritt(-1);
+    else if (e.key === "g") regie.gruppeWechseln(true);
     else if (e.key === "f") vollbildSchalten();
     else if (e.key === "a") automatikSchalten();
     else if (e.key === "m") taktwahlSchalten();
@@ -138,19 +151,37 @@
   let wischStart: number | null = null;
   const wischAn = (e: PointerEvent) => { wischStart = e.clientX; };
   const wischAus = (e: PointerEvent) => {
-    if (wischStart === null || !buehne) return;
+    if (wischStart === null || !regie) return;
     const dx = e.clientX - wischStart; wischStart = null;
-    if (Math.abs(dx) > 60) buehne.effektSchritt(dx < 0 ? 1 : -1);
+    if (Math.abs(dx) > 60) regie.effektSchritt(dx < 0 ? 1 : -1);
   };
 
   onMount(() => {
     const el = tonelement();
+    /** Stelle im Titel, 0 bis 1; beim Radio gibt es keine */
+    const stelle = () => (el.duration > 0 && isFinite(el.duration) ? Math.min(1, el.currentTime / el.duration) : 0);
     abgriff = abgreifen(el, { umleitenErlaubt: true });
     abgriff.wecken();
     const w = wahlLaden();
+    wahlPruefen(w, EFFEKTE.map((e) => e.gruppe), PALETTEN.length);
     wahl = w;
-    buehne = buehneErzeugen(leinwand, abgriff, w, { beiAenderung: geaendert });
-    wahlPruefen(w, buehne.EFFEKTE.map((e) => e.gruppe), buehne.PALETTEN.length);
+    const r = new Regie(abgriff, w, geaendert);
+    regie = r;
+    const quelle = abgriff;
+    let offen = true;
+    async function buehneBauen() {
+      const alt = zeichner; zeichner = null; alt?.frei();
+      await tick();
+      if (!offen || !leinwand) return;
+      const neu = await zeichnerLaden(leinwand, r, quelle, { stelle, beiVerlust: verloren, beiFehler: effektFehlt }, buehnenwahl.wert === "klassisch" || aufbau > 1);
+      if (!offen) { neu.frei(); return; }
+      zeichner = neu; art = neu.art;
+    }
+    /* Grafikkarte weg (Ruhezustand, Treiber): einmal frisch aufbauen, beim zweiten Mal flach weitermalen */
+    function verloren() { aufbau++; void buehneBauen().catch(buehneFehlt); }
+    const buehneFehlt = (fehler: unknown) => { console.error("Partymodus:", fehler); actions.showToast(t("party.fehler"), "error"); };
+    const effektFehlt = (id: string, fehler: unknown) => { console.error(`Partymodus, ${id}:`, fehler); actions.showToast(t("party.effektFehler", { name: t(`party.e_${id}`) }), "error"); };
+    void buehneBauen().catch(buehneFehlt);
     letzterSchluessel = "";
     stand++;
     karteZeigen();
@@ -158,24 +189,26 @@
 
     let vorher = performance.now(), lauf = 0;
     const bild = (ms: number) => {
-      const dt = Math.max(0, Math.min(.05, (ms - vorher) / 1000)); vorher = ms;
-      buehne!.zeichnen(ms / 1000, dt);
-      const v = buehne!.hoeren.pulse;
+      const vergangen = Math.max(0, (ms - vorher) / 1000), dt = Math.min(.05, vergangen); vorher = ms;
+      r.schritt(ms / 1000, Math.min(.25, vergangen));   // das Gehör braucht die echte Zeit, sonst stimmt das Tempo nicht
+      zeichner?.zeichnen(ms / 1000, dt);
+      const v = r.ohr.pulse;
       if (schlagLed && tempoAnzeige) {
       schlagLed.style.background = `color-mix(in srgb, var(--led-bernstein) ${Math.round(14 + v * 86)}%, var(--rh-licht-aus))`;
       schlagLed.style.boxShadow = v > .3 ? `0 0 ${Math.round(v * 12)}px var(--led-bernstein)` : "none";
-      const bpm = buehne!.hoeren.bpm;
+      const bpm = r.ohr.bpm;
       tempoAnzeige.textContent = bpm && abgriff?.laeuft ? String(Math.round(bpm)) : "---";
       }
       lauf = requestAnimationFrame(bild);
     };
     lauf = requestAnimationFrame(bild);
-    const groesse = () => buehne?.groesse();
+    const groesse = () => zeichner?.groesse();
     const vb = () => (vollbild = !!document.fullscreenElement);
     addEventListener("resize", groesse);
     document.addEventListener("fullscreenchange", vb);
     document.documentElement.addEventListener("mouseleave", raus);
     return () => {
+      offen = false; zeichner?.frei(); zeichner = null;
       cancelAnimationFrame(lauf);
       clearTimeout(ruheUhr); clearTimeout(karteUhr);
       removeEventListener("resize", groesse);
@@ -191,7 +224,9 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="pa-ebene" data-theme="dunkel" class:still bind:this={ebene} role="dialog" tabindex="-1" aria-modal="true" aria-label={t("party.titel")}
      onpointermove={wach} onpointerdown={wach}>
-  <canvas class="pa-leinwand" bind:this={leinwand} onpointerdown={wischAn} onpointerup={wischAus}></canvas>
+  {#key aufbau}
+    <canvas class="pa-leinwand" bind:this={leinwand} onpointerdown={wischAn} onpointerup={wischAus}></canvas>
+  {/key}
 
   {#if karteDa}
     <div class="pa-karte">
@@ -203,7 +238,7 @@
   <div class="pa-unten">
     {#if sicht}
       <p class="pa-name">
-        <b>{t(`party.e_${sicht.aktuell.id}`)}</b><span class="pa-hilfe">{" · "}{t(`party.e_${sicht.aktuell.id}_hilfe`)}</span>
+        <b>{t(`party.e_${sicht.aktuell.id}`)}</b><span class="pa-hilfe">{" · "}{hilfe(sicht.aktuell.id)}</span>
         {#if abgriff?.weg === "keiner"}<span class="pa-hinweis">{" · "}{t("party.ohneAbgriff")}</span>{/if}
       </p>
     {/if}
@@ -226,12 +261,12 @@
           <div class="ak-tastenreihe">
             {#key sicht.gruppe}
               <ak-taster art="glas" symbol={effektModus ? "fa-champagne-glasses" : "fa-moon"} farbe="weiss" licht={effektModus ? "violett" : "cyan"}
-                use:taste={{ an: true, licht: "an", hilfe: t(effektModus ? "party.modusEffekt" : "party.modusChill"), beiDruck: () => buehne?.gruppeWechseln(true) }}></ak-taster>
+                use:taste={{ an: true, licht: "an", hilfe: t(effektModus ? "party.modusEffekt" : "party.modusChill"), beiDruck: () => regie?.gruppeWechseln(true) }}></ak-taster>
               {#each sicht.effekte as nr, j (nr)}
-                {@const e = buehne!.EFFEKTE[nr] as { id: string; symbol: string }}
+                {@const e = EFFEKTE[nr]}
                 <ak-taster art="glas" symbol={`fa-${e.symbol}`} farbe="weiss" licht="bernstein"
                   use:taste={{ an: sicht.effekt === nr, licht: sicht.effekt === nr ? "an" : "aus",
-                               hilfe: `${j + 1} · ${t(`party.e_${e.id}`)}: ${t(`party.e_${e.id}_hilfe`)}`, beiDruck: () => buehne?.effektWaehlen(nr) }}></ak-taster>
+                               hilfe: `${j + 1} · ${t(`party.e_${e.id}`)}: ${hilfe(e.id)}`, beiDruck: () => regie?.effektWaehlen(nr) }}></ak-taster>
               {/each}
             {/key}
           </div>

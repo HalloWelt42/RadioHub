@@ -12,6 +12,7 @@ export default {
   },
   karte: {
     einschlafen: "Wyłącznik czasowy",
+    party: "Tryb imprezy",
     sprache: 'Język', spracheGeraet: 'Język', fehlersuche: 'Diagnostyka', aussehen: 'Wygląd', bildschirm: 'Ekran',
     zeitversatz: 'Przesunięcie czasu', aufnahme: 'Nagrywanie', abruf: 'Pobieranie subskrypcji', zeitansage: 'Zapowiedź godziny', stimme: 'Głos',
     kellerwolke: 'Kellerwolke', verzeichnisse: 'Katalogi', folgen: 'Transkrypcja i lektor odcinków', helfer: 'Usługi w sieci domowej', zugang: 'Dostęp',
@@ -64,6 +65,8 @@ export default {
     schrift: 'Czcionka', schriftHilfe: 'Rozmiar wszystkich tekstów; elementy sterujące rosną razem z nimi.',
     wachHalten: 'Nie wygaszaj ekranu', wachHaltenHilfe: 'Urządzenie nie wyłącza ekranu, dopóki RadioHub jest otwarty.',
     wachHaltenFehlt: 'Ta przeglądarka nie potrafi utrzymać włączonego ekranu.',
+    partyBuehne: "Efekty", partyBuehneHilfe: "Nowe działają na karcie graficznej, Klasyczne to dotychczasowe efekty.",
+    party_neu: "Nowe", party_klassisch: "Klasyczne", partyBuehneFehlt: "Ta przeglądarka pokazuje tylko klasyczne efekty.",
     entwickleransicht: 'Widok dewelopera', entwickleransichtHilfe: 'Pokazuje przy nagraniach jakość i przerwy.',
     zeitansage: 'Zapowiedź godziny', zeitansageHilfe: 'Zapowiada godzinę w widoku budzika.',
     zeitansageAbstand: 'Odstęp', zeitansageAbstandHilfe: 'Co tyle minut.',

@@ -54,7 +54,8 @@
     ] },
     { id: "darstellung", symbol: "fa-circle-half-stroke", reiter: [r("darstellung", "", [
       { karte: "aussehen", symbol: "fa-palette", hinweis: "aussehen", felder: ["geraet:vorlage", "geraet:thema", "geraet:schrift"] },
-      { karte: "bildschirm", symbol: "fa-mobile-screen", felder: ["geraet:wachHalten"] }], t("einstellungen.bereich.darstellung"))] },
+      { karte: "bildschirm", symbol: "fa-mobile-screen", felder: ["geraet:wachHalten"] },
+      ...(S ? [{ karte: "party", symbol: "fa-champagne-glasses", felder: ["geraet:partyBuehne"] }] : [])], t("einstellungen.bereich.darstellung"))] },
     { id: "radio", symbol: "fa-radio", reiter: [
       radio("regeln", "fa-filter-circle-xmark", [{ teil: RegelnReiter }]),
       radio("ausgeblendet", "fa-eye-slash", [{ teil: AusgeblendetReiter }]),

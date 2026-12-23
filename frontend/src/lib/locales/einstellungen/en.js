@@ -13,6 +13,7 @@ export default {
   },
   karte: {
     einschlafen: "Sleep timer",
+    party: "Party mode",
     sprache: 'Language', spracheGeraet: 'Language', fehlersuche: 'Troubleshooting', aussehen: 'Look', bildschirm: 'Screen',
     zeitversatz: 'Time shift', aufnahme: 'Recording', abruf: 'Fetching subscriptions', zeitansage: 'Time announcement', stimme: 'Voice',
     kellerwolke: 'Kellerwolke', verzeichnisse: 'Directories', folgen: 'Transcription and dubbing of podcast episodes', helfer: 'Services in the home network', zugang: 'Access',
@@ -65,6 +66,8 @@ export default {
     schrift: 'Text size', schriftHilfe: 'Size of all text; controls grow with it.',
     wachHalten: 'Keep screen awake', wachHaltenHilfe: 'The device does not turn the screen off while RadioHub is open.',
     wachHaltenFehlt: 'This browser cannot keep the screen awake.',
+    partyBuehne: "Effects", partyBuehneHilfe: "New runs on the graphics card, Classic are the previous effects.",
+    party_neu: "New", party_klassisch: "Classic", partyBuehneFehlt: "This browser only shows the classic effects.",
     entwickleransicht: 'Developer view', entwickleransichtHilfe: 'Shows quality and gaps of recordings.',
     zeitansage: 'Time announcement', zeitansageHilfe: 'Announces the time in the alarm view.',
     zeitansageAbstand: 'Interval', zeitansageAbstandHilfe: 'Every so many minutes.',

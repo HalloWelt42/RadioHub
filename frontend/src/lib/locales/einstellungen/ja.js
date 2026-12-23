@@ -12,6 +12,7 @@ export default {
   },
   karte: {
     einschlafen: "スリープタイマー",
+    party: "パーティーモード",
     sprache: '言語', spracheGeraet: '言語', fehlersuche: 'トラブルシューティング', aussehen: '外観', bildschirm: '画面',
     zeitversatz: 'タイムシフト', aufnahme: '録音', abruf: '登録番組の取得', zeitansage: '時報', stimme: '音声',
     kellerwolke: 'Kellerwolke', verzeichnisse: 'ディレクトリ', folgen: 'ポッドキャストの文字起こしと吹き替え', helfer: 'ホームネットワークのサービス', zugang: 'アクセス',
@@ -64,6 +65,8 @@ export default {
     schrift: '文字サイズ', schriftHilfe: 'すべての文字の大きさ。操作部品も一緒に大きくなります。',
     wachHalten: '画面をオンのままにする', wachHaltenHilfe: 'RadioHub を開いている間、画面をオフにしません。',
     wachHaltenFehlt: 'このブラウザでは画面をオンのままにできません。',
+    partyBuehne: "エフェクト", partyBuehneHilfe: "「新しい」はグラフィックカードで動作し、「クラシック」は従来のエフェクトです。",
+    party_neu: "新しい", party_klassisch: "クラシック", partyBuehneFehlt: "このブラウザではクラシックのエフェクトのみ表示できます。",
     entwickleransicht: '開発者表示', entwickleransichtHilfe: '録音の品質と途切れを表示します。',
     zeitansage: '時報', zeitansageHilfe: 'アラーム画面で時刻を読み上げます。',
     zeitansageAbstand: '間隔', zeitansageAbstandHilfe: 'この分数ごと。',

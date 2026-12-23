@@ -12,6 +12,7 @@ export default {
   },
   karte: {
     einschlafen: "睡眠定时器",
+    party: "派对模式",
     sprache: '语言', spracheGeraet: '语言', fehlersuche: '故障排查', aussehen: '外观', bildschirm: '屏幕',
     zeitversatz: '时移', aufnahme: '录音', abruf: '订阅获取', zeitansage: '报时', stimme: '语音',
     kellerwolke: 'Kellerwolke', verzeichnisse: '目录', folgen: '播客单集的转写与配音', helfer: '家庭网络中的服务', zugang: '访问',
@@ -64,6 +65,8 @@ export default {
     schrift: '字号', schriftHilfe: '所有文字的大小；控件随之放大。',
     wachHalten: '保持屏幕常亮', wachHaltenHilfe: 'RadioHub 打开期间设备不会关闭屏幕。',
     wachHaltenFehlt: '此浏览器无法保持屏幕常亮。',
+    partyBuehne: "效果", partyBuehneHilfe: "新版由显卡运算，经典是之前的效果。",
+    party_neu: "新版", party_klassisch: "经典", partyBuehneFehlt: "此浏览器只能显示经典效果。",
     entwickleransicht: '开发者视图', entwickleransichtHilfe: '显示录音的质量和中断。',
     zeitansage: '报时', zeitansageHilfe: '在闹钟界面中播报时间。',
     zeitansageAbstand: '间隔', zeitansageAbstandHilfe: '每隔这么多分钟。',

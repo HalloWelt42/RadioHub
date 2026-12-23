@@ -12,6 +12,7 @@ export default {
   },
   karte: {
     einschlafen: "Таймер сна",
+    party: "Режим вечеринки",
     sprache: 'Язык', spracheGeraet: 'Язык', fehlersuche: 'Диагностика', aussehen: 'Внешний вид', bildschirm: 'Экран',
     zeitversatz: 'Задержка эфира', aufnahme: 'Запись', abruf: 'Обновление подписок', zeitansage: 'Объявление времени', stimme: 'Голос',
     kellerwolke: 'Kellerwolke', verzeichnisse: 'Каталоги', folgen: 'Расшифровка и озвучка выпусков', helfer: 'Службы в домашней сети', zugang: 'Доступ',
@@ -64,6 +65,8 @@ export default {
     schrift: 'Шрифт', schriftHilfe: 'Размер всех текстов; элементы управления растут вместе с ним.',
     wachHalten: 'Не гасить экран', wachHaltenHilfe: 'Устройство не выключает экран, пока открыт RadioHub.',
     wachHaltenFehlt: 'Этот браузер не умеет держать экран включённым.',
+    partyBuehne: "Эффекты", partyBuehneHilfe: "Новые работают на видеокарте, Классические - это прежние эффекты.",
+    party_neu: "Новые", party_klassisch: "Классические", partyBuehneFehlt: "Этот браузер показывает только классические эффекты.",
     entwickleransicht: 'Режим разработчика', entwickleransichtHilfe: 'Показывает у записей качество и пропуски.',
     zeitansage: 'Объявление времени', zeitansageHilfe: 'Объявляет время на экране будильника.',
     zeitansageAbstand: 'Интервал', zeitansageAbstandHilfe: 'Каждые столько минут.',

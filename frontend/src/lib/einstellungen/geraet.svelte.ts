@@ -10,6 +10,7 @@ import { wach, wachHaltenSetzen } from "../telefon/wachHalten.svelte.js";
 import { nachtsSetzen, planSetzen, zeit, zeitansageSchalten } from "../telefon/zeitansage.svelte.js";
 import { ABSTAENDE_MIN, BEDINGUNGEN, ZEITRAUM_SCHRITT_MIN } from "../telefon/zeitplan.js";
 import { EINSCHLAF_MINUTEN, LEISER_SEKUNDEN, plan as einschlafplan, planSetzen as einschlafSetzen, ZEITRAUM_SCHRITT_MIN as EINSCHLAF_SCHRITT_MIN } from "../einschlafen.svelte";
+import { BUEHNEN, buehneSetzen, buehnenwahl, neueBuehneMoeglich, type Buehnenwahl } from "../party/buehnenwahl.svelte";
 import { wahlArt } from "./aus-feld";
 import type { Zeile, ZeilenArt } from "./typen";
 
@@ -53,6 +54,12 @@ export const GERAET: Record<string, Geraetewert> = {
     zeile: () => geraetezeile("wachHalten", "schalter", wach.gewuenscht,
       wach.unterstuetzt ? {} : { sperrgrund: t("einstellungen.geraet.wachHaltenFehlt") }),
     setzen: (w) => wachHaltenSetzen(!!w),
+  },
+  partyBuehne: {
+    zeile: () => geraetezeile("partyBuehne", "wahl", neueBuehneMoeglich() ? buehnenwahl.wert : "klassisch",
+      { optionen: BUEHNEN.map((b) => ({ wert: b, titel: t(`einstellungen.geraet.party_${b}`) })),
+        ...(neueBuehneMoeglich() ? {} : { sperrgrund: t("einstellungen.geraet.partyBuehneFehlt") }) }),
+    setzen: (w) => buehneSetzen(w as Buehnenwahl),
   },
   entwickleransicht: {
     zeile: () => geraetezeile("entwickleransicht", "schalter", appState.devMode),

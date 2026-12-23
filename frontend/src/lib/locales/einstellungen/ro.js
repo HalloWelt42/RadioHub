@@ -13,6 +13,7 @@ export default {
   },
   karte: {
     einschlafen: "Temporizator de oprire",
+    party: "Mod petrecere",
     sprache: 'Limbă', spracheGeraet: 'Limbă', fehlersuche: 'Depanare', aussehen: 'Aspect', bildschirm: 'Ecran',
     zeitversatz: 'Decalaj', aufnahme: 'Înregistrare', abruf: 'Preluarea abonamentelor', zeitansage: 'Anunțarea orei', stimme: 'Voce',
     kellerwolke: 'Kellerwolke', verzeichnisse: 'Directoare', folgen: 'Transcrierea și dublajul episoadelor', helfer: 'Servicii în rețeaua de acasă', zugang: 'Acces',
@@ -65,6 +66,8 @@ export default {
     schrift: 'Text', schriftHilfe: 'Mărimea tuturor textelor; comenzile cresc odată cu ele.',
     wachHalten: 'Ține ecranul aprins', wachHaltenHilfe: 'Dispozitivul nu stinge ecranul cât timp RadioHub este deschis.',
     wachHaltenFehlt: 'Acest browser nu poate ține ecranul aprins.',
+    partyBuehne: "Efecte", partyBuehneHilfe: "Nou rulează pe placa grafică, Clasic sunt efectele anterioare.",
+    party_neu: "Nou", party_klassisch: "Clasic", partyBuehneFehlt: "Acest browser arată doar efectele clasice.",
     entwickleransicht: 'Vizualizare pentru dezvoltatori', entwickleransichtHilfe: 'Arată calitatea și întreruperile înregistrărilor.',
     zeitansage: 'Anunțarea orei', zeitansageHilfe: 'Anunță ora în vizualizarea alarmei.',
     zeitansageAbstand: 'Interval', zeitansageAbstandHilfe: 'La fiecare atâtea minute.',

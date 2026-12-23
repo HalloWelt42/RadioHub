@@ -13,6 +13,7 @@ export default {
   },
   karte: {
     einschlafen: "Temporizador de apagado",
+    party: "Modo fiesta",
     sprache: "Idioma", spracheGeraet: "Idioma", fehlersuche: "Diagnóstico", aussehen: "Aspecto", bildschirm: "Pantalla",
     zeitversatz: "Diferido", aufnahme: "Grabación", abruf: "Consulta de suscripciones", zeitansage: "Anuncio de la hora", stimme: "Voz",
     kellerwolke: "Kellerwolke", verzeichnisse: "Directorios", folgen: 'Transcripción y doblaje de episodios', helfer: "Servicios de la red local", zugang: "Acceso",
@@ -65,6 +66,8 @@ export default {
     schrift: "Texto", schriftHilfe: "Tamaño de todos los textos; los controles crecen con ellos.",
     wachHalten: "Mantener la pantalla encendida", wachHaltenHilfe: "El dispositivo no apaga la pantalla mientras RadioHub esté abierto.",
     wachHaltenFehlt: "Este navegador no puede mantener la pantalla encendida.",
+    partyBuehne: "Efectos", partyBuehneHilfe: "Nuevo usa la tarjeta gráfica, Clásico son los efectos anteriores.",
+    party_neu: "Nuevo", party_klassisch: "Clásico", partyBuehneFehlt: "Este navegador solo muestra los efectos clásicos.",
     entwickleransicht: "Vista de desarrollador", entwickleransichtHilfe: "Muestra la calidad y los cortes de las grabaciones.",
     zeitansage: "Anuncio de la hora", zeitansageHilfe: "Anuncia la hora en la vista de alarma.",
     zeitansageAbstand: "Intervalo", zeitansageAbstandHilfe: "Cada tantos minutos.",

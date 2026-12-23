@@ -13,6 +13,7 @@ export default {
   },
   karte: {
     einschlafen: "Sleep-Timer",
+    party: "Partymodus",
     sprache: 'Sprache', spracheGeraet: 'Sprache', fehlersuche: 'Fehlersuche', aussehen: 'Aussehen', bildschirm: 'Bildschirm',
     zeitversatz: 'Zeitversatz', aufnahme: 'Aufnahme', abruf: 'Abruf der Abos', zeitansage: 'Zeitansage', stimme: 'Stimme',
     kellerwolke: 'Kellerwolke', verzeichnisse: 'Verzeichnisse', folgen: 'Transkription und Vertonung der Podcast-Folgen', helfer: 'Dienste im Heimnetz', zugang: 'Zugang',
@@ -65,6 +66,8 @@ export default {
     schrift: 'Schrift', schriftHilfe: 'Größe aller Texte; Bedienelemente wachsen mit.',
     wachHalten: 'Bildschirm wach halten', wachHaltenHilfe: 'Das Gerät schaltet den Bildschirm nicht ab, solange RadioHub offen ist.',
     wachHaltenFehlt: 'Dieser Browser kann den Bildschirm nicht wach halten.',
+    partyBuehne: "Effekte", partyBuehneHilfe: "Neu rechnet auf der Grafikkarte, Klassisch sind die bisherigen Effekte.",
+    party_neu: "Neu", party_klassisch: "Klassisch", partyBuehneFehlt: "Dieser Browser zeigt nur die klassischen Effekte.",
     entwickleransicht: 'Entwickleransicht', entwickleransichtHilfe: 'Zeigt bei Aufnahmen Qualität und Aussetzer.',
     zeitansage: 'Zeitansage', zeitansageHilfe: 'Sagt die Uhrzeit an, in der Weckeransicht.',
     zeitansageAbstand: 'Abstand', zeitansageAbstandHilfe: 'Alle so viele Minuten.',

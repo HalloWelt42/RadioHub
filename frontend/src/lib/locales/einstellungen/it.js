@@ -13,6 +13,7 @@ export default {
   },
   karte: {
     einschlafen: "Timer di spegnimento",
+    party: "Modalità festa",
     sprache: "Lingua", spracheGeraet: "Lingua", fehlersuche: "Diagnostica", aussehen: "Aspetto", bildschirm: "Schermo",
     zeitversatz: "Differita", aufnahme: "Registrazione", abruf: "Controllo degli abbonamenti", zeitansage: "Annuncio dell'ora", stimme: "Voce",
     kellerwolke: "Kellerwolke", verzeichnisse: "Cataloghi", folgen: 'Trascrizione e doppiaggio degli episodi', helfer: "Servizi della rete domestica", zugang: "Accesso",
@@ -65,6 +66,8 @@ export default {
     schrift: "Testo", schriftHilfe: "Dimensione di tutti i testi; i comandi crescono insieme.",
     wachHalten: "Tieni lo schermo acceso", wachHaltenHilfe: "Il dispositivo non spegne lo schermo finché RadioHub è aperto.",
     wachHaltenFehlt: "Questo browser non può tenere lo schermo acceso.",
+    partyBuehne: "Effetti", partyBuehneHilfe: "Nuovo usa la scheda grafica, Classico sono gli effetti precedenti.",
+    party_neu: "Nuovo", party_klassisch: "Classico", partyBuehneFehlt: "Questo browser mostra solo gli effetti classici.",
     entwickleransicht: "Vista sviluppatore", entwickleransichtHilfe: "Mostra qualità e interruzioni delle registrazioni.",
     zeitansage: "Annuncio dell'ora", zeitansageHilfe: "Annuncia l'ora nella vista sveglia.",
     zeitansageAbstand: "Intervallo", zeitansageAbstandHilfe: "Ogni tanti minuti.",

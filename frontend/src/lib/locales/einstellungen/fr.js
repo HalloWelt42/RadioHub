@@ -13,6 +13,7 @@ export default {
   },
   karte: {
     einschlafen: "Minuterie de sommeil",
+    party: "Mode fête",
     sprache: "Langue", spracheGeraet: "Langue", fehlersuche: "Dépannage", aussehen: "Apparence", bildschirm: "Écran",
     zeitversatz: "Différé", aufnahme: "Enregistrement", abruf: "Récupération des abonnements", zeitansage: "Annonce de l'heure", stimme: "Voix",
     kellerwolke: "Kellerwolke", verzeichnisse: "Annuaires", folgen: 'Transcription et doublage des épisodes', helfer: "Services du réseau local", zugang: "Accès",
@@ -65,6 +66,8 @@ export default {
     schrift: "Texte", schriftHilfe: "Taille de tous les textes ; les commandes s'agrandissent avec.",
     wachHalten: "Garder l'écran allumé", wachHaltenHilfe: "L'appareil n'éteint pas l'écran tant que RadioHub est ouvert.",
     wachHaltenFehlt: "Ce navigateur ne peut pas garder l'écran allumé.",
+    partyBuehne: "Effets", partyBuehneHilfe: "Nouveau utilise la carte graphique, Classique garde les effets précédents.",
+    party_neu: "Nouveau", party_klassisch: "Classique", partyBuehneFehlt: "Ce navigateur n'affiche que les effets classiques.",
     entwickleransicht: "Vue développeur", entwickleransichtHilfe: "Affiche la qualité et les coupures des enregistrements.",
     zeitansage: "Annonce de l'heure", zeitansageHilfe: "Annonce l'heure dans la vue réveil.",
     zeitansageAbstand: "Intervalle", zeitansageAbstandHilfe: "Toutes les tant de minutes.",

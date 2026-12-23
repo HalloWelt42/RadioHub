@@ -13,6 +13,7 @@ export default {
   },
   karte: {
     einschlafen: "Uniajastin",
+    party: "Juhlatila",
     sprache: 'Kieli', spracheGeraet: 'Kieli', fehlersuche: 'Vianetsintä', aussehen: 'Ulkoasu', bildschirm: 'Näyttö',
     zeitversatz: 'Aikasiirto', aufnahme: 'Tallennus', abruf: 'Tilausten haku', zeitansage: 'Aikailmoitus', stimme: 'Ääni',
     kellerwolke: 'Kellerwolke', verzeichnisse: 'Hakemistot', folgen: 'Podcast-jaksojen litterointi ja puhuttaminen', helfer: 'Kotiverkon palvelut', zugang: 'Pääsy',
@@ -65,6 +66,8 @@ export default {
     schrift: 'Teksti', schriftHilfe: 'Kaikkien tekstien koko; säätimet kasvavat mukana.',
     wachHalten: 'Pidä näyttö päällä', wachHaltenHilfe: 'Laite ei sammuta näyttöä, kun RadioHub on auki.',
     wachHaltenFehlt: 'Tämä selain ei voi pitää näyttöä päällä.',
+    partyBuehne: "Tehosteet", partyBuehneHilfe: "Uusi käyttää näytönohjainta, Klassinen on aiemmat tehosteet.",
+    party_neu: "Uusi", party_klassisch: "Klassinen", partyBuehneFehlt: "Tämä selain näyttää vain klassiset tehosteet.",
     entwickleransicht: 'Kehittäjänäkymä', entwickleransichtHilfe: 'Näyttää tallenteiden laadun ja katkokset.',
     zeitansage: 'Aikailmoitus', zeitansageHilfe: 'Ilmoittaa kellonajan herätysnäkymässä.',
     zeitansageAbstand: 'Väli', zeitansageAbstandHilfe: 'Näin monen minuutin välein.',

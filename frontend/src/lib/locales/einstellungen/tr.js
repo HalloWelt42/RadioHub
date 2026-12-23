@@ -13,6 +13,7 @@ export default {
   },
   karte: {
     einschlafen: "Uyku zamanlayıcısı",
+    party: "Parti modu",
     sprache: 'Dil', spracheGeraet: 'Dil', fehlersuche: 'Sorun giderme', aussehen: 'Görünüş', bildschirm: 'Ekran',
     zeitversatz: 'Zaman kaydırma', aufnahme: 'Kayıt', abruf: 'Aboneliklerin alınması', zeitansage: 'Saat anonsu', stimme: 'Ses',
     kellerwolke: 'Kellerwolke', verzeichnisse: 'Dizinler', folgen: 'Podcast bölümlerinin yazıya dökülmesi ve seslendirilmesi', helfer: 'Ev ağındaki hizmetler', zugang: 'Erişim',
@@ -65,6 +66,8 @@ export default {
     schrift: 'Yazı', schriftHilfe: 'Tüm yazıların boyutu; kontroller de onunla büyür.',
     wachHalten: 'Ekranı açık tut', wachHaltenHilfe: 'RadioHub açık olduğu sürece cihaz ekranı kapatmaz.',
     wachHaltenFehlt: 'Bu tarayıcı ekranı açık tutamıyor.',
+    partyBuehne: "Efektler", partyBuehneHilfe: "Yeni, ekran kartında çalışır; Klasik önceki efektlerdir.",
+    party_neu: "Yeni", party_klassisch: "Klasik", partyBuehneFehlt: "Bu tarayıcı yalnızca klasik efektleri gösterir.",
     entwickleransicht: 'Geliştirici görünümü', entwickleransichtHilfe: 'Kayıtlarda kaliteyi ve kesintileri gösterir.',
     zeitansage: 'Saat anonsu', zeitansageHilfe: 'Alarm görünümünde saati anons eder.',
     zeitansageAbstand: 'Aralık', zeitansageAbstandHilfe: 'Bu kadar dakikada bir.',

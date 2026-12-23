@@ -9,7 +9,8 @@
 
 export type Abgriffsweg = "mitschnitt" | "umleitung" | "keiner";
 
-export interface Abgriff {
+/** was Gehör und Bühnen von der Musik brauchen */
+export interface Klangquelle {
   readonly ctx: AudioContext | null;
   readonly analysator: AnalyserNode | null;
   readonly daten: Uint8Array | null;
@@ -17,8 +18,13 @@ export interface Abgriff {
   readonly welle: Uint8Array | null;
   /** spielt gerade etwas (das Element läuft) */
   readonly laeuft: boolean;
-  readonly weg: Abgriffsweg;
   lesen(): void;
+  /** die jüngsten Abtastwerte (-1 bis 1), so viele wie das Feld fasst */
+  probenLesen(ziel: Float32Array<ArrayBuffer>): void;
+}
+
+export interface Abgriff extends Klangquelle {
+  readonly weg: Abgriffsweg;
   /** in einer Geste aufrufen: weckt den Tonkontext */
   wecken(): void;
   frei(): void;
@@ -47,7 +53,7 @@ const mitschnittMoeglich = (el: MitschnittElement): boolean => typeof el.capture
 export function abgreifen(el: HTMLMediaElement, opt: { umleitenErlaubt: boolean }): Abgriff {
   const k = kontext();
   const analysator = k.createAnalyser();
-  analysator.fftSize = 2048; analysator.smoothingTimeConstant = .55; analysator.minDecibels = -90; analysator.maxDecibels = -18;
+  analysator.fftSize = 2048; analysator.smoothingTimeConstant = 0; analysator.minDecibels = -90; analysator.maxDecibels = -18;
   const daten = new Uint8Array(analysator.frequencyBinCount);
   const welle = new Uint8Array(analysator.fftSize);
   let weg: Abgriffsweg = "keiner";
@@ -84,6 +90,7 @@ export function abgreifen(el: HTMLMediaElement, opt: { umleitenErlaubt: boolean 
     get laeuft() { return !el.paused && !el.ended; },
     weg,
     lesen() { analysator.getByteFrequencyData(daten); analysator.getByteTimeDomainData(welle); },
+    probenLesen(ziel) { analysator.getFloatTimeDomainData(ziel); },
     wecken() { if (k.state !== "running") void k.resume().catch(() => {}); },
     frei() {
       el.removeEventListener("playing", neuAnsetzen); el.removeEventListener("loadeddata", neuAnsetzen);

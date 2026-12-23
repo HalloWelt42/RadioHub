@@ -13,6 +13,7 @@ export default {
   },
   karte: {
     einschlafen: "Elalvási időzítő",
+    party: "Parti mód",
     sprache: 'Nyelv', spracheGeraet: 'Nyelv', fehlersuche: 'Hibakeresés', aussehen: 'Kinézet', bildschirm: 'Képernyő',
     zeitversatz: 'Időeltolás', aufnahme: 'Felvétel', abruf: 'Feliratkozások lekérése', zeitansage: 'Időbemondás', stimme: 'Hang',
     kellerwolke: 'Kellerwolke', verzeichnisse: 'Jegyzékek', folgen: 'Podcast-epizódok átírása és szinkronja', helfer: 'Szolgáltatások az otthoni hálózaton', zugang: 'Hozzáférés',
@@ -65,6 +66,8 @@ export default {
     schrift: 'Betűméret', schriftHilfe: 'Minden szöveg mérete; a kezelőelemek vele nőnek.',
     wachHalten: 'Képernyő ébren tartása', wachHaltenHilfe: 'Az eszköz nem kapcsolja ki a képernyőt, amíg a RadioHub nyitva van.',
     wachHaltenFehlt: 'Ez a böngésző nem tudja ébren tartani a képernyőt.',
+    partyBuehne: "Effektek", partyBuehneHilfe: "Az Új a grafikus kártyán fut, a Klasszikus a korábbi effektek.",
+    party_neu: "Új", party_klassisch: "Klasszikus", partyBuehneFehlt: "Ez a böngésző csak a klasszikus effekteket mutatja.",
     entwickleransicht: 'Fejlesztői nézet', entwickleransichtHilfe: 'Felvételeknél mutatja a minőséget és a kimaradásokat.',
     zeitansage: 'Időbemondás', zeitansageHilfe: 'Bemondja az időt az ébresztőnézetben.',
     zeitansageAbstand: 'Időköz', zeitansageAbstandHilfe: 'Ennyi percenként.',

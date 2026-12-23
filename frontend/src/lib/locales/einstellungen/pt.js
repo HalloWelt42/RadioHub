@@ -13,6 +13,7 @@ export default {
   },
   karte: {
     einschlafen: "Temporizador de desligar",
+    party: "Modo festa",
     sprache: 'Idioma', spracheGeraet: 'Idioma', fehlersuche: 'Diagnóstico', aussehen: 'Aspeto', bildschirm: 'Ecrã',
     zeitversatz: 'Diferido', aufnahme: 'Gravação', abruf: 'Atualização das subscrições', zeitansage: 'Hora falada', stimme: 'Voz',
     kellerwolke: 'Kellerwolke', verzeichnisse: 'Diretórios', folgen: 'Transcrição e dobragem de episódios', helfer: 'Serviços na rede doméstica', zugang: 'Acesso',
@@ -65,6 +66,8 @@ export default {
     schrift: 'Letra', schriftHilfe: 'Tamanho de todos os textos; os comandos crescem com eles.',
     wachHalten: 'Manter o ecrã ligado', wachHaltenHilfe: 'O dispositivo não desliga o ecrã enquanto o RadioHub estiver aberto.',
     wachHaltenFehlt: 'Este navegador não consegue manter o ecrã ligado.',
+    partyBuehne: "Efeitos", partyBuehneHilfe: "Novo usa a placa gráfica, Clássico são os efeitos anteriores.",
+    party_neu: "Novo", party_klassisch: "Clássico", partyBuehneFehlt: "Este navegador só mostra os efeitos clássicos.",
     entwickleransicht: 'Vista de programador', entwickleransichtHilfe: 'Mostra a qualidade e as falhas das gravações.',
     zeitansage: 'Hora falada', zeitansageHilfe: 'Anuncia a hora na vista de despertador.',
     zeitansageAbstand: 'Intervalo', zeitansageAbstandHilfe: 'De tantos em tantos minutos.',

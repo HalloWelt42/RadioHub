@@ -14,6 +14,7 @@ export default {
   },
   karte: {
     einschlafen: "Insomningstimer",
+    party: "Festläge",
     sprache: 'Språk', spracheGeraet: 'Språk', fehlersuche: 'Felsökning', aussehen: 'Utseende', bildschirm: 'Skärm',
     zeitversatz: 'Tidsförskjutning', aufnahme: 'Inspelning', abruf: 'Hämtning av prenumerationer', zeitansage: 'Tidsutrop', stimme: 'Röst',
     kellerwolke: 'Kellerwolke', verzeichnisse: 'Kataloger', folgen: 'Transkribering och intalning av avsnitt', helfer: 'Tjänster i hemnätverket', zugang: 'Åtkomst',
@@ -66,6 +67,8 @@ export default {
     schrift: 'Text', schriftHilfe: 'Storlek på all text; kontrollerna växer med.',
     wachHalten: 'Håll skärmen vaken', wachHaltenHilfe: 'Enheten stänger inte av skärmen så länge RadioHub är öppet.',
     wachHaltenFehlt: 'Den här webbläsaren kan inte hålla skärmen vaken.',
+    partyBuehne: "Effekter", partyBuehneHilfe: "Ny körs på grafikkortet, Klassisk är de tidigare effekterna.",
+    party_neu: "Ny", party_klassisch: "Klassisk", partyBuehneFehlt: "Den här webbläsaren visar bara de klassiska effekterna.",
     entwickleransicht: 'Utvecklarvy', entwickleransichtHilfe: 'Visar kvalitet och avbrott för inspelningar.',
     zeitansage: 'Tidsutrop', zeitansageHilfe: 'Säger klockslaget i väckarvyn.',
     zeitansageAbstand: 'Intervall', zeitansageAbstandHilfe: 'Var så många minuter.',

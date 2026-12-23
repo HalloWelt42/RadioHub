@@ -12,6 +12,7 @@ export default {
   },
   karte: {
     einschlafen: "Slaaptimer",
+    party: "Feestmodus",
     sprache: 'Taal', spracheGeraet: 'Taal', fehlersuche: 'Foutopsporing', aussehen: 'Uiterlijk', bildschirm: 'Scherm',
     zeitversatz: 'Tijdverschuiving', aufnahme: 'Opname', abruf: 'Ophalen van abonnementen', zeitansage: 'Tijdmelding', stimme: 'Stem',
     kellerwolke: 'Kellerwolke', verzeichnisse: 'Catalogi', folgen: 'Transcriptie en nasynchronisatie van afleveringen', helfer: 'Diensten in het thuisnetwerk', zugang: 'Toegang',
@@ -64,6 +65,8 @@ export default {
     schrift: 'Lettergrootte', schriftHilfe: 'Grootte van alle teksten; bedieningselementen groeien mee.',
     wachHalten: 'Scherm aan houden', wachHaltenHilfe: 'Het apparaat zet het scherm niet uit zolang RadioHub open is.',
     wachHaltenFehlt: 'Deze browser kan het scherm niet aan houden.',
+    partyBuehne: "Effecten", partyBuehneHilfe: "Nieuw draait op de grafische kaart, Klassiek zijn de vorige effecten.",
+    party_neu: "Nieuw", party_klassisch: "Klassiek", partyBuehneFehlt: "Deze browser toont alleen de klassieke effecten.",
     entwickleransicht: 'Ontwikkelaarsweergave', entwickleransichtHilfe: 'Toont bij opnamen de kwaliteit en haperingen.',
     zeitansage: 'Tijdmelding', zeitansageHilfe: 'Meldt de tijd, in de wekkerweergave.',
     zeitansageAbstand: 'Interval', zeitansageAbstandHilfe: 'Om de zoveel minuten.',

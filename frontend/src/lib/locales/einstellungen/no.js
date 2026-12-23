@@ -12,6 +12,7 @@ export default {
   },
   karte: {
     einschlafen: "Sovetimer",
+    party: "Festmodus",
     sprache: 'Språk', spracheGeraet: 'Språk', fehlersuche: 'Feilsøking', aussehen: 'Utseende', bildschirm: 'Skjerm',
     zeitversatz: 'Tidsforskyvning', aufnahme: 'Opptak', abruf: 'Henting av abonnementer', zeitansage: 'Tidsopplesning', stimme: 'Stemme',
     kellerwolke: 'Kellerwolke', verzeichnisse: 'Kataloger', folgen: 'Transkripsjon og innlesing av episoder', helfer: 'Tjenester i hjemmenettet', zugang: 'Tilgang',
@@ -64,6 +65,8 @@ export default {
     schrift: 'Skrift', schriftHilfe: 'Størrelsen på all tekst; kontrollene vokser med.',
     wachHalten: 'Hold skjermen på', wachHaltenHilfe: 'Enheten slår ikke av skjermen så lenge RadioHub er åpen.',
     wachHaltenFehlt: 'Denne nettleseren kan ikke holde skjermen på.',
+    partyBuehne: "Effekter", partyBuehneHilfe: "Ny kjører på grafikkortet, Klassisk er de tidligere effektene.",
+    party_neu: "Ny", party_klassisch: "Klassisk", partyBuehneFehlt: "Denne nettleseren viser bare de klassiske effektene.",
     entwickleransicht: 'Utviklervisning', entwickleransichtHilfe: 'Viser kvalitet og utfall for opptak.',
     zeitansage: 'Tidsopplesning', zeitansageHilfe: 'Leser opp klokkeslettet i alarmvisningen.',
     zeitansageAbstand: 'Intervall', zeitansageAbstandHilfe: 'Hvert så mange minutter.',

@@ -1,109 +1,23 @@
-// Partymodus (RAD-182): die Bühne zeichnet Licht und Effekte auf eine Leinwand und hört dabei auf die Musik.
-// Übernommen aus Entwurf 02 (00_Private/Entwürfe/RadioHub/RAD-182 Partymodus/02). Die Bühne kennt weder Oberfläche noch
-// Player: den Ton liefert ein Abgriff (klangabgriff.ts), Texte und Tasten macht PartyEbene.svelte, die Wahl (zustand)
-// gehört dem Aufrufer und wird hier nur gelesen und geändert.
+// Flache Bühne des Partymodus (RAD-182): malt die Effekte auf eine 2D-Leinwand. Springt ein, wo die Lichtbühne (../licht)
+// nicht läuft. Was gespielt wird, sagt die Regie; hier wird nur gemalt.
 
-/**
- * @typedef {{ ctx: AudioContext | null, analysator: AnalyserNode | null, daten: Uint8Array | null, welle: Uint8Array | null, laeuft: boolean,
- *   lesen(): void }} Klangquelle
- * @typedef {{ gruppe: "chill" | "effekt", zuletzt: { chill: number, effekt: number }, effekt: number, palette: number,
- *   staerke: number, blitz: boolean, automatik: boolean, taktwahl: boolean }} Wahl
- */
+import { EFFEKTE as VERZEICHNIS } from "../verzeichnis";
 
 /**
  * @param {HTMLCanvasElement} leinwand
- * @param {Klangquelle} quelle
- * @param {Wahl} wahl
- * @param {{ beiAenderung?: () => void }} [rueckruf]
+ * @param {import("../regie").Regie} regie
+ * @param {import("../klangabgriff").Klangquelle} quelle
+ * @returns {import("../buehne").Zeichner}
  */
-export function buehneErzeugen(leinwand, quelle, wahl, rueckruf = {}) {
-const melden = () => rueckruf.beiAenderung?.();
-const zustand = Object.assign(wahl, { taktEntschieden: false, vorEffekt: -1, ueberblend: 1, farbStand: [], coverFarben: null, autoZuletzt: -1 });
-
-/* ═══════════ Farben ═══════════ */
-const PALETTEN = [
-  { id: "buehne", farben: ["#ff2bd6", "#00dcff", "#ff9900", "#8f3cff"] },
-  { id: "club", farben: ["#0066ff", "#8f3cff", "#00dcff", "#ff2bd6"] },
-  { id: "glut", farben: ["#ff1a0d", "#ff9900", "#ff5a00", "#ff2b6a"] },
-  { id: "wald", farben: ["#00d23c", "#00dcff", "#7cff00", "#0066ff"] },
-  { id: "cover", farben: null },          /* aus dem Cover des laufenden Titels */
-];
-const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+export function flacheBuehne(leinwand, regie, quelle) {
+const hoeren = regie.ohr, coverLeinwand = regie.cover, klang = quelle;
+const farben = () => regie.farben(), farbe = (i) => regie.farbe(i);
 const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
 const mische = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
-
-/* ═══════════ Klang: der Abgriff der Musik ═══════════ */
-const klang = {
-  get ctx() { return quelle.ctx; }, get analysator() { return quelle.analysator; }, get daten() { return quelle.daten; }, get welle() { return quelle.welle; },
-  get laeuft() { return quelle.laeuft; }, lesen() { quelle.lesen(); },
-};
-
-/* ═══════════ Auswertung: Bänder, Hüllkurven, Schlag und Tempo ═══════════ */
-const hoeren = {
-  bass: 0, mitte: 0, hoehe: 0, gesamt: 0, spitzen: [1e-3, 1e-3, 1e-3], vorBass: 0, fluss: [], schlag: 0, pulse: 0,
-  abstaende: [], bpm: 0, letzterSchlag: 0, phase: 0, zaehler: 0, spektrum: new Float32Array(48), frei: true, energie: 0,
-  /* Mechanik: Werte für alles, was sich bewegt (Scheinwerfer schwenken, Fächer öffnen, Strahl zoomen). Ein Motor folgt
-     der Musik nur träge: die Taktuhr läuft stetig mit dem geglätteten Tempo und springt nie mit einem Schlag, Bass und
-     Mitte folgen in Sekundenbruchteilen statt im Bildtakt. Licht und Farbe dürfen weiter auf jeden Schlag reagieren */
-  lauf: 0, tempoGlatt: 110, bassRuhig: 0, mitteRuhig: 0,
-
-  band(von, bis) {
-    const d = klang.daten, hz = klang.ctx.sampleRate / klang.analysator.fftSize;
-    const a = Math.max(1, Math.floor(von / hz)), b = Math.min(d.length - 1, Math.ceil(bis / hz));
-    let s = 0; for (let i = a; i <= b; i++) s += d[i] * d[i]; return Math.sqrt(s / (b - a + 1)) / 255;
-  },
-  /* Werte werden an ihrer eigenen jüngsten Spitze gemessen: leise wie laute Musik füllen den Bereich */
-  norm(i, v) { this.spitzen[i] = Math.max(v, this.spitzen[i] * .9975, .04); return Math.min(1, v / this.spitzen[i]); },
-
-  schritt(jetzt, dt) {
-    let roh = [0, 0, 0];
-    if (klang.ctx && klang.laeuft) {
-      klang.lesen();
-      roh = [this.band(35, 140), this.band(140, 2000), this.band(2000, 11000)];
-      const hz = klang.ctx.sampleRate / klang.analysator.fftSize;
-      for (let i = 0; i < 48; i++) {
-        const f0 = 40 * Math.pow(400, i / 48), f1 = 40 * Math.pow(400, (i + 1) / 48);
-        let m = 0; for (let j = Math.floor(f0 / hz); j <= Math.ceil(f1 / hz); j++) m = Math.max(m, klang.daten[j] || 0);
-        this.spektrum[i] += ((m / 255) - this.spektrum[i]) * (m / 255 > this.spektrum[i] ? .6 : .12);
-      }
-    } else for (let i = 0; i < 48; i++) this.spektrum[i] *= .9;
-    const n = roh.map((v, i) => this.norm(i, v));
-    const glatt = (alt, neu, auf, ab) => alt + (neu - alt) * (neu > alt ? auf : ab);
-    this.bass = glatt(this.bass, n[0], .55, .14); this.mitte = glatt(this.mitte, n[1], .4, .08); this.hoehe = glatt(this.hoehe, n[2], .6, .2);
-    this.energie = glatt(this.energie, (roh[0] + roh[1]) * 2, .02, .01);
-
-    /* Schlag: der Bass springt deutlich über seinen Verlauf der letzten Sekunde */
-    const fluss = Math.max(0, n[0] - this.vorBass); this.vorBass = n[0];
-    this.fluss.push(fluss); if (this.fluss.length > 60) this.fluss.shift();
-    const mittel = this.fluss.reduce((a, b) => a + b, 0) / this.fluss.length;
-    const streu = Math.sqrt(this.fluss.reduce((a, b) => a + (b - mittel) ** 2, 0) / this.fluss.length);
-    const periode = 60 / (this.bpm || 110);
-    if (fluss > mittel + 1.6 * streu && fluss > .08 && n[0] > .45 && jetzt - this.letzterSchlag > .28) {
-      const abstand = jetzt - this.letzterSchlag;
-      if (abstand < 2) { this.abstaende.push(abstand); if (this.abstaende.length > 16) this.abstaende.shift(); this.tempoSchaetzen(); }
-      this.letzterSchlag = jetzt; this.phase = 0; this.zaehler++; this.pulse = Math.min(1, .55 + n[0] * .6); this.frei = false;
-    } else {
-      /* ohne erkannten Schlag läuft die Uhr frei weiter, damit die Bewegung im Takt bleibt (sanfter) */
-      this.phase += dt / periode;
-      if (this.phase >= 1) { this.phase -= 1; if (jetzt - this.letzterSchlag > periode * 1.6) { this.zaehler++; this.pulse = Math.max(this.pulse, .25); this.frei = true; } }
-    }
-    this.pulse *= Math.exp(-dt * 7);
-    const traege = (alt, neu, sekunden) => alt + (neu - alt) * Math.min(1, dt / sekunden);
-    this.tempoGlatt = traege(this.tempoGlatt, this.bpm || 110, 3);
-    this.lauf += dt * this.tempoGlatt / 60;
-    this.bassRuhig = traege(this.bassRuhig, this.bass, .9); this.mitteRuhig = traege(this.mitteRuhig, this.mitte, 1.2);
-  },
-  tempoSchaetzen() {
-    const a = [...this.abstaende].map((x) => { let b = 60 / x; while (b < 80) b *= 2; while (b > 180) b /= 2; return b; }).sort((x, y) => x - y);
-    const m = a[Math.floor(a.length / 2)]; this.bpm = this.bpm ? this.bpm + (m - this.bpm) * .25 : m;
-  },
-};
-
 
 /* ═══════════ Bühne: Lichtebene in halber Auflösung (weicher Strahl), Dunst, scharfe Ebene ═══════════ */
 const c = leinwand.getContext("2d");
 const ebene = document.createElement("canvas"), l = ebene.getContext("2d");
-const coverLeinwand = document.createElement("canvas"); coverLeinwand.width = coverLeinwand.height = 512;
 let W = 0, H = 0, DPR = 1; const LS = .5;
 function groesse() {
   DPR = Math.min(devicePixelRatio || 1, 2); W = leinwand.clientWidth || innerWidth; H = leinwand.clientHeight || innerHeight;
@@ -210,16 +124,8 @@ const GLUT = kachelTextur(128, [[3, .5], [6, .35], [12, .25], [24, .12]], (v) =>
 const RAUCH_C = kachelTextur(256, [[5, .5], [10, .3], [20, .2], [40, .1]], weissNebel(-.1, 1.25));
 
 /* ═══════════ Effekte ═══════════ */
-/* zustand: von außen (gespeicherte Wahl) */
-const STAERKE = [{ id: "ruhig", k: .55 }, { id: "mittel", k: .8 }, { id: "voll", k: 1 }];
-function farben() { const p = PALETTEN[zustand.palette]; return (p.farben ? p.farben.map(rgb) : zustand.coverFarben); }
-/* Farbe Nummer i wechselt alle acht Schläge weich zur nächsten der Palette */
-function farbe(i) {
-  const f = farben(), schritt = Math.floor(hoeren.zaehler / 8), k = Math.min(1, ((hoeren.zaehler % 8) + hoeren.phase) / 1.5);
-  return mische(f[(i + schritt - 1 + f.length * 9) % f.length], f[(i + schritt) % f.length], k);
-}
 const EFFEKTE = [
-  { id: "kreuzlicht", gruppe: "effekt", symbol: "lightbulb",
+  { id: "kreuzlicht",
     malen(t, s) {
       const w = ebene.width, h = ebene.height, lang = Math.hypot(w, h) * 1.15, schwung = hoeren.lauf / 8 * Math.PI;
       for (const seite of [0, 1]) for (let i = 0; i < 3; i++) {
@@ -234,7 +140,7 @@ const EFFEKTE = [
     lampen: [],
     scharf() { for (const [x, y, w, f, a] of this.lampen) scheinwerfer(x, y, w, f, a); this.lampen.length = 0; } },
 
-  { id: "lauflicht", gruppe: "effekt", symbol: "bars-staggered",
+  { id: "lauflicht",
     malen(t, s) {
       const w = ebene.width, h = ebene.height, n = 8, muster = Math.floor(hoeren.zaehler / 16) % 4, z = hoeren.zaehler;
       for (let i = 0; i < n; i++) {
@@ -253,7 +159,7 @@ const EFFEKTE = [
     lampen: [],
     scharf() { for (const [x, y, w, f, a] of this.lampen) scheinwerfer(x, y, w, f, a); this.lampen.length = 0; } },
 
-  { id: "laserfaecher", gruppe: "effekt", symbol: "burst",
+  { id: "laserfaecher",
     malen(t, s) {
       const w = ebene.width, h = ebene.height, n = 14, lang = Math.hypot(w, h);
       const offen = .55 + hoeren.bassRuhig * .45, dreh = Math.sin(hoeren.lauf / 8 * Math.PI) * .35;
@@ -272,7 +178,7 @@ const EFFEKTE = [
       l.globalAlpha = 1;
     } },
 
-  { id: "spiegelkugel", gruppe: "effekt", symbol: "globe",
+  { id: "spiegelkugel",
     punkte: null, dreh: 0, tempo: 0, glanz: 0,
     /* Drehung nur aus Zeit mal Geschwindigkeit; die Geschwindigkeit folgt dem Tempo weich (Sekunden), nie dem einzelnen Schlag */
     drehen(dt) {
@@ -351,7 +257,7 @@ const EFFEKTE = [
       c.restore();
     } },
 
-  { id: "spektrum", gruppe: "effekt", symbol: "chart-simple",
+  { id: "spektrum",
     spitzen: new Float32Array(48),
     verlauf(i, n) { const f = farben(), p = i / (n - 1) * (f.length - 1), a = Math.floor(p); return mische(f[a], f[Math.min(f.length - 1, a + 1)], p - a); },
     malen(t, s) {
@@ -380,7 +286,7 @@ const EFFEKTE = [
       }
     } },
 
-  { id: "farbnebel", gruppe: "chill", symbol: "cloud",
+  { id: "farbnebel",
     malen(t, s) {
       const w = ebene.width, h = ebene.height;
       l.globalCompositeOperation = "lighter";
@@ -392,7 +298,7 @@ const EFFEKTE = [
       }
     } },
 
-  { id: "cover", gruppe: "chill", symbol: "compact-disc",
+  { id: "cover",
     malen(t, s) {
       const w = ebene.width, h = ebene.height, x = w / 2, y = h * .45, n = 18, lang = Math.hypot(w, h) * .7;
       for (let i = 0; i < n; i++) {
@@ -422,7 +328,7 @@ const EFFEKTE = [
       c.fillStyle = "#0b0d10"; c.beginPath(); c.arc(0, 0, r * .045, 0, Math.PI * 2); c.fill(); c.restore();
     } },
 
-  { id: "funken", gruppe: "effekt", symbol: "star",
+  { id: "funken",
     teile: [], letzter: -1,
     malen(t, s, dt) {
       const w = ebene.width, h = ebene.height;
@@ -453,7 +359,7 @@ const EFFEKTE = [
        letzten Augenblicks wird leicht vergrößert und gedreht wieder über sich gelegt (Rückkopplung), in der Mitte zeichnet
        die Wellenform jedes Bild einen neuen Ring. So wachsen aus dem Lochrand Leitern, Fäden, Striche oder eine Spirale;
        die Spielart wechselt alle 16 Schläge, jeder Schlag gibt dem Sog einen Ruck ═══ */
-  { id: "kaninchenbau", gruppe: "effekt", dunst: 0, symbol: "bullseye",
+  { id: "kaninchenbau", dunst: 0,
     art: 0, letzterZaehler: -1, dreh: 0, drall: 0, sog: 0, puffer: null, pw: 0, ph: 0, ring: null, vorRing: null, kick: 0,
     ARTEN: ["Leitern", "Fäden", "Striche", "Spirale"], wechselAlle: 16,
     bereiten() {
@@ -533,7 +439,7 @@ const EFFEKTE = [
 
   /* ═══ Strudel: ein Wurmloch aus Farbmustern, Bild für Bild aus Winkel und Abstand gerechnet (der klassische
        Tunnel der Demoszene); es dreht sich und zieht in die Tiefe, jeder Schlag schickt einen Lichtring hinein ═══ */
-  { id: "strudel", gruppe: "effekt", dunst: 0, symbol: "hurricane",
+  { id: "strudel", dunst: 0,
     bw: 0, bh: 0, weg: 0, drall: 0, lut: new Float32Array(256 * 3), wellen: [], letzterZaehler: -1,
     malen() {},
     bereiten() {
@@ -571,7 +477,7 @@ const EFFEKTE = [
     } },
 
   /* ═══ Laserkegel: Kegel aus feinen Laserstrahlen im Kunstnebel; sichtbar ist das Licht nur, wo Nebel steht ═══ */
-  { id: "lasertunnel", gruppe: "effekt", dunst: 0, symbol: "circle-dot",
+  { id: "lasertunnel", dunst: 0,
     dreh: 0, tempo: .1, offen: .75, ringe: [], schwaden: [], letzter: -1, letzterStoss: -99,
     malen(t, s, dt) {
       const w = ebene.width, h = ebene.height, lg = laserLage.ctx, r = rauchLage.ctx;
@@ -644,7 +550,7 @@ const EFFEKTE = [
 
   /* ═══ Lagerfeuer: Wärme steigt in einem Feld auf und kühlt nach zwei wandernden Kühlkarten ab; die Zeit läuft
        als dritte Achse durchs Rauschen, darum wiederholt sich das Feuer nie ═══ */
-  { id: "lagerfeuer", gruppe: "chill", dunst: 0, eigeneFarben: true, symbol: "fire",
+  { id: "lagerfeuer", dunst: 0,
     B: 120, HF: 150, feld: null, neu: null, zeit: 0, rest: 0, funken: [], licht: .6, waerme: 0,
     einrichten() {
       const B = this.B, HF = this.HF;
@@ -866,7 +772,7 @@ const EFFEKTE = [
   /* ═══ Lavalampen: Wachs als weiches Feld aus Kugeln; unten heizt die Glühlampe, oben kühlt das Wachs und sinkt.
        Licht kommt von unten durch Flüssigkeit und Wachs, das Glas hat Kanten und Spiegelungen. Ringsum eine
        warmweiße Lichterkette, die ruhig wie ein Umgebungslicht in die Fläche strahlt ═══ */
-  { id: "lavalampen", gruppe: "chill", dunst: .2, symbol: "flask",
+  { id: "lavalampen", dunst: .2,
     lampen: null, GB: 84, GH: 220, kette: null,
     /* feste Farbe je Lampe: Lavalampen wechseln nicht im Takt */
     farbeFest(i) { const f = farben(); return f[i % f.length]; },
@@ -1010,7 +916,7 @@ const EFFEKTE = [
     } },
 
   /* ═══ Polarlicht: Vorhänge aus Licht, die Strahlen laufen langsam an der Kante entlang ═══ */
-  { id: "polarlicht", gruppe: "chill", dunst: 0, eigeneFarben: true, symbol: "wand-magic-sparkles",
+  { id: "polarlicht", dunst: 0,
     AB: 240, AH: 120, lage: null, sterne: null, glanz: .7,
     /* Nachthimmel als Grund: deckt die Seite, zum Horizont etwas heller */
     grund() { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "rgba(2,3,8,.96)"); g.addColorStop(.75, "rgba(6,10,20,.96)"); g.addColorStop(1, "rgba(8,12,22,.96)"); c.fillStyle = g; c.fillRect(0, 0, W, H); },
@@ -1051,7 +957,7 @@ const EFFEKTE = [
     } },
 
   /* ═══ Wasserlicht: Lichtnetz wie vom Grund eines Beckens an die Decke geworfen ═══ */
-  { id: "wasserlicht", gruppe: "chill", dunst: .2, symbol: "water",
+  { id: "wasserlicht", dunst: .2,
     WB: 128, WH: 72, lage: null, zeit: 0, glanz: .7,
     malen(t, s, dt) {
       const WB = this.WB, WH = this.WH;
@@ -1075,7 +981,7 @@ const EFFEKTE = [
     } },
 
   /* ═══ Sternenhimmel: der Himmel dreht sich gleichmäßig um den Pol, Sternschnuppen kommen selten ═══ */
-  { id: "sternenhimmel", gruppe: "chill", dunst: 0, eigeneFarben: true, symbol: "meteor",
+  { id: "sternenhimmel", dunst: 0,
     sterne: null, dreh: 0, schnuppen: [],
     /* Nachthimmel als Grund: deckt die Seite, zum Horizont etwas heller */
     grund() { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "rgba(2,3,8,.96)"); g.addColorStop(.75, "rgba(6,10,20,.96)"); g.addColorStop(1, "rgba(8,12,22,.96)"); c.fillStyle = g; c.fillRect(0, 0, W, H); },
@@ -1108,83 +1014,28 @@ const EFFEKTE = [
 
 /* ═══════════ Zeichnen ═══════════ */
 const UEBERBLEND = 1.2;
-const GRUPPEN = { chill: EFFEKTE.flatMap((e, i) => e.gruppe === "chill" ? [i] : []), effekt: EFFEKTE.flatMap((e, i) => e.gruppe === "effekt" ? [i] : []) };
-const REIHE = [...GRUPPEN.chill, ...GRUPPEN.effekt];
-/* Modus aus dem Takt: nach 16 erkannten Schlägen eines Titels entscheidet das Tempo, schnelle Titel bekommen den
-   Effekt-Modus, ruhige den Chill-Modus. Die Wahl gilt bis zum nächsten Titel; eine Hand an der Gruppentaste geht vor */
-const TAKT_GRENZE = 110, TAKT_SCHLAEGE = 16;
-function modusAusTakt() {
-  if (!zustand.taktwahl || zustand.taktEntschieden || !hoeren.bpm || hoeren.zaehler < TAKT_SCHLAEGE) return;
-  zustand.taktEntschieden = true;
-  const ziel = hoeren.bpm >= TAKT_GRENZE ? "effekt" : "chill";
-  if (ziel !== zustand.gruppe) gruppeWechseln();
-}
-function neuerTitel() { zustand.taktEntschieden = false; hoeren.abstaende = []; hoeren.bpm = 0; hoeren.zaehler = 0; }
-let blitzZuletzt = 0, blitzWert = 0, blitzZaehler = -1;
+const MALER = VERZEICHNIS.map(({ id }) => EFFEKTE.find((e) => e.id === id));
+let effekt = regie.wahl.effekt, vorEffekt = -1, ueberblend = 1;
 function zeichnen(t, dt) {
-  hoeren.schritt(t, dt);
-  const s = STAERKE[zustand.staerke].k;
-  if (zustand.automatik && hoeren.zaehler > 0 && hoeren.zaehler % 32 === 0 && zustand.autoZuletzt !== hoeren.zaehler) {
-    const liste = GRUPPEN[zustand.gruppe]; zustand.autoZuletzt = hoeren.zaehler; effektWaehlen(liste[(liste.indexOf(zustand.effekt) + 1) % liste.length]);
-  }
-  modusAusTakt();
-  zustand.ueberblend = Math.min(1, zustand.ueberblend + dt / UEBERBLEND);
+  const s = regie.staerke;
+  if (regie.wahl.effekt !== effekt) { vorEffekt = effekt; effekt = regie.wahl.effekt; ueberblend = 0; }
+  ueberblend = Math.min(1, ueberblend + dt / UEBERBLEND);
 
   l.setTransform(1, 0, 0, 1, 0, 0); l.globalCompositeOperation = "source-over"; l.globalAlpha = 1; l.clearRect(0, 0, ebene.width, ebene.height);
   c.setTransform(DPR, 0, 0, DPR, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = "source-over"; c.clearRect(0, 0, W, H);
-  const aktiv = [[zustand.effekt, sanft(zustand.ueberblend)]];
-  if (zustand.vorEffekt >= 0 && zustand.ueberblend < 1) aktiv.unshift([zustand.vorEffekt, 1 - sanft(zustand.ueberblend)]);
-  for (const [nr, a] of aktiv) { l.globalCompositeOperation = "lighter"; l.globalAlpha = 1; EFFEKTE[nr].malen(t, s * a, dt); }
+  const aktiv = [[effekt, sanft(ueberblend)]];
+  if (vorEffekt >= 0 && ueberblend < 1) aktiv.unshift([vorEffekt, 1 - sanft(ueberblend)]);
+  for (const [nr, a] of aktiv) { l.globalCompositeOperation = "lighter"; l.globalAlpha = 1; MALER[nr].malen(t, s * a, dt); }
   l.globalAlpha = 1; l.globalCompositeOperation = "source-over";
-  dunstAuf(t, aktiv.reduce((x, [nr, a]) => x + a * (EFFEKTE[nr].dunst ?? .7), 0));
-  for (const [nr, a] of aktiv) if (EFFEKTE[nr].grund) { c.globalAlpha = a; EFFEKTE[nr].grund(t); }
+  dunstAuf(t, aktiv.reduce((x, [nr, a]) => x + a * (MALER[nr].dunst ?? .7), 0));
+  for (const [nr, a] of aktiv) if (MALER[nr].grund) { c.globalAlpha = a; MALER[nr].grund(t); }
   c.globalAlpha = 1;
   c.imageSmoothingQuality = "high"; c.globalCompositeOperation = "lighter"; c.drawImage(ebene, 0, 0, W, H);
   c.globalCompositeOperation = "source-over";
-  for (const [nr, a] of aktiv) if (EFFEKTE[nr].scharf) { c.globalAlpha = a; EFFEKTE[nr].scharf(t, s, dt); c.globalCompositeOperation = "source-over"; }
+  for (const [nr, a] of aktiv) if (MALER[nr].scharf) { c.globalAlpha = a; MALER[nr].scharf(t, s, dt); c.globalCompositeOperation = "source-over"; }
   c.globalAlpha = 1;
-
-  /* Blitz: nur auf starke erkannte Schläge, höchstens drei je Sekunde, in Farbe statt grellem Weiß */
-  if (zustand.blitz && !hoeren.frei && hoeren.zaehler !== blitzZaehler && hoeren.pulse > .8 && t - blitzZuletzt > .34) { blitzZuletzt = t; blitzZaehler = hoeren.zaehler; blitzWert = .42; }
-  if (blitzWert > .01) { c.fillStyle = rgba(farbe(0), blitzWert * s); c.fillRect(0, 0, W, H); blitzWert *= Math.exp(-dt * 16); }
+  if (regie.blitz > .01) { c.fillStyle = rgba(farbe(0), regie.blitz * s); c.fillRect(0, 0, W, H); }
 }
 
-/* ═══════════ Wahl ═══════════ */
-function effektWaehlen(i) {
-  if (i === zustand.effekt || !EFFEKTE[i]) return;
-  zustand.vorEffekt = zustand.effekt; zustand.effekt = i; zustand.ueberblend = 0;
-  const e = EFFEKTE[i]; zustand.zuletzt[e.gruppe] = i;
-  zustand.gruppe = e.gruppe;
-  melden();
-}
-function gruppeWechseln(vonHand) { if (vonHand) zustand.taktEntschieden = true; effektWaehlen(zustand.zuletzt[zustand.gruppe === "effekt" ? "chill" : "effekt"]); }
-function effektSchritt(d) { const i = REIHE.indexOf(zustand.effekt); effektWaehlen(REIHE[(i + d + REIHE.length) % REIHE.length]); }
-
-/* ═══════════ Cover des laufenden Titels und seine Farben; ohne Bild ein ruhiges Muster aus der Palette ═══════════ */
-function coverSetzen(bild) {
-  const g = coverLeinwand.getContext("2d"), n = coverLeinwand.width;
-  if (bild) g.drawImage(bild, 0, 0, n, n);
-  else {
-    const f = PALETTEN[0].farben; g.fillStyle = "#140a20"; g.fillRect(0, 0, n, n);
-    f.forEach((x, i) => { const px = n * [.3, .72, .5, .8][i], py = n * [.28, .38, .75, .8][i], r = g.createRadialGradient(px, py, 0, px, py, n * .5); r.addColorStop(0, x + "cc"); r.addColorStop(1, x + "00"); g.fillStyle = r; g.fillRect(0, 0, n, n); });
-    g.strokeStyle = "rgba(255,255,255,.16)"; g.lineWidth = 2; for (let r = n * .1; r < n * .7; r += n * .06) { g.beginPath(); g.arc(n / 2, n / 2, r, 0, Math.PI * 2); g.stroke(); }
-  }
-  /* je Viertel der Mittelwert, kräftig gesättigt; ein fremdes Bild ohne Freigabe sperrt das Auslesen, dann bleibt die Palette */
-  try {
-    const d = g.getImageData(0, 0, n, n).data;
-    zustand.coverFarben = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([vx, vy]) => {
-      let r = 0, gg = 0, b = 0, z = 0;
-      for (let y = vy * n / 2; y < (vy + 1) * n / 2; y += 8) for (let x = vx * n / 2; x < (vx + 1) * n / 2; x += 8) { const i = (y * n + x) * 4; r += d[i]; gg += d[i + 1]; b += d[i + 2]; z++; }
-      const f = [r / z, gg / z, b / z], m = Math.max(...f) || 1; return f.map((v) => Math.min(255, Math.pow(v / m, 1.8) * 255));
-    });
-  } catch { zustand.coverFarben = PALETTEN[0].farben.map(rgb); }
-}
-coverSetzen(null);
-
-return {
-  EFFEKTE, GRUPPEN, PALETTEN, STAERKE, hoeren, zustand,
-  zeichnen, groesse, effektWaehlen, gruppeWechseln, effektSchritt, neuerTitel, coverSetzen,
-  eigeneFarben: () => !!EFFEKTE[zustand.effekt].eigeneFarben,
-  farben,
-};
+return { art: "flach", zeichnen, groesse, frei() {} };
 }
