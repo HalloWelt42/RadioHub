@@ -10,8 +10,6 @@ export default {
   helfer: "Uppdatera med ett klick: kör en gång på servern",
   stern: "Gillar du RadioHub? Ge mig en stjärna.",
   sterne: "Stjärnor på GitHub",
-  p_teilen: "Dela RadioHub: knapp bredvid inställningarna, QR-kod där inne",
-  p_fokus: "Musik: fokus stannar i listan du lyssnar på",
   p_show: "Nyårsshow upp till 90 minuter, med tjutare, smällserier och helskärm",
   p_silvester: "Nedräkning till nyår och egna händelser, med fyrverkeri",
   p_party: "Festläge med 16 nya effekter",

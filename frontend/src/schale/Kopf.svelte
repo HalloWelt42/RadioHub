@@ -9,8 +9,6 @@
   import KopfBedienung from "./KopfBedienung.svelte";
   import { PRO_QUELLCODE, type Ausgabe } from "../lib/ausgabe";
   import { ARTEN } from "../lib/podcasts/arten";
-  import { seiteTeilen } from "../lib/weitergeben";
-  import { melden } from "../components/weitergeben/melden";
   import { neues } from "../lib/neues/stand.svelte";
 
   type Bereich = "radio" | "recordings" | "podcasts" | "hoerspiele" | "musik" | "settings";
@@ -74,11 +72,6 @@
         {#if b.id === "settings" && neues.wartet}<span class="nu-marke" title={t("neues.verfuegbar", { version: neues.wartet })}><i class="fa-solid fa-arrow-up"></i></span>{/if}
       </button>
     {/each}
-    {#if !backend}
-      <!-- die Seite weitergeben, direkt neben den Einstellungen (RAD-206); eine Aktion, kein Bereich: ohne Tastenlicht -->
-      <button class="rh-nav-knopf nur-symbol" type="button" title={t("teilen.radiohub")} aria-label={t("teilen.radiohub")}
-              onclick={() => melden(seiteTeilen())}><i class="fa-solid fa-share-nodes"></i></button>
-    {/if}
   </div></nav>
   <div class="rh-kopf-rechts">
     <KopfBedienung konto={backend} />

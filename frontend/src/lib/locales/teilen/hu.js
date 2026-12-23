@@ -1,7 +1,7 @@
 // Teilen (RAD-171): Taste, Fenster mit Ab und Bis, Karte für den Empfänger
 export default {
   taste: "Megosztás",
-  radiohub: "RadioHub megosztása",
+  seite: "{name} megosztása",
   nichts: "Állomások és epizódok oszthatók meg",
   sender: "Állomás megosztása",
   stelle: "Részlet megosztása",

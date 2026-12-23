@@ -1,7 +1,7 @@
 // Teilen (RAD-171): Taste, Fenster mit Ab und Bis, Karte für den Empfänger
 export default {
   taste: "分享",
-  radiohub: "分享 RadioHub",
+  seite: "分享 {name}",
   nichts: "可以分享电台和单集",
   sender: "分享电台",
   stelle: "分享片段",

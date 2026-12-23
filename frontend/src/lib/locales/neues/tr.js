@@ -10,8 +10,6 @@ export default {
   helfer: "Tek tıkla güncelleme: sunucuda bir kez çalıştırın",
   stern: "RadioHub'ı beğendiniz mi? Bana bir yıldız verin.",
   sterne: "GitHub yıldızları",
-  p_teilen: "RadioHub'ı paylaş: ayarların yanında düğme, içinde QR kodu",
-  p_fokus: "Müzik: odak dinlediğin listede kalır",
   p_show: "90 dakikaya kadar yılbaşı gösterisi: ıslıklı fişekler, seri patlamalar ve tam ekran",
   p_silvester: "Yılbaşı ve kendi etkinlikleriniz için havai fişekli geri sayım",
   p_party: "16 yeni efektli parti modu",

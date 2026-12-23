@@ -1,7 +1,7 @@
 // Teilen (RAD-171): Taste, Fenster mit Ab und Bis, Karte für den Empfänger
 export default {
   taste: "共有",
-  radiohub: "RadioHubを共有",
+  seite: "{name}を共有",
   nichts: "共有できるのは局とエピソードです",
   sender: "局を共有",
   stelle: "この部分を共有",

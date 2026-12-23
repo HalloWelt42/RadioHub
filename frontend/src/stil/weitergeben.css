@@ -1,0 +1,8 @@
+/* Weitergeben (RAD-206, RAD-207): je Seite eine Karte mit QR-Code, Adresse und Tasten untereinander; der Code so groß, wie
+   der Platz es hergibt. Zwei Karten stehen nebeneinander, sobald beide Codes passen. */
+.rh-weitergeben-karten { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px; }
+.rh-weitergeben-karten > .rh-karte { margin: 0; min-inline-size: 0; }
+.rh-weitergeben { display: flex; flex-direction: column; align-items: center; gap: 12px; padding-block: 6px; }
+.rh-qr { inline-size: min(100%, 300px); block-size: auto; border-radius: var(--r1); }
+.rh-weitergeben b { max-inline-size: 100%; overflow-wrap: anywhere; text-align: center; }
+.rh-weitergeben-tasten { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }

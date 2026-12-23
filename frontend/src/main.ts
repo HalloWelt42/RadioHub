@@ -21,6 +21,7 @@ import "./stil/telefon.css";
 import "./stil/musik.css";
 import "./stil/kanzel.css";
 import "./stil/teilen.css";
+import "./stil/weitergeben.css";
 import "./stil/rechner.css";
 import "./stil/podcasts.css";
 import "./stil/aufnahmen.css";

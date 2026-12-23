@@ -1,7 +1,7 @@
 // Teilen (RAD-171): Taste, Fenster mit Ab und Bis, Karte für den Empfänger
 export default {
   taste: "Jaa",
-  radiohub: "Jaa RadioHub",
+  seite: "Jaa {name}",
   nichts: "Jakaa voi asemia ja jaksoja",
   sender: "Jaa asema",
   stelle: "Jaa kohta",

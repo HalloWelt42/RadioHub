@@ -1,7 +1,7 @@
 // Teilen (RAD-171): Taste, Fenster mit Ab und Bis, Karte für den Empfänger
 export default {
   taste: "Delen",
-  radiohub: "RadioHub delen",
+  seite: "{name} delen",
   nichts: "Delen kan bij zenders en afleveringen",
   sender: "Zender delen",
   stelle: "Moment delen",
