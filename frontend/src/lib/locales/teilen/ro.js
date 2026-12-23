@@ -1,6 +1,7 @@
 // Teilen (RAD-171): Taste, Fenster mit Ab und Bis, Karte für den Empfänger
 export default {
   taste: "Distribuie",
+  radiohub: "Distribuie RadioHub",
   nichts: "Se pot distribui posturi și episoade",
   sender: "Distribuie postul",
   stelle: "Distribuie fragmentul",

@@ -31,6 +31,8 @@
   import Hinweise from '../../schale/Hinweise.svelte';
   import CountdownEbene from '../ereignisse/CountdownEbene.svelte';
   import NeuesEbene from '../neues/NeuesEbene.svelte';
+  import { seiteTeilen } from '../../lib/weitergeben';
+  import { melden } from '../weitergeben/melden';
   import { neues } from '../../lib/neues/stand.svelte';
   import { ereignisse } from '../../lib/ereignisse/stand.svelte';
   import CountdownTaste from '../ereignisse/CountdownTaste.svelte';
@@ -192,6 +194,10 @@
         {/if}
         <button class="rund" onclick={() => (einstellungenOffen = true)}
           aria-label={t('telefon.einstellungen')} title={t('telefon.einstellungen')}><i class="fa-solid fa-sliders"></i>{#if neues.wartet}<span class="nu-marke"><i class="fa-solid fa-arrow-up"></i></span>{/if}</button>
+        {#if !angebot.backend}
+        <button class="rund" onclick={() => melden(seiteTeilen())}
+          aria-label={t('teilen.radiohub')} title={t('teilen.radiohub')}><i class="fa-solid fa-share-nodes"></i></button>
+        {/if}
       </span>
     </div>
 

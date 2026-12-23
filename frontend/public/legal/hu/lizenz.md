@@ -84,6 +84,7 @@ A SZOFTVER "JELENLEGI ÁLLAPOTÁBAN" KERÜL RENDELKEZÉSRE BOCSÁTÁSRA, MINDENF
 - **Svelte 5** - MIT licenc - [svelte.dev](https://svelte.dev)
 - **Vite 5** - MIT licenc - [vitejs.dev](https://vitejs.dev)
 - **hls.js** - Apache 2.0 licenc - [github.com/video-dev/hls.js](https://github.com/video-dev/hls.js)
+- **uqr** - MIT licenc - [github.com/unjs/uqr](https://github.com/unjs/uqr)
 - **Font Awesome Free 7** - Ikonok: CC BY 4.0, Betűtípusok: SIL OFL 1.1, Kód: MIT - [fontawesome.com](https://fontawesome.com)
 - **Barlow Font** - SIL Open Font License 1.1
 - **Orbitron Font** - SIL Open Font License 1.1

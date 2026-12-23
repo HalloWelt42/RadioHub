@@ -10,6 +10,8 @@ export default {
   helfer: "Aktualizacja jednym kliknięciem: uruchom raz na serwerze",
   stern: "Podoba Ci się RadioHub? Daj mi gwiazdkę.",
   sterne: "Gwiazdki na GitHubie",
+  p_teilen: "Udostępnij RadioHub: przycisk obok ustawień, kod QR w środku",
+  p_fokus: "Muzyka: fokus zostaje na liście, której słuchasz",
   p_show: "Pokaz sylwestrowy do 90 minut, z gwizdkami, seriami huków i pełnym ekranem",
   p_silvester: "Odliczanie do sylwestra i własnych wydarzeń, z fajerwerkami",
   p_party: "Tryb imprezy z 16 nowymi efektami",

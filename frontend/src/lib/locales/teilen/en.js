@@ -1,6 +1,7 @@
 // Teilen (RAD-171): Taste, Fenster mit Ab und Bis, Karte für den Empfänger
 export default {
   taste: "Share",
+  radiohub: "Share RadioHub",
   nichts: "Sharing works for stations and episodes",
   sender: "Share station",
   stelle: "Share moment",

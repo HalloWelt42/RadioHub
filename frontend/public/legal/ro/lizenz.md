@@ -84,6 +84,7 @@ SOFTWARE-UL ESTE FURNIZAT "CA ATARE", FĂRĂ NICIO GARANȚIE DE ORICE FEL, EXPRE
 - **Svelte 5** - Licență MIT - [svelte.dev](https://svelte.dev)
 - **Vite 5** - Licență MIT - [vitejs.dev](https://vitejs.dev)
 - **hls.js** - Licență Apache 2.0 - [github.com/video-dev/hls.js](https://github.com/video-dev/hls.js)
+- **uqr** - Licență MIT - [github.com/unjs/uqr](https://github.com/unjs/uqr)
 - **Font Awesome Free 7** - Pictograme: CC BY 4.0, Fonturi: SIL OFL 1.1, Cod: MIT - [fontawesome.com](https://fontawesome.com)
 - **Barlow Font** - SIL Open Font License 1.1
 - **Orbitron Font** - SIL Open Font License 1.1

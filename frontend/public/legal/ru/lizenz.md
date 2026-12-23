@@ -84,6 +84,7 @@ Copyright (c) {{copyright}} HalloWelt42
 - **Svelte 5** - Лицензия MIT - [svelte.dev](https://svelte.dev)
 - **Vite 5** - Лицензия MIT - [vitejs.dev](https://vitejs.dev)
 - **hls.js** - Лицензия Apache 2.0 - [github.com/video-dev/hls.js](https://github.com/video-dev/hls.js)
+- **uqr** - Лицензия MIT - [github.com/unjs/uqr](https://github.com/unjs/uqr)
 - **Font Awesome Free 7** - Иконки: CC BY 4.0, Шрифты: SIL OFL 1.1, Код: MIT - [fontawesome.com](https://fontawesome.com)
 - **Barlow Font** - SIL Open Font License 1.1
 - **Orbitron Font** - SIL Open Font License 1.1

@@ -84,6 +84,7 @@ IL SOFTWARE VIENE FORNITO "COSI' COM'E'", SENZA GARANZIE DI ALCUN TIPO, ESPLICIT
 - **Svelte 5** - Licenza MIT - [svelte.dev](https://svelte.dev)
 - **Vite 5** - Licenza MIT - [vitejs.dev](https://vitejs.dev)
 - **hls.js** - Licenza Apache 2.0 - [github.com/video-dev/hls.js](https://github.com/video-dev/hls.js)
+- **uqr** - Licenza MIT - [github.com/unjs/uqr](https://github.com/unjs/uqr)
 - **Font Awesome Free 7** - Icone: CC BY 4.0, Font: SIL OFL 1.1, Codice: MIT - [fontawesome.com](https://fontawesome.com)
 - **Barlow Font** - SIL Open Font License 1.1
 - **Orbitron Font** - SIL Open Font License 1.1

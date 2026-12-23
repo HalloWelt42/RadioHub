@@ -15,6 +15,10 @@ export interface Eintrag {
 }
 
 export const EINTRAEGE: readonly Eintrag[] = [
+  { id: "2026-12-23.3", punkte: [
+    { symbol: "fa-qrcode", text: "teilen", nur: "basic" },
+    { symbol: "fa-music", text: "fokus", nur: "pro" },
+  ] },
   { id: "2026-12-23.2", punkte: [
     { symbol: "fa-champagne-glasses", text: "show" },
   ] },

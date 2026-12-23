@@ -84,6 +84,7 @@ OHJELMISTO TARJOTAAN "SELLAISENAAN" ILMAN MINKÄÄNLAISIA TAKUITA, NIMENOMAISIA 
 - **Svelte 5** - MIT-lisenssi - [svelte.dev](https://svelte.dev)
 - **Vite 5** - MIT-lisenssi - [vitejs.dev](https://vitejs.dev)
 - **hls.js** - Apache 2.0 -lisenssi - [github.com/video-dev/hls.js](https://github.com/video-dev/hls.js)
+- **uqr** - MIT-lisenssi - [github.com/unjs/uqr](https://github.com/unjs/uqr)
 - **Font Awesome Free 7** - Kuvakkeet: CC BY 4.0, Fontit: SIL OFL 1.1, Koodi: MIT - [fontawesome.com](https://fontawesome.com)
 - **Barlow Font** - SIL Open Font License 1.1
 - **Orbitron Font** - SIL Open Font License 1.1

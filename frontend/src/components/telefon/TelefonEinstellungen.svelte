@@ -18,6 +18,7 @@
   import Schalter from '../bausteine/Schalter.svelte';
   import Karte from '../einstellungen/Karte.svelte';
   import Felder from '../einstellungen/Felder.svelte';
+  import WeitergebenTeil from '../weitergeben/WeitergebenTeil.svelte';
   import VersionTeil from '../neues/VersionTeil.svelte';
   import { neues } from '../../lib/neues/stand.svelte';
   import { AUSGABE } from '$ziel/neues';
@@ -204,6 +205,7 @@
   </div>
   <EreignisseTeil />
   <Karte titel={t('einstellungen.karte.silvester')} symbol="fa-champagne-glasses"><Felder felder={['geraet:silvestershow', 'geraet:countdownOeffnen']} /><SilvesterTeil /></Karte>
+  {#if !angebot.backend}<WeitergebenTeil />{/if}
   <Karte titel="Version {__APP_FASSUNG__}" symbol="fa-circle-up">
     <VersionTeil einrichten />
     <button class="knopf" type="button" onclick={() => neues.zeigen(AUSGABE)}><i class="fa-solid fa-wand-magic-sparkles"></i>{t('neues.wasNeu')}</button>

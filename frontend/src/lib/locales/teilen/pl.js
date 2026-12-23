@@ -1,6 +1,7 @@
 // Teilen (RAD-171): Taste, Fenster mit Ab und Bis, Karte für den Empfänger
 export default {
   taste: "Udostępnij",
+  radiohub: "Udostępnij RadioHub",
   nichts: "Udostępniać można stacje i odcinki",
   sender: "Udostępnij stację",
   stelle: "Udostępnij fragment",

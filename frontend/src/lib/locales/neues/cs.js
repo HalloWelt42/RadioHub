@@ -10,6 +10,8 @@ export default {
   helfer: "Aktualizace jedním kliknutím: jednou spustit na serveru",
   stern: "Líbí se vám RadioHub? Dejte mi hvězdu.",
   sterne: "Hvězdy na GitHubu",
+  p_teilen: "Sdílet RadioHub: tlačítko vedle nastavení, QR kód uvnitř",
+  p_fokus: "Hudba: fokus zůstává v seznamu, který posloucháš",
   p_show: "Silvestrovská show až 90 minut, s pískavkami, sériemi ran a celou obrazovkou",
   p_silvester: "Odpočet na Silvestra a vlastní události, s ohňostrojem",
   p_party: "Party režim s 16 novými efekty",

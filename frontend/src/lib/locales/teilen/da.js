@@ -1,6 +1,7 @@
 // Teilen (RAD-171): Taste, Fenster mit Ab und Bis, Karte für den Empfänger
 export default {
   taste: "Del",
+  radiohub: "Del RadioHub",
   nichts: "Du kan dele stationer og afsnit",
   sender: "Del station",
   stelle: "Del sted",

@@ -76,3 +76,8 @@
 .rh-teilen-datei small { color: var(--text-2); font-size: var(--klein); font-variant-numeric: tabular-nums; }
 .rh-teilen-datei .knopf { padding-inline: 10px; }
 .rh-teilen-art button:disabled { opacity: .4; cursor: not-allowed; }
+/* RadioHub weitergeben (RAD-206): QR-Code, Adresse und Tasten untereinander, der Code so groß, wie der Platz es hergibt */
+.rh-weitergeben { display: flex; flex-direction: column; align-items: center; gap: 12px; padding-block: 6px; }
+.rh-qr { inline-size: min(100%, 300px); block-size: auto; border-radius: var(--r1); }
+.rh-weitergeben b { max-inline-size: 100%; overflow-wrap: anywhere; text-align: center; }
+.rh-weitergeben-tasten { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }

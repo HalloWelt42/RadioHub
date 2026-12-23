@@ -84,6 +84,7 @@ YAZILIM, AÇIK VEYA ZIMNİ HERHANGİ BİR GARANTİ OLMAKSIZIN "OLDUĞU GİBİ" S
 - **Svelte 5** - MIT Lisansı - [svelte.dev](https://svelte.dev)
 - **Vite 5** - MIT Lisansı - [vitejs.dev](https://vitejs.dev)
 - **hls.js** - Apache 2.0 Lisansı - [github.com/video-dev/hls.js](https://github.com/video-dev/hls.js)
+- **uqr** - MIT Lisansı - [github.com/unjs/uqr](https://github.com/unjs/uqr)
 - **Font Awesome Free 7** - Simgeler: CC BY 4.0, Yazı Tipleri: SIL OFL 1.1, Kod: MIT - [fontawesome.com](https://fontawesome.com)
 - **Barlow Font** - SIL Open Font License 1.1
 - **Orbitron Font** - SIL Open Font License 1.1

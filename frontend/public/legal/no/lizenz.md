@@ -84,6 +84,7 @@ PROGRAMVAREN LEVERES "SOM DEN ER", UTEN GARANTI AV NOE SLAG, VERKEN UTTRYKKELIG 
 - **Svelte 5** - MIT-lisens - [svelte.dev](https://svelte.dev)
 - **Vite 5** - MIT-lisens - [vitejs.dev](https://vitejs.dev)
 - **hls.js** - Apache 2.0-lisens - [github.com/video-dev/hls.js](https://github.com/video-dev/hls.js)
+- **uqr** - MIT-lisens - [github.com/unjs/uqr](https://github.com/unjs/uqr)
 - **Font Awesome Free 7** - Ikoner: CC BY 4.0, Fonter: SIL OFL 1.1, Kode: MIT - [fontawesome.com](https://fontawesome.com)
 - **Barlow Font** - SIL Open Font License 1.1
 - **Orbitron Font** - SIL Open Font License 1.1

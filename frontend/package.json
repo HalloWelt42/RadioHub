@@ -14,7 +14,8 @@
   "dependencies": {
     "@fontsource/orbitron": "^5.2.8",
     "appkern-oberflaeche": "github:HalloWelt42/appkern#befda13e219930836787e46e9639dec4b253205e",
-    "hls.js": "^1.7.4"
+    "hls.js": "^1.7.4",
+    "uqr": "^0.1.3"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^4.0.0",

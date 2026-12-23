@@ -30,6 +30,7 @@
   import OrtTeil from "./OrtTeil.svelte";
   import TastaturTeil from "./TastaturTeil.svelte";
   import UeberTeil from "./UeberTeil.svelte";
+  import WeitergebenTeil from "../weitergeben/WeitergebenTeil.svelte";
 
   let { bereichszahl }: { bereichszahl: number } = $props();
 
@@ -53,6 +54,7 @@
         : [r("bedienung", "fa-hand-pointer", [{ karte: "spracheGeraet", symbol: "fa-language", felder: ["geraet:sprache"] }])]),
       r("ereignisse", "fa-hourglass-half", [{ teil: EreignisseTeil }]),
       r("tastatur", "fa-keyboard", [{ teil: TastaturTeil }]),
+      ...(S ? [] : [r("teilen", "fa-qrcode", [{ teil: WeitergebenTeil }], t("teilen.taste"))]),
       r("ueber", "fa-circle-info", [{ teil: UeberTeil }]),
     ] },
     { id: "darstellung", symbol: "fa-circle-half-stroke", reiter: [r("darstellung", "", [

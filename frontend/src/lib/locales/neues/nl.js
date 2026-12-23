@@ -10,6 +10,8 @@ export default {
   helfer: "Bijwerken met één klik: eenmalig op de server uitvoeren",
   stern: "Bevalt RadioHub? Geef me een ster.",
   sterne: "Sterren op GitHub",
+  p_teilen: "RadioHub delen: knop naast de instellingen, QR-code erin",
+  p_fokus: "Muziek: de focus blijft in de lijst die je hoort",
   p_show: "Oudejaarsshow tot 90 minuten, met gillers, knalseries en volledig scherm",
   p_silvester: "Aftellen naar oud en nieuw en eigen evenementen, met vuurwerk",
   p_party: "Feestmodus met 16 nieuwe effecten",

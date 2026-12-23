@@ -10,6 +10,8 @@ export default {
   helfer: "Aggiornamenti con un clic: eseguire una volta sul server",
   stern: "Ti piace RadioHub? Lasciami una stella.",
   sterne: "Stelle su GitHub",
+  p_teilen: "Condividi RadioHub: pulsante accanto alle impostazioni, codice QR all'interno",
+  p_fokus: "Musica: il focus resta nella lista che ascolti",
   p_show: "Spettacolo di Capodanno fino a 90 minuti, con fischi, raffiche di botti e schermo intero",
   p_silvester: "Conto alla rovescia per Capodanno e i tuoi eventi, con fuochi d'artificio",
   p_party: "Modalità festa con 16 nuovi effetti",
