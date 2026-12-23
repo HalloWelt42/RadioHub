@@ -4,6 +4,7 @@
   // hier sitzen Leiste, Titelkarte und Tastatur.
   // Zwei Modi: Chill (ruhige Bilder) und Effekt (Bühnenlicht). Wahlweise wählt das
   // Tempo den Modus, der dann bis zum nächsten Titel gilt; einzelne Effekte lassen sich jederzeit gezielt wählen.
+  import { alsCss } from "../../lib/party/ersatzcover";
   import { onMount, tick } from "svelte";
   import { appState, actions } from "../../lib/store.svelte.js";
   import { t } from "../../lib/i18n.svelte.js";
@@ -76,13 +77,15 @@
     karteUhr = setTimeout(() => (karteDa = false), 6000);
   }
 
-  /* Cover: nur Bilder vom eigenen Server (fremde sperren das Auslesen der Farben); sonst ein ruhiges Muster */
-  function coverLaden(adresse: string | null) {
+  /* Cover: nur Bilder vom eigenen Server (fremde sperren das Auslesen der Farben); fehlt es oder lädt es
+     nicht, das Ersatzcover. Kommt inzwischen der nächste Titel, zählt ein spätes Bild nicht mehr */
+  let bildFehlt = $state("");
+  function coverLaden(adresse: string | null, schluessel: string) {
     if (!regie) return;
-    if (!adresse) { regie.coverSetzen(null); return; }
-    const b = new Image();
-    b.onload = () => regie?.coverSetzen(b);
-    b.onerror = () => regie?.coverSetzen(null);
+    if (!adresse) { regie.coverSetzen(null, schluessel); return; }
+    const b = new Image(), setzen = (bild: HTMLImageElement | null) => { if (letzterSchluessel === schluessel) regie?.coverSetzen(bild, schluessel); };
+    b.onload = () => setzen(b);
+    b.onerror = () => setzen(null);
     b.src = adresse;
   }
 
@@ -93,7 +96,7 @@
     if (!regie || j.schluessel === letzterSchluessel) return;
     const erster = letzterSchluessel === "";
     letzterSchluessel = j.schluessel;
-    coverLaden(j.bild);
+    coverLaden(j.bild, j.schluessel);
     if (!erster) { regie.neuerTitel(); karteZeigen(); }
   });
 
@@ -230,7 +233,7 @@
 
   {#if karteDa}
     <div class="pa-karte">
-      {#if jetzt.bild}<img src={jetzt.bild} alt="" />{:else}<span class="pa-karte-bild"><i class="fa-solid fa-music"></i></span>{/if}
+      {#if jetzt.bild && bildFehlt !== jetzt.schluessel}<img src={jetzt.bild} alt="" onerror={() => (bildFehlt = jetzt.schluessel)} />{:else}<span class="pa-karte-bild" style:background={alsCss(jetzt.schluessel)}><i class="fa-solid fa-music"></i></span>{/if}
       <div class="pa-karte-text"><b>{jetzt.titel}</b>{#if jetzt.zeile}<span>{jetzt.zeile}</span>{/if}</div>
     </div>
   {/if}
@@ -313,7 +316,7 @@
   .pa-karte { position: absolute; left: 24px; bottom: 150px; display: flex; gap: 14px; align-items: center; max-width: min(640px, 70vw);
               text-shadow: 0 1px 12px var(--pa-schatten); pointer-events: none; animation: pa-ein .6s ease; }
   .pa-karte img, .pa-karte-bild { width: 64px; height: 64px; border-radius: 4px; object-fit: cover; flex: none; background: var(--flaeche);
-                                   display: grid; place-items: center; color: var(--text-3); }
+                                   display: grid; place-items: center; color: rgba(255, 255, 255, .85); }
   .pa-karte-text { display: flex; flex-direction: column; min-width: 0; }
   .pa-karte-text b { font-size: var(--titel); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pa-karte-text span { color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

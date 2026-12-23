@@ -21,6 +21,7 @@
   import AufnahmeordnerTeil from "./AufnahmeordnerTeil.svelte";
   import BausteineTeil from "./BausteineTeil.svelte";
   import EreignisseTeil from "./EreignisseTeil.svelte";
+  import SilvesterTeil from "./SilvesterTeil.svelte";
   import Felder from "./Felder.svelte";
   import Karte from "./Karte.svelte";
   import KategorienTeil from "./KategorienTeil.svelte";
@@ -56,7 +57,7 @@
     ] },
     { id: "darstellung", symbol: "fa-circle-half-stroke", reiter: [r("darstellung", "", [
       { karte: "aussehen", symbol: "fa-palette", hinweis: "aussehen", felder: ["geraet:vorlage", "geraet:thema", "geraet:schrift"] },
-      { karte: "silvester", symbol: "fa-champagne-glasses", felder: ["geraet:silvestershow", "geraet:countdownOeffnen"] },
+      { karte: "silvester", symbol: "fa-champagne-glasses", felder: ["geraet:silvestershow", "geraet:countdownOeffnen"], teil: SilvesterTeil },
       { karte: "bildschirm", symbol: "fa-mobile-screen", felder: ["geraet:wachHalten"] },
       ...(S ? [{ karte: "party", symbol: "fa-music", felder: ["geraet:partyBuehne"] }] : [])], t("einstellungen.bereich.darstellung"))] },
     { id: "radio", symbol: "fa-radio", reiter: [

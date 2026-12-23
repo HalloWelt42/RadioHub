@@ -11,6 +11,7 @@ import teilen from './teilen/da.js';
 import musik from './musik/da.js';
 import party from './party/da.js';
 import ereignisse from './ereignisse/da.js';
+import neues from './neues/da.js';
 
 export default {
   // === Radio mit Senderfilterung (RAD-7) ===
@@ -23,6 +24,7 @@ export default {
   teilen,
   musik,
   party,
+  neues,
   ereignisse,
 
   // === Phone view ===

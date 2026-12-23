@@ -1,0 +1,24 @@
+/* Was ist neu, Version und GitHub (RAD-199); das Fenster selbst ist das der Hinweise (rh-hinweise) */
+.nu-fenster { inline-size: min(520px, calc(100vw - 20px)); }
+.nu-punkte { list-style: none; margin: 10px 0 14px; padding: 0; display: grid; gap: 10px; }
+.nu-punkte li { display: grid; grid-template-columns: calc(var(--gross) * 1.6) minmax(0, 1fr); gap: 10px; align-items: baseline; line-height: 1.4; }
+.nu-punkte i { color: var(--akzent); text-align: center; }
+.nu-version { display: grid; gap: 8px; margin-block-end: 12px; }
+.nu-version p { margin: 0; }
+.nu-lage { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.nu-lage > i { color: var(--akzent); }
+.nu-lage > span { flex: 1 1 12em; min-inline-size: 0; display: grid; }
+.nu-lage small { font-size: var(--klein); color: var(--text-2); }
+.nu-befehl { display: grid; gap: 6px; font-size: var(--klein); color: var(--text-2); }
+.nu-befehl code { padding: 8px 10px; border-radius: var(--r1); background: var(--mulde); color: var(--text); user-select: all; overflow-wrap: anywhere; }
+.nu-fehler { display: flex; gap: 8px; align-items: baseline; color: var(--fehler, var(--rot)); }
+.nu-version .nu-github { display: flex; align-items: center; gap: 10px; min-block-size: 42px; padding: 8px 12px; border-radius: var(--r1); background: var(--mulde); color: var(--text); text-decoration: none; }
+.nu-github:hover { background: var(--flaeche); }
+.nu-github > span { flex: 1; min-inline-size: 0; }
+.nu-sterne { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.nu-sterne i { color: var(--akzent); }
+.nu-ok { inline-size: 100%; justify-content: center; }
+/* Marke an der Taste der Einstellungen: eine neue Version liegt bereit */
+:is(.rh-nav-knopf, .rund):has(> .nu-marke) { position: relative; }
+.nu-marke { position: absolute; inset-block-start: 2px; inset-inline-end: 2px; inline-size: 16px; block-size: 16px; border-radius: 50%; display: grid; place-items: center; background: var(--akzent); color: var(--auf-akzent, #14161a); }
+.nu-marke i { font-size: 9px; color: inherit; }

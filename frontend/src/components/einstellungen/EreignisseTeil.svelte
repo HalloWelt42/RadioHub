@@ -42,6 +42,11 @@
     if (fertig && !laeuft && await sichern($state.snapshot(entwurf), offen === "neu" ? undefined : offen!)) offen = null;
   }
 
+  /** auch vor dem Speichern */
+  function testen() {
+    ereignisse.vorschauZeigen({ ...$state.snapshot(entwurf), id: offen ?? "neu" });
+  }
+
   function schalten(e: Ereignis, aktiv: boolean) {
     const { id, ...werte } = $state.snapshot(e);
     void sichern({ ...werte, aktiv }, id);
@@ -85,6 +90,7 @@
       </div>
     {/if}
     <span class="er-knoepfe">
+      <button class="knopf er-vorschau" type="button" disabled={!fest && !entwurf.name.trim()} onclick={testen}><i class="fa-solid fa-play"></i>{t("ereignisse.vorschau")}</button>
       <button class="knopf" type="button" onclick={() => (offen = null)}>{t("einstellungen.abbrechen")}</button>
       <button class="knopf primaer" type="submit" disabled={!fertig || laeuft}><i class="fa-solid fa-floppy-disk"></i>{t("einstellungen.leiste.speichern")}</button>
     </span>

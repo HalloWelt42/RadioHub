@@ -1,5 +1,6 @@
 // Die Regie des Partymodus (RAD-182): welcher Effekt läuft, in welchen Farben, wann gewechselt und geblitzt wird.
 // Sie kennt weder Leiste noch Zeichner; beide Bühnen (licht/, flach/) malen, was hier steht.
+import { malen } from "./ersatzcover";
 import { Ohr } from "./ohr";
 import type { Klangquelle } from "./klangabgriff";
 import { EFFEKTE, GRUPPEN, PALETTEN, STAERKE, type Rgb } from "./verzeichnis";
@@ -91,24 +92,13 @@ export class Regie {
     this.blitzZuletzt = t; this.blitzZaehler = zaehler; this.blitz = .42;
   }
 
-  /** Cover des laufenden Titels und seine Farben; ohne Bild ein ruhiges Muster aus der ersten Farbwelt */
-  coverSetzen(bild: HTMLImageElement | null): void {
+  /** Cover des laufenden Titels und seine Farben; ohne Bild ein Ersatzcover, fest je Titel */
+  coverSetzen(bild: HTMLImageElement | null, schluessel = ""): void {
     const g = this.cover.getContext("2d");
     if (!g) return;
-    if (bild) g.drawImage(bild, 0, 0, COVER_KANTE, COVER_KANTE); else this.coverMuster(g);
+    if (bild) g.drawImage(bild, 0, 0, COVER_KANTE, COVER_KANTE); else malen(g, COVER_KANTE, schluessel);
     this.coverFarben = this.farbenAus(g);
     this.coverStand++;
-  }
-
-  private coverMuster(g: CanvasRenderingContext2D): void {
-    const n = COVER_KANTE;
-    g.fillStyle = "#140a20"; g.fillRect(0, 0, n, n);
-    PALETTEN[0].farben!.forEach((farbe, i) => {
-      const x = n * [.3, .72, .5, .8][i], y = n * [.28, .38, .75, .8][i], r = g.createRadialGradient(x, y, 0, x, y, n * .5);
-      r.addColorStop(0, farbe + "cc"); r.addColorStop(1, farbe + "00"); g.fillStyle = r; g.fillRect(0, 0, n, n);
-    });
-    g.strokeStyle = "rgba(255,255,255,.16)"; g.lineWidth = n / 256;
-    for (let r = n * .1; r < n * .7; r += n * .06) { g.beginPath(); g.arc(n / 2, n / 2, r, 0, Math.PI * 2); g.stroke(); }
   }
 
   /** je Viertel der Mittelwert, kräftig gesättigt; sperrt ein fremdes Bild das Auslesen, bleibt die erste Farbwelt */

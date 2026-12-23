@@ -45,7 +45,10 @@ Bilder kommen direkt von den Servern der Sender und Podcasts. Ohne Zeitversatz, 
 git clone https://github.com/HalloWelt42/RadioHub.git
 cd RadioHub
 docker compose up -d --build        # PRO unter https://<Rechner>:9093
+tools/aktualisieren.sh --einrichten # Updates auf Knopfdruck in der App oder nachts von selbst
 ```
+
+Updates lassen Daten, Einstellungen und Zertifikate unberührt; ohne Helfer genügt `tools/aktualisieren.sh`.
 
 Zum Entwickeln:
 

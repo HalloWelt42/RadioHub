@@ -57,3 +57,6 @@ docs/umbau/
 
 # Zwischenaufnahmen des README-Bilds (tools/readme-bild.mjs), ins Repo kommt nur .github/bilder/geraete.png
 docs/readme-bild/aufnahmen/
+
+# schreibt der Bau der Webversion (pages.yml)
+web/daten/sterne.json

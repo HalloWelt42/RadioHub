@@ -11,6 +11,7 @@ import teilen from './teilen/no.js';
 import musik from './musik/no.js';
 import party from './party/no.js';
 import ereignisse from './ereignisse/no.js';
+import neues from './neues/no.js';
 
 export default {
   // === Radio med stasjonsfiltrering (RAD-7) ===
@@ -23,6 +24,7 @@ export default {
   teilen,
   musik,
   party,
+  neues,
   ereignisse,
 
   // === Telefonvisning ===

@@ -30,6 +30,9 @@
   import TelefonEinstellungen from './TelefonEinstellungen.svelte';
   import Hinweise from '../../schale/Hinweise.svelte';
   import CountdownEbene from '../ereignisse/CountdownEbene.svelte';
+  import NeuesEbene from '../neues/NeuesEbene.svelte';
+  import { neues } from '../../lib/neues/stand.svelte';
+  import { ereignisse } from '../../lib/ereignisse/stand.svelte';
   import CountdownTaste from '../ereignisse/CountdownTaste.svelte';
   import Meldung from '../../schale/Meldung.svelte';
   import { vor, zurueck } from '../../spieler/aktionen';
@@ -166,6 +169,7 @@
 </script>
 
 <CountdownEbene vonSelbst={!(geraet.quer && angebot.wecker)} />
+<NeuesEbene ruhig={(geraet.quer && angebot.wecker) || ereignisse.offen || ereignisse.draengt} />
 <div class="rh-telefon" class:mobil={!geraet.quer || !angebot.wecker} data-rahmen={geraet.quer && angebot.wecker ? undefined : 'app'}>
   {#if geraet.quer && angebot.wecker}
     <TelefonWecker {steuerung} audio={audioEl} />
@@ -187,7 +191,7 @@
           aria-label={t('telefon.wecker')} title={t('telefon.wecker')}><i class="fa-solid fa-clock"></i></button>
         {/if}
         <button class="rund" onclick={() => (einstellungenOffen = true)}
-          aria-label={t('telefon.einstellungen')} title={t('telefon.einstellungen')}><i class="fa-solid fa-sliders"></i></button>
+          aria-label={t('telefon.einstellungen')} title={t('telefon.einstellungen')}><i class="fa-solid fa-sliders"></i>{#if neues.wartet}<span class="nu-marke"><i class="fa-solid fa-arrow-up"></i></span>{/if}</button>
       </span>
     </div>
 

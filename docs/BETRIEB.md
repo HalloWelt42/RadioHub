@@ -313,6 +313,24 @@ und in Basic. Sie lädt nie von selbst neu (RAD-20): unten erscheint ein Hinweis
 geladen wird nur auf Wunsch; der gewählte Sender bzw. die Folge wird übergeben, Pfad, Weckeransicht und Wachhalten
 bleiben. "Später" blendet den Hinweis aus, bis eine noch neuere Fassung kommt.
 
+## Aktualisieren auf einem anderen Rechner
+
+`tools/aktualisieren.sh` holt den neuen Stand von GitHub, baut ihn (die alte Version läuft weiter), sichert die
+Datenbank nach `sicherungen/vor-aktualisierung/` (die letzten fünf bleiben), startet neu und prüft Version und Datenbank.
+Geht etwas schief, laufen danach wieder die alte Version und ihre Datenbank. `data/`, `sicherungen/`, `zertifikate/` und
+`.env` gehören nicht zum Repo und bleiben unberührt; bei eigenen Änderungen am Quellcode bricht das Skript ab.
+
+- `tools/aktualisieren.sh --einrichten` richtet den Helfer ein (systemd des Nutzers, am Mac ein LaunchAgent). Danach
+  aktualisiert die Taste in der App (Einstellungen > Allgemein > Über) oder die App nachts zwischen 3 und 5 Uhr, wenn
+  weder gehört noch aufgenommen wird (Einstellung "Nachts aktualisieren")
+- `--entfernen` nimmt den Helfer wieder weg
+- Die App hat keinen Zugriff auf Docker: sie legt nur `data/aktualisierung/auftrag` an, der Helfer meldet seine Lage in
+  `data/aktualisierung/helfer.json`. Schnittstelle: `GET` und `POST /api/aktualisierung`
+- Nach neuen Versionen und den Sternen fragt das Backend GitHub höchstens alle 6 Stunden, ohne Angaben über die
+  Installation (Einstellung "Nach Updates suchen")
+- Basic liest die Sterne aus `daten/sterne.json` der eigenen Seite; der Bau der Webversion schreibt sie, täglich neu
+- Mit `compose.pi.yml` ist das Ausrollen zuständig (`RADIOHUB_FEST_AUSGEROLLT`), der Helfer lehnt dort ab
+
 ## Lokale Entwicklung (ohne Docker)
 
 Voraussetzungen: Python 3.11+, Node.js 18+, FFmpeg.

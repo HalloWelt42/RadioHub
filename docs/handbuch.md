@@ -13,7 +13,7 @@ schluessel_orte:
   - "Pi: `{{wurzel}}/data/kellerwolke.schluessel`, Modus 0600: der App-Schlüssel von vor RAD-6; gilt nur noch, solange die .env keinen festen hat"
   - "Pi: `{{wurzel}}/zertifikate/`, Blattzertifikat mit Schlüssel aus der Hausstelle (vom Ausrollen)"
 einrichten: einrichten.sh
-stand: 30c3bf6
+stand: 1fc2070
 ---
 
 # RadioHub
@@ -521,11 +521,26 @@ Klick öffnet den Countdown groß; in der letzten Minute öffnet er sich von sel
 läuft die Silvestershow: bis dahin einzelne Raketen, in der letzten Minute immer mehr, die letzten zehn Sekunden als
 Zahlen aus Funken, dann das Jahr (bei eigenen Ereignissen der Name bis 24 Zeichen) und eine Minute Feuerwerk. Den Ton
 schaltet die Taste oben rechts, je Gerät gemerkt; von selbst geöffnet knallt es nur, wenn gerade etwas läuft. Beides
-lässt sich unter Darstellung > Silvester & Ereignisse je Gerät abschalten und ist ab Werk an. Die Vorschau in der Liste
-zeigt die letzten zehn Sekunden und die ganze Show. PRO speichert Ereignisse in der Datenbank (`/api/ereignisse`), Basic
+lässt sich unter Darstellung > Silvester & Ereignisse je Gerät abschalten und ist ab Werk an. Die Vorschau zeigt
+für jedes Ereignis die letzten zehn Sekunden und die ganze Show: in der Liste, beim Anlegen noch vor dem Speichern und
+für Silvester auch unter Darstellung. PRO speichert Ereignisse in der Datenbank (`/api/ereignisse`), Basic
 im Browser. Die Show rechnet auf der Grafikkarte (`lib/ereignisse/show`, Drehbuch in `regie.ts`); ohne passende
 Grafikkarte erscheint ein einfaches Feuerwerk, bei reduzierter Bewegung keines. Herkunft der Knalle:
 `lib/ereignisse/show/klang/QUELLEN.md`.
+
+Partymodus (RAD-182, nur am Rechner in PRO): Musik > Party legt eine Lichtshow zur laufenden Wiedergabe über die ganze App,
+16 Effekte in den Modi Chill und Effekt. Die Leiste unten wechselt Titel, Modus, Effekt, Farben, Stärke, Blitz, den Modus
+aus dem Takt und die Automatik; sie blendet nach acht Sekunden Ruhe aus, Esc beendet. Titel ohne Cover bekommen ein
+Ersatzcover mit schrägem Farbverlauf, fest je Titel (`lib/party/ersatzcover.ts`). Gezeichnet wird auf der Grafikkarte
+(`lib/party/licht`); ohne passende Grafikkarte oder mit der Wahl "Klassisch" unter Darstellung > Partymodus laufen die
+früheren Effekte (`lib/party/flach`).
+
+Was ist neu (RAD-199): nach einer neuen Version öffnet sich einmal ein kleines Fenster mit höchstens sechs kurzen Punkten,
+dem Link zu GitHub und den Sternen. Bestätigt bleibt es weg bis zum nächsten Eintrag, in PRO für alle Geräte; nachlesen
+lässt es sich unter Allgemein > Über (Telefon: Einstellungen, Karte Version). Es wartet, solange Countdown, Partymodus
+oder Weckeransicht laufen. Einträge stehen in `lib/neues/eintraege.ts`, Texte in `lib/locales/neues`. Dieselbe Karte
+aktualisiert die App auf Knopfdruck, wenn der Helfer eingerichtet ist (BETRIEB.md, "Aktualisieren auf einem anderen
+Rechner").
 
 Wecker am Telefon (Wecker-Taste oben): je Wecker Uhrzeit, Tage, Sender oder neueste Folge eines Abos, Weckton,
 Lautstärke, wie langsam es lauter wird und wie lange Schlummern dauert. Den Weckton (neun zur Wahl, Vorgabe Doppelpiep, alle im Gerät erzeugt und
@@ -603,7 +618,8 @@ Alle Einstellungen stehen an einer Stelle, den Einstellungen des Appkerns: gespe
 im Ordner `{{wurzel}}` (Modus 0600, Namen `RADIOHUB_<FELD>`), sonst die Vorgabe; fest (nicht änderbar) sind die Werte
 `RADIOHUB_FEST_*`, die das Ausrollen setzt. Für die Vertonung `RADIOHUB_VERTONUNG_ADRESSE`, die Zeit-Stimme wählt man in den Einstellungen (Vorgabe Katalogstimme
 sohee wie in Basic, austauschbar gegen jede für RadioHub freigegebene Stimme);
-die Zertifikatsstelle (`RADIOHUB_CA_DATEI`) und die Ortssuche (OSMLocal im Netz `haus`) setzt `compose.pi.yml`. Die
+die Zertifikatsstelle (`RADIOHUB_CA_DATEI`) und die Ortssuche (OSMLocal im Netz `haus`) setzt `compose.pi.yml`, ebenso
+`RADIOHUB_FEST_AUSGEROLLT`: neue Versionen kommen auf dem Pi nur über das Ausrollen, der Helfer `tools/aktualisieren.sh` lehnt dort ab. Die
 Namen von vor RAD-6 gelten weiter (`RADIOHUB_KELLERWOLKE_CA`, `RADIOHUB_KELLERWOLKE_SCHLUESSEL` als Pfad einer Datei,
 ohne Angabe `data/kellerwolke.schluessel`); Werte, die früher in der Tabelle `config` standen (Abruf der Podcasts,
 Bitraten, Adressen der Verzeichnisse; seit RAD-11 auch Sprache, Klicktöne, Werbeerkennung und Ort), übernimmt

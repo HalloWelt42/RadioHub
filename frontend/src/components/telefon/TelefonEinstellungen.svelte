@@ -18,7 +18,11 @@
   import Schalter from '../bausteine/Schalter.svelte';
   import Karte from '../einstellungen/Karte.svelte';
   import Felder from '../einstellungen/Felder.svelte';
+  import VersionTeil from '../neues/VersionTeil.svelte';
+  import { neues } from '../../lib/neues/stand.svelte';
+  import { AUSGABE } from '$ziel/neues';
   import EreignisseTeil from '../einstellungen/EreignisseTeil.svelte';
+  import SilvesterTeil from '../einstellungen/SilvesterTeil.svelte';
   import Konto from '../../schale/Konto.svelte';
   import DateiReiter from '../radio/einstellungen/DateiReiter.svelte';
   import { senderquelle } from '../../lib/radio';
@@ -199,7 +203,11 @@
     <div class="darstellung"><Darstellung /></div>
   </div>
   <EreignisseTeil />
-  <Karte titel={t('einstellungen.karte.silvester')} symbol="fa-champagne-glasses"><Felder felder={['geraet:silvestershow', 'geraet:countdownOeffnen']} /></Karte>
+  <Karte titel={t('einstellungen.karte.silvester')} symbol="fa-champagne-glasses"><Felder felder={['geraet:silvestershow', 'geraet:countdownOeffnen']} /><SilvesterTeil /></Karte>
+  <Karte titel="Version {__APP_FASSUNG__}" symbol="fa-circle-up">
+    <VersionTeil einrichten />
+    <button class="knopf" type="button" onclick={() => neues.zeigen(AUSGABE)}><i class="fa-solid fa-wand-magic-sparkles"></i>{t('neues.wasNeu')}</button>
+  </Karte>
   {#if angebot.backend}<div class="karte rh-karte tf-karte"><Konto /></div>{/if}
   {#if senderquelle.faehig.datei}<DateiReiter />{/if}
   {#if !angebot.backend}

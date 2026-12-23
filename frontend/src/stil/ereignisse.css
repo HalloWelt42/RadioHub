@@ -55,6 +55,7 @@
 .er-symbole { display: flex; flex-wrap: wrap; gap: 8px; }
 .er-symbole .rund { inline-size: 44px; block-size: 44px; }
 .er-knoepfe { display: flex; justify-content: flex-end; gap: 10px; }
+.er-knoepfe .er-vorschau { margin-inline-end: auto; }
 .er-neu { margin-block: 10px; }
 @media (max-width: 760px) {
   .er-zeile { grid-template-columns: 44px minmax(0, 1fr) auto; }

@@ -11,6 +11,7 @@ import teilen from './teilen/zh.js';
 import musik from './musik/zh.js';
 import party from './party/zh.js';
 import ereignisse from './ereignisse/zh.js';
+import neues from './neues/zh.js';
 
 export default {
   radio,
@@ -22,6 +23,7 @@ export default {
   teilen,
   musik,
   party,
+  neues,
   ereignisse,
 
   telefon: {

@@ -5,6 +5,10 @@
   import { rechtstexte } from "../../lib/rechtstexte";
   import { EINSTELLUNGEN } from "$ziel/einstellungen";
   import Karte from "./Karte.svelte";
+  import Felder from "./Felder.svelte";
+  import VersionTeil from "../neues/VersionTeil.svelte";
+  import { neues } from "../../lib/neues/stand.svelte";
+  import { AUSGABE } from "$ziel/neues";
 
   // welche Texte eine Fassung zeigt, sagt ihr Bauziel (die Basic ohne die technischen Informationen des Servers)
   const TEXTE = ([
@@ -25,6 +29,11 @@
   });
 </script>
 
+<Karte titel="Version {__APP_FASSUNG__}" symbol="fa-circle-up">
+  {#snippet kopf()}<button class="knopf" type="button" onclick={() => neues.zeigen(AUSGABE)}><i class="fa-solid fa-wand-magic-sparkles"></i>{t("neues.wasNeu")}</button>{/snippet}
+  <VersionTeil einrichten />
+  <Felder felder={["updates_suchen", "updates_automatisch"]} />
+</Karte>
 {#each TEXTE as text (text.id)}
   <Karte titel={t(`einstellungen.ueber.${text.id}`)} symbol={text.symbol}>
     {#if inhalt[text.id]}

@@ -34,13 +34,14 @@ from .messung import router as messung_router
 from .radio import router as radio_router
 from .musik import router as musik_router
 from .ereignisse import router as ereignisse_router
+from .aktualisierung import router as aktualisierung_router
 
 # In dieser Reihenfolge eingebunden (main.app_bauen), alle hinter der Anmeldung
 ALLE = [
     stations_router, favorites_router, recording_router, recordings_router, podcasts_router, podcast_ordner_router, wolke_router, schnitt_router, werbung_router, sendewerbung_router, stream_router,
     config_router, blocklist_router, buffer_router, hls_router, filters_router, ad_detection_router, categories_router,
     recording_folders_router, storage_router, services_router, favicons_router,
-    station_tags_router, station_custom_urls_router, wecker_router, ereignisse_router, zeitansage_router,
+    station_tags_router, station_custom_urls_router, wecker_router, ereignisse_router, aktualisierung_router, zeitansage_router,
     radio_router, lernlauf_router, mitlesen_router, folgentranskript_router, folgenvertonung_router, messung_router,
     archivabos_router, musik_router,
 ]

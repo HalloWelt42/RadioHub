@@ -11,6 +11,7 @@ import teilen from './teilen/ja.js';
 import musik from './musik/ja.js';
 import party from './party/ja.js';
 import ereignisse from './ereignisse/ja.js';
+import neues from './neues/ja.js';
 
 export default {
   radio,
@@ -22,6 +23,7 @@ export default {
   teilen,
   musik,
   party,
+  neues,
   ereignisse,
 
   telefon: {

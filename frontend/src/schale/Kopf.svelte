@@ -9,6 +9,7 @@
   import KopfBedienung from "./KopfBedienung.svelte";
   import { PRO_QUELLCODE, type Ausgabe } from "../lib/ausgabe";
   import { ARTEN } from "../lib/podcasts/arten";
+  import { neues } from "../lib/neues/stand.svelte";
 
   type Bereich = "radio" | "recordings" | "podcasts" | "hoerspiele" | "musik" | "settings";
   let { bereiche = ["radio", "recordings", "podcasts", "hoerspiele", "settings"], ausgabe = "pro" }: {
@@ -68,6 +69,7 @@
               title="{t(b.text)} ({i + 1})" aria-label={b.nurSymbol ? t(b.text) : undefined}
               onclick={() => { actions.setTab(b.id); }}>
         <ak-led art="schlitz" farbe={l.farbe} zustand={l.zustand}></ak-led><i class="fa-solid {b.symbol}"></i>{#if !b.nurSymbol}<span>{t(b.text)}</span>{/if}
+        {#if b.id === "settings" && neues.wartet}<span class="nu-marke" title={t("neues.verfuegbar", { version: neues.wartet })}><i class="fa-solid fa-arrow-up"></i></span>{/if}
       </button>
     {/each}
   </div></nav>

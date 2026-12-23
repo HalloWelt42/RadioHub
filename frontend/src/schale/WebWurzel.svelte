@@ -12,6 +12,9 @@
   import Kopf from "./Kopf.svelte";
   import Meldung from "./Meldung.svelte";
   import GeteiltKarte from "../components/GeteiltKarte.svelte";
+  import CountdownEbene from "../components/ereignisse/CountdownEbene.svelte";
+  import NeuesEbene from "../components/neues/NeuesEbene.svelte";
+  import { ereignisse } from "../lib/ereignisse/stand.svelte";
   import { senderquelle } from "$ziel/quelle";
   import { podcastquelle, teilempfang } from "$ziel/podcasts";
   import { appState, actions } from "../lib/store.svelte.js";
@@ -72,4 +75,6 @@
     <Kanzel />
   </div>
   <Meldung />
+  <CountdownEbene />
+  <NeuesEbene ruhig={ereignisse.offen || ereignisse.draengt} />
 {/if}

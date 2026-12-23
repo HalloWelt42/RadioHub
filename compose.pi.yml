@@ -34,6 +34,9 @@ services:
       RADIOHUB_EINRICHTUNGSCODE_ORT: ${EINRICHTUNGSCODE_ORT:-data/appkern/einrichtungscode im Ordner der App}
       # OSMLocal heißt im Netz haus osmlocal (Alias in seiner Compose-Datei auf dem Pi)
       RADIOHUB_ORTSSUCHE_ADRESSE: http://osmlocal:8120
+      # neue Versionen kommen über tools/ausrollen.sh, nicht über den Helfer tools/aktualisieren.sh (RAD-199)
+      RADIOHUB_FEST_AUSGEROLLT: "true"
+      RADIOHUB_FEST_UPDATES_AUTOMATISCH: "false"
       TZ: Europe/Berlin
       # Stücke des Zeitversatzes im Arbeitsspeicher statt auf dem Datenträger (RAD-92): jede Sekunde ein Stück, bis
       # zu 8 h; die Größe des Bereichs über RADIOHUB_PUFFER_RAM in .env (Vorgabe für 8 h bei 320 kbit/s)

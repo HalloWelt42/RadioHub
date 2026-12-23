@@ -11,6 +11,7 @@ import teilen from './teilen/hu.js';
 import musik from './musik/hu.js';
 import party from './party/hu.js';
 import ereignisse from './ereignisse/hu.js';
+import neues from './neues/hu.js';
 
 export default {
   radio,
@@ -22,6 +23,7 @@ export default {
   teilen,
   musik,
   party,
+  neues,
   ereignisse,
 
   telefon: {

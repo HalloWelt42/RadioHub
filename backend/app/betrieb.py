@@ -33,6 +33,7 @@ from .ablage import AblageEinstellungen, AblageFehler
 from .config import DB_PATH, VERSION, get_arbeit_dir
 from .services import buffer_manager, hls_buffer, podcast_service, rec_manager, timeshift_buffer
 from .services import anhaengen
+from .services.aktualisierung import aktualisierung
 from .services.messung import messung
 from .services.ad_detector import seed_domain_blacklist
 from .services.archivsicherung import archivsicherung
@@ -59,6 +60,7 @@ log = logging.getLogger("radiohub.betrieb")
 ERSTER_ABRUF_S = 60
 NACHHOLEN_ERST_S = 120       # erster Blick nach einem ausgebliebenen Abgleich
 LERNLISTE_ERST_S, LERNLISTE_ALLE_S = 300, 6 * 3600
+AKTUALISIERUNG_ALLE_S = 600
 LERNLISTE_RUHE_S = 60          # nach einem Anstoß (neu gehörter Sender) so lange warten, dann weitergeben (RAD-165)
 
 
@@ -156,6 +158,7 @@ class Radiobetrieb(Begleiter):
                           asyncio.create_task(mitschriften.nachholen(), name="mitschriften-nachholen"),
                           asyncio.create_task(self._abgleich_planen(), name="abgleich-plan"),
                           asyncio.create_task(self._lernliste_weitergeben(), name="lernliste"),
+                          asyncio.create_task(self._nachts_aktualisieren(), name="aktualisierung"),
                           asyncio.create_task(archivsicherung.takt(self.geruest.auftraege, self._melden_warnung),
                                               name="archiv-sichern")]
         log.info("RadioHub %s gestartet, Daten in %s", VERSION, DB_PATH.parent)
@@ -261,6 +264,17 @@ class Radiobetrieb(Begleiter):
         await self._eintragen("radio.abgleich", "Nächtlicher Abgleich mit dem Senderverzeichnis ist ausgeblieben (letzter: "
                               f"{zuletzt or 'nie'}), er wird nachgeholt", "warnung")
         await self._einreihen(abgleich.ART, "nachholen")
+
+    async def _nachts_aktualisieren(self) -> None:
+        """Beauftragt nachts den Helfer (RAD-199), wenn eine neue Version da ist und weder aufgenommen noch gehört wird"""
+        while True:
+            await asyncio.sleep(AKTUALISIERUNG_ALLE_S)
+            beschaeftigt = bool(rec_manager.get_status().get("recording")) or hls_buffer.is_active()
+            try:
+                if await aktualisierung.nachts(datetime.now().hour, beschaeftigt):
+                    await self._eintragen("radio.aktualisierung", "Neue Version da, Aktualisierung beauftragt")
+            except Exception as f:  # noqa: BLE001 - der nächste Durchgang versucht es wieder
+                await self._eintragen("radio.aktualisierung", f"Aktualisierung nicht beauftragt: {f}", "warnung")
 
     async def _lernliste_weitergeben(self) -> None:
         """Alle paar Stunden und kurz nachdem ein Sender zum ersten Mal gehört wurde (RAD-165): was man hört und was dazu passt,

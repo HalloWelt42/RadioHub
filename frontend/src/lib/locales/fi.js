@@ -11,6 +11,7 @@ import teilen from './teilen/fi.js';
 import musik from './musik/fi.js';
 import party from './party/fi.js';
 import ereignisse from './ereignisse/fi.js';
+import neues from './neues/fi.js';
 
 export default {
   // === Radio with station filtering (RAD-7) ===
@@ -23,6 +24,7 @@ export default {
   teilen,
   musik,
   party,
+  neues,
   ereignisse,
 
   // === Phone view ===

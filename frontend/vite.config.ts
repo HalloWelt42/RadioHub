@@ -43,7 +43,7 @@ const WEB_DATEN = ORDNER("../web/daten");
 // Adressen der Basic ohne Kennung (Bereiche und Reiter der Einstellungen), siehe webDateien
 const WEB_ADRESSEN = ["radio", "einstellungen", "einstellungen/radio", "einstellungen/radio/regeln", "einstellungen/radio/ausgeblendet",
   "einstellungen/radio/laender", "einstellungen/radio/datei", "einstellungen/allgemein", "einstellungen/allgemein/bedienung",
-  "einstellungen/allgemein/tastatur", "einstellungen/allgemein/ueber", "einstellungen/darstellung",
+  "einstellungen/allgemein/tastatur", "einstellungen/allgemein/ereignisse", "einstellungen/allgemein/ueber", "einstellungen/darstellung",
   "einstellungen/wecker", "einstellungen/wecker/zeitansage", "einstellungen/wecker/ort"];
 // Name der Webversion: RadioHub Basic (die volle Version ist RadioHub PRO, Nutzer 20.11.2026)
 const WEB_NAME = "RadioHub Basic";
