@@ -113,7 +113,11 @@ export default defineConfig(({ mode }) => ({
   // Die Oberfläche des Appkerns kommt als Svelte-Quelltext mit TypeScript; Vite bündelt sie nicht vor, sie wird wie
   // eigener Code übersetzt (sonst scheitert das Vorbündeln an den .svelte.ts-Dateien)
   optimizeDeps: { exclude: ["appkern-oberflaeche"] },
-  test: { environment: "node", include: ["tests/**/*.test.js", "tests/**/*.test.ts"] },
+  test: { projects: [
+    { extends: true, test: { name: "rechnen", environment: "node", include: ["tests/**/*.test.js", "tests/**/*.test.ts"], exclude: ["tests/**/*.svelte.test.ts"] } },
+    // Tests mit echten $effect brauchen Svelte in der Fassung für den Browser
+    { extends: true, resolve: { conditions: ["browser"] }, test: { name: "effekte", environment: "./tests/hilfen/umgebung-browser.ts", include: ["tests/**/*.svelte.test.ts"], server: { deps: { inline: ["svelte"] } } } },
+  ] },
   server: {
     host: "127.0.0.1",
     port: ZIEL(mode) === "web" ? 5190 : 5180,

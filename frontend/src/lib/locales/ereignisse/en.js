@@ -19,4 +19,5 @@ export default {
   ton: "Sound",
   lang: "Long show",
   vollbild: "Full screen",
+  laedt: "Loading fireworks",
 };

@@ -527,7 +527,8 @@ ein oder schaltet auf die kurze von einer Minute. Zwischen Auftakt und Finale we
 Straßenraketen, Goldregen, Farbduett und weitere), derselbe frühestens nach fünf anderen; der Bildschirm bleibt so lange an. Die
 Tasten oben rechts schalten Ton (je Gerät gemerkt) und Vollbild, wo der Browser es kann;
 von selbst geöffnet knallt es nur, wenn gerade etwas läuft. Beides
-lässt sich unter Darstellung > Silvester & Ereignisse je Gerät abschalten und ist ab Werk an. Die Vorschau zeigt
+lässt sich unter Darstellung > Silvester & Ereignisse je Gerät abschalten und ist ab Werk an. Vor dem ersten Start lädt die App Klänge
+und Feuerwerk und zeigt den Fortschritt als Ring. Die Vorschau zeigt
 für jedes Ereignis die letzten zehn Sekunden und die ganze Show: in der großen Ansicht, in der Liste, beim Anlegen noch
 vor dem Speichern und für Silvester auch unter Darstellung. PRO speichert Ereignisse in der Datenbank (`/api/ereignisse`), Basic
 im Browser. Die Show rechnet auf der Grafikkarte (`lib/ereignisse/show`, Drehbuch in `regie.ts`); ohne passende

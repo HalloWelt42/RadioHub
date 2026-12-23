@@ -19,4 +19,5 @@ export default {
   ton: "Som",
   lang: "Espetáculo longo",
   vollbild: "Ecrã inteiro",
+  laedt: "A carregar o fogo de artifício",
 };

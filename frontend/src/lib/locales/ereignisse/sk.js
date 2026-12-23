@@ -19,4 +19,5 @@ export default {
   ton: "Zvuk",
   lang: "Dlhá šou",
   vollbild: "Celá obrazovka",
+  laedt: "Načítava sa ohňostroj",
 };

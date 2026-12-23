@@ -19,4 +19,5 @@ export default {
   ton: "Son",
   lang: "Long spectacle",
   vollbild: "Plein écran",
+  laedt: "Chargement du feu d'artifice",
 };

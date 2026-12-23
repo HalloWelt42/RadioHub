@@ -2,16 +2,14 @@
 // hart, tief oder lang rollend, Heuler und Raketenstarts; nur das Knistern erzeugt das Gerät. Mischt sich zum laufenden Ton, ohne ihn anzufassen;
 // ein Begrenzer hält viele Schläge zugleich im Rahmen.
 
-const ADRESSEN = import.meta.glob<string>("./klang/*.mp3", { eager: true, query: "?url", import: "default" });
-type Schlag = "kurz" | "tief" | "rollend" | "gross";
-type Klang = Schlag | "heuler" | "start";
+import { klaenge, vorratLaden, type Schlag } from "./vorrat";
+
 /** gleichzeitige Klänge; darüber fallen die leisen weg */
 const STIMMEN_MAX = 26;
 /** Steigen gegen Knall, wie in den Mitschnitten: der Schlag bleibt klar lauter */
 const STEIGEN = .42;
 
 export class Knall {
-  private readonly klaenge: Record<Klang, AudioBuffer[]> = { kurz: [], tief: [], rollend: [], gross: [], heuler: [], start: [] };
   private stimmen = 0;
   private readonly ton: AudioContext;
   private readonly aus: GainNode;
@@ -24,10 +22,7 @@ export class Knall {
     this.aus = c.createGain(); this.aus.connect(bis); bis.connect(c.destination);
     this.rauschen = this.puffer(2, () => 1);
     this.hall = c.createConvolver(); this.hall.buffer = this.puffer(2.6, (x) => (1 - x) ** 3.2 * (x < .02 ? 0 : 1));
-    for (const [pfad, adresse] of Object.entries(ADRESSEN)) {
-      const klang = /(kurz|tief|rollend|gross|heuler|start)/.exec(pfad)![1] as Klang;
-      void fetch(adresse).then((a) => a.arrayBuffer()).then((b) => c.decodeAudioData(b)).then((b) => { this.klaenge[klang].push(b); }).catch(() => undefined);
-    }
+    void vorratLaden();
     const h = c.createGain(); h.gain.value = .3; this.hall.connect(h); h.connect(this.aus);
   }
 
@@ -64,7 +59,7 @@ export class Knall {
 
   /** ein Knall; entfernt klingt er später und dumpfer, jeder etwas anders */
   schlag(x: number, staerke: number, z: number, wunsch?: Schlag): void {
-    const sorte = wunsch ?? this.sorte(staerke), auswahl = this.klaenge[sorte];
+    const sorte = wunsch ?? this.sorte(staerke), auswahl = klaenge[sorte];
     if (this.ton.state !== "running" || !auswahl.length || (this.stimmen >= STIMMEN_MAX && staerke < 1)) return;
     const ab = this.ton.currentTime + Math.max(0, z - 45) / 340, q = this.ton.createBufferSource(), f = this.ton.createBiquadFilter(), g = this.stimme(x, ab);
     q.buffer = auswahl[Math.floor(Math.random() * auswahl.length)]; q.playbackRate.value = sorte === "gross" ? 1 : .84 + Math.random() * .34;
@@ -75,7 +70,7 @@ export class Knall {
 
   /** Rakete steigt, pfeifend oder nur zischend; die Aufnahme passt sich der Steigzeit an und endet mit ihr */
   steigen(x: number, laut: number, dauer: number, z: number, pfeift: boolean): void {
-    const auswahl = this.klaenge[pfeift ? "heuler" : "start"];
+    const auswahl = klaenge[pfeift ? "heuler" : "start"];
     if (this.ton.state !== "running" || !auswahl.length || this.stimmen >= STIMMEN_MAX) return;
     const ab = this.ton.currentTime, bis = ab + dauer, q = this.ton.createBufferSource(), f = this.ton.createBiquadFilter(), g = this.stimme(x, ab);
     // die kürzeste Dehnung zuerst, damit die Tonhöhe natürlich bleibt; unter den drei besten entscheidet der Zufall

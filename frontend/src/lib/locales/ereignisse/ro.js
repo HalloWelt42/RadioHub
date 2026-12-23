@@ -19,4 +19,5 @@ export default {
   ton: "Sunet",
   lang: "Spectacol lung",
   vollbild: "Ecran complet",
+  laedt: "Se încarcă artificiile",
 };

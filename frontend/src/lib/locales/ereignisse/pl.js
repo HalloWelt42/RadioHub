@@ -19,4 +19,5 @@ export default {
   ton: "Dźwięk",
   lang: "Długi pokaz",
   vollbild: "Pełny ekran",
+  laedt: "Ładowanie fajerwerków",
 };

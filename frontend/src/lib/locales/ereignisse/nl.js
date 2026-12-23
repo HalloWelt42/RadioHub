@@ -19,4 +19,5 @@ export default {
   ton: "Geluid",
   lang: "Lange show",
   vollbild: "Volledig scherm",
+  laedt: "Vuurwerk wordt geladen",
 };

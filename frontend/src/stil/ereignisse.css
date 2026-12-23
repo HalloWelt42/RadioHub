@@ -44,10 +44,19 @@
 .er-ebene .er-ton { inset-inline-end: calc(124px + env(safe-area-inset-right)); }
 /* ohne Vollbild (iPhone) rückt der Ton auf */
 .er-ebene:not(:has(.er-voll)) .er-ton { inset-inline-end: calc(70px + env(safe-area-inset-right)); }
+/* Ladeanzeige der Show */
+.er-laden { position: relative; display: grid; justify-items: center; gap: 22px; pointer-events: none; }
+.er-laden p { margin: 0; font-size: clamp(15px, 1.5vw, 21px); color: rgba(255, 255, 255, .8); }
+.er-laden-ring { position: relative; inline-size: 172px; block-size: 172px; display: grid; place-items: center; }
+.er-laden-ring i { position: absolute; inset-block-start: calc(50% - 8px); inset-inline-start: calc(50% - 2px); inline-size: 4px; block-size: 16px; border-radius: 1px; background: #fff; opacity: .12; transform: rotate(var(--w)) translateY(-76px); animation: er-umlauf 1.6s linear infinite; animation-delay: calc((var(--n) - 1) * 1.6s); }
+.er-laden-ring i.an { background: var(--akzent); opacity: 1; animation: none; }
+.er-laden-ring b { font-family: var(--schrift-zahl); font-size: 38px; font-variant-numeric: tabular-nums; color: #fff; }
+.er-laden-ring small { font-size: 18px; margin-inline-start: 3px; color: rgba(255, 255, 255, .72); }
+@keyframes er-umlauf { 0% { opacity: .6; } 45%, 100% { opacity: .12; } }
 @keyframes er-zahl { from { transform: scale(1.25); opacity: 0; } 25% { transform: none; opacity: 1; } to { transform: scale(.94); opacity: .55; } }
 @keyframes er-gruss { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes er-geht { to { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .er-zahl, .er-gruss { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .er-zahl, .er-gruss, .er-laden-ring i { animation: none; } }
 
 .er-liste { display: grid; gap: 8px; }
 .er-zeile { display: grid; grid-template-columns: 44px minmax(0, 1fr) calc(var(--klein) * 6) calc(var(--klein) * 8) auto; gap: 4px 14px; align-items: center; padding: 8px 12px; border-radius: var(--r2); background-color: var(--flaeche-2); }

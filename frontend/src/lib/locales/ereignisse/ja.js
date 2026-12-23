@@ -19,4 +19,5 @@ export default {
   ton: "サウンド",
   lang: "ロングショー",
   vollbild: "全画面",
+  laedt: "花火を読み込み中",
 };

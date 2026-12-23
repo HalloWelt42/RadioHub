@@ -19,4 +19,5 @@ export default {
   ton: "Ton",
   lang: "Lange Show",
   vollbild: "Vollbild",
+  laedt: "Feuerwerk wird geladen",
 };

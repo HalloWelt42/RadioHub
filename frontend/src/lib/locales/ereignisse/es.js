@@ -19,4 +19,5 @@ export default {
   ton: "Sonido",
   lang: "Espectáculo largo",
   vollbild: "Pantalla completa",
+  laedt: "Cargando fuegos artificiales",
 };

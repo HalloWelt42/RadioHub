@@ -19,4 +19,5 @@ export default {
   ton: "Ääni",
   lang: "Pitkä esitys",
   vollbild: "Koko näyttö",
+  laedt: "Ladataan ilotulitusta",
 };

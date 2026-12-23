@@ -19,4 +19,5 @@ export default {
   ton: "Lyd",
   lang: "Langt show",
   vollbild: "Fuld skærm",
+  laedt: "Indlæser fyrværkeri",
 };

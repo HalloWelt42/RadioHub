@@ -19,4 +19,5 @@ export default {
   ton: "Audio",
   lang: "Spettacolo lungo",
   vollbild: "Schermo intero",
+  laedt: "Caricamento dei fuochi d'artificio",
 };

@@ -12,13 +12,15 @@
   import { countdownOffen } from "../../lib/telefon/wachHalten.svelte.js";
   import { vollbild } from "../../lib/vollbild.svelte";
   import Countdownbild from "./Countdownbild.svelte";
+  import Ladebild from "./Ladebild.svelte";
   import TonTaste from "./TonTaste.svelte";
   import VollbildTaste from "./VollbildTaste.svelte";
 
   let { nurSilvester = false }: { nurSilvester?: boolean } = $props();
 
   const c = $derived(ereignisse.countdown);
-  const zeigen = $derived(!!c && (ereignisse.offen || (ereignisse.draengt && (!nurSilvester || c.ereignis.id === SILVESTER))));
+  const laedt = $derived(ereignisse.laedt);
+  const zeigen = $derived(laedt !== null || !!c && (ereignisse.offen || (ereignisse.draengt && (!nurSilvester || c.ereignis.id === SILVESTER))));
   // von selbst geöffnet knallt es nur, wenn ohnehin gerade etwas zu hören ist
   const tonAn = $derived(ereignisse.ton && (ereignisse.offen || ereignisse.inVorschau || appState.isPlaying));
   let mitShow = $state(false);
@@ -46,11 +48,11 @@
 </script>
 
 <svelte:window onkeydowncapture={taste} />
-{#if zeigen && c}
+{#if zeigen}
   <!-- immer dunkel: dahinter liegt der Nachthimmel -->
-  <div class="er-ebene" data-theme="dunkel" class:feiern={c.rest <= 0} class:mit-show={mitShow} role="dialog" aria-modal="true" aria-label={ereignisname(c.ereignis)} use:obersteEbene>
+  <div class="er-ebene" data-theme="dunkel" class:feiern={!!c && c.rest <= 0} class:mit-show={mitShow} role="dialog" aria-modal="true" aria-label={c ? ereignisname(c.ereignis) : t("ereignisse.titel")} use:obersteEbene>
     <button class="er-grund" type="button" tabindex="-1" aria-label={t("schale.schliessen")} onclick={() => ereignisse.schliessen()}></button>
-    <Countdownbild {c} {tonAn} bind:mitShow />
+    {#if laedt !== null}<Ladebild anteil={laedt} />{:else if c}<Countdownbild {c} {tonAn} bind:mitShow />{/if}
     {#if mitShow}<TonTaste />{/if}
     <VollbildTaste />
     <button class="rund er-zu" type="button" aria-label={t("schale.schliessen")} title={t("schale.schliessen")} onclick={() => ereignisse.schliessen()}><i class="fa-solid fa-xmark"></i></button>

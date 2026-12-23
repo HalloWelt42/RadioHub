@@ -19,4 +19,5 @@ export default {
   ton: "Ljud",
   lang: "Lång show",
   vollbild: "Helskärm",
+  laedt: "Laddar fyrverkeri",
 };

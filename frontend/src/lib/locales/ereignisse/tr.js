@@ -19,4 +19,5 @@ export default {
   ton: "Ses",
   lang: "Uzun gösteri",
   vollbild: "Tam ekran",
+  laedt: "Havai fişekler yükleniyor",
 };

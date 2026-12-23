@@ -19,4 +19,5 @@ export default {
   ton: "声音",
   lang: "长时间表演",
   vollbild: "全屏",
+  laedt: "正在加载烟花",
 };

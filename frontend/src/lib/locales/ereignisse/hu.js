@@ -19,4 +19,5 @@ export default {
   ton: "Hang",
   lang: "Hosszú műsor",
   vollbild: "Teljes képernyő",
+  laedt: "Tűzijáték betöltése",
 };
