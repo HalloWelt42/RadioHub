@@ -31,6 +31,7 @@
 .er-feld ak-segmente { inline-size: clamp(74px, 18vw, 270px); --ak-zeichen-max: 200px; }
 .er-feld small { font-size: clamp(13px, 1.5vw, 22px); color: rgba(255, 255, 255, .72); }
 .er-wann { margin: 0; font-size: clamp(14px, 1.5vw, 20px); color: rgba(255, 255, 255, .72); }
+.er-testen { pointer-events: auto; }
 .er-zahl { font-family: var(--schrift-zahl); font-size: min(62vh, 52vw); line-height: .9; font-variant-numeric: tabular-nums; color: #fff; animation: er-zahl 1s ease-out both; }
 .er-gruss { margin: 0; font-size: clamp(34px, 8vw, 128px); font-weight: 700; line-height: 1.1; color: #fff; text-wrap: balance; overflow-wrap: anywhere; text-shadow: 0 2px 24px rgba(0, 0, 0, .8); animation: er-gruss 1.4s cubic-bezier(.2, 1.3, .4, 1) both; }
 .er-ebene > .rund { position: absolute; inset-block-start: calc(16px + env(safe-area-inset-top)); inline-size: 44px; block-size: 44px; }

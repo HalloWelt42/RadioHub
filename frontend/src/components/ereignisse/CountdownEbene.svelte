@@ -5,7 +5,7 @@
   // außer in der Weckeransicht (`vonSelbst` aus), damit niemand davon wach wird. Escape, X oder ein Klick schließt.
   import { t } from "../../lib/i18n.svelte.js";
   import { obersteEbene } from "../../lib/oberste-ebene";
-  import { naechster, stellen, SILVESTER, zwei } from "../../lib/ereignisse/rechnen";
+  import { ENDSPURT_MS, naechster, stellen, SILVESTER, zwei } from "../../lib/ereignisse/rechnen";
   import { ereignisname, ereignisse } from "../../lib/ereignisse/stand.svelte";
   import { einheit, zeitpunkt } from "../../lib/ereignisse/sprache";
   import { appState } from "../../lib/store.svelte.js";
@@ -75,6 +75,9 @@
             {/each}
           </div>
           <p class="er-wann">{zeitpunkt(c.ziel, true)}</p>
+          {#if !ereignisse.inVorschau && c.rest > ENDSPURT_MS}
+            <button class="knopf er-testen" type="button" onclick={() => ereignisse.vorschauZeigen($state.snapshot(c.ereignis))}><i class="fa-solid fa-play"></i>{t("ereignisse.vorschau")}</button>
+          {/if}
         {/if}
       {/if}
     </div>

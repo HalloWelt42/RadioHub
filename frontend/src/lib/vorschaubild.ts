@@ -10,8 +10,15 @@ export function bildMitKante(adresse: string, kante: Bildkante): string {
   return EIGENE.test(adresse) ? `${adresse}${adresse.includes("?") ? "&" : "?"}kante=${kante}` : adresse;
 }
 
-/** Quellen für ein img; `sizes: auto` nimmt die gezeigte Breite, wo der Browser das kennt, sonst gilt `breite` (CSS-Pixel) */
+/** Quellen für ein img, das `breite` CSS-Pixel breit gezeigt wird. Nie `sizes: auto`: damit gibt der Browser dem Bild eine
+ *  feste Eigenhöhe von 150 Punkten, und kleine Kacheln zeigen nur noch den leeren Rand (Nutzer 23.12.2026) */
 export function bildquellen(adresse: string, breite = 200): { src: string; srcset?: string; sizes?: string } {
   if (!EIGENE.test(adresse)) return { src: adresse };
-  return { src: bildMitKante(adresse, 480), srcset: KANTEN.map((k) => `${bildMitKante(adresse, k)} ${k}w`).join(", "), sizes: `auto, ${breite}px` };
+  return { src: bildMitKante(adresse, 480), srcset: KANTEN.map((k) => `${bildMitKante(adresse, k)} ${k}w`).join(", "), sizes: `${breite}px` };
+}
+
+/** Svelte-Aktion: nimmt statt der Vorgabe die Breite des Rahmens, in dem das Bild steckt */
+export function rahmenbreite(bild: HTMLImageElement) {
+  const breite = bild.parentElement?.clientWidth ?? 0;
+  if (breite > 0 && bild.srcset) bild.sizes = `${breite}px`;
 }

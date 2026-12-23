@@ -522,8 +522,8 @@ läuft die Silvestershow: bis dahin einzelne Raketen, in der letzten Minute imme
 Zahlen aus Funken, dann das Jahr (bei eigenen Ereignissen der Name bis 24 Zeichen) und eine Minute Feuerwerk. Den Ton
 schaltet die Taste oben rechts, je Gerät gemerkt; von selbst geöffnet knallt es nur, wenn gerade etwas läuft. Beides
 lässt sich unter Darstellung > Silvester & Ereignisse je Gerät abschalten und ist ab Werk an. Die Vorschau zeigt
-für jedes Ereignis die letzten zehn Sekunden und die ganze Show: in der Liste, beim Anlegen noch vor dem Speichern und
-für Silvester auch unter Darstellung. PRO speichert Ereignisse in der Datenbank (`/api/ereignisse`), Basic
+für jedes Ereignis die letzten zehn Sekunden und die ganze Show: in der großen Ansicht, in der Liste, beim Anlegen noch
+vor dem Speichern und für Silvester auch unter Darstellung. PRO speichert Ereignisse in der Datenbank (`/api/ereignisse`), Basic
 im Browser. Die Show rechnet auf der Grafikkarte (`lib/ereignisse/show`, Drehbuch in `regie.ts`); ohne passende
 Grafikkarte erscheint ein einfaches Feuerwerk, bei reduzierter Bewegung keines. Herkunft der Knalle:
 `lib/ereignisse/show/klang/QUELLEN.md`.
