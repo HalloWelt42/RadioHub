@@ -26,7 +26,7 @@ export class Filterzustand {
   ausAdresse(): void {
     this.gelesen = true;
     const { filter, offen } = ausOrt(this.ort.pfad(), this.ort.abfrage());
-    this.filter = filter;
+    if (!gleich(filter, this.filter)) this.filter = filter;     // derselbe Filter lädt die Liste nicht noch einmal
     this.offen = offen;
     if (this.ort.pfad().startsWith("/radio/search/")) this.schreiben();
   }

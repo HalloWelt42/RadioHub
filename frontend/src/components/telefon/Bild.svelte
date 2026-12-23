@@ -1,6 +1,7 @@
 <script>
   /** Quadratisches Bild; fehlt es oder lädt es nicht, die Kachel der Liste mit Kürzel auf Lackfarbe aus dem Namen
    *  (RAD-100, in Basic die Vorgabe), ohne Namen ein Ersatzsymbol. Größe in Pixeln oder als CSS-Länge. */
+  import { bildquellen } from '../../lib/vorschaubild';
   import { kuerzel, lack } from '../../lib/radio/anzeige';
 
   let { src = null, symbol = 'fa-music', groesse = 48, name = '' } = $props();
@@ -11,7 +12,7 @@
 
 {#if src && !kaputt}
   <span class="tf-bild" style="--g: {g}">
-    <img {src} alt="" loading="lazy" onerror={() => (kaputt = true)}
+    <img {...bildquellen(src, typeof groesse === 'number' ? groesse : 400)} alt="" loading="lazy" onerror={() => (kaputt = true)}
       onload={(e) => { if (e.currentTarget.naturalWidth < 4) kaputt = true; }} />
   </span>
 {:else if name}

@@ -3,8 +3,9 @@ RadioHub v0.2.4 - Podcasts Router
 
 Podcast-Suche, Abonnements, Episoden, Downloads, Cover-Art, Statistiken.
 """
-import hashlib
+import asyncio
 import json
+from pathlib import Path
 import uuid
 from urllib.parse import quote, unquote
 
@@ -21,6 +22,7 @@ from ..ablage import orte
 from ..ablage.wiedergabe import ausliefern
 from ..config import get_arbeit_dir
 from ..services import ausschnitt, coversuche, durchleiter, tondatei, zusatzmaterial
+from ..services.vorschaubild import Kante, bildantwort
 from ..services.podcast import EIGENES_BILD_HOECHSTENS, PodcastFehler, podcast_service
 
 router = APIRouter(prefix="/api/podcasts", tags=["podcasts"])
@@ -299,22 +301,21 @@ async def set_auto_download(podcast_id: int, req: AutoDownloadUpdate):
 
 # === Cover-Art ===
 
-def _eigenes_bild_antwort(eigenes, request: Request) -> Response:
-    """Ein eigenes Bild kann sich unter derselben Adresse ändern: der Browser fragt mit seinem ETag nach."""
-    etag = f'"{hashlib.sha256(eigenes.inhalt).hexdigest()[:32]}"'
-    kopf = {"Cache-Control": "no-cache", "ETag": etag}
-    if request.headers.get("if-none-match") == etag:
-        return Response(status_code=304, headers=kopf)
-    return Response(eigenes.inhalt, media_type=eigenes.typ, headers=kopf)
+BILD_HALTBAR_S = 604800                   # Bilder aus dem Feed: eine Woche ohne Nachfrage
+BILDTYPEN = {".png": "image/png", ".webp": "image/webp"}
+
+
+async def _bilddatei(request: Request, pfad: Path, kante: Optional[int]) -> Response:
+    return await asyncio.to_thread(bildantwort, request, pfad, BILDTYPEN.get(pfad.suffix, "image/jpeg"), kante, BILD_HALTBAR_S)
 
 
 @router.get("/{podcast_id}/image")
-async def get_podcast_image(podcast_id: int, request: Request):
+async def get_podcast_image(podcast_id: int, request: Request, kante: Kante = None):
     """Podcast Cover-Art ausliefern (mit On-Demand-Download); ein eigenes Cover geht vor (RAD-175). Das eigene kann sich
     unter derselben Adresse ändern, darum fragt der Browser mit seinem ETag nach, statt eine Woche lang das alte zu zeigen."""
     eigenes = podcast_service.eigenes_bild(podcast_id)
     if eigenes is not None:
-        return _eigenes_bild_antwort(eigenes, request)
+        return await asyncio.to_thread(bildantwort, request, eigenes.inhalt, eigenes.typ, kante)
 
     path = podcast_service.get_image_path(podcast_id)
 
@@ -332,16 +333,7 @@ async def get_podcast_image(podcast_id: int, request: Request):
     if not path:
         raise HTTPException(404, "Kein Cover vorhanden")
 
-    content_type = "image/jpeg"
-    if path.suffix == ".png":
-        content_type = "image/png"
-    elif path.suffix == ".webp":
-        content_type = "image/webp"
-
-    return FileResponse(
-        path, media_type=content_type,
-        headers={"Cache-Control": "public, max-age=604800"}
-    )
+    return await _bilddatei(request, path, kante)
 
 
 class EigenesBildStand(BaseModel):
@@ -517,11 +509,11 @@ async def folgenbild_entfernen(episode_id: int) -> dict:
 
 
 @router.get("/episodes/{episode_id}/image")
-async def get_episode_image(episode_id: int, request: Request):
+async def get_episode_image(episode_id: int, request: Request, kante: Kante = None):
     """Episode-Bild: ein eigenes geht vor (RAD-181), dann das aus dem Feed, sonst das Podcast-Cover (mit On-Demand-Download)"""
     eigenes = podcast_service.eigenes_bild(episode_id, ziel="folge")
     if eigenes is not None:
-        return _eigenes_bild_antwort(eigenes, request)
+        return await asyncio.to_thread(bildantwort, request, eigenes.inhalt, eigenes.typ, kante)
     episode = await podcast_service.get_episode(episode_id)
     if not episode:
         raise HTTPException(404, "Episode nicht gefunden")
@@ -552,16 +544,7 @@ async def get_episode_image(episode_id: int, request: Request):
     if not path:
         raise HTTPException(404, "Kein Bild vorhanden")
 
-    content_type = "image/jpeg"
-    if path.suffix == ".png":
-        content_type = "image/png"
-    elif path.suffix == ".webp":
-        content_type = "image/webp"
-
-    return FileResponse(
-        path, media_type=content_type,
-        headers={"Cache-Control": "public, max-age=604800"}
-    )
+    return await _bilddatei(request, path, kante)
 
 
 # === Episode-Playback ===

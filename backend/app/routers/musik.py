@@ -23,6 +23,7 @@ from ..services.musik.bestand import MusikFehler
 from ..services.musik.modell import (Umbenennung, Album, AlbumMitTiteln, Doppel, Ergebnis, Fassung, Folge, Kuenstler, KuenstlerGeloescht, KuenstlerLoeschung,
                                      KuenstlerSeite, Liste, ListeMitTiteln,
                                      OffeneZuordnung, Sperre, Stand, Titel, Zusammenfuehrung)
+from ..services.vorschaubild import Kante, bildantwort
 from ..services.podcast import EIGENES_BILD_HOECHSTENS, PodcastService
 from ..services.musik.tags import KeinTon
 
@@ -186,11 +187,11 @@ def album(album_id: str) -> AlbumMitTiteln:
 
 
 @router.get("/alben/{album_id}/bild")
-def album_bild(album_id: str) -> Response:
+def album_bild(album_id: str, request: Request, kante: Kante = None) -> Response:
     bild = bestand.albumbild(album_id)
     if bild is None:
         raise HTTPException(404, "Kein Cover")
-    return Response(bild[0], media_type=bild[1], headers={"Cache-Control": "no-cache"})
+    return bildantwort(request, bild[0], bild[1], kante)
 
 
 @router.put("/alben/{album_id}/bild")
@@ -704,11 +705,11 @@ async def album_bild_aus_netz(album_id: str, wahl: BildAusNetz) -> Ok:
 
 
 @router.get("/kuenstler/{kuenstler_id}/bild")
-def kuenstler_bild(kuenstler_id: str) -> Response:
+def kuenstler_bild(kuenstler_id: str, request: Request, kante: Kante = None) -> Response:
     bild = netzbilder.kuenstlerbild(kuenstler_id)
     if bild is None:
         raise HTTPException(404, "Kein Bild")
-    return Response(bild[0], media_type=bild[1], headers={"Cache-Control": "no-cache"})
+    return bildantwort(request, bild[0], bild[1], kante)
 
 
 @router.get("/kuenstler/{kuenstler_id}/bild-vorschlaege")

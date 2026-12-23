@@ -43,16 +43,6 @@
     filterzustand.aendern(arbeit);
   }
 
-  // Liste zum Filter laden (jede Änderung, auch über Zurück und Vor)
-  $effect(() => {
-    const abfrage = zuAbfrage(filterzustand.filter);
-    untrack(() => {
-      fokus = -1;
-      gesucht = null;
-      void liste.laden(abfrage);
-    });
-  });
-
   /** Großansicht des Zeitversatzes unter /radio/puffer (RAD-46); schließen über die gemeinsame Stelle (RAD-69) */
   const PUFFER = "puffer";
   const pufferOffen = $derived(pufferansicht.offen);
@@ -75,6 +65,17 @@
       const uuid = seg[0] && UUID.test(seg[0]) ? seg[0] : null;
       if (uuid !== filterzustand.offen) filterzustand.offen = uuid;
       filterzustand.schreiben();
+    });
+  });
+
+  // Liste zum Filter laden (jede Änderung, auch über Zurück und Vor); steht hinter der Adresse,
+  // damit beim Öffnen nur einmal geladen wird, gleich mit ihrem Filter (RAD-200)
+  $effect(() => {
+    const abfrage = zuAbfrage(filterzustand.filter);
+    untrack(() => {
+      fokus = -1;
+      gesucht = null;
+      void liste.laden(abfrage);
     });
   });
 

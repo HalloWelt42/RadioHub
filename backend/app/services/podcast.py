@@ -11,6 +11,8 @@ Feeds; ein Abo wird zum Archiv-Abo, ohne Hörstände zu verlieren. Woher der Ton
 """
 import asyncio
 import logging
+import math
+import time
 import httpx
 import hashlib
 import uuid
@@ -48,6 +50,8 @@ EIGENE_BILDER = {
 
 
 #: Filter der Folgenlisten (eine Tabelle für die Liste eines Abos und die über alle): Bedingung in SQL
+BILD_WIEDER_S = 12 * 3600   # so lange fragt niemand ein Bild erneut an, das nicht zu holen war
+
 FOLGENFILTER: dict[str, str] = {
     "unplayed": "pe.is_played = 0",
     "downloaded": "pe.is_downloaded = 1",
@@ -147,6 +151,7 @@ class PodcastService:
         self.client: Optional[httpx.AsyncClient] = None
         self._next_refresh_at: Optional[datetime] = None
         self._downloading: set[int] = set()  # Aktive Downloads (episode_id)
+        self._bild_fehlt: dict[str, float] = {}  # Adresse eines Bildes, das nicht zu holen war -> wann (RAD-200)
 
     @property
     def refresh_interval(self) -> int:
@@ -886,8 +891,11 @@ class PodcastService:
     # =========================================================================
 
     async def download_image(self, url: str, podcast_id: int, episode_id: int = None) -> Optional[str]:
-        """Bild herunterladen und lokal speichern"""
+        """Bild herunterladen und lokal speichern; war es gerade nicht zu holen, erst nach einer Weile wieder"""
         if not url:
+            return None
+        quelle = self._bildquelle(podcast_id, url)     # die Merkfrist gilt ihr: als Archiv-Abo kommt dasselbe Bild woanders her
+        if time.monotonic() - self._bild_fehlt.get(quelle, -math.inf) < BILD_WIEDER_S:
             return None
 
         image_dir = _bilder_dir(podcast_id)
@@ -898,9 +906,11 @@ class PodcastService:
 
         try:
             client = await self._get_client()
-            resp = await client.get(self._bildquelle(podcast_id, url))
+            resp = await client.get(quelle)
             if resp.status_code != 200:
+                self._bild_fehlt[quelle] = time.monotonic()
                 return None
+            self._bild_fehlt.pop(quelle, None)
 
             # Dateiendung aus Content-Type ableiten
             content_type = resp.headers.get("content-type", "")
@@ -924,6 +934,7 @@ class PodcastService:
 
             return local_path
         except Exception as e:
+            self._bild_fehlt[quelle] = time.monotonic()
             logger.warning(f"Bild-Download fehlgeschlagen ({url}): {e}")
             return None
 
