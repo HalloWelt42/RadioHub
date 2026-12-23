@@ -7,8 +7,9 @@ describe("wecktoene", () => {
     it(`${id}: hörbar, ohne Übersteuern, gleichbleibend`, () => {
       const d = wecktonDaten(id, 22050);
       expect(d.length).toBeGreaterThan(22050);
-      let summe = 0, spitze = 0;
-      for (const v of d) { expect(Number.isFinite(v)).toBe(true); summe += v * v; spitze = Math.max(spitze, Math.abs(v)); }
+      let summe = 0, spitze = 0, ungueltig = 0;
+      for (const v of d) { if (!Number.isFinite(v)) ungueltig++; summe += v * v; spitze = Math.max(spitze, Math.abs(v)); }
+      expect(ungueltig).toBe(0);   // ein Vergleich je Ton statt je Wert: sonst reißt die Zeitgrenze, wenn der Rechner zu tun hat
       expect(Math.sqrt(summe / d.length)).toBeGreaterThan(0.02);
       expect(spitze).toBeLessThanOrEqual(0.7001);
       expect(wecktonDaten(id, 22050)).toEqual(d);
