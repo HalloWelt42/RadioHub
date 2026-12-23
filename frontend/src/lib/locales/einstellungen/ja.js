@@ -6,12 +6,14 @@ export default {
     podcasts: 'ポッドキャスト', wecker: 'アラームと時報', ablage: 'ストレージ', dienste: 'サービス',
   },
   reiter: {
+    ereignisse: "イベント",
     einschlafen: "スリープタイマー",
     bedienung: '操作', tastatur: 'キーボード', ueber: '情報', ordner: 'フォルダ', titel: '無視する曲名',
     technik: '技術', zeitansage: '時報', ort: '場所',
   },
   karte: {
     einschlafen: "スリープタイマー",
+    silvester: "大晦日とイベント",
     party: "パーティーモード",
     sprache: '言語', spracheGeraet: '言語', fehlersuche: 'トラブルシューティング', aussehen: '外観', bildschirm: '画面',
     zeitversatz: 'タイムシフト', aufnahme: '録音', abruf: '登録番組の取得', zeitansage: '時報', stimme: '音声',
@@ -65,6 +67,8 @@ export default {
     schrift: '文字サイズ', schriftHilfe: 'すべての文字の大きさ。操作部品も一緒に大きくなります。',
     wachHalten: '画面をオンのままにする', wachHaltenHilfe: 'RadioHub を開いている間、画面をオフにしません。',
     wachHaltenFehlt: 'このブラウザでは画面をオンのままにできません。',
+    silvestershow: "花火", silvestershowHilfe: "カウントダウンに合わせた音付きの大きなショー。",
+    countdownOeffnen: "カウントダウンを大きく表示", countdownOeffnenHilfe: "最後の1分で自動的に開きます。",
     partyBuehne: "エフェクト", partyBuehneHilfe: "「新しい」はグラフィックカードで動作し、「クラシック」は従来のエフェクトです。",
     party_neu: "新しい", party_klassisch: "クラシック", partyBuehneFehlt: "このブラウザではクラシックのエフェクトのみ表示できます。",
     entwickleransicht: '開発者表示', entwickleransichtHilfe: '録音の品質と途切れを表示します。',

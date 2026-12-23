@@ -7,12 +7,14 @@ export default {
     podcasts: "Podcasts", wecker: "Alarma y anuncio de la hora", ablage: "Almacenamiento", dienste: "Servicios",
   },
   reiter: {
+    ereignisse: "Eventos",
     einschlafen: "Temporizador de apagado",
     bedienung: "Manejo", tastatur: "Teclado", ueber: "Acerca de", ordner: "Carpetas", titel: "Títulos ignorados",
     technik: "Técnica", zeitansage: "Anuncio de la hora", ort: "Lugar",
   },
   karte: {
     einschlafen: "Temporizador de apagado",
+    silvester: "Nochevieja y eventos",
     party: "Modo fiesta",
     sprache: "Idioma", spracheGeraet: "Idioma", fehlersuche: "Diagnóstico", aussehen: "Aspecto", bildschirm: "Pantalla",
     zeitversatz: "Diferido", aufnahme: "Grabación", abruf: "Consulta de suscripciones", zeitansage: "Anuncio de la hora", stimme: "Voz",
@@ -66,6 +68,8 @@ export default {
     schrift: "Texto", schriftHilfe: "Tamaño de todos los textos; los controles crecen con ellos.",
     wachHalten: "Mantener la pantalla encendida", wachHaltenHilfe: "El dispositivo no apaga la pantalla mientras RadioHub esté abierto.",
     wachHaltenFehlt: "Este navegador no puede mantener la pantalla encendida.",
+    silvestershow: "Fuegos artificiales", silvestershowHilfe: "Gran espectáculo con sonido para la cuenta atrás.",
+    countdownOeffnen: "Cuenta atrás en grande", countdownOeffnenHilfe: "Se abre sola en el último minuto.",
     partyBuehne: "Efectos", partyBuehneHilfe: "Nuevo usa la tarjeta gráfica, Clásico son los efectos anteriores.",
     party_neu: "Nuevo", party_klassisch: "Clásico", partyBuehneFehlt: "Este navegador solo muestra los efectos clásicos.",
     entwickleransicht: "Vista de desarrollador", entwickleransichtHilfe: "Muestra la calidad y los cortes de las grabaciones.",

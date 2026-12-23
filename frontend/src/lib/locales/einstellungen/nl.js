@@ -6,12 +6,14 @@ export default {
     podcasts: 'Podcasts', wecker: 'Wekker en tijdmelding', ablage: 'Opslag', dienste: 'Diensten',
   },
   reiter: {
+    ereignisse: "Evenementen",
     einschlafen: "Slaaptimer",
     bedienung: 'Bediening', tastatur: 'Toetsenbord', ueber: 'Over', ordner: 'Mappen', titel: 'Nummers negeren',
     technik: 'Techniek', zeitansage: 'Tijdmelding', ort: 'Locatie',
   },
   karte: {
     einschlafen: "Slaaptimer",
+    silvester: "Oud en nieuw & evenementen",
     party: "Feestmodus",
     sprache: 'Taal', spracheGeraet: 'Taal', fehlersuche: 'Foutopsporing', aussehen: 'Uiterlijk', bildschirm: 'Scherm',
     zeitversatz: 'Tijdverschuiving', aufnahme: 'Opname', abruf: 'Ophalen van abonnementen', zeitansage: 'Tijdmelding', stimme: 'Stem',
@@ -65,6 +67,8 @@ export default {
     schrift: 'Lettergrootte', schriftHilfe: 'Grootte van alle teksten; bedieningselementen groeien mee.',
     wachHalten: 'Scherm aan houden', wachHaltenHilfe: 'Het apparaat zet het scherm niet uit zolang RadioHub open is.',
     wachHaltenFehlt: 'Deze browser kan het scherm niet aan houden.',
+    silvestershow: "Vuurwerk", silvestershowHilfe: "Grote show met knallen bij het aftellen.",
+    countdownOeffnen: "Aftellen groot tonen", countdownOeffnenHilfe: "Opent vanzelf in de laatste minuut.",
     partyBuehne: "Effecten", partyBuehneHilfe: "Nieuw draait op de grafische kaart, Klassiek zijn de vorige effecten.",
     party_neu: "Nieuw", party_klassisch: "Klassiek", partyBuehneFehlt: "Deze browser toont alleen de klassieke effecten.",
     entwickleransicht: 'Ontwikkelaarsweergave', entwickleransichtHilfe: 'Toont bij opnamen de kwaliteit en haperingen.',

@@ -11,6 +11,7 @@ import { nachtsSetzen, planSetzen, zeit, zeitansageSchalten } from "../telefon/z
 import { ABSTAENDE_MIN, BEDINGUNGEN, ZEITRAUM_SCHRITT_MIN } from "../telefon/zeitplan.js";
 import { EINSCHLAF_MINUTEN, LEISER_SEKUNDEN, plan as einschlafplan, planSetzen as einschlafSetzen, ZEITRAUM_SCHRITT_MIN as EINSCHLAF_SCHRITT_MIN } from "../einschlafen.svelte";
 import { BUEHNEN, buehneSetzen, buehnenwahl, neueBuehneMoeglich, type Buehnenwahl } from "../party/buehnenwahl.svelte";
+import { ereignisse } from "../ereignisse/stand.svelte";
 import { wahlArt } from "./aus-feld";
 import type { Zeile, ZeilenArt } from "./typen";
 
@@ -54,6 +55,14 @@ export const GERAET: Record<string, Geraetewert> = {
     zeile: () => geraetezeile("wachHalten", "schalter", wach.gewuenscht,
       wach.unterstuetzt ? {} : { sperrgrund: t("einstellungen.geraet.wachHaltenFehlt") }),
     setzen: (w) => wachHaltenSetzen(!!w),
+  },
+  silvestershow: {
+    zeile: () => geraetezeile("silvestershow", "schalter", ereignisse.show),
+    setzen: (w) => ereignisse.showSetzen(!!w),
+  },
+  countdownOeffnen: {
+    zeile: () => geraetezeile("countdownOeffnen", "schalter", ereignisse.vonSelbst),
+    setzen: (w) => ereignisse.vonSelbstSetzen(!!w),
   },
   partyBuehne: {
     zeile: () => geraetezeile("partyBuehne", "wahl", neueBuehneMoeglich() ? buehnenwahl.wert : "klassisch",

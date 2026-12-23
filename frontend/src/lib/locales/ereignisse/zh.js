@@ -1,0 +1,20 @@
+// Ereignisse mit Countdown (RAD-198)
+export default {
+  titel: "事件",
+  silvester: "跨年夜",
+  neujahr: "{jahr}年新年快乐！",
+  jaehrlich: "每年",
+  vorbei: "已过",
+  vorschau: "预览",
+  bearbeiten: "编辑",
+  loeschen: "删除{name}",
+  neu: "新事件",
+  name: "名称",
+  datum: "日期",
+  zeit: "时间",
+  vorlauf: "显示倒计时",
+  vorher: "提前{dauer}",
+  immer: "始终",
+  symbol: "图标",
+  ton: "声音",
+};

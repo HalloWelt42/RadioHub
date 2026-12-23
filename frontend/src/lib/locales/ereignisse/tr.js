@@ -1,0 +1,20 @@
+// Ereignisse mit Countdown (RAD-198)
+export default {
+  titel: "Etkinlikler",
+  silvester: "Yılbaşı gecesi",
+  neujahr: "Mutlu yıllar {jahr}!",
+  jaehrlich: "her yıl",
+  vorbei: "geçti",
+  vorschau: "Önizleme",
+  bearbeiten: "Düzenle",
+  loeschen: "{name} sil",
+  neu: "Yeni etkinlik",
+  name: "Ad",
+  datum: "Tarih",
+  zeit: "Saat",
+  vorlauf: "Geri sayımı göster",
+  vorher: "{dauer} önce",
+  immer: "Her zaman",
+  symbol: "Simge",
+  ton: "Ses",
+};

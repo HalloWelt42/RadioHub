@@ -1,0 +1,20 @@
+// Ereignisse mit Countdown (RAD-198)
+export default {
+  titel: "Eventi",
+  silvester: "San Silvestro",
+  neujahr: "Buon anno {jahr}!",
+  jaehrlich: "ogni anno",
+  vorbei: "passato",
+  vorschau: "Anteprima",
+  bearbeiten: "Modifica",
+  loeschen: "Elimina {name}",
+  neu: "Nuovo evento",
+  name: "Nome",
+  datum: "Data",
+  zeit: "Ora",
+  vorlauf: "Mostra conto alla rovescia",
+  vorher: "{dauer} prima",
+  immer: "Sempre",
+  symbol: "Icona",
+  ton: "Audio",
+};

@@ -29,6 +29,8 @@
   import TelefonWeckerListe from './TelefonWeckerListe.svelte';
   import TelefonEinstellungen from './TelefonEinstellungen.svelte';
   import Hinweise from '../../schale/Hinweise.svelte';
+  import CountdownEbene from '../ereignisse/CountdownEbene.svelte';
+  import CountdownTaste from '../ereignisse/CountdownTaste.svelte';
   import Meldung from '../../schale/Meldung.svelte';
   import { vor, zurueck } from '../../spieler/aktionen';
 
@@ -163,6 +165,7 @@
   );
 </script>
 
+<CountdownEbene vonSelbst={!(geraet.quer && angebot.wecker)} />
 <div class="rh-telefon" class:mobil={!geraet.quer || !angebot.wecker} data-rahmen={geraet.quer && angebot.wecker ? undefined : 'app'}>
   {#if geraet.quer && angebot.wecker}
     <TelefonWecker {steuerung} audio={audioEl} />
@@ -176,6 +179,7 @@
         </h1>
       </div>
       <span class="t-aktionen">
+        <CountdownTaste />
         <Hinweise />
         {#if angebot.wecker}
         <button class="rund" class:aktiv={appState.activeTab === 'wecker'}

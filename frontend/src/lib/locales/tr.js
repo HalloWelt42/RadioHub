@@ -10,6 +10,7 @@ import einschlafen from './einschlafen/tr.js';
 import teilen from './teilen/tr.js';
 import musik from './musik/tr.js';
 import party from './party/tr.js';
+import ereignisse from './ereignisse/tr.js';
 
 export default {
   radio,
@@ -21,6 +22,7 @@ export default {
   teilen,
   musik,
   party,
+  ereignisse,
 
   telefon: {
     fernWahl: "Tuşların yönettiği cihaz", fernWeg: "{name} şu anda ulaşılamıyor", fernGestartet: "{name} üzerinde çalıyor",

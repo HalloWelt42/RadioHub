@@ -10,6 +10,7 @@ import einschlafen from './einschlafen/sk.js';
 import teilen from './teilen/sk.js';
 import musik from './musik/sk.js';
 import party from './party/sk.js';
+import ereignisse from './ereignisse/sk.js';
 
 export default {
   // === Radio mit Senderfilterung (RAD-7) ===
@@ -22,6 +23,7 @@ export default {
   teilen,
   musik,
   party,
+  ereignisse,
 
   // === Phone view ===
   telefon: {

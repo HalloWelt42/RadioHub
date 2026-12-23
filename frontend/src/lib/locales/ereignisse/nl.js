@@ -1,0 +1,20 @@
+// Ereignisse mit Countdown (RAD-198)
+export default {
+  titel: "Evenementen",
+  silvester: "Oudejaarsavond",
+  neujahr: "Gelukkig nieuwjaar {jahr}!",
+  jaehrlich: "elk jaar",
+  vorbei: "voorbij",
+  vorschau: "Voorbeeld",
+  bearbeiten: "Bewerken",
+  loeschen: "{name} verwijderen",
+  neu: "Nieuw evenement",
+  name: "Naam",
+  datum: "Datum",
+  zeit: "Tijd",
+  vorlauf: "Aftellen tonen",
+  vorher: "{dauer} vooraf",
+  immer: "Altijd",
+  symbol: "Symbool",
+  ton: "Geluid",
+};

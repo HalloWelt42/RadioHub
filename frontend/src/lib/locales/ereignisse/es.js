@@ -1,0 +1,20 @@
+// Ereignisse mit Countdown (RAD-198)
+export default {
+  titel: "Eventos",
+  silvester: "Nochevieja",
+  neujahr: "¡Feliz año nuevo {jahr}!",
+  jaehrlich: "cada año",
+  vorbei: "pasado",
+  vorschau: "Vista previa",
+  bearbeiten: "Editar",
+  loeschen: "Eliminar {name}",
+  neu: "Nuevo evento",
+  name: "Nombre",
+  datum: "Fecha",
+  zeit: "Hora",
+  vorlauf: "Mostrar cuenta atrás",
+  vorher: "{dauer} antes",
+  immer: "Siempre",
+  symbol: "Icono",
+  ton: "Sonido",
+};

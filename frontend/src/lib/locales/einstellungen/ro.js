@@ -7,12 +7,14 @@ export default {
     podcasts: 'Podcasturi', wecker: 'Alarmă și anunțarea orei', ablage: 'Stocare', dienste: 'Servicii',
   },
   reiter: {
+    ereignisse: "Evenimente",
     einschlafen: "Temporizator de oprire",
     bedienung: 'Utilizare', tastatur: 'Tastatură', ueber: 'Despre', ordner: 'Dosare', titel: 'Titluri ignorate',
     technik: 'Tehnic', zeitansage: 'Anunțarea orei', ort: 'Loc',
   },
   karte: {
     einschlafen: "Temporizator de oprire",
+    silvester: "Revelion și evenimente",
     party: "Mod petrecere",
     sprache: 'Limbă', spracheGeraet: 'Limbă', fehlersuche: 'Depanare', aussehen: 'Aspect', bildschirm: 'Ecran',
     zeitversatz: 'Decalaj', aufnahme: 'Înregistrare', abruf: 'Preluarea abonamentelor', zeitansage: 'Anunțarea orei', stimme: 'Voce',
@@ -66,6 +68,8 @@ export default {
     schrift: 'Text', schriftHilfe: 'Mărimea tuturor textelor; comenzile cresc odată cu ele.',
     wachHalten: 'Ține ecranul aprins', wachHaltenHilfe: 'Dispozitivul nu stinge ecranul cât timp RadioHub este deschis.',
     wachHaltenFehlt: 'Acest browser nu poate ține ecranul aprins.',
+    silvestershow: "Artificii", silvestershowHilfe: "Spectacol mare cu sunet pentru numărătoare.",
+    countdownOeffnen: "Numărătoare mare", countdownOeffnenHilfe: "Se deschide singură în ultimul minut.",
     partyBuehne: "Efecte", partyBuehneHilfe: "Nou rulează pe placa grafică, Clasic sunt efectele anterioare.",
     party_neu: "Nou", party_klassisch: "Clasic", partyBuehneFehlt: "Acest browser arată doar efectele clasice.",
     entwickleransicht: 'Vizualizare pentru dezvoltatori', entwickleransichtHilfe: 'Arată calitatea și întreruperile înregistrărilor.',

@@ -11,6 +11,7 @@
   import SettingsTab from "./components/SettingsTab.svelte";
   import Telefon from "./components/telefon/Telefon.svelte";
   import MusikAnsicht from "./components/musik/MusikAnsicht.svelte";
+  import CountdownEbene from "./components/ereignisse/CountdownEbene.svelte";
   import PartyEbene from "./components/party/PartyEbene.svelte";
   import { musik } from "./lib/musik/zustand.svelte";
   import { musikZaehlen } from "./lib/musik/spielen.svelte";
@@ -101,5 +102,6 @@
   </div>
   <!-- Partymodus (RAD-182): Ebene über allem, Esc oder Kreuz beendet -->
   {#if musik.party}<PartyEbene />{/if}
+  <CountdownEbene />
   <Meldung />
 {/if}

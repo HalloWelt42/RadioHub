@@ -7,12 +7,14 @@ export default {
     podcasts: "Podcasts", wecker: "Réveil et annonce de l'heure", ablage: "Stockage", dienste: "Services",
   },
   reiter: {
+    ereignisse: "Événements",
     einschlafen: "Minuterie de sommeil",
     bedienung: "Utilisation", tastatur: "Clavier", ueber: "À propos", ordner: "Dossiers", titel: "Titres ignorés",
     technik: "Technique", zeitansage: "Annonce de l'heure", ort: "Lieu",
   },
   karte: {
     einschlafen: "Minuterie de sommeil",
+    silvester: "Nouvel An et événements",
     party: "Mode fête",
     sprache: "Langue", spracheGeraet: "Langue", fehlersuche: "Dépannage", aussehen: "Apparence", bildschirm: "Écran",
     zeitversatz: "Différé", aufnahme: "Enregistrement", abruf: "Récupération des abonnements", zeitansage: "Annonce de l'heure", stimme: "Voix",
@@ -66,6 +68,8 @@ export default {
     schrift: "Texte", schriftHilfe: "Taille de tous les textes ; les commandes s'agrandissent avec.",
     wachHalten: "Garder l'écran allumé", wachHaltenHilfe: "L'appareil n'éteint pas l'écran tant que RadioHub est ouvert.",
     wachHaltenFehlt: "Ce navigateur ne peut pas garder l'écran allumé.",
+    silvestershow: "Feu d'artifice", silvestershowHilfe: "Grand spectacle sonore pour le compte à rebours.",
+    countdownOeffnen: "Compte à rebours en grand", countdownOeffnenHilfe: "S'ouvre tout seul pendant la dernière minute.",
     partyBuehne: "Effets", partyBuehneHilfe: "Nouveau utilise la carte graphique, Classique garde les effets précédents.",
     party_neu: "Nouveau", party_klassisch: "Classique", partyBuehneFehlt: "Ce navigateur n'affiche que les effets classiques.",
     entwickleransicht: "Vue développeur", entwickleransichtHilfe: "Affiche la qualité et les coupures des enregistrements.",

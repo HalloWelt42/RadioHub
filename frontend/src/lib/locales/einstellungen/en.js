@@ -7,12 +7,14 @@ export default {
     podcasts: 'Podcasts', wecker: 'Alarm and time announcement', ablage: 'Storage', dienste: 'Services',
   },
   reiter: {
+    ereignisse: "Events",
     einschlafen: "Sleep timer",
     bedienung: 'Controls', tastatur: 'Keyboard', ueber: 'About', ordner: 'Folders', titel: 'Ignored titles',
     technik: 'Technical', zeitansage: 'Time announcement', ort: 'Location',
   },
   karte: {
     einschlafen: "Sleep timer",
+    silvester: "New Year & events",
     party: "Party mode",
     sprache: 'Language', spracheGeraet: 'Language', fehlersuche: 'Troubleshooting', aussehen: 'Look', bildschirm: 'Screen',
     zeitversatz: 'Time shift', aufnahme: 'Recording', abruf: 'Fetching subscriptions', zeitansage: 'Time announcement', stimme: 'Voice',
@@ -66,6 +68,8 @@ export default {
     schrift: 'Text size', schriftHilfe: 'Size of all text; controls grow with it.',
     wachHalten: 'Keep screen awake', wachHaltenHilfe: 'The device does not turn the screen off while RadioHub is open.',
     wachHaltenFehlt: 'This browser cannot keep the screen awake.',
+    silvestershow: "Fireworks", silvestershowHilfe: "Big show with bangs for the countdown.",
+    countdownOeffnen: "Show large countdown", countdownOeffnenHilfe: "Opens by itself in the last minute.",
     partyBuehne: "Effects", partyBuehneHilfe: "New runs on the graphics card, Classic are the previous effects.",
     party_neu: "New", party_klassisch: "Classic", partyBuehneFehlt: "This browser only shows the classic effects.",
     entwickleransicht: 'Developer view', entwickleransichtHilfe: 'Shows quality and gaps of recordings.',

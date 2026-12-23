@@ -7,12 +7,14 @@ export default {
     podcasts: 'Podcastler', wecker: 'Alarm ve saat anonsu', ablage: 'Depolama', dienste: 'Hizmetler',
   },
   reiter: {
+    ereignisse: "Etkinlikler",
     einschlafen: "Uyku zamanlayıcısı",
     bedienung: 'Kullanım', tastatur: 'Klavye', ueber: 'Hakkında', ordner: 'Klasörler', titel: 'Yok sayılan başlıklar',
     technik: 'Teknik', zeitansage: 'Saat anonsu', ort: 'Konum',
   },
   karte: {
     einschlafen: "Uyku zamanlayıcısı",
+    silvester: "Yılbaşı ve etkinlikler",
     party: "Parti modu",
     sprache: 'Dil', spracheGeraet: 'Dil', fehlersuche: 'Sorun giderme', aussehen: 'Görünüş', bildschirm: 'Ekran',
     zeitversatz: 'Zaman kaydırma', aufnahme: 'Kayıt', abruf: 'Aboneliklerin alınması', zeitansage: 'Saat anonsu', stimme: 'Ses',
@@ -66,6 +68,8 @@ export default {
     schrift: 'Yazı', schriftHilfe: 'Tüm yazıların boyutu; kontroller de onunla büyür.',
     wachHalten: 'Ekranı açık tut', wachHaltenHilfe: 'RadioHub açık olduğu sürece cihaz ekranı kapatmaz.',
     wachHaltenFehlt: 'Bu tarayıcı ekranı açık tutamıyor.',
+    silvestershow: "Havai fişek", silvestershowHilfe: "Geri sayım için patlamalı büyük gösteri.",
+    countdownOeffnen: "Geri sayımı büyük göster", countdownOeffnenHilfe: "Son dakikada kendiliğinden açılır.",
     partyBuehne: "Efektler", partyBuehneHilfe: "Yeni, ekran kartında çalışır; Klasik önceki efektlerdir.",
     party_neu: "Yeni", party_klassisch: "Klasik", partyBuehneFehlt: "Bu tarayıcı yalnızca klasik efektleri gösterir.",
     entwickleransicht: 'Geliştirici görünümü', entwickleransichtHilfe: 'Kayıtlarda kaliteyi ve kesintileri gösterir.',

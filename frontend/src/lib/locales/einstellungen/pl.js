@@ -6,12 +6,14 @@ export default {
     podcasts: 'Podcasty', wecker: 'Budzik i zapowiedź godziny', ablage: 'Pamięć', dienste: 'Usługi',
   },
   reiter: {
+    ereignisse: "Wydarzenia",
     einschlafen: "Wyłącznik czasowy",
     bedienung: 'Obsługa', tastatur: 'Klawiatura', ueber: 'O aplikacji', ordner: 'Foldery', titel: 'Ignorowane utwory',
     technik: 'Technika', zeitansage: 'Zapowiedź godziny', ort: 'Miejsce',
   },
   karte: {
     einschlafen: "Wyłącznik czasowy",
+    silvester: "Sylwester i wydarzenia",
     party: "Tryb imprezy",
     sprache: 'Język', spracheGeraet: 'Język', fehlersuche: 'Diagnostyka', aussehen: 'Wygląd', bildschirm: 'Ekran',
     zeitversatz: 'Przesunięcie czasu', aufnahme: 'Nagrywanie', abruf: 'Pobieranie subskrypcji', zeitansage: 'Zapowiedź godziny', stimme: 'Głos',
@@ -65,6 +67,8 @@ export default {
     schrift: 'Czcionka', schriftHilfe: 'Rozmiar wszystkich tekstów; elementy sterujące rosną razem z nimi.',
     wachHalten: 'Nie wygaszaj ekranu', wachHaltenHilfe: 'Urządzenie nie wyłącza ekranu, dopóki RadioHub jest otwarty.',
     wachHaltenFehlt: 'Ta przeglądarka nie potrafi utrzymać włączonego ekranu.',
+    silvestershow: "Fajerwerki", silvestershowHilfe: "Wielki pokaz z hukiem do odliczania.",
+    countdownOeffnen: "Duże odliczanie", countdownOeffnenHilfe: "Otwiera się samo w ostatniej minucie.",
     partyBuehne: "Efekty", partyBuehneHilfe: "Nowe działają na karcie graficznej, Klasyczne to dotychczasowe efekty.",
     party_neu: "Nowe", party_klassisch: "Klasyczne", partyBuehneFehlt: "Ta przeglądarka pokazuje tylko klasyczne efekty.",
     entwickleransicht: 'Widok dewelopera', entwickleransichtHilfe: 'Pokazuje przy nagraniach jakość i przerwy.',

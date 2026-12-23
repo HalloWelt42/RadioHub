@@ -1,0 +1,20 @@
+// Ereignisse mit Countdown (RAD-198)
+export default {
+  titel: "Ereignisse",
+  silvester: "Silvester",
+  neujahr: "Frohes neues Jahr {jahr}!",
+  jaehrlich: "jedes Jahr",
+  vorbei: "vorbei",
+  vorschau: "Vorschau",
+  bearbeiten: "Bearbeiten",
+  loeschen: "{name} löschen",
+  neu: "Neues Ereignis",
+  name: "Name",
+  datum: "Datum",
+  zeit: "Uhrzeit",
+  vorlauf: "Countdown zeigen",
+  vorher: "{dauer} vorher",
+  immer: "Immer",
+  symbol: "Symbol",
+  ton: "Ton",
+};

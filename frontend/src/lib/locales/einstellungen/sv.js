@@ -8,12 +8,14 @@ export default {
     podcasts: 'Poddar', wecker: 'Väckarklocka och tidsutrop', ablage: 'Lagring', dienste: 'Tjänster',
   },
   reiter: {
+    ereignisse: "Händelser",
     einschlafen: "Insomningstimer",
     bedienung: 'Användning', tastatur: 'Tangentbord', ueber: 'Om', ordner: 'Mappar', titel: 'Ignorera spår',
     technik: 'Teknik', zeitansage: 'Tidsutrop', ort: 'Plats',
   },
   karte: {
     einschlafen: "Insomningstimer",
+    silvester: "Nyår & händelser",
     party: "Festläge",
     sprache: 'Språk', spracheGeraet: 'Språk', fehlersuche: 'Felsökning', aussehen: 'Utseende', bildschirm: 'Skärm',
     zeitversatz: 'Tidsförskjutning', aufnahme: 'Inspelning', abruf: 'Hämtning av prenumerationer', zeitansage: 'Tidsutrop', stimme: 'Röst',
@@ -67,6 +69,8 @@ export default {
     schrift: 'Text', schriftHilfe: 'Storlek på all text; kontrollerna växer med.',
     wachHalten: 'Håll skärmen vaken', wachHaltenHilfe: 'Enheten stänger inte av skärmen så länge RadioHub är öppet.',
     wachHaltenFehlt: 'Den här webbläsaren kan inte hålla skärmen vaken.',
+    silvestershow: "Fyrverkeri", silvestershowHilfe: "Stor show med smällar till nedräkningen.",
+    countdownOeffnen: "Visa nedräkning stort", countdownOeffnenHilfe: "Öppnas av sig själv sista minuten.",
     partyBuehne: "Effekter", partyBuehneHilfe: "Ny körs på grafikkortet, Klassisk är de tidigare effekterna.",
     party_neu: "Ny", party_klassisch: "Klassisk", partyBuehneFehlt: "Den här webbläsaren visar bara de klassiska effekterna.",
     entwickleransicht: 'Utvecklarvy', entwickleransichtHilfe: 'Visar kvalitet och avbrott för inspelningar.',

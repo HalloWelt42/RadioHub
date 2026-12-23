@@ -20,6 +20,7 @@
   import AblageTeil from "./AblageTeil.svelte";
   import AufnahmeordnerTeil from "./AufnahmeordnerTeil.svelte";
   import BausteineTeil from "./BausteineTeil.svelte";
+  import EreignisseTeil from "./EreignisseTeil.svelte";
   import Felder from "./Felder.svelte";
   import Karte from "./Karte.svelte";
   import KategorienTeil from "./KategorienTeil.svelte";
@@ -49,13 +50,15 @@
         { karte: "sprache", symbol: "fa-language", felder: ["language"] },
         { karte: "fehlersuche", symbol: "fa-stethoscope", felder: ["geraet:entwickleransicht", "messmodus"], teil: MessungTeil }])]
         : [r("bedienung", "fa-hand-pointer", [{ karte: "spracheGeraet", symbol: "fa-language", felder: ["geraet:sprache"] }])]),
+      r("ereignisse", "fa-hourglass-half", [{ teil: EreignisseTeil }]),
       r("tastatur", "fa-keyboard", [{ teil: TastaturTeil }]),
       r("ueber", "fa-circle-info", [{ teil: UeberTeil }]),
     ] },
     { id: "darstellung", symbol: "fa-circle-half-stroke", reiter: [r("darstellung", "", [
       { karte: "aussehen", symbol: "fa-palette", hinweis: "aussehen", felder: ["geraet:vorlage", "geraet:thema", "geraet:schrift"] },
+      { karte: "silvester", symbol: "fa-champagne-glasses", felder: ["geraet:silvestershow", "geraet:countdownOeffnen"] },
       { karte: "bildschirm", symbol: "fa-mobile-screen", felder: ["geraet:wachHalten"] },
-      ...(S ? [{ karte: "party", symbol: "fa-champagne-glasses", felder: ["geraet:partyBuehne"] }] : [])], t("einstellungen.bereich.darstellung"))] },
+      ...(S ? [{ karte: "party", symbol: "fa-music", felder: ["geraet:partyBuehne"] }] : [])], t("einstellungen.bereich.darstellung"))] },
     { id: "radio", symbol: "fa-radio", reiter: [
       radio("regeln", "fa-filter-circle-xmark", [{ teil: RegelnReiter }]),
       radio("ausgeblendet", "fa-eye-slash", [{ teil: AusgeblendetReiter }]),

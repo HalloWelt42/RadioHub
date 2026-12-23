@@ -1,0 +1,20 @@
+// Ereignisse mit Countdown (RAD-198)
+export default {
+  titel: "Události",
+  silvester: "Silvestr",
+  neujahr: "Šťastný nový rok {jahr}!",
+  jaehrlich: "každý rok",
+  vorbei: "proběhlo",
+  vorschau: "Náhled",
+  bearbeiten: "Upravit",
+  loeschen: "Smazat {name}",
+  neu: "Nová událost",
+  name: "Název",
+  datum: "Datum",
+  zeit: "Čas",
+  vorlauf: "Zobrazit odpočet",
+  vorher: "{dauer} předem",
+  immer: "Vždy",
+  symbol: "Symbol",
+  ton: "Zvuk",
+};

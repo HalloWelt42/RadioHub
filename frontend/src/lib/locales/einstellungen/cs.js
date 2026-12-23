@@ -6,12 +6,14 @@ export default {
     podcasts: 'Podcasty', wecker: 'Budík a hlášení času', ablage: 'Úložiště', dienste: 'Služby',
   },
   reiter: {
+    ereignisse: "Události",
     einschlafen: "Časovač vypnutí",
     bedienung: 'Ovládání', tastatur: 'Klávesnice', ueber: 'O aplikaci', ordner: 'Složky', titel: 'Ignorované skladby',
     technik: 'Technika', zeitansage: 'Hlášení času', ort: 'Místo',
   },
   karte: {
     einschlafen: "Časovač vypnutí",
+    silvester: "Silvestr a události",
     party: "Párty režim",
     sprache: 'Jazyk', spracheGeraet: 'Jazyk', fehlersuche: 'Hledání chyb', aussehen: 'Vzhled', bildschirm: 'Obrazovka',
     zeitversatz: 'Časový posun', aufnahme: 'Nahrávání', abruf: 'Stahování odběrů', zeitansage: 'Hlášení času', stimme: 'Hlas',
@@ -65,6 +67,8 @@ export default {
     schrift: 'Písmo', schriftHilfe: 'Velikost všech textů; ovládací prvky se zvětší s nimi.',
     wachHalten: 'Nevypínat obrazovku', wachHaltenHilfe: 'Zařízení nevypne obrazovku, dokud je RadioHub otevřený.',
     wachHaltenFehlt: 'Tento prohlížeč neumí udržet obrazovku zapnutou.',
+    silvestershow: "Ohňostroj", silvestershowHilfe: "Velká show s ranami k odpočtu.",
+    countdownOeffnen: "Velký odpočet", countdownOeffnenHilfe: "V poslední minutě se otevře sám.",
     partyBuehne: "Efekty", partyBuehneHilfe: "Nové běží na grafické kartě, Klasické jsou dosavadní efekty.",
     party_neu: "Nové", party_klassisch: "Klasické", partyBuehneFehlt: "Tento prohlížeč ukazuje jen klasické efekty.",
     entwickleransicht: 'Pohled pro vývojáře', entwickleransichtHilfe: 'U nahrávek zobrazí kvalitu a výpadky.',

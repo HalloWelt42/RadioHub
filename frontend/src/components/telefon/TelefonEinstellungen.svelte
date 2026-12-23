@@ -16,6 +16,9 @@
   import { EINSCHLAF_MINUTEN, LEISER_SEKUNDEN, plan as einschlafplan, planSetzen as einschlafSetzen, zeitraumWahl } from '../../lib/einschlafen.svelte';
   import Darstellung from '../../schale/Darstellung.svelte';
   import Schalter from '../bausteine/Schalter.svelte';
+  import Karte from '../einstellungen/Karte.svelte';
+  import Felder from '../einstellungen/Felder.svelte';
+  import EreignisseTeil from '../einstellungen/EreignisseTeil.svelte';
   import Konto from '../../schale/Konto.svelte';
   import DateiReiter from '../radio/einstellungen/DateiReiter.svelte';
   import { senderquelle } from '../../lib/radio';
@@ -195,6 +198,8 @@
     <div class="rh-karte-kopf"><h2><i class="fa-solid fa-palette"></i>{t('schale.darstellung')}</h2></div>
     <div class="darstellung"><Darstellung /></div>
   </div>
+  <EreignisseTeil />
+  <Karte titel={t('einstellungen.karte.silvester')} symbol="fa-champagne-glasses"><Felder felder={['geraet:silvestershow', 'geraet:countdownOeffnen']} /></Karte>
   {#if angebot.backend}<div class="karte rh-karte tf-karte"><Konto /></div>{/if}
   {#if senderquelle.faehig.datei}<DateiReiter />{/if}
   {#if !angebot.backend}

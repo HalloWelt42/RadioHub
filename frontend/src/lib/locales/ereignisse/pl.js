@@ -1,0 +1,20 @@
+// Ereignisse mit Countdown (RAD-198)
+export default {
+  titel: "Wydarzenia",
+  silvester: "Sylwester",
+  neujahr: "Szczęśliwego Nowego Roku {jahr}!",
+  jaehrlich: "co roku",
+  vorbei: "minęło",
+  vorschau: "Podgląd",
+  bearbeiten: "Edytuj",
+  loeschen: "Usuń {name}",
+  neu: "Nowe wydarzenie",
+  name: "Nazwa",
+  datum: "Data",
+  zeit: "Godzina",
+  vorlauf: "Pokaż odliczanie",
+  vorher: "{dauer} wcześniej",
+  immer: "Zawsze",
+  symbol: "Symbol",
+  ton: "Dźwięk",
+};

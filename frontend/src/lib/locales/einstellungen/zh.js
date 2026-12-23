@@ -6,12 +6,14 @@ export default {
     podcasts: '播客', wecker: '闹钟和报时', ablage: '存储', dienste: '服务',
   },
   reiter: {
+    ereignisse: "事件",
     einschlafen: "睡眠定时器",
     bedienung: '操作', tastatur: '键盘', ueber: '关于', ordner: '文件夹', titel: '忽略曲名',
     technik: '技术', zeitansage: '报时', ort: '地点',
   },
   karte: {
     einschlafen: "睡眠定时器",
+    silvester: "跨年与活动",
     party: "派对模式",
     sprache: '语言', spracheGeraet: '语言', fehlersuche: '故障排查', aussehen: '外观', bildschirm: '屏幕',
     zeitversatz: '时移', aufnahme: '录音', abruf: '订阅获取', zeitansage: '报时', stimme: '语音',
@@ -65,6 +67,8 @@ export default {
     schrift: '字号', schriftHilfe: '所有文字的大小；控件随之放大。',
     wachHalten: '保持屏幕常亮', wachHaltenHilfe: 'RadioHub 打开期间设备不会关闭屏幕。',
     wachHaltenFehlt: '此浏览器无法保持屏幕常亮。',
+    silvestershow: "烟花", silvestershowHilfe: "倒计时配声效的大型烟花秀。",
+    countdownOeffnen: "大屏倒计时", countdownOeffnenHilfe: "最后一分钟自动打开。",
     partyBuehne: "效果", partyBuehneHilfe: "新版由显卡运算，经典是之前的效果。",
     party_neu: "新版", party_klassisch: "经典", partyBuehneFehlt: "此浏览器只能显示经典效果。",
     entwickleransicht: '开发者视图', entwickleransichtHilfe: '显示录音的质量和中断。',

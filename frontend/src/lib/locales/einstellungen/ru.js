@@ -6,12 +6,14 @@ export default {
     podcasts: 'Подкасты', wecker: 'Будильник и время', ablage: 'Хранилище', dienste: 'Службы',
   },
   reiter: {
+    ereignisse: "События",
     einschlafen: "Таймер сна",
     bedienung: 'Управление', tastatur: 'Клавиатура', ueber: 'О программе', ordner: 'Папки', titel: 'Игнорировать треки',
     technik: 'Техника', zeitansage: 'Объявление времени', ort: 'Место',
   },
   karte: {
     einschlafen: "Таймер сна",
+    silvester: "Новый год и события",
     party: "Режим вечеринки",
     sprache: 'Язык', spracheGeraet: 'Язык', fehlersuche: 'Диагностика', aussehen: 'Внешний вид', bildschirm: 'Экран',
     zeitversatz: 'Задержка эфира', aufnahme: 'Запись', abruf: 'Обновление подписок', zeitansage: 'Объявление времени', stimme: 'Голос',
@@ -65,6 +67,8 @@ export default {
     schrift: 'Шрифт', schriftHilfe: 'Размер всех текстов; элементы управления растут вместе с ним.',
     wachHalten: 'Не гасить экран', wachHaltenHilfe: 'Устройство не выключает экран, пока открыт RadioHub.',
     wachHaltenFehlt: 'Этот браузер не умеет держать экран включённым.',
+    silvestershow: "Фейерверк", silvestershowHilfe: "Большое шоу с залпами к отсчёту.",
+    countdownOeffnen: "Крупный отсчёт", countdownOeffnenHilfe: "В последнюю минуту открывается сам.",
     partyBuehne: "Эффекты", partyBuehneHilfe: "Новые работают на видеокарте, Классические - это прежние эффекты.",
     party_neu: "Новые", party_klassisch: "Классические", partyBuehneFehlt: "Этот браузер показывает только классические эффекты.",
     entwickleransicht: 'Режим разработчика', entwickleransichtHilfe: 'Показывает у записей качество и пропуски.',

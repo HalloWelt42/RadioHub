@@ -1,0 +1,20 @@
+// Ereignisse mit Countdown (RAD-198)
+export default {
+  titel: "События",
+  silvester: "Новогодняя ночь",
+  neujahr: "С Новым {jahr} годом!",
+  jaehrlich: "каждый год",
+  vorbei: "прошло",
+  vorschau: "Просмотр",
+  bearbeiten: "Изменить",
+  loeschen: "Удалить {name}",
+  neu: "Новое событие",
+  name: "Название",
+  datum: "Дата",
+  zeit: "Время",
+  vorlauf: "Показывать отсчёт",
+  vorher: "за {dauer}",
+  immer: "Всегда",
+  symbol: "Значок",
+  ton: "Звук",
+};

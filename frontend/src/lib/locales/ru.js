@@ -10,6 +10,7 @@ import einschlafen from './einschlafen/ru.js';
 import teilen from './teilen/ru.js';
 import musik from './musik/ru.js';
 import party from './party/ru.js';
+import ereignisse from './ereignisse/ru.js';
 
 export default {
   radio,
@@ -21,6 +22,7 @@ export default {
   teilen,
   musik,
   party,
+  ereignisse,
 
   telefon: {
     fernWahl: "Устройство, которым управляют кнопки", fernWeg: "{name} сейчас недоступно", fernGestartet: "Играет на {name}",

@@ -10,6 +10,7 @@ import einschlafen from './einschlafen/hu.js';
 import teilen from './teilen/hu.js';
 import musik from './musik/hu.js';
 import party from './party/hu.js';
+import ereignisse from './ereignisse/hu.js';
 
 export default {
   radio,
@@ -21,6 +22,7 @@ export default {
   teilen,
   musik,
   party,
+  ereignisse,
 
   telefon: {
     fernWahl: "A gombokkal vezérelt eszköz", fernWeg: "{name} most nem érhető el", fernGestartet: "Lejátszás itt: {name}",

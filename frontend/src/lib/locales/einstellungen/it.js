@@ -7,12 +7,14 @@ export default {
     podcasts: "Podcast", wecker: "Sveglia e annuncio dell'ora", ablage: "Archiviazione", dienste: "Servizi",
   },
   reiter: {
+    ereignisse: "Eventi",
     einschlafen: "Timer di spegnimento",
     bedienung: "Utilizzo", tastatur: "Tastiera", ueber: "Informazioni", ordner: "Cartelle", titel: "Titoli ignorati",
     technik: "Tecnica", zeitansage: "Annuncio dell'ora", ort: "Luogo",
   },
   karte: {
     einschlafen: "Timer di spegnimento",
+    silvester: "Capodanno ed eventi",
     party: "Modalità festa",
     sprache: "Lingua", spracheGeraet: "Lingua", fehlersuche: "Diagnostica", aussehen: "Aspetto", bildschirm: "Schermo",
     zeitversatz: "Differita", aufnahme: "Registrazione", abruf: "Controllo degli abbonamenti", zeitansage: "Annuncio dell'ora", stimme: "Voce",
@@ -66,6 +68,8 @@ export default {
     schrift: "Testo", schriftHilfe: "Dimensione di tutti i testi; i comandi crescono insieme.",
     wachHalten: "Tieni lo schermo acceso", wachHaltenHilfe: "Il dispositivo non spegne lo schermo finché RadioHub è aperto.",
     wachHaltenFehlt: "Questo browser non può tenere lo schermo acceso.",
+    silvestershow: "Fuochi d'artificio", silvestershowHilfe: "Grande spettacolo con botti per il conto alla rovescia.",
+    countdownOeffnen: "Conto alla rovescia in grande", countdownOeffnenHilfe: "Si apre da solo nell'ultimo minuto.",
     partyBuehne: "Effetti", partyBuehneHilfe: "Nuovo usa la scheda grafica, Classico sono gli effetti precedenti.",
     party_neu: "Nuovo", party_klassisch: "Classico", partyBuehneFehlt: "Questo browser mostra solo gli effetti classici.",
     entwickleransicht: "Vista sviluppatore", entwickleransichtHilfe: "Mostra qualità e interruzioni delle registrazioni.",

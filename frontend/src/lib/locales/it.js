@@ -10,6 +10,7 @@ import einschlafen from './einschlafen/it.js';
 import teilen from './teilen/it.js';
 import musik from './musik/it.js';
 import party from './party/it.js';
+import ereignisse from './ereignisse/it.js';
 
 export default {
   // === Radio con filtro delle stazioni (RAD-7) ===
@@ -22,6 +23,7 @@ export default {
   teilen,
   musik,
   party,
+  ereignisse,
 
   // === Vista telefono ===
   telefon: {

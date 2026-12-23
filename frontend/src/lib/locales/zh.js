@@ -10,6 +10,7 @@ import einschlafen from './einschlafen/zh.js';
 import teilen from './teilen/zh.js';
 import musik from './musik/zh.js';
 import party from './party/zh.js';
+import ereignisse from './ereignisse/zh.js';
 
 export default {
   radio,
@@ -21,6 +22,7 @@ export default {
   teilen,
   musik,
   party,
+  ereignisse,
 
   telefon: {
     fernWahl: "按键控制的设备", fernWeg: "{name} 目前无法连接", fernGestartet: "正在 {name} 上播放",

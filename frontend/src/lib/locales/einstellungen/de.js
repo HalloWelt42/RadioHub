@@ -7,12 +7,14 @@ export default {
     podcasts: 'Podcasts', wecker: 'Wecker und Zeitansage', ablage: 'Ablage', dienste: 'Dienste',
   },
   reiter: {
+    ereignisse: "Ereignisse",
     einschlafen: "Sleep-Timer",
     bedienung: 'Bedienung', tastatur: 'Tastatur', ueber: 'Über', ordner: 'Ordner', titel: 'Titel ignorieren',
     technik: 'Technik', zeitansage: 'Zeitansage', ort: 'Ort',
   },
   karte: {
     einschlafen: "Sleep-Timer",
+    silvester: "Silvester & Ereignisse",
     party: "Partymodus",
     sprache: 'Sprache', spracheGeraet: 'Sprache', fehlersuche: 'Fehlersuche', aussehen: 'Aussehen', bildschirm: 'Bildschirm',
     zeitversatz: 'Zeitversatz', aufnahme: 'Aufnahme', abruf: 'Abruf der Abos', zeitansage: 'Zeitansage', stimme: 'Stimme',
@@ -66,6 +68,8 @@ export default {
     schrift: 'Schrift', schriftHilfe: 'Größe aller Texte; Bedienelemente wachsen mit.',
     wachHalten: 'Bildschirm wach halten', wachHaltenHilfe: 'Das Gerät schaltet den Bildschirm nicht ab, solange RadioHub offen ist.',
     wachHaltenFehlt: 'Dieser Browser kann den Bildschirm nicht wach halten.',
+    silvestershow: "Feuerwerk", silvestershowHilfe: "Große Show mit Knall zum Countdown.",
+    countdownOeffnen: "Countdown groß zeigen", countdownOeffnenHilfe: "Öffnet sich in der letzten Minute von selbst.",
     partyBuehne: "Effekte", partyBuehneHilfe: "Neu rechnet auf der Grafikkarte, Klassisch sind die bisherigen Effekte.",
     party_neu: "Neu", party_klassisch: "Klassisch", partyBuehneFehlt: "Dieser Browser zeigt nur die klassischen Effekte.",
     entwickleransicht: 'Entwickleransicht', entwickleransichtHilfe: 'Zeigt bei Aufnahmen Qualität und Aussetzer.',

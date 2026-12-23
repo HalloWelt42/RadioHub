@@ -1,0 +1,20 @@
+// Ereignisse mit Countdown (RAD-198)
+export default {
+  titel: "イベント",
+  silvester: "大晦日",
+  neujahr: "{jahr}年、明けましておめでとう！",
+  jaehrlich: "毎年",
+  vorbei: "終了",
+  vorschau: "プレビュー",
+  bearbeiten: "編集",
+  loeschen: "{name}を削除",
+  neu: "新しいイベント",
+  name: "名前",
+  datum: "日付",
+  zeit: "時刻",
+  vorlauf: "カウントダウン表示",
+  vorher: "{dauer}前",
+  immer: "常に",
+  symbol: "アイコン",
+  ton: "サウンド",
+};

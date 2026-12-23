@@ -6,12 +6,14 @@ export default {
     podcasts: 'Podcasts', wecker: 'Vækkeur og tidsmelding', ablage: 'Lager', dienste: 'Tjenester',
   },
   reiter: {
+    ereignisse: "Begivenheder",
     einschlafen: "Sovetimer",
     bedienung: 'Betjening', tastatur: 'Tastatur', ueber: 'Om', ordner: 'Mapper', titel: 'Ignorer numre',
     technik: 'Teknik', zeitansage: 'Tidsmelding', ort: 'Sted',
   },
   karte: {
     einschlafen: "Sovetimer",
+    silvester: "Nytår & begivenheder",
     party: "Festtilstand",
     sprache: 'Sprog', spracheGeraet: 'Sprog', fehlersuche: 'Fejlsøgning', aussehen: 'Udseende', bildschirm: 'Skærm',
     zeitversatz: 'Tidsforskydning', aufnahme: 'Optagelse', abruf: 'Hentning af abonnementer', zeitansage: 'Tidsmelding', stimme: 'Stemme',
@@ -65,6 +67,8 @@ export default {
     schrift: 'Skrift', schriftHilfe: 'Størrelsen på alle tekster; betjeningselementerne vokser med.',
     wachHalten: 'Hold skærmen tændt', wachHaltenHilfe: 'Enheden slukker ikke skærmen, så længe RadioHub er åben.',
     wachHaltenFehlt: 'Denne browser kan ikke holde skærmen tændt.',
+    silvestershow: "Fyrværkeri", silvestershowHilfe: "Stort show med brag til nedtællingen.",
+    countdownOeffnen: "Vis nedtælling stort", countdownOeffnenHilfe: "Åbner af sig selv i det sidste minut.",
     partyBuehne: "Effekter", partyBuehneHilfe: "Ny kører på grafikkortet, Klassisk er de tidligere effekter.",
     party_neu: "Ny", party_klassisch: "Klassisk", partyBuehneFehlt: "Denne browser viser kun de klassiske effekter.",
     entwickleransicht: 'Udviklervisning', entwickleransichtHilfe: 'Viser kvalitet og udfald ved optagelser.',

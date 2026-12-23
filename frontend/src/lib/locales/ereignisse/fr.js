@@ -1,0 +1,20 @@
+// Ereignisse mit Countdown (RAD-198)
+export default {
+  titel: "Événements",
+  silvester: "Saint-Sylvestre",
+  neujahr: "Bonne année {jahr} !",
+  jaehrlich: "chaque année",
+  vorbei: "passé",
+  vorschau: "Aperçu",
+  bearbeiten: "Modifier",
+  loeschen: "Supprimer {name}",
+  neu: "Nouvel événement",
+  name: "Nom",
+  datum: "Date",
+  zeit: "Heure",
+  vorlauf: "Afficher le compte à rebours",
+  vorher: "{dauer} avant",
+  immer: "Toujours",
+  symbol: "Icône",
+  ton: "Son",
+};

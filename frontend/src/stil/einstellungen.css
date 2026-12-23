@@ -185,11 +185,8 @@
 .rh-e-wert ak-schieber .ak-schieber-kopf { order: 2; justify-content: flex-end; margin: 0; }
 .rh-e-wert ak-schieber .ak-schieber-feld { order: 1; }
 .rh-e-wert ak-schieber .ak-dreh-name { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* Schalter: die Leuchte sitzt seitlich neben der Beschriftung statt oben darauf, der Knopf ist so hoch wie alle */
 .rh-e-wert ak-taster[art="flach"] { display: grid; }
-.rh-e-wert ak-taster[art="flach"] .ak-taster-knopf { display: flex; flex-direction: row; justify-content: center; gap: 12px; inline-size: 100%;
-  min-inline-size: 0; block-size: var(--e-hoehe); min-block-size: 0; }
-.rh-e-wert ak-taster[art="flach"] .ak-taster-streifen { inline-size: 4px; block-size: 18px; }
+.rh-e-wert ak-taster[art="flach"] .ak-taster-knopf { inline-size: 100%; }
 /* schmale Karte: Name und Geltung in einer Zeile, Beschreibung, darunter das Bedienteil über die ganze Breite */
 @container karte (max-width: 46em) {
   .rh-e-zeile { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto; }
@@ -308,3 +305,11 @@
 .rh-messung-bericht p { margin: 0; overflow-wrap: anywhere; }
 .rh-messung > .knopf { justify-self: start; }
 @media (max-width: 700px) { .rh-messung-zeile { grid-template-columns: minmax(0, 1fr); } }
+
+/* Schalter mit Licht in den Einstellungen und am Telefon (RAD-198): die Leuchte sitzt schmal neben der Beschriftung statt
+   oben darauf, die Taste ist so hoch wie jeder Knopf daneben. Die hohe Taste mit dem Licht oben gehört zum Radio am Rechner */
+.rh-telefon { --rh-schalter-hoehe: 40px; }
+:is(.rh-einst, .rh-telefon) ak-taster[art="flach"] .ak-taster-knopf { display: flex; flex-direction: row; justify-content: center; gap: 9px; min-inline-size: 0;
+  block-size: var(--rh-schalter-hoehe, var(--knopf-hoehe)); min-block-size: 0; }
+.rh-einst ak-taster[art="flach"]:not(.rh-e-wert *) .ak-taster-knopf { min-inline-size: 88px; }
+:is(.rh-einst, .rh-telefon) ak-taster[art="flach"] .ak-taster-streifen { flex: none; inline-size: 3px; block-size: 16px; }

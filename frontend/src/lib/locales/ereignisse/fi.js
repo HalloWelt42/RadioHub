@@ -1,0 +1,20 @@
+// Ereignisse mit Countdown (RAD-198)
+export default {
+  titel: "Tapahtumat",
+  silvester: "Uudenvuodenaatto",
+  neujahr: "Hyvää uutta vuotta {jahr}!",
+  jaehrlich: "joka vuosi",
+  vorbei: "ohi",
+  vorschau: "Esikatselu",
+  bearbeiten: "Muokkaa",
+  loeschen: "Poista {name}",
+  neu: "Uusi tapahtuma",
+  name: "Nimi",
+  datum: "Päivä",
+  zeit: "Kellonaika",
+  vorlauf: "Näytä lähtölaskenta",
+  vorher: "{dauer} ennen",
+  immer: "Aina",
+  symbol: "Kuvake",
+  ton: "Ääni",
+};

@@ -1,0 +1,64 @@
+/* Ereignisse mit Countdown (RAD-198): Taste im Kopf, große Ansicht, Liste in den Einstellungen */
+.rund.er-taste, .rh-kopf-bedienung .rund.er-taste { inline-size: auto; padding-inline: 12px; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font-size: var(--klein); }
+.er-taste { position: relative; }
+.er-taste .er-kurz { display: none; }
+/* schmales Fenster und Telefon: nur Symbol und Zahl der Tage, sonst stößt die Taste an die Navigation */
+@media (max-width: 1480px) {
+  .rund.er-taste:not(.uhr), .rh-kopf-bedienung .rund.er-taste:not(.uhr) { inline-size: var(--rh-taste-klein, 44px); padding: 0; justify-content: center; }
+  .er-taste:not(.uhr) .er-rest { display: none; }
+  .er-taste:not(.uhr) .er-kurz { display: block; }
+}
+.er-taste i { color: var(--akzent); }
+.er-taste.uhr span { font-family: var(--schrift-zahl); font-variant-numeric: tabular-nums; }
+
+.er-ebene { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; overflow: hidden; color: #fff; background: rgba(4, 6, 14, .82); backdrop-filter: blur(6px); }
+.er-ebene.feiern { background: rgba(3, 4, 12, .9); }
+.er-grund { position: absolute; inset: 0; border: 0; padding: 0; background: none; cursor: default; }
+.er-feuerwerk { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; }
+.er-show { opacity: 0; transition: opacity .8s; }
+.er-ebene.mit-show { background: #000; }
+.er-ebene.mit-show .er-show { opacity: 1; }
+.er-ebene.mit-show .er-mitte h2 { text-shadow: 0 2px 18px rgba(0, 0, 0, .9); }
+/* von der Show am Himmel geschrieben: hier nur noch für Vorleseprogramme */
+.er-mitte .am-himmel { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.er-ebene.mit-show.feiern .er-gruss { font-size: clamp(26px, 5vw, 76px); animation-delay: 1.1s; }
+.er-ebene.mit-show.feiern .er-mitte { align-self: end; padding-block-end: max(5vh, 24px); }
+.er-mitte { position: relative; display: grid; justify-items: center; gap: clamp(18px, 4vh, 44px); padding: 20px; text-align: center; pointer-events: none; }
+.er-mitte h2 { margin: 0; display: flex; align-items: center; gap: .5em; font-size: clamp(24px, 4.4vw, 60px); font-weight: 600; color: #fff; overflow-wrap: anywhere; }
+.er-mitte h2 i { color: var(--akzent); }
+.er-stellen { display: flex; justify-content: center; align-items: flex-start; gap: clamp(8px, 2vw, 32px); }
+.er-feld { display: grid; justify-items: center; gap: 12px; }
+.er-feld ak-segmente { inline-size: clamp(74px, 18vw, 270px); --ak-zeichen-max: 200px; }
+.er-feld small { font-size: clamp(13px, 1.5vw, 22px); color: rgba(255, 255, 255, .72); }
+.er-wann { margin: 0; font-size: clamp(14px, 1.5vw, 20px); color: rgba(255, 255, 255, .72); }
+.er-zahl { font-family: var(--schrift-zahl); font-size: min(62vh, 52vw); line-height: .9; font-variant-numeric: tabular-nums; color: #fff; animation: er-zahl 1s ease-out both; }
+.er-gruss { margin: 0; font-size: clamp(34px, 8vw, 128px); font-weight: 700; line-height: 1.1; color: #fff; text-wrap: balance; overflow-wrap: anywhere; text-shadow: 0 2px 24px rgba(0, 0, 0, .8); animation: er-gruss 1.4s cubic-bezier(.2, 1.3, .4, 1) both; }
+.er-ebene > .rund { position: absolute; inset-block-start: calc(16px + env(safe-area-inset-top)); inline-size: 44px; block-size: 44px; }
+.er-ebene .er-zu { inset-inline-end: calc(16px + env(safe-area-inset-right)); }
+.er-ebene .er-ton { inset-inline-end: calc(70px + env(safe-area-inset-right)); }
+@keyframes er-zahl { from { transform: scale(1.25); opacity: 0; } 25% { transform: none; opacity: 1; } to { transform: scale(.94); opacity: .55; } }
+@keyframes er-gruss { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .er-zahl, .er-gruss { animation: none; } }
+
+.er-liste { display: grid; gap: 8px; }
+.er-zeile { display: grid; grid-template-columns: 44px minmax(0, 1fr) calc(var(--klein) * 6) calc(var(--klein) * 8) auto; gap: 4px 14px; align-items: center; padding: 8px 12px; border-radius: var(--r2); background-color: var(--flaeche-2); }
+.er-zeile > * { grid-area: auto; }
+.er-zeile.aus > .rh-regel-art, .er-zeile.aus > .rh-regel-text, .er-zeile.aus > .rh-regel-zahl { opacity: .6; }
+.er-tasten { display: flex; gap: 8px; justify-content: flex-end; }
+.er-tasten .rund, .er-leer { inline-size: 40px; block-size: 40px; flex: none; }
+.er-formular { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px 14px; align-items: end; padding: 14px 12px; border-radius: var(--r2); background-color: var(--flaeche-2); }
+.er-formular label, .er-vorlauf { display: grid; gap: 5px; min-width: 0; font-size: var(--klein); color: var(--text-2); }
+.er-formular .rh-e-eingabe { inline-size: 100%; block-size: var(--e-hoehe, 42px); box-sizing: border-box; }
+.er-formular .rh-schalter { justify-self: start; }
+:root[data-theme="dunkel"] .er-formular input { color-scheme: dark; }
+.er-name, .er-symbole, .er-knoepfe { grid-column: 1 / -1; }
+.er-symbole { display: flex; flex-wrap: wrap; gap: 8px; }
+.er-symbole .rund { inline-size: 44px; block-size: 44px; }
+.er-knoepfe { display: flex; justify-content: flex-end; gap: 10px; }
+.er-neu { margin-block: 10px; }
+@media (max-width: 760px) {
+  .er-zeile { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  .er-zeile > .rh-schalter { grid-column: 1 / 3; justify-self: start; }
+  .er-stellen { gap: 10px; }
+  .er-feld ak-segmente { inline-size: 20vw; }
+}

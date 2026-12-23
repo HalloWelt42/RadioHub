@@ -10,6 +10,7 @@ import einschlafen from './einschlafen/ja.js';
 import teilen from './teilen/ja.js';
 import musik from './musik/ja.js';
 import party from './party/ja.js';
+import ereignisse from './ereignisse/ja.js';
 
 export default {
   radio,
@@ -21,6 +22,7 @@ export default {
   teilen,
   musik,
   party,
+  ereignisse,
 
   telefon: {
     fernWahl: "ボタンで操作する機器", fernWeg: "{name} に現在接続できません", fernGestartet: "{name} で再生中",

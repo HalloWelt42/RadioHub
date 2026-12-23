@@ -7,12 +7,14 @@ export default {
     podcasts: 'Podcasts', wecker: 'Despertador e hora falada', ablage: 'Armazenamento', dienste: 'Serviços',
   },
   reiter: {
+    ereignisse: "Eventos",
     einschlafen: "Temporizador de desligar",
     bedienung: 'Utilização', tastatur: 'Teclado', ueber: 'Sobre', ordner: 'Pastas', titel: 'Ignorar faixas',
     technik: 'Técnica', zeitansage: 'Hora falada', ort: 'Local',
   },
   karte: {
     einschlafen: "Temporizador de desligar",
+    silvester: "Ano Novo e eventos",
     party: "Modo festa",
     sprache: 'Idioma', spracheGeraet: 'Idioma', fehlersuche: 'Diagnóstico', aussehen: 'Aspeto', bildschirm: 'Ecrã',
     zeitversatz: 'Diferido', aufnahme: 'Gravação', abruf: 'Atualização das subscrições', zeitansage: 'Hora falada', stimme: 'Voz',
@@ -66,6 +68,8 @@ export default {
     schrift: 'Letra', schriftHilfe: 'Tamanho de todos os textos; os comandos crescem com eles.',
     wachHalten: 'Manter o ecrã ligado', wachHaltenHilfe: 'O dispositivo não desliga o ecrã enquanto o RadioHub estiver aberto.',
     wachHaltenFehlt: 'Este navegador não consegue manter o ecrã ligado.',
+    silvestershow: "Fogo de artifício", silvestershowHilfe: "Grande espetáculo com som para a contagem.",
+    countdownOeffnen: "Contagem em grande", countdownOeffnenHilfe: "Abre sozinha no último minuto.",
     partyBuehne: "Efeitos", partyBuehneHilfe: "Novo usa a placa gráfica, Clássico são os efeitos anteriores.",
     party_neu: "Novo", party_klassisch: "Clássico", partyBuehneFehlt: "Este navegador só mostra os efeitos clássicos.",
     entwickleransicht: 'Vista de programador', entwickleransichtHilfe: 'Mostra a qualidade e as falhas das gravações.',

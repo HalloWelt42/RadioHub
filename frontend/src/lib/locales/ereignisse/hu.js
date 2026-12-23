@@ -1,0 +1,20 @@
+// Ereignisse mit Countdown (RAD-198)
+export default {
+  titel: "Események",
+  silvester: "Szilveszter",
+  neujahr: "Boldog új évet, {jahr}!",
+  jaehrlich: "minden évben",
+  vorbei: "elmúlt",
+  vorschau: "Előnézet",
+  bearbeiten: "Szerkesztés",
+  loeschen: "{name} törlése",
+  neu: "Új esemény",
+  name: "Név",
+  datum: "Dátum",
+  zeit: "Időpont",
+  vorlauf: "Visszaszámlálás",
+  vorher: "{dauer} előtte",
+  immer: "Mindig",
+  symbol: "Ikon",
+  ton: "Hang",
+};

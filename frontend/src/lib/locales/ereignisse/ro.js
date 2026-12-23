@@ -1,0 +1,20 @@
+// Ereignisse mit Countdown (RAD-198)
+export default {
+  titel: "Evenimente",
+  silvester: "Revelion",
+  neujahr: "La mulți ani {jahr}!",
+  jaehrlich: "în fiecare an",
+  vorbei: "trecut",
+  vorschau: "Previzualizare",
+  bearbeiten: "Editează",
+  loeschen: "Șterge {name}",
+  neu: "Eveniment nou",
+  name: "Nume",
+  datum: "Dată",
+  zeit: "Oră",
+  vorlauf: "Arată numărătoarea",
+  vorher: "{dauer} înainte",
+  immer: "Mereu",
+  symbol: "Simbol",
+  ton: "Sunet",
+};

@@ -936,10 +936,26 @@ DROP TABLE musik_vorschlag;
 ALTER TABLE musik_vorschlag_neu RENAME TO musik_vorschlag;
 """
 
+# Ereignisse mit Countdown (RAD-198): Silvester ist dabei und lässt sich nur ausschalten, eigene kommen dazu. Datum und
+# Uhrzeit gelten in der Zeit des Geräts, das sie anzeigt; der Name von Silvester kommt aus der Sprache der Oberfläche.
+STUFE_37 = """
+CREATE TABLE ereignis (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    datum TEXT NOT NULL,
+    zeit TEXT NOT NULL,
+    jaehrlich INTEGER NOT NULL,
+    symbol TEXT NOT NULL,
+    vorlauf_tage INTEGER NOT NULL,
+    aktiv INTEGER NOT NULL
+) WITHOUT ROWID;
+INSERT INTO ereignis VALUES ('silvester', '', '2027-01-01', '00:00', 1, 'fa-champagne-glasses', 14, 1);
+"""
+
 STUFEN: list[str] = [STUFE_1, STUFE_2, STUFE_3, STUFE_4, STUFE_5, STUFE_6, STUFE_7, STUFE_8, STUFE_9, STUFE_10, STUFE_11, STUFE_12, STUFE_13,
                      STUFE_14, STUFE_15, STUFE_16, STUFE_17, STUFE_18, STUFE_19, STUFE_20, STUFE_21, STUFE_22, STUFE_23, STUFE_24,
                      STUFE_25, STUFE_26, STUFE_27, STUFE_28, STUFE_29, STUFE_30, STUFE_31, STUFE_32, STUFE_33, STUFE_34, STUFE_35,
-                     STUFE_36]
+                     STUFE_36, STUFE_37]
 
 # Spalten, die der frühere Start einem älteren Bestand per ALTER nachgetragen hat (Tabelle, Spalte, Festlegung).
 NACHTRAEGE: list[tuple[str, str, str]] = [

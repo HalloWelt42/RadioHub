@@ -8,6 +8,7 @@
   import { darstellung, darstellungSetzen } from "../lib/darstellung.svelte";
   import { t } from "../lib/i18n.svelte.js";
   import { SPRACHEN } from "../lib/sprache.svelte";
+  import CountdownTaste from "../components/ereignisse/CountdownTaste.svelte";
   import Hinweise from "./Hinweise.svelte";
   import Sprachwahl from "./Sprachwahl.svelte";
   import GeraeteKnopf from "./GeraeteKnopf.svelte";
@@ -39,6 +40,7 @@
 </script>
 
 <div class="rh-kopf-bedienung">
+  <CountdownTaste />
   {#if faehigkeiten().uebergabe && mitKonto}<GeraeteKnopf />{/if}
   <Hinweise />
   <button class="rund" type="button"

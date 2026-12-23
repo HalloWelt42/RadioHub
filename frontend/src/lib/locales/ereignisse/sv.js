@@ -1,0 +1,20 @@
+// Ereignisse mit Countdown (RAD-198)
+export default {
+  titel: "Händelser",
+  silvester: "Nyårsafton",
+  neujahr: "Gott nytt år {jahr}!",
+  jaehrlich: "varje år",
+  vorbei: "förbi",
+  vorschau: "Förhandsvisning",
+  bearbeiten: "Redigera",
+  loeschen: "Ta bort {name}",
+  neu: "Ny händelse",
+  name: "Namn",
+  datum: "Datum",
+  zeit: "Tid",
+  vorlauf: "Visa nedräkning",
+  vorher: "{dauer} före",
+  immer: "Alltid",
+  symbol: "Symbol",
+  ton: "Ljud",
+};

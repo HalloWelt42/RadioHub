@@ -515,6 +515,18 @@ vorher mit den Folgen (Kategorie mit Zahl der Zuordnungen, Aufnahmeordner nur le
 Die Ablage zeigt Datenordner und Belegung nur an; Pfade setzt das Ausrollen. Die Tastatur steht unter Allgemein,
 abgeleitet aus der wirksamen Belegung.
 
+Ereignisse (RAD-198): Silvester ist eingetragen, eigene Ereignisse (Name, Datum, Uhrzeit, Symbol, jedes Jahr, Vorlauf in
+Tagen) kommen unter Allgemein > Ereignisse dazu. Im Vorlauf zeigt der Kopf eine Taste mit den verbleibenden Tagen, ein
+Klick öffnet den Countdown groß; in der letzten Minute öffnet er sich von selbst, nie in der Weckeransicht. Dahinter
+läuft die Silvestershow: bis dahin einzelne Raketen, in der letzten Minute immer mehr, die letzten zehn Sekunden als
+Zahlen aus Funken, dann das Jahr (bei eigenen Ereignissen der Name bis 24 Zeichen) und eine Minute Feuerwerk. Den Ton
+schaltet die Taste oben rechts, je Gerät gemerkt; von selbst geöffnet knallt es nur, wenn gerade etwas läuft. Beides
+lässt sich unter Darstellung > Silvester & Ereignisse je Gerät abschalten und ist ab Werk an. Die Vorschau in der Liste
+zeigt die letzten zehn Sekunden und die ganze Show. PRO speichert Ereignisse in der Datenbank (`/api/ereignisse`), Basic
+im Browser. Die Show rechnet auf der Grafikkarte (`lib/ereignisse/show`, Drehbuch in `regie.ts`); ohne passende
+Grafikkarte erscheint ein einfaches Feuerwerk, bei reduzierter Bewegung keines. Herkunft der Knalle:
+`lib/ereignisse/show/klang/QUELLEN.md`.
+
 Wecker am Telefon (Wecker-Taste oben): je Wecker Uhrzeit, Tage, Sender oder neueste Folge eines Abos, Weckton,
 Lautstärke, wie langsam es lauter wird und wie lange Schlummern dauert. Den Weckton (neun zur Wahl, Vorgabe Doppelpiep, alle im Gerät erzeugt und
 ohne Netz) hört man in der Bearbeitung über den Knopf daneben an. Er klingelt, wenn beim Wecken auf Ton geschaltet wird

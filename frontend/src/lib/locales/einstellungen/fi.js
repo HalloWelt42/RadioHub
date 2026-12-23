@@ -7,12 +7,14 @@ export default {
     podcasts: 'Podcastit', wecker: 'Herätys ja aikailmoitus', ablage: 'Tallennustila', dienste: 'Palvelut',
   },
   reiter: {
+    ereignisse: "Tapahtumat",
     einschlafen: "Uniajastin",
     bedienung: 'Käyttö', tastatur: 'Näppäimistö', ueber: 'Tietoja', ordner: 'Kansiot', titel: 'Ohita kappaleet',
     technik: 'Tekniikka', zeitansage: 'Aikailmoitus', ort: 'Sijainti',
   },
   karte: {
     einschlafen: "Uniajastin",
+    silvester: "Uusivuosi ja tapahtumat",
     party: "Juhlatila",
     sprache: 'Kieli', spracheGeraet: 'Kieli', fehlersuche: 'Vianetsintä', aussehen: 'Ulkoasu', bildschirm: 'Näyttö',
     zeitversatz: 'Aikasiirto', aufnahme: 'Tallennus', abruf: 'Tilausten haku', zeitansage: 'Aikailmoitus', stimme: 'Ääni',
@@ -66,6 +68,8 @@ export default {
     schrift: 'Teksti', schriftHilfe: 'Kaikkien tekstien koko; säätimet kasvavat mukana.',
     wachHalten: 'Pidä näyttö päällä', wachHaltenHilfe: 'Laite ei sammuta näyttöä, kun RadioHub on auki.',
     wachHaltenFehlt: 'Tämä selain ei voi pitää näyttöä päällä.',
+    silvestershow: "Ilotulitus", silvestershowHilfe: "Näyttävä show paukkeineen lähtölaskentaan.",
+    countdownOeffnen: "Näytä lähtölaskenta suurena", countdownOeffnenHilfe: "Avautuu itsestään viimeisellä minuutilla.",
     partyBuehne: "Tehosteet", partyBuehneHilfe: "Uusi käyttää näytönohjainta, Klassinen on aiemmat tehosteet.",
     party_neu: "Uusi", party_klassisch: "Klassinen", partyBuehneFehlt: "Tämä selain näyttää vain klassiset tehosteet.",
     entwickleransicht: 'Kehittäjänäkymä', entwickleransichtHilfe: 'Näyttää tallenteiden laadun ja katkokset.',
