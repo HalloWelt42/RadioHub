@@ -519,8 +519,12 @@ Ereignisse (RAD-198): Silvester ist eingetragen, eigene Ereignisse (Name, Datum,
 Tagen) kommen unter Allgemein > Ereignisse dazu. Im Vorlauf zeigt der Kopf eine Taste mit den verbleibenden Tagen, ein
 Klick öffnet den Countdown groß; in der letzten Minute öffnet er sich von selbst, nie in der Weckeransicht. Dahinter
 läuft die Silvestershow: bis dahin einzelne Raketen, in der letzten Minute immer mehr, die letzten zehn Sekunden als
-Zahlen aus Funken, dann das Jahr (bei eigenen Ereignissen der Name bis 24 Zeichen) und eine Minute Feuerwerk. Den Ton
-schaltet die Taste oben rechts, je Gerät gemerkt; von selbst geöffnet knallt es nur, wenn gerade etwas läuft. Beides
+Zahlen aus Funken, dann das Jahr (bei eigenen Ereignissen der Name bis 24 Zeichen) und Feuerwerk. Ab Werk ist die lange
+Show an und dauert 10 Minuten; unter Darstellung > Silvester & Ereignisse stellt man neben der Vorschau 5 bis 90 Minuten
+ein oder schaltet auf die kurze von einer Minute. Zwischen Auftakt und Finale wechseln sich Akte ab (Serienknaller,
+Heuler, Goldregen, Farbduett und weitere), derselbe frühestens nach fünf anderen; der Bildschirm bleibt so lange an. Die
+Tasten oben rechts schalten Ton (je Gerät gemerkt) und Vollbild, wo der Browser es kann;
+von selbst geöffnet knallt es nur, wenn gerade etwas läuft. Beides
 lässt sich unter Darstellung > Silvester & Ereignisse je Gerät abschalten und ist ab Werk an. Die Vorschau zeigt
 für jedes Ereignis die letzten zehn Sekunden und die ganze Show: in der großen Ansicht, in der Liste, beim Anlegen noch
 vor dem Speichern und für Silvester auch unter Darstellung. PRO speichert Ereignisse in der Datenbank (`/api/ereignisse`), Basic

@@ -5,7 +5,7 @@ export const SILVESTER = "silvester";
 export const SYMBOLE = ["fa-star", "fa-cake-candles", "fa-heart", "fa-champagne-glasses", "fa-plane", "fa-tree", "fa-music", "fa-futbol"] as const;
 export const VORLAUF_TAGE = [1, 7, 14, 30, 90, 366] as const;
 export const ENDSPURT_MS = 60_000;     // ab hier öffnet sich die große Ansicht von selbst
-export const FEIER_MS = 60_000;        // so lange wird danach gefeiert
+export const FEIER_MS = 60_000;        // so lange wird danach mindestens gefeiert
 const TAG_MS = 86_400_000;
 
 export interface EreignisEntwurf {
@@ -38,30 +38,33 @@ function zeitpunkt(jahr: number, monat: number, tag: number, zeit: string): numb
 }
 
 /** nächster Zeitpunkt; ein laufendes Feiern gehört noch zum alten, ein vergangenes einmaliges Ereignis hat keinen */
-export function naechster(e: Pick<EreignisEntwurf, "datum" | "zeit" | "jaehrlich">, jetzt: number): number | null {
+export function naechster(e: Pick<EreignisEntwurf, "datum" | "zeit" | "jaehrlich">, jetzt: number, feierMs = FEIER_MS): number | null {
   const [jahr, monat, tag] = e.datum.split("-").map(Number);
   if (!jahr || !monat || !tag) return null;
   if (!e.jaehrlich) {
     const z = zeitpunkt(jahr, monat, tag, e.zeit);
-    return z + FEIER_MS > jetzt ? z : null;
+    return z + feierMs > jetzt ? z : null;
   }
   const heuer = new Date(jetzt).getFullYear();
   for (const j of [heuer, heuer + 1]) {
     const z = zeitpunkt(j, monat, tag, e.zeit);
-    if (z + FEIER_MS > jetzt) return z;
+    if (z + feierMs > jetzt) return z;
   }
   return null;
 }
 
-/** das nächste eingeschaltete Ereignis, dessen Vorlauf schon begonnen hat */
-export function aktueller(liste: readonly Ereignis[], jetzt: number): Countdown | null {
-  let bester: Countdown | null = null;
+/** das nächste eingeschaltete Ereignis, dessen Vorlauf schon begonnen hat; ein langes Feiern macht Platz, sobald das
+ *  folgende Ereignis in seiner letzten Minute ist */
+export function aktueller(liste: readonly Ereignis[], jetzt: number, feierMs = FEIER_MS): Countdown | null {
+  const faellig: Countdown[] = [];
   for (const ereignis of liste) {
-    const ziel = ereignis.aktiv ? naechster(ereignis, jetzt) : null;
-    if (ziel === null || ziel - jetzt > ereignis.vorlauf_tage * TAG_MS) continue;
-    if (!bester || ziel < bester.ziel) bester = { ereignis, ziel, rest: ziel - jetzt };
+    const ziel = ereignis.aktiv ? naechster(ereignis, jetzt, feierMs) : null;
+    if (ziel !== null && ziel - jetzt <= ereignis.vorlauf_tage * TAG_MS) faellig.push({ ereignis, ziel, rest: ziel - jetzt });
   }
-  return bester;
+  faellig.sort((a, b) => a.ziel - b.ziel);
+  let i = 0;
+  while (faellig[i]?.rest <= 0 && faellig[i + 1]?.rest <= ENDSPURT_MS && faellig[i + 1].ziel > faellig[i].ziel) i++;
+  return faellig[i] ?? null;
 }
 
 export interface Stellen { tage: number; stunden: number; minuten: number; sekunden: number }

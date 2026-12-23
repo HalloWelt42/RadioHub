@@ -17,4 +17,6 @@ export default {
   immer: "Mereu",
   symbol: "Simbol",
   ton: "Sunet",
+  lang: "Spectacol lung",
+  vollbild: "Ecran complet",
 };

@@ -7,6 +7,7 @@
   import { alsCss } from "../../lib/party/ersatzcover";
   import { onMount, tick } from "svelte";
   import { appState, actions } from "../../lib/store.svelte.js";
+  import { vollbild } from "../../lib/vollbild.svelte";
   import { t } from "../../lib/i18n.svelte.js";
   import { musik } from "../../lib/musik/zustand.svelte";
   import { taste } from "../../spieler/taste";
@@ -40,7 +41,6 @@
              paletteId: PALETTEN[wahl.palette].id, staerkeId: STAERKE[wahl.staerke].id };
   });
   let still = $state(false);
-  let vollbild = $state(false);
   let karteDa = $state(false);
   let abgriff = $state.raw<Abgriff | null>(null);
 
@@ -119,11 +119,8 @@
   }
 
   function beenden() {
-    if (document.fullscreenElement) void document.exitFullscreen();
+    void vollbild.setzen(false);
     musik.partyBeenden();
-  }
-  function vollbildSchalten() {
-    if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen?.();
   }
   function farbenWeiter() { if (wahl) { wahl.palette = (wahl.palette + 1) % PALETTEN.length; geaendert(); } }
   function staerkeWeiter() { if (wahl) { wahl.staerke = (wahl.staerke + 1) % STAERKE.length; geaendert(); } }
@@ -142,7 +139,7 @@
     else if (e.key === "ArrowRight") regie.effektSchritt(1);
     else if (e.key === "ArrowLeft") regie.effektSchritt(-1);
     else if (e.key === "g") regie.gruppeWechseln(true);
-    else if (e.key === "f") vollbildSchalten();
+    else if (e.key === "f") void vollbild.umschalten();
     else if (e.key === "a") automatikSchalten();
     else if (e.key === "m") taktwahlSchalten();
     else if (e.key === "b") blitzSchalten();
@@ -206,16 +203,14 @@
     };
     lauf = requestAnimationFrame(bild);
     const groesse = () => zeichner?.groesse();
-    const vb = () => (vollbild = !!document.fullscreenElement);
     addEventListener("resize", groesse);
-    document.addEventListener("fullscreenchange", vb);
     document.documentElement.addEventListener("mouseleave", raus);
     return () => {
       offen = false; zeichner?.frei(); zeichner = null;
       cancelAnimationFrame(lauf);
       clearTimeout(ruheUhr); clearTimeout(karteUhr);
       removeEventListener("resize", groesse);
-      document.removeEventListener("fullscreenchange", vb);
+
       document.documentElement.removeEventListener("mouseleave", raus);
       abgriff?.frei(); abgriff = null;
     };
@@ -295,7 +290,7 @@
         <section class="pa-gruppe pa-ende">
           <div class="ak-tastenreihe">
             <ak-taster art="glas" symbol="fa-expand" farbe="weiss" licht="bernstein"
-              use:taste={{ an: vollbild, licht: vollbild ? "an" : "aus", symbol: vollbild ? "fa-compress" : "fa-expand", hilfe: t("party.vollbild"), beiDruck: vollbildSchalten }}></ak-taster>
+              use:taste={{ an: vollbild.an, licht: vollbild.an ? "an" : "aus", symbol: vollbild.an ? "fa-compress" : "fa-expand", hilfe: t("party.vollbild"), beiDruck: () => vollbild.umschalten() }}></ak-taster>
             <ak-taster art="glas" symbol="fa-xmark" farbe="weiss" licht="rot" modus="tasten"
               use:taste={{ hilfe: t("party.beenden"), beiDruck: beenden }}></ak-taster>
           </div>

@@ -17,4 +17,6 @@ export default {
   immer: "Sempre",
   symbol: "Icona",
   ton: "Audio",
+  lang: "Spettacolo lungo",
+  vollbild: "Schermo intero",
 };

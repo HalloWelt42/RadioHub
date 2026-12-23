@@ -1,5 +1,5 @@
 // Klang der Silvestershow (RAD-198): Knalle aus echten Aufnahmen (klang/, Herkunft in QUELLEN.md), je nach Größe kurz und
-// hart, tief oder lang rollend; Aufstieg und Knistern erzeugt das Gerät. Mischt sich zum laufenden Ton, ohne ihn anzufassen;
+// hart, tief oder lang rollend; Aufstieg, Heulen und Knistern erzeugt das Gerät. Mischt sich zum laufenden Ton, ohne ihn anzufassen;
 // ein Begrenzer hält viele Schläge zugleich im Rahmen.
 
 const ADRESSEN = import.meta.glob<string>("./klang/*.mp3", { eager: true, query: "?url", import: "default" });
@@ -60,8 +60,8 @@ export class Knall {
   }
 
   /** ein Knall; entfernt klingt er später und dumpfer, jeder etwas anders */
-  schlag(x: number, staerke: number, z: number): void {
-    const sorte = this.sorte(staerke), auswahl = this.knalle[sorte];
+  schlag(x: number, staerke: number, z: number, wunsch?: Sorte): void {
+    const sorte = wunsch ?? this.sorte(staerke), auswahl = this.knalle[sorte];
     if (this.ton.state !== "running" || !auswahl.length || (this.stimmen >= STIMMEN_MAX && staerke < 1)) return;
     const ab = this.ton.currentTime + Math.max(0, z - 45) / 340, q = this.ton.createBufferSource(), f = this.ton.createBiquadFilter(), g = this.stimme(x, ab);
     q.buffer = auswahl[Math.floor(Math.random() * auswahl.length)]; q.playbackRate.value = sorte === "gross" ? 1 : .84 + Math.random() * .34;
@@ -72,6 +72,23 @@ export class Knall {
 
   aufstieg(x: number, laut: number, dauer: number): void {
     if (this.ton.state === "running") this.rauschstoss(x, this.ton.currentTime, "bandpass", 700, 2600, laut * .35, dauer);
+  }
+
+  /** Heuler: schriller Pfeifton, der flattert, erst steigt und zum Schluss abfällt */
+  heulen(x: number, laut: number, dauer: number): void {
+    if (this.ton.state !== "running") return;
+    const ab = this.ton.currentTime, bis = ab + dauer, hz = 1500 + Math.random() * 900, g = this.stimme(x, ab), f = this.ton.createBiquadFilter();
+    f.type = "bandpass"; f.Q.value = 1.4; f.frequency.value = hz * 1.7;
+    g.gain.linearRampToValueAtTime(laut * .22, ab + .12); g.gain.setValueAtTime(laut * .22, bis - .25); g.gain.linearRampToValueAtTime(.0001, bis);
+    const flattern = this.ton.createOscillator(), tiefe = this.ton.createGain();
+    flattern.frequency.setValueAtTime(11, ab); flattern.frequency.linearRampToValueAtTime(26, bis); tiefe.gain.value = hz * .045;
+    flattern.connect(tiefe); flattern.start(ab); flattern.stop(bis);
+    for (const [form, mal] of [["triangle", 1], ["sawtooth", 1.006]] as const) {
+      const o = this.ton.createOscillator(); o.type = form;
+      o.frequency.setValueAtTime(hz * mal, ab); o.frequency.exponentialRampToValueAtTime(hz * mal * 1.75, ab + dauer * .55); o.frequency.exponentialRampToValueAtTime(hz * mal * 1.2, bis);
+      tiefe.connect(o.frequency); o.connect(f); o.start(ab); o.stop(bis);
+    }
+    f.connect(g);
   }
 
   knistern(x: number, laut: number, dauer: number): void {

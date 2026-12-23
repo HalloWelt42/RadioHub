@@ -9,12 +9,15 @@ export interface Neuigkeit {
   nur?: "pro" | "basic";
 }
 export interface Eintrag {
-  /** Tag der Ausspielung, zugleich die Kennung */
+  /** Tag der Ausspielung, zugleich die Kennung; die zweite am selben Tag mit .2 */
   id: string;
   punkte: readonly Neuigkeit[];
 }
 
 export const EINTRAEGE: readonly Eintrag[] = [
+  { id: "2026-12-23.2", punkte: [
+    { symbol: "fa-champagne-glasses", text: "show" },
+  ] },
   { id: "2026-12-23", punkte: [
     { symbol: "fa-champagne-glasses", text: "silvester" },
     { symbol: "fa-music", text: "party", nur: "pro" },

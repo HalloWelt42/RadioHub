@@ -11,6 +11,9 @@
   import Schalter from "../bausteine/Schalter.svelte";
   import Karte from "./Karte.svelte";
 
+  /** aus: ohne Wahl, ab wann der Countdown erscheint; dann gibt es an Silvester nichts zu bearbeiten (Webseite "Countdown", RAD-201) */
+  let { vorlauf = true }: { vorlauf?: boolean } = $props();
+
   const leer = (): EreignisEntwurf => ({ name: "", datum: "", zeit: "00:00", jaehrlich: false, symbol: SYMBOLE[0], vorlauf_tage: 30, aktiv: true });
   /** Kennung des bearbeiteten Ereignisses, "neu" oder null */
   let offen = $state<string | null>(null);
@@ -78,10 +81,10 @@
       <label><span>{t("ereignisse.zeit")}</span><span class="suche rh-e-eingabe"><input type="time" bind:value={entwurf.zeit} required /></span></label>
       <Schalter an={entwurf.jaehrlich} symbol="fa-repeat" text={t("ereignisse.jaehrlich")} onwechsel={(an) => (entwurf.jaehrlich = an)} />
     {/if}
-    <div class="er-vorlauf"><span>{t("ereignisse.vorlauf")}</span>
+    {#if vorlauf}<div class="er-vorlauf"><span>{t("ereignisse.vorlauf")}</span>
       <Auswahl wert={String(entwurf.vorlauf_tage)} titel={t("ereignisse.vorlauf")} symbol="fa-hourglass-start"
                optionen={[...new Set([...VORLAUF_TAGE, entwurf.vorlauf_tage])].sort((a, b) => a - b).map((n) => ({ wert: String(n), titel: n >= 366 ? t("ereignisse.immer") : t("ereignisse.vorher", { dauer: dauer(n, "day") }) }))}
-               onwahl={(w: string) => (entwurf.vorlauf_tage = Number(w))} /></div>
+               onwahl={(w: string) => (entwurf.vorlauf_tage = Number(w))} /></div>{/if}
     {#if !fest}
       <div class="er-symbole" role="radiogroup" aria-label={t("ereignisse.symbol")}>
         {#each SYMBOLE as s (s)}
@@ -108,7 +111,7 @@
         <Schalter an={e.aktiv} text={e.aktiv ? t("einstellungen.an") : t("einstellungen.aus")} hilfe={ereignisname(e)} onwechsel={(an) => schalten(e, an)} />
         <span class="er-tasten">
           <button class="rund" type="button" title={t("ereignisse.vorschau")} aria-label={t("ereignisse.vorschau")} onclick={() => ereignisse.vorschauZeigen($state.snapshot(e))}><i class="fa-solid fa-play"></i></button>
-          <button class="rund" class:aktiv={offen === e.id} type="button" title={t("ereignisse.bearbeiten")} aria-label={t("ereignisse.bearbeiten")} aria-expanded={offen === e.id} onclick={() => bearbeiten(e)}><i class="fa-solid fa-pen"></i></button>
+          {#if vorlauf || e.id !== SILVESTER}<button class="rund" class:aktiv={offen === e.id} type="button" title={t("ereignisse.bearbeiten")} aria-label={t("ereignisse.bearbeiten")} aria-expanded={offen === e.id} onclick={() => bearbeiten(e)}><i class="fa-solid fa-pen"></i></button>{:else}<span class="er-leer" aria-hidden="true"></span>{/if}
           {#if e.id !== SILVESTER}
             <HaltenTaste klasse="rund" titel={t("common.halten", { was: t("ereignisse.loeschen", { name: e.name }) })} onausgeloest={() => loeschen(e)}><i class="fa-solid fa-trash"></i></HaltenTaste>
           {:else}<span class="er-leer" aria-hidden="true"></span>{/if}

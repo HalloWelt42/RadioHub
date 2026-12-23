@@ -17,4 +17,6 @@ export default {
   immer: "Zawsze",
   symbol: "Symbol",
   ton: "Dźwięk",
+  lang: "Długi pokaz",
+  vollbild: "Pełny ekran",
 };

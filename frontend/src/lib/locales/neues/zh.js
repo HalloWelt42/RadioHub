@@ -10,6 +10,7 @@ export default {
   helfer: "一键更新：在服务器上运行一次",
   stern: "喜欢 RadioHub 吗？给我一颗星。",
   sterne: "GitHub 星标",
+  p_show: "跨年表演最长90分钟，新增哨音烟花、连环爆响和全屏",
   p_silvester: "跨年和自定义活动倒计时，配烟花",
   p_party: "派对模式新增 16 种效果",
   p_schneller: "封面和电台列表加载更快",

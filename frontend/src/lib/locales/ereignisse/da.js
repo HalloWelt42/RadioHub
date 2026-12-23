@@ -17,4 +17,6 @@ export default {
   immer: "Altid",
   symbol: "Symbol",
   ton: "Lyd",
+  lang: "Langt show",
+  vollbild: "Fuld skærm",
 };

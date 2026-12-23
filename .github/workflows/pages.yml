@@ -39,7 +39,8 @@ jobs:
       - run: npm ci
       - run: npm test
       # Sterne des Repos für "Was ist neu"; ohne Antwort fehlt nur die Zahl
-      - run: gh api "repos/$GITHUB_REPOSITORY" --jq '{sterne: .stargazers_count}' > ../web/daten/sterne.json || rm -f ../web/daten/sterne.json
+      - run: |
+          gh api "repos/$GITHUB_REPOSITORY" --jq '{sterne: .stargazers_count}' > ../web/daten/sterne.json || rm -f ../web/daten/sterne.json
         env:
           GH_TOKEN: ${{ github.token }}
       - run: npm run build:web

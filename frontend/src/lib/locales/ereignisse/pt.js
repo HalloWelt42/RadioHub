@@ -17,4 +17,6 @@ export default {
   immer: "Sempre",
   symbol: "Ícone",
   ton: "Som",
+  lang: "Espetáculo longo",
+  vollbild: "Ecrã inteiro",
 };

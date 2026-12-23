@@ -10,6 +10,7 @@ export default {
   helfer: "Opdatering med ét klik: kør én gang på serveren",
   stern: "Kan du lide RadioHub? Giv mig en stjerne.",
   sterne: "Stjerner på GitHub",
+  p_show: "Nytårsshow op til 90 minutter, med hylere, knaldserier og fuld skærm",
   p_silvester: "Nedtælling til nytår og egne begivenheder, med fyrværkeri",
   p_party: "Festtilstand med 16 nye effekter",
   p_schneller: "Covers og stationer indlæses hurtigere",

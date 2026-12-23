@@ -10,6 +10,7 @@ export default {
   helfer: "Frissítés egy kattintással: egyszer kell futtatni a szerveren",
   stern: "Tetszik a RadioHub? Adj nekem egy csillagot.",
   sterne: "Csillagok a GitHubon",
+  p_show: "Szilveszteri műsor akár 90 percig, sivítókkal, durranássorozatokkal és teljes képernyővel",
   p_silvester: "Visszaszámlálás szilveszterre és saját eseményekre, tűzijátékkal",
   p_party: "Party mód 16 új effekttel",
   p_schneller: "Gyorsabban töltenek a borítók és adók",

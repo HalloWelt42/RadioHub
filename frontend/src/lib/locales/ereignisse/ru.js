@@ -17,4 +17,6 @@ export default {
   immer: "Всегда",
   symbol: "Значок",
   ton: "Звук",
+  lang: "Долгое шоу",
+  vollbild: "Во весь экран",
 };

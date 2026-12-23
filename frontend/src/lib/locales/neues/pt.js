@@ -10,6 +10,7 @@ export default {
   helfer: "Atualizar com um clique: executar uma vez no servidor",
   stern: "Gosta do RadioHub? Dê-me uma estrela.",
   sterne: "Estrelas no GitHub",
+  p_show: "Espetáculo de Ano Novo até 90 minutos, com assobios, séries de estrondos e ecrã inteiro",
   p_silvester: "Contagem para o Ano Novo e os seus eventos, com fogo de artifício",
   p_party: "Modo festa com 16 novos efeitos",
   p_schneller: "Capas e estações carregam mais depressa",

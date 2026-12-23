@@ -17,4 +17,6 @@ export default {
   immer: "Aina",
   symbol: "Kuvake",
   ton: "Ääni",
+  lang: "Pitkä esitys",
+  vollbild: "Koko näyttö",
 };

@@ -7,14 +7,24 @@ import { aktueller, ENDSPURT_MS, FEIER_MS, SILVESTER, type Countdown, type Ereig
 const SCHLUESSEL_OEFFNEN = "radiohub_countdown_oeffnen";
 const SCHLUESSEL_SHOW = "radiohub_countdown_show";
 const SCHLUESSEL_TON = "radiohub_countdown_ton";
+const SCHLUESSEL_LANG = "radiohub_countdown_lang";
+const SCHLUESSEL_MINUTEN = "radiohub_countdown_minuten";
 const NEU_LADEN_MS = 10 * 60_000;      // ein anderes Gerät kann etwas geändert haben
 export const VORSCHAU_MS = 10_000;
+/** Länge der langen Show in Minuten */
+export const LANGE_SHOW = { min: 5, max: 90, schritt: 5, vorgabe: 10 } as const;
 
 function gemerkt(schluessel: string): boolean {
   try { return localStorage.getItem(schluessel) !== "nein"; } catch { return true; }
 }
 function merken(schluessel: string, an: boolean): void {
   try { localStorage.setItem(schluessel, an ? "ja" : "nein"); } catch { /* privates Fenster: gilt bis zum Schließen */ }
+}
+
+function gemerkteMinuten(): number {
+  let n = NaN;
+  try { n = Number(localStorage.getItem(SCHLUESSEL_MINUTEN) ?? NaN); } catch { /* gesperrt: Vorgabe */ }
+  return n >= LANGE_SHOW.min && n <= LANGE_SHOW.max ? n : LANGE_SHOW.vorgabe;
 }
 
 class Ereignisstand {
@@ -27,12 +37,17 @@ class Ereignisstand {
   show = $state(gemerkt(SCHLUESSEL_SHOW));
   /** Klang der Show, je Gerät */
   ton = $state(gemerkt(SCHLUESSEL_TON));
+  /** nach dem großen Moment weiterfeiern statt nur eine Minute, je Gerät */
+  lang = $state(gemerkt(SCHLUESSEL_LANG));
+  minuten = $state(gemerkteMinuten());
+  /** so lange wird gefeiert */
+  readonly feierMs = $derived(this.lang ? this.minuten * 60_000 : FEIER_MS);
   private vorschau = $state<{ ereignis: Ereignis; ziel: number } | null>(null);
   /** Zeitpunkt, dessen große Ansicht geschlossen wurde: sie öffnet sich dafür nicht noch einmal */
   private geschlossen = $state(0);
 
   readonly countdown = $derived<Countdown | null>(this.vorschau
-    ? { ...this.vorschau, rest: this.vorschau.ziel - this.jetzt } : aktueller(this.liste, this.jetzt));
+    ? { ...this.vorschau, rest: this.vorschau.ziel - this.jetzt } : aktueller(this.liste, this.jetzt, this.feierMs));
   readonly inVorschau = $derived(!!this.vorschau);
   /** die letzte Minute oder das Feiern danach läuft und wurde nicht weggeklickt */
   readonly draengt = $derived(!!this.countdown && (!!this.vorschau
@@ -78,13 +93,23 @@ class Ereignisstand {
     merken(SCHLUESSEL_TON, an);
   }
 
+  langSetzen(an: boolean): void {
+    this.lang = an;
+    merken(SCHLUESSEL_LANG, an);
+  }
+
+  minutenSetzen(n: number): void {
+    this.minuten = Math.min(LANGE_SHOW.max, Math.max(LANGE_SHOW.min, n));
+    try { localStorage.setItem(SCHLUESSEL_MINUTEN, String(this.minuten)); } catch { /* privates Fenster: gilt bis zum Schließen */ }
+  }
+
   /** Uhr und Liste, solange die App offen ist; liefert das Aufräumen */
   starten(): () => void {
     void this.laden();
     let uhr = 0;
     const tick = () => {
       this.jetzt = Date.now();
-      if (this.vorschau && this.jetzt > this.vorschau.ziel + FEIER_MS) this.vorschau = null;
+      if (this.vorschau && this.jetzt > this.vorschau.ziel + this.feierMs) this.vorschau = null;
       uhr = window.setTimeout(tick, 1000 - (Date.now() % 1000) + 5);        // auf den Wechsel der Sekunde
     };
     tick();

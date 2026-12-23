@@ -65,7 +65,8 @@
   --hifi-ankreuz-leuchte: var(--rh-glas-hell); /* angekreuzt marineblau statt Gelb auf heller Mulde (RAD-82) */
   --ak-glas-tiefe: inset 0 2px 6px rgb(0 0 0 / .35), 0 0 0 1px rgb(0 0 0 / .25);
 }
-:root[data-vorlage="hifi"][data-theme="hell"] ak-segmente, :root[data-vorlage="hifi"]:not([data-theme]) ak-segmente {
+/* nicht in Bereichen, die selbst dunkel bleiben (Countdown vor dem Nachthimmel) */
+:root[data-vorlage="hifi"][data-theme="hell"] ak-segmente:not([data-theme="dunkel"] *), :root[data-vorlage="hifi"]:not([data-theme]) ak-segmente:not([data-theme="dunkel"] *) {
   --led-gruen: var(--rh-leuchte-hell); --led-rot: var(--rh-leuchte-hell); --led-bernstein: var(--rh-leuchte-hell);
   --led-gelb: var(--rh-leuchte-hell); --led-weiss: var(--rh-leuchte-hell); --led-blau: var(--rh-leuchte-hell);
   --rh-aufnahme: var(--rh-leuchte-hell);

@@ -9,6 +9,8 @@ import { drehbuch, ruhig, SHOW_S, VORSPIEL_S, type Salve } from "./regie";
 export interface Showrahmen {
   /** ms bis zum großen Moment, danach negativ */
   rest(): number;
+  /** ms, die nach dem großen Moment gefeiert wird; darf sich währenddessen ändern */
+  dauer(): number;
   /** steht aus Funken am Himmel */
   text: string;
   schrift: string;
@@ -58,8 +60,9 @@ export async function showStarten(leinwand: HTMLCanvasElement, rahmen: Showrahme
   const k = kern as unknown as Lichtkern;
   let ende = false, bild = 0, knall: Knall | null = null;
   k.g.lost.then(() => { if (!ende) rahmen.beiVerlust(); });
-  const z = await feuerwerk.bauen(k) as unknown as Zustand, plan = drehbuch(rahmen.text);
-  let aktiv: Aktiv[] = [], tafel = 0, zuletzt = performance.now(), zeit = 0, stand = -rahmen.rest() / 1000 - 4, ruck = 0, wartet = 0, bildzeit = 1 / 60;
+  const z = await feuerwerk.bauen(k) as unknown as Zustand, sekunden = () => Math.max(SHOW_S, rahmen.dauer() / 1000);
+  let dauer = sekunden(), plan = drehbuch(rahmen.text, dauer), naechste = 0;                // naechste: erste noch nicht gezündete Salve
+  let aktiv: Aktiv[] = [], tafel = 0, zuletzt = performance.now(), zeit = 0, stand = -rahmen.rest() / 1000 - 4, ruck = 0, wartet = 0, bildzeit = 1 / 60, gelesen: Salve[] | null = null;
 
   function flaeche() { const d = Math.min(devicePixelRatio || 1, 2); return [(leinwand.clientWidth || innerWidth) * d, (leinwand.clientHeight || innerHeight) * d] as const; }
   const [b0, h0] = flaeche();
@@ -76,7 +79,8 @@ export async function showStarten(leinwand: HTMLCanvasElement, rahmen: Showrahme
     ruck = Math.min(1.3, ruck + s.ruck);
     if (!knall || !s.knall) return;
     if (s.art === "rakete") knall.aufstieg(s.x, s.knall, s.dauer);
-    else knall.schlag(s.x, s.knall, s.z);
+    else if (s.art === "heuler") knall.heulen(s.x, s.knall, s.kraft);
+    else knall.schlag(s.x, s.knall, s.z, s.art === "knaller" && s.knall < 1 ? "kurz" : undefined);
     if (s.art === "blinker" || s.art === "weide") knall.knistern(s.x, s.knall, 2.4);
   }
 
@@ -96,21 +100,24 @@ export async function showStarten(leinwand: HTMLCanvasElement, rahmen: Showrahme
     zuletzt = jetzt; zeit += dt;
     nachregeln(dt); k.groesse(...flaeche());
     // Salven, deren Zündung seit dem letzten Bild lag; nach einer Pause (Tab verdeckt) ohne Knall
-    if (t < stand || t - stand > 6) { aktiv = []; stand = t - 4; }
+    const neueDauer = sekunden(), springt = t < stand || t - stand > 6;
+    if (springt) { aktiv = []; stand = t - 4; }
+    if (neueDauer !== dauer) plan = drehbuch(rahmen.text, dauer = neueDauer);
+    if (springt || plan !== gelesen) { gelesen = plan; naechste = plan.findIndex((s) => s.zeit > stand); if (naechste < 0) naechste = plan.length; }
     const laut = t - stand < .5;
-    for (const s of plan) if (s.zeit > stand && s.zeit <= t) zuenden(s, laut);
+    for (; naechste < plan.length && plan[naechste].zeit <= t; naechste++) zuenden(plan[naechste], laut);
     if (stand < -VORSPIEL_S) for (const s of ruhig(stand, Math.min(t, -VORSPIEL_S))) zuenden(s, laut);
     stand = t;
     aktiv = aktiv.filter(({ salve: s }) => t - s.zeit < s.dauer);
     const seite = k.W / k.H, eng = Math.min(1, .5 + seite * .32);
     z.aktiv = aktiv.map(({ salve: s, tafel: nr }) => ({
-      salve: s, tafel: nr, alter: t - s.zeit, x: s.x * seite * s.z / F, kraft: s.art === "rakete" ? s.kraft : s.art === "wasserfall" ? seite * s.z / F : s.kraft * eng,
+      salve: s, tafel: nr, alter: t - s.zeit, x: s.x * seite * s.z / F, kraft: s.art === "rakete" || s.art === "heuler" ? s.kraft : s.art === "wasserfall" ? seite * s.z / F : s.kraft * eng,
       y: s.art === "faecher" ? .5 : AUGE + (-.36 + s.y * 1.24 - H) * s.z / F,
     }));
     ruck *= Math.exp(-dt * 5);
     z.wackel = [Math.sin(zeit * 61) * ruck * .011, Math.sin(zeit * 47 + 1) * ruck * .014];
     z.rauch = Math.min(2, .5 + aktiv.length * .05);
-    k.blende = t > SHOW_S - 1.5 ? Math.max(0, (SHOW_S - t) / 1.5) : Math.min(1, zeit * 1.6);
+    k.blende = t > dauer - 1.5 ? Math.max(0, (dauer - t) / 1.5) : Math.min(1, zeit * 1.6);
     k.blitz = t > 0 && t < .6 ? [1, .95, .85, .55 * Math.exp(-t * 9)] : [0, 0, 0, 0];
     k.bild(feuerwerk, z, STILL, FARBEN, zeit, dt);
   }

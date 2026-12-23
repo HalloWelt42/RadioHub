@@ -17,4 +17,6 @@ export default {
   immer: "Alltid",
   symbol: "Symbol",
   ton: "Lyd",
+  lang: "Langt show",
+  vollbild: "Fullskjerm",
 };

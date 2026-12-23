@@ -32,7 +32,7 @@ fn auslauf(x: f32) -> f32 { return 1. - (1. - x) * (1. - x); }
 struct Los { ab: f32, leben: f32 };                         // wann dieser Funke entsteht, wie lange er glüht
 fn los(s: Salve, i: f32, h: vec3f) -> Los {
   let d = s.w.y; switch (i32(s.f1.w)) {
-    case ${ART.rakete}: { if (i < 6.) { return Los(0., s.f2.w); } return Los(s.f2.w * h.x, .28 + .5 * h.y); }
+    case ${ART.rakete}, ${ART.heuler}: { if (i < 6.) { return Los(0., s.f2.w); } return Los(s.f2.w * h.x, .28 + .5 * h.y); }
     case ${ART.faecher}: { let e = max(d - 1.7, .1); return Los(e * h.x, 1.1 + .6 * h.y); }
     case ${ART.wasserfall}: { return Los((d - 2.4) * h.x, 1.5 + .9 * h.y); }
     case ${ART.schrift}: { return Los(0., d * (.86 + .14 * h.y)); }
@@ -44,6 +44,11 @@ fn bahn(s: Salve, i: f32, h: vec3f, h2: vec3f, ab: f32, t: f32) -> vec3f {
     case ${ART.rakete}: {
       let x = clamp((ab + select(0., t, i < 6.)) / k, 0., 1.); let q = vec3f(o.x * (.93 + .07 * auslauf(x)) + .5 * sin(x * 9. + saat * 40.) * (1. - x), o.y * auslauf(x), o.z); if (i < 6.) { return q - vec3f(0., .12 * i, 0.); }
       return q + flug((h2 - .5) * vec3f(2.4, 3., 2.4), 1.2, 6., t); }
+    case ${ART.heuler}: {                                   // schraubt sich hoch, die Windung wird weiter und schneller
+      let x = clamp((ab + select(0., t, i < 6.)) / k, 0., 1.); let w = 9. * x + 30. * x * x + saat * 40.; let r = .35 + 1.5 * x; let q = vec3f(o.x * (.94 + .06 * x) + r * cos(w), o.y * auslauf(x), o.z + r * sin(w)); if (i < 6.) { return q - vec3f(0., .1 * i, 0.); }
+      return q + flug((h2 - .5) * vec3f(3.4, 3.4, 3.4), 1.6, 5., t); }
+    case ${ART.knaller}: { return o + flug(strahl(i, n) * k * (.35 + .75 * h.x), 3.4, 4., t); }
+    case ${ART.doppel}: { let kern = select(1., .46, h.z < .36); return o + flug(strahl(i, n) * k * kern * streu, 1.65, 3., t); }
     case ${ART.pfingstrose}: { return o + flug(strahl(i, n) * k * streu, 1.75, 3.2, t); }
     case ${ART.chrysantheme}: { return o + flug(strahl(i, n) * k * (.97 + .05 * h.x), 1.55, 3., t); }
     case ${ART.ring}: { if (h.z < .3) { return o + flug(strahl(i, n) * k * .42, 1.7, 3., t); } let a = i * GOLDEN; return o + flug(kippen(vec3f(cos(a), sin(a) * .0, sin(a)), saat) * k * (.97 + .05 * h.x), 1.55, 2.6, t); }
@@ -66,10 +71,10 @@ fn bild(p: vec3f, spiegel: bool) -> vec2f { var s = vec2f(p.x, p.y - AUGE) / p.z
 @vertex fn vs(@builtin(vertex_index) n: u32, @builtin(instance_index) k: u32) -> Aus {
   let platz = k / ${JE_PLATZ}u; let spiegel = platz >= ${PLAETZE}u; let s = salven[platz % ${PLAETZE}u]; let i = f32(k % ${JE_PLATZ}u); let art = i32(s.f1.w);
   var a: Aus; a.pos = vec4f(0., 0., -5., 1.); let h = h33(vec3f(i, s.w.z, 1.)); let h2 = h33(vec3f(i, s.w.z, 7.)); let l = los(s, i, h); let t = s.o.w - l.ab; if (t <= 0. || t >= l.leben) { return a; }
-  let x = t / l.leben; var zug = array<f32, 13>(.16, .13, .62, .16, 1.15, .62, .24, .05, .15, .2, .1, .2, .22)[art] * (.45 + .55 * smoothstep(0., .4, t)); if (spiegel) { zug *= .6; }
+  let x = t / l.leben; var zug = array<f32, 16>(.16, .13, .62, .16, 1.15, .62, .24, .05, .15, .2, .1, .2, .22, .09, .12, .2)[art] * (.45 + .55 * smoothstep(0., .4, t)); if (spiegel) { zug *= .6; }
   let g = f32(n / 2u) / ${GLIEDER}.; let seite = f32(n & 1u) * 2. - 1.; let t0 = max(t - zug * g, 0.); let t1 = max(t0 - .012, 0.);
   let P = bahn(s, i, h, h2, l.ab, t0); if (P.z < 1.) { return a; } let A = bild(P, spiegel); let E = bild(bahn(s, i, h, h2, l.ab, t1) - vec3f(0., .004, 0.), spiegel); let d = A - E; let r = d / max(length(d), 1e-6); let q = vec2f(-r.y, r.x);
-  let soll = .1 * F / P.z * select(1., 1.6, art == ${ART.rakete} && i < 6.) * select(1., 1.5, art == ${ART.palme} || art == ${ART.faecher}); let br = max(soll, 1.25 / u.res.y);
+  let soll = .1 * F / P.z * select(1., 1.6, (art == ${ART.rakete} || art == ${ART.heuler}) && i < 6.) * select(1., 1.7, art == ${ART.knaller}) * select(1., 1.5, art == ${ART.palme} || art == ${ART.faecher}); let br = max(soll, 1.25 / u.res.y);
   let pos = A + q * br * seite * (1. - .65 * g) + r * br * select(0., 1., g == 0.); a.pos = vec4f((pos + vec2f(u.zx, -u.zy) * 2. / u.res.y) * vec2f(u.res.y / u.res.x, 1.), .5, 1.); a.uv = vec2f(g, seite); a.spiegel = select(0., 1., spiegel); a.vorn = select(0., 1., art == ${ART.faecher});
   let heiss = exp(-t * 7.); var f = mix(s.f1.rgb, s.f2.rgb, smoothstep(.35, .7, x)); f = f * (1. + 1.2 * heiss) + vec3f(1., .9, .75) * heiss * 1.1; var hell = pow(1. - x, .75) * smoothstep(1., .82, x);
   let takt = h11(i * 1.37 + floor(u.zeit * 26. + h.x * 9.)); let glitzer = step(.62, takt);
@@ -79,6 +84,9 @@ fn bild(p: vec3f, spiegel: bool) -> vec2f { var s = vec2f(p.x, p.y - AUGE) / p.z
     case ${ART.wasserfall}, ${ART.palme}: { f = mix(f, glut(mix(2.7, 1.5, x)) * 1.4, .5); hell *= .55 + .9 * glitzer; }
     case ${ART.schrift}: { hell = (1.3 + 1.6 * glitzer) * smoothstep(0., .05, t) * smoothstep(1., .72, x); f = mix(s.f1.rgb, s.f2.rgb, .08 + .4 * h.z); }
     case ${ART.rakete}: { f = glut(mix(2.6, 1.4, x)); hell = select(.8 * (1. - x), 2.4, i < 6.); }
+    case ${ART.heuler}: { f = mix(s.f1.rgb, vec3f(1., .95, .85), .45); hell = select((.35 + 1.5 * glitzer) * (1. - x), 3., i < 6.); }
+    case ${ART.knaller}: { f = mix(vec3f(1., .96, .9), s.f2.rgb, smoothstep(.2, .8, x)); hell = 5.5 * exp(-t * 9.) + 1.1 * glitzer * (1. - x); }
+    case ${ART.doppel}: { if (h.z < .36) { f = s.f2.rgb * (1. + heiss); hell *= 1.35; } else { f = s.f1.rgb * (1. + 1.2 * heiss) + vec3f(1., .9, .75) * heiss; } }
     case ${ART.faecher}: { f = mix(f, vec3f(1., .8, .5), .2); hell = pow(1. - x, .7) * (.6 + .7 * glitzer); }
     case ${ART.chrysantheme}: { hell *= mix(1., .4 + 1.3 * glitzer, smoothstep(.5, .8, x)); }
     default: { } }
@@ -131,8 +139,9 @@ export const feuerwerk = {
     const s = z.werteS, l = z.werteL, hell = [];
     z.aktiv.forEach(({ salve: a, alter, x, y, kraft, tafel }, i) => {
       s.set([x, y, a.z, alter, ...a.farbe, ART[a.art], ...a.spaeter, kraft, a.teilchen, a.dauer, a.saat, tafel], i * 16);
-      if (a.art === "rakete" || alter > 3) return;
-      const kurz = a.art === "schrift" ? .35 * Math.max(0, 1 - alter / Math.min(a.dauer, 3)) : Math.exp(-alter * 2.2) + .5 * Math.exp(-alter * 14), staerke = kurz * a.teilchen / 900 * (60 / a.z) * (a.art === "faecher" ? .3 : 1);
+      if (a.art === "rakete" || a.art === "heuler" || alter > 3) return;
+      // ein Knaller blitzt nur kurz, dafür hell
+      const kurz = a.art === "knaller" ? 5 * Math.exp(-alter * 16) : a.art === "schrift" ? .35 * Math.max(0, 1 - alter / Math.min(a.dauer, 3)) : Math.exp(-alter * 2.2) + .5 * Math.exp(-alter * 14), staerke = kurz * a.teilchen / 900 * (60 / a.z) * (a.art === "faecher" ? .3 : 1);
       hell.push({ staerke, werte: [x / a.z * 1.5, (y - 2) / a.z * 1.5 - .6, .34 + alter * .1, 0, ...a.farbe.map((f) => f * staerke * .55), 0] });
     });
     hell.sort((a, b) => b.staerke - a.staerke); l.fill(0); hell.slice(0, LICHTER).forEach((h, i) => l.set(h.werte, i * 8));

@@ -17,4 +17,6 @@ export default {
   immer: "常に",
   symbol: "アイコン",
   ton: "サウンド",
+  lang: "ロングショー",
+  vollbild: "全画面",
 };

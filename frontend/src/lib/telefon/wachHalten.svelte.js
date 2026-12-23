@@ -1,7 +1,7 @@
 /**
  * Bildschirm wach halten (Screen Wake Lock, auch iOS ab 16.4). Die Sperre fällt beim Verlassen der Seite von selbst;
  * sie wird beim Zurückkehren neu geholt. Wunsch des Menschen bleibt im Gerät gespeichert; die Weckeransicht
- * hält zusätzlich wach, solange sie offen ist.
+ * und der Countdown in seiner letzten Minute und während der Show halten zusätzlich wach.
  */
 
 const SCHLUESSEL = 'radiohub_wach_halten';
@@ -9,6 +9,7 @@ const SCHLUESSEL = 'radiohub_wach_halten';
 export const wach = $state({
   gewuenscht: lesen(),
   weckeransicht: false,
+  countdown: false,
   aktiv: false,
   unterstuetzt: typeof navigator !== 'undefined' && 'wakeLock' in navigator
 });
@@ -20,7 +21,7 @@ function lesen() {
 }
 
 async function anpassen() {
-  const soll = (wach.gewuenscht || wach.weckeransicht) && document.visibilityState === 'visible';
+  const soll = (wach.gewuenscht || wach.weckeransicht || wach.countdown) && document.visibilityState === 'visible';
   if (!wach.unterstuetzt) return;
   if (soll && !_sperre) {
     try {
@@ -43,6 +44,11 @@ export function wachHaltenSetzen(an) {
 
 export function weckeransichtOffen(offen) {
   wach.weckeransicht = offen;
+  anpassen();
+}
+
+export function countdownOffen(offen) {
+  wach.countdown = offen;
   anpassen();
 }
 

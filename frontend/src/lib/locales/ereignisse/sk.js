@@ -17,4 +17,6 @@ export default {
   immer: "Vždy",
   symbol: "Symbol",
   ton: "Zvuk",
+  lang: "Dlhá šou",
+  vollbild: "Celá obrazovka",
 };

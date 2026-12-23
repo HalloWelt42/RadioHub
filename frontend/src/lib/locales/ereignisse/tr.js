@@ -17,4 +17,6 @@ export default {
   immer: "Her zaman",
   symbol: "Simge",
   ton: "Ses",
+  lang: "Uzun gösteri",
+  vollbild: "Tam ekran",
 };

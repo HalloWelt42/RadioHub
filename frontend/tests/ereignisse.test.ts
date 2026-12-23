@@ -25,6 +25,13 @@ describe("Ereignisse", () => {
     expect(aktueller([{ ...SILVESTER_VORGABE, aktiv: false }, eigenes], jetzt)).toBeNull();
     expect(aktueller([{ ...SILVESTER_VORGABE, vorlauf_tage: 7 }], jetzt)).toBeNull();
   });
+  it("ein langes Feiern macht erst Platz, wenn das folgende Ereignis in der letzten Minute ist", () => {
+    const zehn = 10 * 60_000, neujahr = um(2027, 0, 1), danach = { ...eigenes, datum: "2027-01-01", zeit: "00:08" };
+    expect(aktueller([SILVESTER_VORGABE, danach], neujahr + 5 * 60_000, zehn)?.ereignis.id).toBe("silvester");
+    expect(aktueller([danach, SILVESTER_VORGABE], neujahr + 7.5 * 60_000, zehn)?.ereignis.id).toBe("a");
+    expect(aktueller([SILVESTER_VORGABE], neujahr + zehn - 1, zehn)?.ziel).toBe(neujahr);
+    expect(aktueller([SILVESTER_VORGABE], neujahr + zehn, zehn)).toBeNull();                  // bis zum nächsten Vorlauf
+  });
   it("die Null erscheint genau im Zeitpunkt", () => {
     expect(stellen(1)).toEqual({ tage: 0, stunden: 0, minuten: 0, sekunden: 1 });
     expect(stellen(0).sekunden).toBe(0);

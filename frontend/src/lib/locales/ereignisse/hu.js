@@ -17,4 +17,6 @@ export default {
   immer: "Mindig",
   symbol: "Ikon",
   ton: "Hang",
+  lang: "Hosszú műsor",
+  vollbild: "Teljes képernyő",
 };

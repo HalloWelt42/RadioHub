@@ -17,4 +17,6 @@ export default {
   immer: "Always",
   symbol: "Icon",
   ton: "Sound",
+  lang: "Long show",
+  vollbild: "Full screen",
 };

@@ -17,4 +17,6 @@ export default {
   immer: "始终",
   symbol: "图标",
   ton: "声音",
+  lang: "长时间表演",
+  vollbild: "全屏",
 };

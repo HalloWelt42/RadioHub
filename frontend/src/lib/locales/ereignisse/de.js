@@ -17,4 +17,6 @@ export default {
   immer: "Immer",
   symbol: "Symbol",
   ton: "Ton",
+  lang: "Lange Show",
+  vollbild: "Vollbild",
 };

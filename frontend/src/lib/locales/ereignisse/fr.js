@@ -17,4 +17,6 @@ export default {
   immer: "Toujours",
   symbol: "Icône",
   ton: "Son",
+  lang: "Long spectacle",
+  vollbild: "Plein écran",
 };
