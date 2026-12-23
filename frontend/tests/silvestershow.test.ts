@@ -24,7 +24,14 @@ describe("Drehbuch der Silvestershow", () => {
     const lang = drehbuch("2027", 600), zahl = (art: string) => lang.filter((s) => s.art === art).length;
     for (const art of Object.keys(ART)) expect(zahl(art), art).toBeGreaterThan(0);
     expect(zahl("knaller")).toBeGreaterThan(300);
-    expect(zahl("heuler")).toBeGreaterThan(40);
+    expect(zahl("heuler")).toBeGreaterThan(10);
+  });
+  it("lässt vor allem die ersten Raketen heulen, später nur noch einzelne", () => {
+    const lang = drehbuch("2027", 600), heult = (von: number, bis: number) => lang.filter((s) => (s.pfeift || s.art === "heuler") && s.zeit >= von && s.zeit < bis).length / (bis - von) * 60;
+    const zuerst = heult(-60, -30), spaeter = heult(60, 580);
+    expect(zuerst).toBeGreaterThan(20); expect(spaeter).toBeGreaterThan(1); expect(zuerst).toBeGreaterThan(3 * spaeter);
+    const einfache = lang.filter((s) => s.art === "rakete" && s.pfeift !== undefined && s.zeit < -30);
+    expect(einfache.some((s) => !s.pfeift)).toBe(true);
   });
   // eine Salve belegt von der Zündung bis zum Ende einen Platz: sortiert nach Beginn und Ende statt jede Zeit einzeln
   it.each([60, 300, 600, 5400])("Show von %i s: nie mehr Plätze, als die Bühne hat, und nie leerer Himmel", (dauer) => {

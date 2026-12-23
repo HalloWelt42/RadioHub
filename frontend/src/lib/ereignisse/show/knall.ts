@@ -1,14 +1,17 @@
-// Klang der Silvestershow (RAD-198): Knalle aus echten Aufnahmen (klang/, Herkunft in QUELLEN.md), je nach Größe kurz und
-// hart, tief oder lang rollend; Aufstieg, Heulen und Knistern erzeugt das Gerät. Mischt sich zum laufenden Ton, ohne ihn anzufassen;
+// Klang der Silvestershow (RAD-198) aus echten Aufnahmen (klang/, Herkunft in QUELLEN.md): Knalle, je nach Größe kurz und
+// hart, tief oder lang rollend, Heuler und Raketenstarts; nur das Knistern erzeugt das Gerät. Mischt sich zum laufenden Ton, ohne ihn anzufassen;
 // ein Begrenzer hält viele Schläge zugleich im Rahmen.
 
 const ADRESSEN = import.meta.glob<string>("./klang/*.mp3", { eager: true, query: "?url", import: "default" });
-type Sorte = "kurz" | "tief" | "rollend" | "gross";
-/** gleichzeitige Knalle; darüber fallen die leisen weg */
+type Schlag = "kurz" | "tief" | "rollend" | "gross";
+type Klang = Schlag | "heuler" | "start";
+/** gleichzeitige Klänge; darüber fallen die leisen weg */
 const STIMMEN_MAX = 26;
+/** Steigen gegen Knall, wie in den Mitschnitten: der Schlag bleibt klar lauter */
+const STEIGEN = .42;
 
 export class Knall {
-  private readonly knalle: Record<Sorte, AudioBuffer[]> = { kurz: [], tief: [], rollend: [], gross: [] };
+  private readonly klaenge: Record<Klang, AudioBuffer[]> = { kurz: [], tief: [], rollend: [], gross: [], heuler: [], start: [] };
   private stimmen = 0;
   private readonly ton: AudioContext;
   private readonly aus: GainNode;
@@ -22,8 +25,8 @@ export class Knall {
     this.rauschen = this.puffer(2, () => 1);
     this.hall = c.createConvolver(); this.hall.buffer = this.puffer(2.6, (x) => (1 - x) ** 3.2 * (x < .02 ? 0 : 1));
     for (const [pfad, adresse] of Object.entries(ADRESSEN)) {
-      const sorte = /(kurz|tief|rollend|gross)/.exec(pfad)![1] as Sorte;
-      void fetch(adresse).then((a) => a.arrayBuffer()).then((b) => c.decodeAudioData(b)).then((b) => { this.knalle[sorte].push(b); }).catch(() => undefined);
+      const klang = /(kurz|tief|rollend|gross|heuler|start)/.exec(pfad)![1] as Klang;
+      void fetch(adresse).then((a) => a.arrayBuffer()).then((b) => c.decodeAudioData(b)).then((b) => { this.klaenge[klang].push(b); }).catch(() => undefined);
     }
     const h = c.createGain(); h.gain.value = .3; this.hall.connect(h); h.connect(this.aus);
   }
@@ -52,7 +55,7 @@ export class Knall {
     q.connect(f); f.connect(g); q.start(ab, Math.random() * 1.2, dauer + .05);
   }
 
-  private sorte(staerke: number): Sorte {
+  private sorte(staerke: number): Schlag {
     if (staerke >= 1.5) return "gross";
     if (staerke >= .95) return "rollend";
     const w = Math.random();
@@ -60,8 +63,8 @@ export class Knall {
   }
 
   /** ein Knall; entfernt klingt er später und dumpfer, jeder etwas anders */
-  schlag(x: number, staerke: number, z: number, wunsch?: Sorte): void {
-    const sorte = wunsch ?? this.sorte(staerke), auswahl = this.knalle[sorte];
+  schlag(x: number, staerke: number, z: number, wunsch?: Schlag): void {
+    const sorte = wunsch ?? this.sorte(staerke), auswahl = this.klaenge[sorte];
     if (this.ton.state !== "running" || !auswahl.length || (this.stimmen >= STIMMEN_MAX && staerke < 1)) return;
     const ab = this.ton.currentTime + Math.max(0, z - 45) / 340, q = this.ton.createBufferSource(), f = this.ton.createBiquadFilter(), g = this.stimme(x, ab);
     q.buffer = auswahl[Math.floor(Math.random() * auswahl.length)]; q.playbackRate.value = sorte === "gross" ? 1 : .84 + Math.random() * .34;
@@ -70,25 +73,17 @@ export class Knall {
     q.connect(f); f.connect(g); this.stimmen++; q.onended = () => { this.stimmen--; g.disconnect(); }; q.start(ab);
   }
 
-  aufstieg(x: number, laut: number, dauer: number): void {
-    if (this.ton.state === "running") this.rauschstoss(x, this.ton.currentTime, "bandpass", 700, 2600, laut * .35, dauer);
-  }
-
-  /** Heuler: schriller Pfeifton, der flattert, erst steigt und zum Schluss abfällt */
-  heulen(x: number, laut: number, dauer: number): void {
-    if (this.ton.state !== "running") return;
-    const ab = this.ton.currentTime, bis = ab + dauer, hz = 1500 + Math.random() * 900, g = this.stimme(x, ab), f = this.ton.createBiquadFilter();
-    f.type = "bandpass"; f.Q.value = 1.4; f.frequency.value = hz * 1.7;
-    g.gain.linearRampToValueAtTime(laut * .22, ab + .12); g.gain.setValueAtTime(laut * .22, bis - .25); g.gain.linearRampToValueAtTime(.0001, bis);
-    const flattern = this.ton.createOscillator(), tiefe = this.ton.createGain();
-    flattern.frequency.setValueAtTime(11, ab); flattern.frequency.linearRampToValueAtTime(26, bis); tiefe.gain.value = hz * .045;
-    flattern.connect(tiefe); flattern.start(ab); flattern.stop(bis);
-    for (const [form, mal] of [["triangle", 1], ["sawtooth", 1.006]] as const) {
-      const o = this.ton.createOscillator(); o.type = form;
-      o.frequency.setValueAtTime(hz * mal, ab); o.frequency.exponentialRampToValueAtTime(hz * mal * 1.75, ab + dauer * .55); o.frequency.exponentialRampToValueAtTime(hz * mal * 1.2, bis);
-      tiefe.connect(o.frequency); o.connect(f); o.start(ab); o.stop(bis);
-    }
-    f.connect(g);
+  /** Rakete steigt, pfeifend oder nur zischend; die Aufnahme passt sich der Steigzeit an und endet mit ihr */
+  steigen(x: number, laut: number, dauer: number, z: number, pfeift: boolean): void {
+    const auswahl = this.klaenge[pfeift ? "heuler" : "start"];
+    if (this.ton.state !== "running" || !auswahl.length || this.stimmen >= STIMMEN_MAX) return;
+    const ab = this.ton.currentTime, bis = ab + dauer, q = this.ton.createBufferSource(), f = this.ton.createBiquadFilter(), g = this.stimme(x, ab);
+    // die kürzeste Dehnung zuerst, damit die Tonhöhe natürlich bleibt; unter den drei besten entscheidet der Zufall
+    const passend = [...auswahl].sort((p, r) => Math.abs(Math.log(p.duration / dauer)) - Math.abs(Math.log(r.duration / dauer))).slice(0, 3);
+    q.buffer = passend[Math.floor(Math.random() * passend.length)]; q.playbackRate.value = Math.max(.86, Math.min(1.18, q.buffer.duration / dauer)) * (.96 + Math.random() * .08);
+    f.type = "lowpass"; f.frequency.value = 15000 * Math.exp(-Math.max(0, z - 50) / 45);
+    g.gain.linearRampToValueAtTime(laut * STEIGEN, ab + .03); g.gain.setValueAtTime(laut * STEIGEN, bis - .06); g.gain.linearRampToValueAtTime(0, bis);
+    q.connect(f); f.connect(g); this.stimmen++; q.onended = () => { this.stimmen--; g.disconnect(); }; q.start(ab); q.stop(bis + .02);
   }
 
   knistern(x: number, laut: number, dauer: number): void {

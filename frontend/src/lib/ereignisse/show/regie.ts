@@ -33,6 +33,8 @@ export interface Salve {
   knall: number;
   /** wie stark das Bild wackelt */
   ruck: number;
+  /** nur Raketen: heult beim Steigen, statt zu zischen */
+  pfeift?: boolean;
 }
 
 const URHEBER = "Created by HalloWelt42";
@@ -85,6 +87,17 @@ class Drehbuch {
     this.salven.push({ ...s, zeit: zeit - STEIGEN_S, art: "rakete", farbe: GOLD, spaeter: GOLD, kraft: STEIGEN_S, teilchen: WERTE.rakete[1], dauer: WERTE.rakete[2], knall: .12, ruck: 0 });
   }
 
+  /** einfache Rakete, wie man sie von der Straße aus steigen lässt: gezündet zur genannten Zeit, mit Funkenschweif, oben ein
+   *  paar Sterne oder nur ein Knall. `heulend` ist der Anteil derer, die beim Steigen heulen */
+  einfach(zeit: number, heulend: number, teil: Partial<Salve> = {}): void {
+    const steigt = this.zwischen(1.15, 1.95), nurKnall = this.w() < .28, pfeift = this.w() < heulend;
+    this.zuenden(zeit + steigt, nurKnall ? "knaller" : this.aus(["pfingstrose", "pfingstrose", "weide", "blinker"] as const), {
+      y: this.zwischen(.2, .68), z: this.zwischen(52, 84), knall: .42, ruck: .03, ...(nurKnall ? { farbe: SILBER, spaeter: GOLD } : { kraft: this.zwischen(8, 13), teilchen: 110, dauer: 1.6 }), ...teil,
+    });
+    const s = this.salven[this.salven.length - 1];
+    this.salven.push({ ...s, zeit, art: "rakete", farbe: GOLD, spaeter: GOLD, kraft: steigt, teilchen: 260, dauer: steigt + .5, knall: pfeift ? s.knall : s.knall * .7, ruck: 0, pfeift });
+  }
+
   /** Heuler schraubt sich pfeifend hoch und endet mit einem harten Schlag */
   heuler(zeit: number, x: number, teil: Partial<Salve> = {}): void {
     this.zuenden(zeit, "heuler", { x, y: this.zwischen(.5, .9), z: this.zwischen(50, 66), farbe: this.aus([SILBER, GRUEN, ROSA, TUERKIS, GOLD]), kraft: HEULEN_S * this.zwischen(.85, 1.15), knall: .5, ruck: 0, ...teil });
@@ -111,7 +124,8 @@ export function ruhig(von: number, bis: number): Salve[] {
   const takt = 4.2, d: Salve[] = [];
   for (let i = Math.floor(von / takt) - 1; i <= Math.floor(bis / takt); i++) {
     const b = new Drehbuch(zufall(i * 7919 + 17));
-    b.rakete(i * takt + b.zwischen(1.4, 4), b.aus(["pfingstrose", "chrysantheme", "weide", "ring", "palme"] as const), { z: b.zwischen(80, 120), y: b.zwischen(.12, .42), knall: .16, ruck: 0 });
+    const wann = i * takt + b.zwischen(1.4, 4), fern = { z: b.zwischen(80, 120), y: b.zwischen(.12, .42), knall: .16, ruck: 0 };
+    if (b.w() < .6) b.einfach(wann - 1.4, .4, fern); else b.rakete(wann, b.aus(["pfingstrose", "chrysantheme", "weide", "ring", "palme"] as const), fern);
     d.push(...b.salven.filter((s) => s.zeit > von && s.zeit <= bis));
   }
   return d;
@@ -150,10 +164,11 @@ function serienknaller(d: Drehbuch, a: number, b: number): void {
   }
   for (let t = a; t < b; t += .32) d.rakete(t, d.aus(KUGELN), { spaeter: d.aus([SILBER, GOLD]), z: d.zwischen(58, 92), knall: .4 });
 }
-/** Schwärme von Heulern, dazwischen farbige Kugeln */
-function heulerschwarm(d: Drehbuch, a: number, b: number): void {
-  for (let t = a; t < b - 2.6; t += d.zwischen(1.7, 2.6)) { const n = 4 + Math.floor(d.w() * 4), mitte = d.zwischen(-.45, .45); for (let i = 0; i < n; i++) d.heuler(t + i * .16, mitte + (i - (n - 1) / 2) * .15); }
-  for (let t = a; t < b; t += .34) d.rakete(t, d.aus(["doppel", "ring", "palme"] as const), { spaeter: d.aus(BUNT), z: d.zwischen(66, 92), knall: .5 });
+/** die ganze Stadt schießt: viele einfache Raketen kreuz und quer, hier und da ein Heuler, dazwischen eine große Kugel */
+function strasse(d: Drehbuch, a: number, b: number): void {
+  for (let t = a; t < b - 2; t += d.zwischen(.12, .34)) d.einfach(t, .14);
+  for (let t = a + 1; t < b; t += .9) d.rakete(t, d.aus(["doppel", "weide", "palme", "chrysantheme"] as const), { y: d.zwischen(.6, .95), spaeter: d.aus(BUNT), z: d.zwischen(66, 92), knall: .5 });
+  for (let t = a + 3; t < b - 3; t += d.zwischen(7, 11)) d.heuler(t, d.zwischen(-.7, .7));
 }
 /** ruhiger Akt in zwei Farben: große Kugeln, langsam, zum Durchatmen */
 function farbduett(d: Drehbuch, a: number, b: number): void {
@@ -168,9 +183,10 @@ function lichterkette(d: Drehbuch, a: number, b: number): void {
 /** alles durcheinander und immer dichter */
 function bunt(d: Drehbuch, a: number, b: number): void {
   for (let t = a; t < b; t += .3 - .13 * ((t - a) / (b - a))) d.rakete(t, d.aus(["pfingstrose", "doppel", "ring", "kreuzer", "blinker", "palme", "spirale", "chrysantheme"] as const), { spaeter: d.aus(BUNT) });
-  for (let t = a + 3; t < b - 2.5; t += 6) { d.heuler(t, -.6); d.heuler(t + .2, .6); d.serie(t + 2.2, 8, .1, -.5, .5, .4); }
+  for (let t = a + 3; t < b - 2.5; t += 6) d.serie(t + 2.2, 8, .1, -.5, .5, .4);
+  d.heuler(a + 4, d.zwischen(-.7, .7));
 }
-const AKTE: readonly Akt[] = [serienknaller, heulerschwarm, goldregen, farbduett, formen, lichterkette, knistern, bunt, herzen, faecherlauf];
+const AKTE: readonly Akt[] = [serienknaller, strasse, goldregen, farbduett, formen, lichterkette, knistern, bunt, herzen, faecherlauf];
 /** so viele Akte liegen mindestens zwischen zwei gleichen */
 const ABSTAND = 5;
 
@@ -181,16 +197,18 @@ function akte(d: Drehbuch, von: number, bis: number): void {
     if (bis - ende < AKT_S[0]) ende = bis - t < 2 * AKT_S[0] ? bis : (t + bis) / 2;       // kein Rest, der für einen Akt zu kurz ist
     const akt = zuletzt.length ? d.aus(AKTE.filter((a) => !zuletzt.includes(a))) : serienknaller;
     akt(d, t, ende);
+    if (akt !== strasse) for (let u = t + d.zwischen(0, 2); u < ende - 2; u += d.zwischen(1.6, 4)) d.einfach(u, .12, { x: d.zwischen(-.97, .97) });
     zuletzt.push(akt); if (zuletzt.length > ABSTAND) zuletzt.shift();
     t = ende;
   }
 }
 
 function vorspiel(d: Drehbuch): void {
-  // immer dichter, alle zehn Sekunden Fächer von den Schiffen, dazwischen Heuler
-  for (let t = -57; t < -10.5; t += 2.6 - 1.9 * ((t + 57) / 47)) d.rakete(t, d.aus(["pfingstrose", "chrysantheme", "ring", "palme", "kreuzer", "blinker"] as const), { y: d.zwischen(.3, .9), knall: .45, spaeter: d.aus(BUNT) });
+  // zuerst einfache Raketen aus der Stadt, viele davon heulen; dann große, immer dichter, alle zehn Sekunden Fächer von den Schiffen
+  for (let t = -59.5; t < -12.5; t += d.zwischen(.7, 1.6)) d.einfach(t, t < -30 ? .6 : .3);
+  for (let t = -44; t < -10.5; t += 2.2 - 1.5 * ((t + 44) / 34)) d.rakete(t, d.aus(["pfingstrose", "chrysantheme", "ring", "palme", "kreuzer", "blinker"] as const), { y: d.zwischen(.3, .9), knall: .45, spaeter: d.aus(BUNT) });
   for (const t of [-50, -40, -30, -20]) for (const x of [-.8, 0, .8]) d.faecher(t, x, { farbe: d.aus(BUNT), spaeter: GOLD });
-  for (const t of [-45, -35, -25, -15]) { d.heuler(t, -.5); d.heuler(t + .25, .5); }
+  for (const [t, x] of [[-55, -.45], [-47, .5], [-46.7, .3], [-34, -.6], [-22, .55]]) d.heuler(t, x);
   // die letzten zehn: jede Sekunde schreibt sich aus Funken in den Himmel, dazu Fächer, die von außen zur Mitte rücken
   for (let n = 10; n >= 1; n--) {
     const f = BUNT[(10 - n) % BUNT.length], rand = .12 + .085 * n;
@@ -206,6 +224,7 @@ function moment(d: Drehbuch, text: string): void {
   for (const x of [-.9, -.45, 0, .45, .9]) d.faecher(.1, x, { kraft: 38, teilchen: 1300, farbe: GOLD, spaeter: ROT, dauer: 3.4 });
   for (let t = 1, i = 0; t < 9.6; t += .24, i++) d.rakete(t, d.aus(["pfingstrose", "chrysantheme", "ring", "kreuzer", "blinker", "palme"] as const), { spaeter: d.aus(BUNT), x: (i % 2 ? -1 : 1) * d.zwischen(.42, .98) });
   for (let t = 2; t < 10; t += 1.6) for (const x of [-.7, .7]) d.faecher(t, x, { farbe: d.aus(BUNT), spaeter: GOLD });
+  for (let t = .9; t < 10; t += d.zwischen(.35, .8)) d.einfach(t, .5);
   for (const t of [1.4, 4.4, 7.4]) d.serie(t, 14, .085, -.9, .9, .12, { kraft: 9, teilchen: 120 });
 }
 
@@ -213,7 +232,7 @@ function moment(d: Drehbuch, text: string): void {
 function finale(d: Drehbuch, a: number): void {
   for (let t = 0; t < 11.4; t += .28 - .15 * (t / 11.4)) d.rakete(a + t, d.aus(["pfingstrose", "chrysantheme", "ring", "kreuzer", "blinker", "palme", "spirale", "doppel"] as const), { spaeter: d.aus(BUNT), kraft: d.zwischen(22, 31), knall: .8, ruck: .2 });
   for (let t = 4; t < 11; t += 1) for (const x of [-.9, -.3, .3, .9]) d.faecher(a + t, x, { farbe: d.aus(BUNT), spaeter: GOLD, kraft: 34, dauer: 2.2, teilchen: 500 });
-  for (const t of [1, 3.2]) for (const x of [-.6, -.2, .2, .6]) d.heuler(a + t + Math.abs(x) * .4, x);
+  for (const x of [-.6, .6]) d.heuler(a + 1, x);
   d.serie(a + 9.6, 26, .085, -.9, .9, .3); d.serie(a + 9.6, 26, .085, .9, -.9, .7);
   for (let i = 0; i < 9; i++) d.zuenden(a + 12.2 + i * .05, "weide", { x: -.92 + i * .23, y: .55 + .4 * Math.sin((i / 8) * Math.PI), z: 64, kraft: 30, teilchen: 1100, dauer: 5.6, farbe: GOLD, spaeter: SILBER, knall: i % 3 ? 0 : 1.6, ruck: .8 });
   d.zuenden(a + 13.1, "schrift", { text: URHEBER, x: 0, y: .19, z: 60, farbe: SILBER, spaeter: GOLD, teilchen: 4096, dauer: 4.8, kraft: 1, hoehe: .36, knall: .5, ruck: .1 });

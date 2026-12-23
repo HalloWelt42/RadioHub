@@ -24,6 +24,8 @@
 /* der Gruß geht nach einer Weile, der Himmel gehört dann der Show */
 .er-ebene.mit-show.feiern .er-gruss { font-size: clamp(26px, 5vw, 76px); animation: er-gruss 1.4s cubic-bezier(.2, 1.3, .4, 1) 1.1s both, er-geht 3s 20s forwards; }
 .er-ebene.mit-show.feiern .er-mitte { align-self: end; padding-block-end: max(5vh, 24px); }
+/* solange die Zahl am Himmel steht, bleibt der Name unten */
+.er-ebene.mit-show .er-mitte:has(> .er-zahl) { align-self: end; padding-block-end: max(9vh, 56px); }
 .er-mitte { position: relative; display: grid; justify-items: center; gap: clamp(18px, 4vh, 44px); padding: 20px; text-align: center; pointer-events: none; }
 .er-mitte h2 { margin: 0; display: flex; align-items: center; gap: .5em; font-size: clamp(24px, 4.4vw, 60px); font-weight: 600; color: #fff; overflow-wrap: anywhere; }
 .er-mitte h2 i { color: var(--akzent); }

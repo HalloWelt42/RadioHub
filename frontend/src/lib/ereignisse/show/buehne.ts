@@ -78,8 +78,7 @@ export async function showStarten(leinwand: HTMLCanvasElement, rahmen: Showrahme
     if (!laut) return;
     ruck = Math.min(1.3, ruck + s.ruck);
     if (!knall || !s.knall) return;
-    if (s.art === "rakete") knall.aufstieg(s.x, s.knall, s.dauer);
-    else if (s.art === "heuler") knall.heulen(s.x, s.knall, s.kraft);
+    if (s.art === "rakete" || s.art === "heuler") knall.steigen(s.x, s.knall, s.kraft, s.z, s.art === "heuler" || !!s.pfeift);
     else knall.schlag(s.x, s.knall, s.z, s.art === "knaller" && s.knall < 1 ? "kurz" : undefined);
     if (s.art === "blinker" || s.art === "weide") knall.knistern(s.x, s.knall, 2.4);
   }

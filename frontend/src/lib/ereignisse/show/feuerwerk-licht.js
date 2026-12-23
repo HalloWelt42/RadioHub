@@ -67,13 +67,14 @@ fn bahn(s: Salve, i: f32, h: vec3f, h2: vec3f, ab: f32, t: f32) -> vec3f {
   }
 }
 struct Aus { @builtin(position) pos: vec4f, @location(0) uv: vec2f, @location(1) f: vec3f, @location(2) @interpolate(flat) spiegel: f32, @location(3) @interpolate(flat) vorn: f32 };
-fn bild(p: vec3f, spiegel: bool) -> vec2f { var s = vec2f(p.x, p.y - AUGE) / p.z * F; s.y += H; if (spiegel) { let t = (s.y - H) * .36; s = vec2f(s.x + (.004 + t * .05) * rau(vec3f(s.x * 3., t * 34., u.zeit * .9)).r, H - t); } return s + wackel(); }
+// Nur die Mitte der Salve sitzt perspektivisch, der Funke misst von dort aus: so bleiben Kugeln bis zum Bildrand rund
+fn bild(p: vec3f, m: vec3f, spiegel: bool) -> vec2f { var s = ((m.xy - vec2f(0., AUGE)) / m.z + (p.xy - m.xy) / p.z) * F; s.y += H; if (spiegel) { let t = (s.y - H) * .36; s = vec2f(s.x + (.004 + t * .05) * rau(vec3f(s.x * 3., t * 34., u.zeit * .9)).r, H - t); } return s + wackel(); }
 @vertex fn vs(@builtin(vertex_index) n: u32, @builtin(instance_index) k: u32) -> Aus {
   let platz = k / ${JE_PLATZ}u; let spiegel = platz >= ${PLAETZE}u; let s = salven[platz % ${PLAETZE}u]; let i = f32(k % ${JE_PLATZ}u); let art = i32(s.f1.w);
   var a: Aus; a.pos = vec4f(0., 0., -5., 1.); let h = h33(vec3f(i, s.w.z, 1.)); let h2 = h33(vec3f(i, s.w.z, 7.)); let l = los(s, i, h); let t = s.o.w - l.ab; if (t <= 0. || t >= l.leben) { return a; }
   let x = t / l.leben; var zug = array<f32, 16>(.16, .13, .62, .16, 1.15, .62, .24, .05, .15, .2, .1, .2, .22, .09, .12, .2)[art] * (.45 + .55 * smoothstep(0., .4, t)); if (spiegel) { zug *= .6; }
   let g = f32(n / 2u) / ${GLIEDER}.; let seite = f32(n & 1u) * 2. - 1.; let t0 = max(t - zug * g, 0.); let t1 = max(t0 - .012, 0.);
-  let P = bahn(s, i, h, h2, l.ab, t0); if (P.z < 1.) { return a; } let A = bild(P, spiegel); let E = bild(bahn(s, i, h, h2, l.ab, t1) - vec3f(0., .004, 0.), spiegel); let d = A - E; let r = d / max(length(d), 1e-6); let q = vec2f(-r.y, r.x);
+  let P = bahn(s, i, h, h2, l.ab, t0); if (P.z < 1.) { return a; } let A = bild(P, s.o.xyz, spiegel); let E = bild(bahn(s, i, h, h2, l.ab, t1) - vec3f(0., .004, 0.), s.o.xyz, spiegel); let d = A - E; let r = d / max(length(d), 1e-6); let q = vec2f(-r.y, r.x);
   let soll = .1 * F / P.z * select(1., 1.6, (art == ${ART.rakete} || art == ${ART.heuler}) && i < 6.) * select(1., 1.7, art == ${ART.knaller}) * select(1., 1.5, art == ${ART.palme} || art == ${ART.faecher}); let br = max(soll, 1.25 / u.res.y);
   let pos = A + q * br * seite * (1. - .65 * g) + r * br * select(0., 1., g == 0.); a.pos = vec4f((pos + vec2f(u.zx, -u.zy) * 2. / u.res.y) * vec2f(u.res.y / u.res.x, 1.), .5, 1.); a.uv = vec2f(g, seite); a.spiegel = select(0., 1., spiegel); a.vorn = select(0., 1., art == ${ART.faecher});
   let heiss = exp(-t * 7.); var f = mix(s.f1.rgb, s.f2.rgb, smoothstep(.35, .7, x)); f = f * (1. + 1.2 * heiss) + vec3f(1., .9, .75) * heiss * 1.1; var hell = pow(1. - x, .75) * smoothstep(1., .82, x);

@@ -518,18 +518,18 @@ abgeleitet aus der wirksamen Belegung.
 Ereignisse (RAD-198): Silvester ist eingetragen, eigene Ereignisse (Name, Datum, Uhrzeit, Symbol, jedes Jahr, Vorlauf in
 Tagen) kommen unter Allgemein > Ereignisse dazu. Im Vorlauf zeigt der Kopf eine Taste mit den verbleibenden Tagen, ein
 Klick öffnet den Countdown groß; in der letzten Minute öffnet er sich von selbst, nie in der Weckeransicht. Dahinter
-läuft die Silvestershow: bis dahin einzelne Raketen, in der letzten Minute immer mehr, die letzten zehn Sekunden als
+läuft die Silvestershow: bis dahin einzelne Raketen, in der letzten Minute immer mehr (zuerst einfache, viele heulen), die letzten zehn Sekunden als
 Zahlen aus Funken, dann das Jahr (bei eigenen Ereignissen der Name bis 24 Zeichen) und Feuerwerk. Ab Werk ist die lange
 Show an und dauert 10 Minuten; unter Darstellung > Silvester & Ereignisse stellt man neben der Vorschau 5 bis 90 Minuten
 ein oder schaltet auf die kurze von einer Minute. Zwischen Auftakt und Finale wechseln sich Akte ab (Serienknaller,
-Heuler, Goldregen, Farbduett und weitere), derselbe frühestens nach fünf anderen; der Bildschirm bleibt so lange an. Die
+Straßenraketen, Goldregen, Farbduett und weitere), derselbe frühestens nach fünf anderen; der Bildschirm bleibt so lange an. Die
 Tasten oben rechts schalten Ton (je Gerät gemerkt) und Vollbild, wo der Browser es kann;
 von selbst geöffnet knallt es nur, wenn gerade etwas läuft. Beides
 lässt sich unter Darstellung > Silvester & Ereignisse je Gerät abschalten und ist ab Werk an. Die Vorschau zeigt
 für jedes Ereignis die letzten zehn Sekunden und die ganze Show: in der großen Ansicht, in der Liste, beim Anlegen noch
 vor dem Speichern und für Silvester auch unter Darstellung. PRO speichert Ereignisse in der Datenbank (`/api/ereignisse`), Basic
 im Browser. Die Show rechnet auf der Grafikkarte (`lib/ereignisse/show`, Drehbuch in `regie.ts`); ohne passende
-Grafikkarte erscheint ein einfaches Feuerwerk, bei reduzierter Bewegung keines. Herkunft der Knalle:
+Grafikkarte erscheint ein einfaches Feuerwerk, bei reduzierter Bewegung keines. Herkunft der Klänge:
 `lib/ereignisse/show/klang/QUELLEN.md`.
 
 Partymodus (RAD-182, nur am Rechner in PRO): Musik > Party legt eine Lichtshow zur laufenden Wiedergabe über die ganze App,
