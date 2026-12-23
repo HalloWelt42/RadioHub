@@ -27,7 +27,8 @@ fn stadt(x: f32) -> f32 {                                   // Höhe der Dächer
 const FUNKEN = GEMEINSAM + /* wgsl */`
 fn strahl(i: f32, n: f32) -> vec3f { let y = 1. - 2. * (i + .5) / n; let r = sqrt(max(1. - y * y, 0.)); return vec3f(cos(i * GOLDEN) * r, y, sin(i * GOLDEN) * r); }
 fn flug(v: vec3f, k: f32, g: f32, t: f32) -> vec3f { let e = (1. - exp(-k * t)) / k; return v * e - vec3f(0., g * (t - e) / k, 0.); }
-fn kippen(p: vec3f, s: f32) -> vec3f { let a = s * 6.283; let b = .5 + .9 * h11(s * 91.); var q = vec3f(p.x, p.y * cos(b) - p.z * sin(b), p.y * sin(b) + p.z * cos(b)); return vec3f(q.x * cos(a) - q.y * sin(a), q.x * sin(a) + q.y * cos(a), q.z); }
+// Ringe und Spiralen nur leicht aus der Bildebene gekippt, sonst wirken sie wie verzerrt
+fn kippen(p: vec3f, s: f32) -> vec3f { let a = s * 6.283; let b = 1.18 + .39 * h11(s * 91.); var q = vec3f(p.x, p.y * cos(b) - p.z * sin(b), p.y * sin(b) + p.z * cos(b)); return vec3f(q.x * cos(a) - q.y * sin(a), q.x * sin(a) + q.y * cos(a), q.z); }
 fn auslauf(x: f32) -> f32 { return 1. - (1. - x) * (1. - x); }
 struct Los { ab: f32, leben: f32 };                         // wann dieser Funke entsteht, wie lange er glüht
 fn los(s: Salve, i: f32, h: vec3f) -> Los {
