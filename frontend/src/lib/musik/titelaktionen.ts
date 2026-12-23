@@ -2,7 +2,7 @@
 // meldet ihr Ergebnis und sagt den Ansichten, dass sich die Sammlung geändert hat.
 import { actions } from "../store.svelte.js";
 import { t } from "../i18n.svelte.js";
-import { ausReiheNehmen } from "./spielen.svelte";
+import { ausReiheNehmen, gestarteteAendern } from "./spielen.svelte";
 import { musikquelle, type Album, type Liste, type Titel } from "./quelle";
 import { musik } from "./zustand.svelte";
 import { listenName } from "./listen";
@@ -19,7 +19,10 @@ async function ausfuehren(arbeit: () => Promise<unknown>, meldung?: string): Pro
   }
 }
 
-export const favoritUmschalten = (x: Titel) => ausfuehren(() => musikquelle.favorit(x.id, !x.favorit));
+export const favoritUmschalten = (x: Titel) => ausfuehren(async () => {
+  await musikquelle.favorit(x.id, !x.favorit);
+  gestarteteAendern(x.id, { favorit: !x.favorit });
+});
 
 export const zurListe = (x: Titel, l: Liste) =>
   ausfuehren(() => musikquelle.listeErweitern(l.id, [x.id]), t("musik.inListe", { name: listenName(l) }));

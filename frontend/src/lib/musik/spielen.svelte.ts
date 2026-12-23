@@ -5,25 +5,40 @@ import { appState, actions } from "../store.svelte.js";
 import { t } from "../i18n.svelte.js";
 import type { Spieleintrag } from "../aufnahmen/spielreihe";
 import { musikquelle, type Fassung, type Titel } from "./quelle";
+import { herkunft, type Herkunft } from "./herkunft";
+import { musik } from "./zustand.svelte";
 import * as engine from "../playerEngine.js";
 
 const PRAEFIX = "musik:";
 /** Probehören einer bestimmten Fassung (Aufräumen): zählt nicht als gespielter Titel */
 const PRAEFIX_FASSUNG = "musikfassung:";
 
-/** Seiten, auf denen eine Reihe beginnen kann und zu denen der Fokus zurückführt (Nutzer 18.12.2026: kontextabhängig) */
-const HERKUNFT = /^\/musik\/(album|listen|kuenstler)\/[^/]+$/;
-
-/** Wo die Reihe gestartet wurde: das Album, die Liste oder der Künstler; sonst (Suche, Übersicht) der Künstler des Titels */
-function herkunft(x: Titel): string {
-  const hier = location.pathname;
-  return HERKUNFT.test(hier) ? hier : `/musik/kuenstler/${x.kuenstler_id}`;
+function eintrag(x: Titel, woher: Herkunft | null): Spieleintrag {
+  return { path: PRAEFIX + x.id, name: x.titel, station_name: x.kuenstler, duration: x.dauer_s, playUrl: musikquelle.ton(x.id), source: "musik",
+    ...(woher ?? { quellePfad: `/musik/kuenstler/${x.kuenstler_id}` }), album_id: x.album_id ?? null,
+    bild: x.album_id ? musikquelle.albumBild(x.album_id) : null };
 }
 
-export function eintrag(x: Titel, quelle?: string): Spieleintrag {
-  return { path: PRAEFIX + x.id, name: x.titel, station_name: x.kuenstler, duration: x.dauer_s, playUrl: musikquelle.ton(x.id), source: "musik",
-    quellePfad: quelle ?? herkunft(x), album_id: x.album_id ?? null,
-    bild: x.album_id ? musikquelle.albumBild(x.album_id) : null };
+/** Die zuletzt gestartete Reihe in der Folge ihrer Seite: Listen, die sich durchs Hören ändern, zeigen sie, solange sie läuft */
+let gestartet = $state.raw<{ pfad: string; titel: Titel[] } | null>(null);
+
+let starts = 0;
+/** steigt mit jeder hier gestarteten Reihe; unterscheidet einen Start vom Weiterlaufen zum nächsten Titel */
+export const startzahl = (): number => starts;
+
+/** Steht in der Kanzel gerade eine Reihe, die auf der Seite `pfad` begann? */
+export const gestartetAuf = (pfad: string): boolean =>
+  appState.playerMode === "recording" && gestartet?.pfad === pfad && (appState.currentRecording as Spieleintrag | null)?.quellePfad === pfad;
+
+/** Titel der gestarteten Reihe, wie sie beim Start dastanden; was die Liste noch kennt, mit ihrem frischen Stand */
+export function gestarteteFolge(jetzt: Titel[]): Titel[] {
+  const frisch = new Map(jetzt.map((x) => [x.id, x]));
+  return (gestartet?.titel ?? []).map((x) => frisch.get(x.id) ?? x);
+}
+
+/** Änderung an einem Titel der gestarteten Reihe nachziehen (Favorit), sie kommt nicht mehr frisch vom Server */
+export function gestarteteAendern(id: string, neu: Partial<Titel>): void {
+  if (gestartet) gestartet = { ...gestartet, titel: gestartet.titel.map((x) => (x.id === id ? { ...x, ...neu } : x)) };
 }
 
 /** Spielreihe, die ein anderes Gerät hergegeben hat (Übergabe, RAD-182): Ton-Adressen gelten je Gerät und entstehen hier neu */
@@ -64,13 +79,16 @@ export function fassungenProbehoeren(x: Titel, fassungen: Fassung[], start: Fass
   void actions.playRecording(liste[fassungen.indexOf(start)] ?? liste[0]);
 }
 
-/** Reihe abspielen, ab `start` (ohne: ab dem ersten); läuft der Titel schon, hält er an */
-export function spielen(reihe: Titel[], start?: Titel, mischen = false): void {
+/** Reihe abspielen, ab `start` (ohne: ab dem ersten); läuft der Titel schon, hält er an. `seite`: wohin der Fokus führt,
+ *  wenn die Reihe nicht zur offenen Seite gehört (die Taste Zufall füllt ihre eigene Liste) */
+export function spielen(reihe: Titel[], start?: Titel, mischen = false, seite = location.pathname): void {
   if (!reihe.length) return;
   if (appState.isRecording) { actions.showToast(t("musik.erstAufnahmeBeenden"), "error"); return; }
   if (start && laufenderTitel() === start.id) { actions.stop(); return; }
-  const quelle = HERKUNFT.test(location.pathname) ? location.pathname : undefined;
-  let liste = reihe.map((x) => eintrag(x, quelle));
+  const woher = herkunft(seite, musik.suche);
+  starts++;
+  gestartet = woher && { pfad: woher.quellePfad, titel: reihe };
+  let liste = reihe.map((x) => eintrag(x, woher));
   if (mischen) liste = liste.map((e) => [Math.random(), e] as const).sort((a, b) => a[0] - b[0]).map(([, e]) => e);
   appState.recordingPlaylist = liste;
   const erster = start ? liste.find((e) => e.path === PRAEFIX + start.id) ?? liste[0] : liste[0];
@@ -86,6 +104,7 @@ export function ausReiheNehmen(id: string): void {
   const stelle = reihe.findIndex((e) => e.path === pfad);
   const ohne = reihe.filter((e) => e.path !== pfad);
   appState.recordingPlaylist = ohne;
+  if (gestartet) gestartet = { ...gestartet, titel: gestartet.titel.filter((x) => x.id !== id) };
   if (laufenderTitel() !== id) return;
   const naechster = ohne[stelle] ?? null;
   if (naechster) void actions.playRecording(naechster);

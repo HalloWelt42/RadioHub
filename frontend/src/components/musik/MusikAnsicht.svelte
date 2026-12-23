@@ -5,6 +5,7 @@
   //   /musik/kuenstler/<id>   Künstlerseite        /musik/album/<id>   Album
   //   /musik/listen[/<id>]    Listen               /musik/zuordnung, /musik/aufraeumen   Großansichten
   // MIDI gehört nicht hierher (Nutzer 17.12.2026).
+  import { onDestroy, tick, untrack } from "svelte";
   import { appState, actions } from "../../lib/store.svelte.js";
   import Suchfeld from "../radio/Suchfeld.svelte";
   import { musikSuchverlauf } from "../../lib/radio/suchverlauf";
@@ -12,9 +13,11 @@
   import { api } from "../../lib/api.js";
   import { kopf } from "../../lib/sitzung";
   import { musikquelle, type Stand, type Titel } from "../../lib/musik/quelle";
-  import { laufenderTitel, spielen } from "../../lib/musik/spielen.svelte";
+  import { laufenderTitel, spielen, startzahl } from "../../lib/musik/spielen.svelte";
   import { fokus } from "../../spieler/fokus.svelte";
-  import { zurQuelle } from "../../spieler/aktionen";
+  import { zumLaufenden } from "../../spieler/aktionen";
+  import { folgt, LAUFENDE_ZEILE, springt, SPRUNG_GILT_MS } from "../../lib/musik/herkunft";
+  import type { Spieleintrag } from "../../lib/aufnahmen/spielreihe";
   import { musik } from "../../lib/musik/zustand.svelte";
   import Aufraeumen from "./Aufraeumen.svelte";
   import AlbumSeite from "./AlbumSeite.svelte";
@@ -37,7 +40,6 @@
 
   let stand = $state<Stand | null>(null);
   let offenZahl = $state(0);
-  let suche = $state("");
   let treffer = $state<Titel[]>([]);
   let wahl: HTMLInputElement | undefined = $state();
   let uebernahme = $state<{ fertig: number; gesamt: number } | null>(null);
@@ -50,11 +52,13 @@
 
   $effect(() => {
     void musik.fassung;
-    const s = suche.trim();
+    const s = musik.suche.trim();
     if (unterseite !== "sammlung" || kuenstlerId || albumId) return;
     const uhr = setTimeout(() => void musikquelle.titel(s, 200).then((x) => (treffer = x)).catch(() => {}), 200);
     return () => clearTimeout(uhr);
   });
+
+  onDestroy(() => { musik.suche = ""; });
 
   const UNTER = [
     { id: "sammlung", symbol: "compact-disc", text: "musik.sammlung", pfad: "/musik" },
@@ -105,7 +109,8 @@
 
   async function zufall() {
     try {
-      spielen((await musikquelle.wuerfeln()).titel_liste);   // 50 neue in die magische Liste Zufall
+      const liste = await musikquelle.wuerfeln();
+      spielen(liste.titel_liste, undefined, false, `/musik/listen/${liste.id}`);   // 50 neue in die magische Liste Zufall
       musik.geaendert();
     } catch (f) {
       actions.showToast((f as Error).message, "error");
@@ -137,32 +142,39 @@
   }
 
   // Fokus (Nutzer 18.12.2026: kontextabhängig): der Sprung führt auf die Seite, wo die Reihe begann; dort rollt die
-  // laufende Zeile in die Mitte, sobald sie gezeichnet ist. Ist der Fokus an, folgt die Ansicht jedem Titelwechsel.
-  const ZEILE_WARTEN_MS = 4000;
+  // laufende Zeile in die Mitte, sobald sie gezeichnet ist. Ist der Fokus an, rollt die Seite der Reihe mit jedem Titel mit.
   $effect(() => {
     const sprung = appState.sourceJumpRequest as { type: string; ts: number } | null;
-    if (sprung?.type !== "musik") return;
-    const bis = sprung.ts + ZEILE_WARTEN_MS;
+    if (!sprung || !springt(sprung)) return;
+    // eine Reihe aus den Treffern: dasselbe Suchwort wie beim Start, damit die Zeile wieder dasteht
+    const woher = untrack(() => appState.currentRecording) as Spieleintrag | null;
+    if (woher?.quelleSuche !== undefined && location.pathname === woher.quellePfad) musik.suche = woher.quelleSuche;
+    const bis = sprung.ts + SPRUNG_GILT_MS;
     let uhr: ReturnType<typeof setTimeout> | undefined;
     const suchen = () => {
-      const zeile = document.querySelector<HTMLElement>(".mu-flaeche .spielt");
+      const zeile = document.querySelector<HTMLElement>(LAUFENDE_ZEILE);
       if (zeile) zeile.scrollIntoView({ block: "center", behavior: "smooth" });
       else if (Date.now() < bis) uhr = setTimeout(suchen, 150);
     };
     suchen();
     return () => clearTimeout(uhr);
   });
-  let gefolgt: string | null = null;
+  // was beim Öffnen der Musik schon läuft, zieht die Ansicht nicht weg (RAD-205); erst der nächste Titel tut es
+  let gefolgt: string | null = laufenderTitel();
+  let gesehen = startzahl();
   $effect(() => {
     const id = laufenderTitel();
     if (!id || id === gefolgt) return;
     gefolgt = id;
-    if (fokus.an) zurQuelle();
+    const neu = startzahl() !== gesehen;
+    gesehen = startzahl();
+    const seite = (untrack(() => appState.currentRecording) as Spieleintrag | null)?.quellePfad;
+    if (fokus.an && folgt(neu, location.pathname, seite)) void tick().then(zumLaufenden);
   });
 </script>
 
 <div class="rh-musik">
-  <MusikLeiste gewaehlt={kuenstlerId ?? albumId} {suche} />
+  <MusikLeiste gewaehlt={kuenstlerId ?? albumId} suche={musik.suche} />
   <main class="rh-haupt">
     {#if kuenstlerId || albumId}<Stimmung />{/if}
     <div class="rh-werkzeug">
@@ -172,8 +184,8 @@
             aria-label={String(stand?.titel ?? 0)}></ak-segmente>
           <span class="ak-etikett">{t(unterseite === "zuordnung" ? "musik.offen" : "musik.titel")}</span>
           <span class="rh-breit">{t("musik.kuenstlerZahl", { n: zahl(stand?.kuenstler ?? 0) })}</span></div>
-        <Suchfeld wert={suche} gedaechtnis={musikSuchverlauf} name="musik-suche" platzhalter={t("musik.suchen")} beschriftung={t("musik.suchen")}
-                  hilfe={t("musik.suchen")} onsuche={(s) => (suche = s)} onfokus={() => { if (unterseite !== "sammlung") actions.navigateTo("/musik"); }} />
+        <Suchfeld wert={musik.suche} gedaechtnis={musikSuchverlauf} name="musik-suche" platzhalter={t("musik.suchen")} beschriftung={t("musik.suchen")}
+                  hilfe={t("musik.suchen")} onsuche={(s) => (musik.suche = s)} onfokus={() => { if (unterseite !== "sammlung") actions.navigateTo("/musik"); }} />
         <button class="knopf" type="button" class:aktiv={musik.party} aria-pressed={musik.party} title={t("musik.partyHilfe")}
                 onclick={() => musik.partyUmschalten()}><i class="fa-solid fa-champagne-glasses"></i><span class="rh-breit">{t("musik.party")}</span></button>
         <button class="knopf" type="button" title={t("musik.zufallHilfe")} onclick={zufall} disabled={!stand?.titel}><i class="fa-solid fa-shuffle"></i><span class="rh-breit">{t("musik.zufall")}</span></button>
@@ -204,7 +216,7 @@
           {:else if stand && !stand.titel}
             <div class="rh-ohne-treffer"><i class="fa-solid fa-compact-disc"></i><b>{t("musik.leer")}</b><span>{t("musik.leerHilfe")}</span></div>
           {:else}
-            <div class="mu-abschnitt"><h3>{t(suche.trim() ? "musik.treffer" : "musik.neueste")}</h3><span>{treffer.length}</span></div>
+            <div class="mu-abschnitt"><h3>{t(musik.suche.trim() ? "musik.treffer" : "musik.neueste")}</h3><span>{treffer.length}</span></div>
             <TitelListe titel={treffer} />
           {/if}
         </div>

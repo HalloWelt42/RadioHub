@@ -111,7 +111,8 @@
 
   async function zufall() {
     try {
-      spielen((await musikquelle.wuerfeln()).titel_liste);   // 50 neue in die magische Liste Zufall
+      const neu = await musikquelle.wuerfeln();
+      spielen(neu.titel_liste, undefined, false, `/musik/listen/${neu.id}`);   // 50 neue in die magische Liste Zufall
       musik.geaendert();
     } catch (f) {
       fehler(f);

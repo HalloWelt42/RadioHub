@@ -18,6 +18,8 @@ export interface Spieleintrag {
   source: "recording" | "musik";
   /** wohin der Sprung zur Quelle führt, wenn nicht zur Aufnahme (etwa die Künstlerseite eines Musiktitels) */
   quellePfad?: string;
+  /** Suchwort der Übersicht, aus deren Treffern die Reihe kommt */
+  quelleSuche?: string;
   /** Album eines Musiktitels (Cover in der Anzeige, auf dem Sperrbildschirm und in der Geräteliste) */
   album_id?: string | null;
   /** Adresse des Covers (aus album_id, auf jedem Gerät neu gebildet) */

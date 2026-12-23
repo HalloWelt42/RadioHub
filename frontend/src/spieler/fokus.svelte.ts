@@ -2,7 +2,7 @@
 // laufenden Sender und klappt ihn auf, und wieder bei jedem Senderwechsel (Weiter, Zurück, ein neuer Sender); dazwischen
 // rollt man frei. Wird der fokussierte Sender ausgeblendet, rückt der nächste der Reihe in den Fokus. Aus: frei
 // rollen, nichts springt von selbst. Die Radio-Ansicht führt das aus, hier liegt nur der Zustand.
-import { zurQuelle } from "./aktionen";
+import { zumLaufenden } from "./aktionen";
 
 const SCHLUESSEL = "radiohub_fokus";
 
@@ -22,5 +22,5 @@ export function fokusSchalten(): void {
   try {
     localStorage.setItem(SCHLUESSEL, fokus.an ? "1" : "0");
   } catch { /* privates Fenster: gilt bis zum Neuladen */ }
-  if (fokus.an) zurQuelle();
+  if (fokus.an) zumLaufenden();
 }

@@ -3,6 +3,8 @@
 import type { Album, ExportQuelle, Titel } from "./quelle";
 
 class Musikzustand {
+  /** Suchwort der Musikseite am Rechner; eine Reihe aus den Treffern merkt es sich als Herkunft */
+  suche = $state("");
   /** offenes Menü eines Titels und der Knopf, an dem es hängt (Lage im Fenster) */
   menue = $state<{ titel: Titel; anker: DOMRect } | null>(null);
   /** offenes Menü zum Herunterladen (Titel, Album oder Liste) und seine Taste */

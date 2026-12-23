@@ -1,6 +1,7 @@
 // Aktionen der Kanzel: dieselben Wege in Engine und Store wie früher in HiFiPlayer (Wiedergabe, Pause, Stopp, Aufnahme,
 // Senderwechsel, Spulen, Live, Original oder Zeitversatz, Reihenfolge, Bitrate des Zeitversatzes, Sprung zur Quelle).
 // Die Bausteine rufen nur diese Funktionen; die Technik der Wiedergabe bleibt in lib/playerEngine.js.
+import { LAUFENDE_ZEILE } from "../lib/musik/herkunft";
 import { actions } from "../lib/store.svelte.js";
 import { app } from "./app";
 import * as engine from "../lib/playerEngine.js";
@@ -152,6 +153,14 @@ export function zurQuelle(varianten = false): void {
     app.sourceJumpRequest = { type: "recording", id: aufnahme?.session_id, ts };
     actions.navigateTo(aufnahme?.session_id ? `/aufnahmen/${aufnahme.session_id}` : "/aufnahmen");
   }
+}
+
+/** Fokus: zum Laufenden. Steht der laufende Musiktitel schon auf der offenen Seite, bleibt sie und rollt nur hin (RAD-205) */
+export function zumLaufenden(): void {
+  const musiktitel = app.playerMode === "recording" && app.currentRecording?.quellePfad;
+  if (musiktitel && document.querySelector(LAUFENDE_ZEILE))
+    app.sourceJumpRequest = { type: "musik", id: app.currentRecording?.path, ts: Date.now() };
+  else zurQuelle();
 }
 
 /** Andere Variante des Senders wählen (nach einem Fehler: Codec, Verbindung): zum Sender, seine Varianten aufgeklappt */
