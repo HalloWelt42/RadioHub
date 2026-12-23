@@ -6,3 +6,4 @@
 .rh-qr { inline-size: min(100%, 300px); block-size: auto; border-radius: var(--r1); }
 .rh-weitergeben b { max-inline-size: 100%; overflow-wrap: anywhere; text-align: center; }
 .rh-weitergeben-tasten { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.rh-seiten-fuss { margin-block-start: 16px; }

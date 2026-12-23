@@ -7,7 +7,7 @@ on:
   push:
     branches: [main]
     paths: ["frontend/**", "web/**", "version.json", ".github/workflows/pages.yml"]
-  # täglich, damit die Sterne in Basic stimmen (RAD-199)
+  # täglich, damit die Zahl der Sterne stimmt (RAD-199)
   schedule:
     - cron: "23 4 * * *"
   workflow_dispatch:
@@ -38,12 +38,12 @@ jobs:
       - run: git config --global url."https://github.com/".insteadOf "ssh://git@github.com/"
       - run: npm ci
       - run: npm test
-      # Sterne des Repos für "Was ist neu"; ohne Antwort fehlt nur die Zahl
-      - run: |
-          gh api "repos/$GITHUB_REPOSITORY" --jq '{sterne: .stargazers_count}' > ../web/daten/sterne.json || rm -f ../web/daten/sterne.json
-        env:
-          GH_TOKEN: ${{ github.token }}
       - run: npm run build:web
+      # Fußzeile, Installation als App und Betrieb ohne Netz, dazu daten/sterne.json, auch für "Was ist neu" (HELF-571)
+      - uses: HalloWelt42/appkern/oberflaeche/oeffentlich@oeffentlich-1
+        with:
+          ordner: frontend/dist-web
+          dienst: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: frontend/dist-web

@@ -329,6 +329,8 @@ Geht etwas schief, laufen danach wieder die alte Version und ihre Datenbank. `da
 - Nach neuen Versionen und den Sternen fragt das Backend GitHub höchstens alle 6 Stunden, ohne Angaben über die
   Installation (Einstellung "Nach Updates suchen")
 - Basic liest die Sterne aus `daten/sterne.json` der eigenen Seite; der Bau der Webversion schreibt sie, täglich neu
+- Fußzeile unter Einstellungen > Teilen, Installation als App und Betrieb ohne Netz setzt die gemeinsame Aktion des
+  Appkerns (`oberflaeche/oeffentlich`) nach dem Bau ein, sie schreibt auch die Datei mit den Sternen
 - Mit `compose.pi.yml` ist das Ausrollen zuständig (`RADIOHUB_FEST_AUSGEROLLT`), der Helfer lehnt dort ab
 
 ## Lokale Entwicklung (ohne Docker)
