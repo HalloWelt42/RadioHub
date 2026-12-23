@@ -147,7 +147,7 @@ export default {
   neuWuerfeln: "Tirar de nuevo",
   listenZiehen: "Arrastra canciones a una lista",
   listenBreite: "Ancho de las listas (arrastrar, doble clic restablece)",
-  listeWaehlen: "Elige una lista a la izquierda o crea una nueva",
+  listeWaehlen: "Elige una lista o crea una nueva",
   listeLeer: "Las canciones se añaden desde su menú",
   listeLoeschenHinweis: "Solo desaparece la lista, sus canciones siguen en la colección",
   bildSuchen: "Buscar portada",

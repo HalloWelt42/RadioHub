@@ -147,7 +147,7 @@ export default {
   neuWuerfeln: "Slå igen",
   listenZiehen: "Dra låtar till en lista",
   listenBreite: "Listornas bredd (dra, dubbelklick återställer)",
-  listeWaehlen: "Välj en spellista till vänster eller skapa en ny",
+  listeWaehlen: "Välj en spellista eller skapa en ny",
   listeLeer: "Låtar läggs till via deras meny",
   listeLoeschenHinweis: "Bara spellistan försvinner, låtarna blir kvar i samlingen",
   bildSuchen: "Sök omslag",

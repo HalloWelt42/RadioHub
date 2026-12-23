@@ -147,7 +147,7 @@ export default {
   neuWuerfeln: "Heitä uudelleen",
   listenZiehen: "Vedä kappaleita listalle",
   listenBreite: "Listojen leveys (vedä, kaksoisnapsautus palauttaa)",
-  listeWaehlen: "Valitse soittolista vasemmalta tai luo uusi",
+  listeWaehlen: "Valitse soittolista tai luo uusi",
   listeLeer: "Kappaleet lisätään niiden valikosta",
   listeLoeschenHinweis: "Vain soittolista katoaa, sen kappaleet jäävät kokoelmaan",
   bildSuchen: "Etsi kansikuva",

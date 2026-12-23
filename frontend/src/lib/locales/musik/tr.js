@@ -147,7 +147,7 @@ export default {
   neuWuerfeln: "Yeniden at",
   listenZiehen: "Parçaları bir listeye sürükleyin",
   listenBreite: "Liste genişliği (sürükle, çift tıklama sıfırlar)",
-  listeWaehlen: "Soldan bir liste seç veya yeni oluştur",
+  listeWaehlen: "Bir liste seç veya yeni oluştur",
   listeLeer: "Şarkılar kendi menüsünden listeye eklenir",
   listeLoeschenHinweis: "Yalnızca liste silinir, şarkıları koleksiyonda kalır",
   bildSuchen: "Kapak ara",

@@ -159,7 +159,7 @@
 .mu-listeintrag { display: grid; grid-template-columns: 24px minmax(0,1fr) auto; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 4px;
   background: var(--rh-zeile-auf-geraet, rgba(255,255,255,.03)); margin-bottom: 4px; cursor: pointer; border: 0; width: 100%; font: inherit; color: var(--text-2); text-align: left; }
 .mu-listeintrag.aktiv { background: color-mix(in srgb, var(--akzent) 14%, transparent); color: var(--text); }
-.mu-neu-liste { display: flex; gap: 6px; margin-bottom: 10px; }
+.mu-neu-liste { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
 .mu-neu-liste input { flex: 1; min-width: 0; }
 .mu-fassung .mu-akt { justify-content: flex-end; }
 
@@ -214,7 +214,8 @@
 .mu-teiler-geist { position: absolute; top: 4px; bottom: 14px; inline-size: 2px; margin-right: -1px; background: var(--akzent); z-index: 5; pointer-events: none; }
 /* während des Ziehens wählt nichts Text aus und nichts unter dem Zeiger reagiert */
 .mu-teilung.zieht > :not(.mu-teiler) { pointer-events: none; }
-.mu-listenleiste { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; padding: 4px 0 0 6px; }
+/* die Spalte schrumpft mit; sonst hielte der einzeilige Hinweis im Kopf sie breiter als ihren Platz (RAD-204) */
+.mu-listenleiste { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; padding: 4px 0 0 6px; }
 .mu-listenleiste > .mu-rollt { overflow: auto; min-height: 0; padding: 0 14px 14px 0; }
 .mu-listenkopf { padding-right: 14px; }
 /* Hinweis knapp neben der Überschrift statt eigener Zeile */

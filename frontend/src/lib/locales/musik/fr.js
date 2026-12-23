@@ -147,7 +147,7 @@ export default {
   neuWuerfeln: "Relancer",
   listenZiehen: "Glissez des titres sur une liste",
   listenBreite: "Largeur des listes (glisser, double-clic pour réinitialiser)",
-  listeWaehlen: "Choisissez une playlist à gauche ou créez-en une",
+  listeWaehlen: "Choisissez une playlist ou créez-en une",
   listeLeer: "Ajoutez des titres via leur menu",
   listeLoeschenHinweis: "Seule la playlist disparaît, ses titres restent dans la collection",
   bildSuchen: "Chercher une pochette",

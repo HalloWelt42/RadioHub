@@ -147,7 +147,7 @@ export default {
   neuWuerfeln: "Losuj ponownie",
   listenZiehen: "Przeciągnij utwory na listę",
   listenBreite: "Szerokość list (przeciągnij, dwuklik przywraca)",
-  listeWaehlen: "Wybierz playlistę po lewej lub utwórz nową",
+  listeWaehlen: "Wybierz playlistę lub utwórz nową",
   listeLeer: "Utwory dodasz z ich menu",
   listeLoeschenHinweis: "Znika tylko playlista, jej utwory zostają w kolekcji",
   bildSuchen: "Szukaj okładki",

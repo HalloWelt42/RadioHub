@@ -14,6 +14,7 @@
   import { laufenderTitel, spielen } from "../../../lib/musik/spielen.svelte";
   import { musik } from "../../../lib/musik/zustand.svelte";
   import { amEnde, Nachladen } from "../../../lib/musik/nachladen.svelte";
+  import { Rollstand } from "../../../lib/rollstand";
   import Suchfeld from "../../radio/Suchfeld.svelte";
   import { eigene, listenName, listenSymbol } from "../../../lib/musik/listen";
   import Cover from "../../musik/Cover.svelte";
@@ -30,6 +31,7 @@
   const kuenstlerId = $derived(teile[0] === "kuenstler" ? teile[1] ?? null : null);
   const albumId = $derived(teile[0] === "album" ? teile[1] ?? null : null);
   const listeId = $derived(teile[0] === "listen" ? teile[1] ?? null : null);
+  const offen = $derived(!!(kuenstlerId || albumId || listeId));
   let wahl = $state<Wahl>("kuenstler");
   // die Wahl folgt der Seite: Künstlerseite unter Künstler, Album unter Alben, Liste unter Listen
   $effect(() => {
@@ -64,16 +66,25 @@
   const uebersicht = $derived(wahl === "kuenstler" ? kuenstler : wahl === "alben" ? alben : null);
   const gesucht = $derived(suche.trim());
 
+  // zurück aus einer Seite bleibt die Übersicht, wie sie war: dieselbe Stelle, und geladen wird nur bei neuem Stand (RAD-204)
+  const rollstand = new Rollstand();
+  const geladen = new WeakMap<object, string>();
+
   // nur das Tippen wartet kurz auf die nächste Taste, ein Wechsel der Wahl lädt sofort
   let letzteSuche: string | null = null;
   $effect(() => {
-    void musik.fassung;
+    const fassung = musik.fassung;
     const l = uebersicht;
     if (!l) { void musikquelle.listen().then((x) => (listen = x)).catch(fehler); return; }
     const s = gesucht;
     const warten = letzteSuche !== null && s !== letzteSuche ? 200 : 0;
     letzteSuche = s;
-    const uhr = setTimeout(() => { suchwort = s; l.neu(); }, warten);
+    const uhr = setTimeout(() => {
+      suchwort = s;
+      if (geladen.get(l) === `${fassung} ${s}` && l.gesamt !== null) return;
+      geladen.set(l, `${fassung} ${s}`);
+      l.neu();
+    }, warten);
     return () => clearTimeout(uhr);
   });
 
@@ -119,12 +130,19 @@
   // Zeile öffnet ihre Seite auch bei stehendem Suchwort, zurück stehen die Treffer wieder da (RAD-196)
   function suchen(s: string) {
     suche = s;
-    if (s.trim() && (kuenstlerId || albumId || listeId)) actions.navigateTo(wahl === "listen" ? "/musik/listen" : "/musik");
+    suchWahl = wahl;
+    if (s.trim() && offen) actions.navigateTo(wahl === "listen" ? "/musik/listen" : "/musik");
   }
 
+  /** In welcher Wahl zuletzt gesucht wurde: aus einer offenen Seite führt sie zu ihren Treffern zurück (RAD-204) */
+  let suchWahl: Wahl | null = null;
+
   function waehlen(w: Wahl) {
+    if (!(offen && w === suchWahl)) {
+      suche = "";
+      if (!offen) rollstand.vergessen(w);
+    }
     wahl = w;
-    suche = "";
     actions.navigateTo(w === "listen" ? "/musik/listen" : "/musik");
   }
 
@@ -149,8 +167,8 @@
     <div class="tp-wahl"><div class="segment" role="group" aria-label={t("schale.musik")}>
         {#each WAHLEN as [w, text] (w)}<button type="button" class:aktiv={wahl === w} aria-pressed={wahl === w} onclick={() => waehlen(w)}>{t(text)}</button>{/each}
     </div></div>
-  {#if treffer}
-    <div class="tf-liste">{@render titelreihe(treffer, true)}
+  {#if treffer && !offen}
+    <div class="tf-liste" use:rollstand.halten={{ uebersicht: "titel", suche: gesucht }}>{@render titelreihe(treffer, true)}
       {#if !treffer.length}<p class="rh-still mt-leer">{t("musik.keineTreffer")}</p>{/if}</div>
   {:else if kuenstlerId && seite}
     <div class="tf-liste">
@@ -202,7 +220,7 @@
       {:else}<p class="rh-still mt-leer">{t("musik.listeLeer")}</p>{/if}
     </div>
   {:else}
-    <div class="tf-liste">
+    <div class="tf-liste" use:rollstand.halten={{ uebersicht: wahl, suche: gesucht }}>
       {#if wahl === "kuenstler"}
         {#if !kuenstler.eintraege.length && stand?.titel === 0}<p class="rh-still mt-leer">{t("musik.leer")}</p>
         {:else if gesucht && kuenstler.gesamt === 0}<p class="rh-still mt-leer">{t("musik.keineTreffer")}</p>{/if}

@@ -147,7 +147,7 @@ export default {
   neuWuerfeln: "Rilancia",
   listenZiehen: "Trascina i brani su una lista",
   listenBreite: "Larghezza delle liste (trascina, doppio clic ripristina)",
-  listeWaehlen: "Scegli una playlist a sinistra o creane una nuova",
+  listeWaehlen: "Scegli una playlist o creane una nuova",
   listeLeer: "I brani si aggiungono dal loro menu",
   listeLoeschenHinweis: "Sparisce solo la playlist, i suoi brani restano nella raccolta",
   bildSuchen: "Cerca copertina",

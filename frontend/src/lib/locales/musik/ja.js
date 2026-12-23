@@ -147,7 +147,7 @@ export default {
   neuWuerfeln: "もう一度",
   listenZiehen: "曲をリストにドラッグ",
   listenBreite: "リストの幅（ドラッグ、ダブルクリックで元に戻す）",
-  listeWaehlen: "左でプレイリストを選ぶか新しく作成してください",
+  listeWaehlen: "プレイリストを選ぶか新しく作成してください",
   listeLeer: "曲はそのメニューからプレイリストに追加できます",
   listeLoeschenHinweis: "プレイリストだけが消え、曲はコレクションに残ります",
   bildSuchen: "ジャケットを探す",

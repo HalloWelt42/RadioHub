@@ -147,7 +147,7 @@ export default {
   neuWuerfeln: "Újra dobás",
   listenZiehen: "Húzd a dalokat egy listára",
   listenBreite: "Listák szélessége (húzás, dupla kattintás visszaállít)",
-  listeWaehlen: "Válassz egy listát bal oldalt, vagy hozz létre újat",
+  listeWaehlen: "Válassz egy listát, vagy hozz létre újat",
   listeLeer: "A számokat a menüjükből adhatod a listához",
   listeLoeschenHinweis: "Csak a lista tűnik el, a számai a gyűjteményben maradnak",
   bildSuchen: "Borító keresése",

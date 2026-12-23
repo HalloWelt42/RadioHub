@@ -147,7 +147,7 @@ export default {
   neuWuerfeln: "Slå igen",
   listenZiehen: "Træk numre over på en liste",
   listenBreite: "Listernes bredde (træk, dobbeltklik nulstiller)",
-  listeWaehlen: "Vælg en playliste til venstre eller opret en ny",
+  listeWaehlen: "Vælg en playliste eller opret en ny",
   listeLeer: "Numre tilføjes via deres menu",
   listeLoeschenHinweis: "Kun playlisten forsvinder, numrene bliver i samlingen",
   bildSuchen: "Find cover",

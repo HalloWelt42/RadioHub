@@ -147,7 +147,7 @@ export default {
   neuWuerfeln: "重新掷骰",
   listenZiehen: "将曲目拖到列表上",
   listenBreite: "列表宽度（拖动，双击恢复）",
-  listeWaehlen: "在左侧选择歌单或新建一个",
+  listeWaehlen: "选择歌单或新建一个",
   listeLeer: "通过歌曲菜单将其加入歌单",
   listeLoeschenHinweis: "只删除歌单，其中的歌曲仍保留在收藏中",
   bildSuchen: "查找封面",

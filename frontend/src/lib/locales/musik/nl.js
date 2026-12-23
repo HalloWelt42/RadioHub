@@ -147,7 +147,7 @@ export default {
   neuWuerfeln: "Opnieuw gooien",
   listenZiehen: "Sleep nummers naar een lijst",
   listenBreite: "Breedte van de lijsten (slepen, dubbelklik herstelt)",
-  listeWaehlen: "Kies links een playlist of maak een nieuwe",
+  listeWaehlen: "Kies een playlist of maak een nieuwe",
   listeLeer: "Nummers voeg je toe via hun menu",
   listeLoeschenHinweis: "Alleen de playlist verdwijnt, de nummers blijven in de collectie",
   bildSuchen: "Hoes zoeken",

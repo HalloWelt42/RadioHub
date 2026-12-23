@@ -147,7 +147,7 @@ export default {
   neuWuerfeln: "Kast igjen",
   listenZiehen: "Dra spor til en liste",
   listenBreite: "Bredde på listene (dra, dobbeltklikk tilbakestiller)",
-  listeWaehlen: "Velg en spilleliste til venstre eller opprett en ny",
+  listeWaehlen: "Velg en spilleliste eller opprett en ny",
   listeLeer: "Spor legges til via menyen sin",
   listeLoeschenHinweis: "Bare spillelisten forsvinner, sporene blir i samlingen",
   bildSuchen: "Finn cover",

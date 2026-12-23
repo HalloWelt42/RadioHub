@@ -147,7 +147,7 @@ export default {
   neuWuerfeln: "Hodit znovu",
   listenZiehen: "Přetáhněte skladby na seznam",
   listenBreite: "Šířka seznamů (táhnout, dvojklik obnoví)",
-  listeWaehlen: "Vyberte vlevo playlist nebo vytvořte nový",
+  listeWaehlen: "Vyberte playlist nebo vytvořte nový",
   listeLeer: "Skladby se přidávají přes jejich nabídku",
   listeLoeschenHinweis: "Zmizí jen playlist, jeho skladby zůstanou ve sbírce",
   bildSuchen: "Hledat obal",

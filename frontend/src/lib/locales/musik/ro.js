@@ -147,7 +147,7 @@ export default {
   neuWuerfeln: "Aruncă din nou",
   listenZiehen: "Trage piesele pe o listă",
   listenBreite: "Lățimea listelor (trage, dublu clic resetează)",
-  listeWaehlen: "Alege un playlist din stânga sau creează unul nou",
+  listeWaehlen: "Alege un playlist sau creează unul nou",
   listeLeer: "Piesele se adaugă din meniul lor",
   listeLoeschenHinweis: "Dispare doar playlistul, piesele rămân în colecție",
   bildSuchen: "Caută copertă",

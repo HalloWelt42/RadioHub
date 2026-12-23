@@ -147,7 +147,7 @@ export default {
   neuWuerfeln: "Roll again",
   listenZiehen: "Drag titles onto a playlist",
   listenBreite: "Playlist width (drag, double-click resets)",
-  listeWaehlen: "Choose a playlist on the left or create a new one",
+  listeWaehlen: "Choose a playlist or create a new one",
   listeLeer: "Add tracks to the playlist from their menu",
   listeLoeschenHinweis: "Only the playlist disappears, its tracks stay in the collection",
   bildSuchen: "Find cover",
