@@ -15,7 +15,7 @@ from app.ablage import Anfragestand, SpeicherAblage
 from app.services import folgentranskript as ft
 
 def _einst(**w):
-    return SimpleNamespace(**{"transkription_app": "Transkription", "podcast_hoersprache": "auto", "podcast_sprecher": "", "podcast_hoerdienst": "", **w})
+    return SimpleNamespace(**{"transkription_app": "Vertonung", "podcast_hoersprache": "auto", "podcast_sprecher": "", "podcast_hoerdienst": "", **w})
 
 
 PFAD = "Podcasts/Abo/2026-11-23 Folge.mp3"
@@ -102,7 +102,7 @@ async def test_auftrag_speichert_gibt_weiter_und_wartet(speicher, monkeypatch):
     x, k = bau(speicher), Kontext()
     lauf = asyncio.create_task(x._transkribieren(k))
     await asyncio.sleep(0.03)
-    assert speicher.anfragen["a1"] == (PFAD, "Transkription", "transkribieren", {"sprache": "auto", "hauptfassung": "true"})
+    assert speicher.anfragen["a1"] == (PFAD, "Vertonung", "transkribieren", {"sprache": "auto", "hauptfassung": "true"})
     speicher.anfragestaende["a1"] = Anfragestand("laeuft", 0.4, "Abschnitt 2 von 5")
     await asyncio.sleep(0.03)
     assert (0.4, "Abschnitt 2 von 5", None) in k.schritte

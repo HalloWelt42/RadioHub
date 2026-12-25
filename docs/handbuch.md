@@ -141,7 +141,7 @@ dasselbe Tonstück in einer Schleife, ruht es kurz und setzt notfalls neu an (`s
 
 Ablage beim Mitlesen (RAD-131): nach jedem Ende liegt in der Kellerwolke unter `Mitlesen/<Sender>/` der gehörte Ton des
 Senders (`<Datum> <Uhrzeit>.mp3`), daneben als Begleitdateien die gesprochene Übersetzung (`.sprache.mp3`, wenn der
-Übersetzer lief) und das Transkript mit Zeiten und Übersetzung (`.transkript.json`, Format der [[Transkription]]). Die Stimme
+Übersetzer lief) und das Transkript mit Zeiten und Übersetzung (`.transkript.json`, Format der [[Vertonung]]). Die Stimme
 liegt am Stück, ihre Stellen stehen im Transkript. Bis dahin wächst alles im Arbeitsordner `arbeit/mitlesen`; nach einem
 Neustart oder ohne Kellerwolke wird nachgeholt, das Protokoll sagt es (radio.mitlesen). Abschalten: Einstellungen > Dienste.
 
@@ -165,7 +165,7 @@ geht es wieder. Der laufende Titel und der erste, vorn abgeschnittene, lassen si
 Transkripte der Folgen (RAD-22): die Taste Transkript in den Details einer Folge (am Telefon im großen Spieler) blendet alles
 andere aus und zeigt den Text; spielt die Folge, läuft er mit, ein Klick auf die Zeit springt hin. Bringt der Feed ein Transkript
 mit (VTT, SRT, JSON), gilt das; sonst entsteht der Text beim Öffnen von selbst: RadioHub speichert die Folge in der Kellerwolke
-und gibt sie der [[Transkription]]. Der Auftrag wartet nach einem Neustart weiter; das Ergebnis liegt als `.transkript.json` neben der
+und gibt sie der [[Vertonung]]. Der Auftrag wartet nach einem Neustart weiter; das Ergebnis liegt als `.transkript.json` neben der
 Folge und geht dem des Feeds vor. Die Suche der Folgen findet den Text.
 
 Folgen in einer anderen Sprache (RAD-26, RAD-138): eine einzige Taste (Deutsch) im Transkript. Beim ersten Mal gibt RadioHub Ton und

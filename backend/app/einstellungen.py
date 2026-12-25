@@ -53,7 +53,7 @@ Exportrate = Literal["320", "256", "192", "128"]
 EXPORTRATEN = {"320": "320 kbit/s", "256": "256 kbit/s", "192": "192 kbit/s", "128": "128 kbit/s"}
 KLAENGE = {"auto": "Automatisch", "icl": "Nah an der Probe", "abdruck": "Saubere Aussprache"}
 Sprecherweg = Literal["", "ohne", "stimmen", "trennung"]
-SPRECHERWEGE = {"": "Wie in der Transkription", "ohne": "Ohne Sprecher", "stimmen": "Stimmen gruppieren", "trennung": "Mit Sprechertrennung"}
+SPRECHERWEGE = {"": "Wie in der Vertonung", "ohne": "Ohne Sprecher", "stimmen": "Stimmen gruppieren", "trennung": "Mit Sprechertrennung"}
 Pruefart = Literal["url_check", "header_check"]
 Abtastrate = Literal[22050, 32000, 44100, 48000]
 
@@ -105,7 +105,7 @@ class AppEinstellungen(Grundeinstellungen):
     mitlesen_ablegen: bool = Field(True, title="Mitlesen in der Kellerwolke ablegen", json_schema_extra=DIENSTE,
                                    description="Legt nach jedem Mitlesen den Ton des Senders ab, daneben die gesprochene Übersetzung "
                                                "und das Transkript (Ordner Mitlesen).")
-    transkription_app: str = Field("Transkription", max_length=120, title="Transkription", json_schema_extra=DIENSTE,
+    transkription_app: str = Field("Vertonung", max_length=120, title="Transkription", json_schema_extra=DIENSTE,
                                    description="App im Verbund, die Podcast-Folgen auf Knopfdruck transkribiert. Leer: nur "
                                                "Transkripte, die der Feed mitbringt.")
     podcast_sprache: Sprechsprache = Field("de", title="Sprache vertonter Folgen",
@@ -122,7 +122,7 @@ class AppEinstellungen(Grundeinstellungen):
     podcast_sprecher: Sprecherweg = Field("", title="Sprecher beim Transkribieren", json_schema_extra={**DIENSTE, "beschriftungen": SPRECHERWEGE},
                                           description="Ob das Transkript einer Folge nennt, wer spricht.")
     podcast_hoerdienst: str = Field("", max_length=120, title="Hördienst für Folgen", json_schema_extra=DIENSTE,
-                                    description="Hördienst der Leitstelle für Podcast-Folgen. Leer: der eingestellte der Transkription.")
+                                    description="Hördienst der Leitstelle für Podcast-Folgen. Leer: der eingestellte der Vertonung.")
     musik_aehnlich_ki: bool = Field(True, title="Ähnliches mit KI", json_schema_extra=DIENSTE,
                                     description="Ähnliche Titel über Einbettungen der Leitstelle. Aus: nur nach Genre, Jahr und Gästen.")
     musik_aehnlich_modell: str = Field("text-embedding-bge-m3", max_length=200, title="Modell für Ähnliches", json_schema_extra=DIENSTE,

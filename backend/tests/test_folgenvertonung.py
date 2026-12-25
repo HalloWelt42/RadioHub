@@ -69,7 +69,7 @@ class Kontext:
 @pytest.fixture
 def umgebung(monkeypatch, tmp_path):
     s = SpeicherAblage()
-    einst = SimpleNamespace(transkription_app="Transkription", podcast_stimme="", uebersetzerstimme="katalog:sohee", zeitstimme="",
+    einst = SimpleNamespace(transkription_app="Vertonung", podcast_stimme="", uebersetzerstimme="katalog:sohee", zeitstimme="",
                             podcast_klang="auto", podcast_hoersprache="auto", podcast_sprecher="", podcast_hoerdienst="")
     monkeypatch.setattr(ablage_paket, "_aktuell", s)
     monkeypatch.setattr(ft, "TAKT_S", 0.01)
@@ -104,7 +104,7 @@ async def test_ganzer_weg(umgebung, tmp_path):
     assert u.v.kann()
     lauf = asyncio.create_task(u.v._vertonen(k))
     await asyncio.sleep(0.03)
-    assert u.s.anfragen["a1"][:3] == (PFAD, "Transkription", "transkribieren"), "ohne Transkript wird erst gehört"
+    assert u.s.anfragen["a1"][:3] == (PFAD, "Vertonung", "transkribieren"), "ohne Transkript wird erst gehört"
     await _transkript(u.s)
     u.s.anfragestaende["a1"] = Anfragestand("fertig", 1.0)
     await asyncio.sleep(0.05)
